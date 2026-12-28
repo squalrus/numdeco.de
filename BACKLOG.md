@@ -6,11 +6,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | Gameplay | S | H | — |
-| 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | Platform | S | H | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | Gameplay | M | H | — |
 | 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 | 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
+| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | Platform | S | M | — |
+| 11 | R20 | [About page](#about-page) | Interface | S | M | — |
 
 ---
 
@@ -26,10 +26,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | — | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | H | — | — |
 | 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | — | — |
-| 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | R18 | — |
+| 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | — | — |
 | 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | — | — |
 
 ### Interface
@@ -40,12 +39,12 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 11 | R20 | [About page](#about-page) | feature | S | M | — | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
 | 9 | R8 | [Clean visual design with alarm-clock digits](#clean-visual-design-with-alarm-clock-digits) | feature | M | M | — | — |
+| 7 | R23 | [Show the version in the footer](#show-the-version-in-the-footer) | feature | S | L | — | — |
 
 ### Platform
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | feature | S | H | — | — |
 | 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | — | — |
 | 10 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | M | — | — |
 | 9 | R16 | [Synced online duels](#synced-online-duels) | feature | M | M | R5, R13 | — |
@@ -67,19 +66,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Gameplay
 
-#### Share a challenge or deck by link
-
-**Ref:** R18
-**Type:** feature
-**Depends:** —
-**Why** — "You have to try this one" links let friends compete without being online together, and bring in new players.
-**Notes:** Share one challenge or a whole deck from the results screen; opening the link starts it with the same ruleset. Works without a backend. Open question: should the link also carry the sender's result to beat? It would be easy to fake.
-
 #### Build a deck while playing
 
 **Ref:** R19
 **Type:** feature
-**Depends:** R18
+**Depends:** —
 **Why** — Players can collect the best numbers they come across and turn them into a deck for others.
 **Notes:** Add a challenge to a deck after answering it, then name, reorder, remove and share. Store decks in `localStorage`. Open questions: can a deck mix rulesets, how large can it get before its link is too long, and can players type in their own numbers?
 
@@ -117,6 +108,14 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — With little else on screen, all the attention goes to the number and the digits being typed.
 **Notes:** Very clean and white; the dark mode and its button already exist. Minimal text, and what remains is big. The typed digits are the largest element, in a seven-segment font like an alarm clock; DSEG is a candidate, but check its licence. Include a simple countdown bar for timed modes. Very long words must stay readable on phones without inserting misleading breaks. The keypad should also stay in place when a prompt takes more lines, so taps don't miss. This replaces the earlier TV studio look, so the arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` no longer fit and need replacing. The final share image needs a PNG version, since many social sites don't accept SVG.
 
+#### Show the version in the footer
+
+**Ref:** R23
+**Type:** feature
+**Depends:** —
+**Why** — Players reporting a problem or comparing a shared score need to know which release they played.
+**Notes:** Show the version from CHANGELOG.md (or package.json) in a small footer. Keep it quiet so it doesn't compete with the game. Build it in at build time, so it can't drift from the released version.
+
 #### Translate the interface
 
 **Ref:** R21
@@ -150,14 +149,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Depends:** —
 **Why** — Saved records give players a reason to come back.
 **Notes:** Use `localStorage` for best times, accuracy and high scores per mode. Records should probably be separate per ruleset too, since difficulty differs.
-
-#### Deploy to numdeco.de
-
-**Ref:** R11
-**Type:** feature
-**Depends:** —
-**Why** — The game has to be online for anyone to play it.
-**Notes:** Using Netlify; `netlify.toml` is in place. Still to do: connect the GitHub repo on Netlify, check the game on its `netlify.app` address, point the domain's DNS at it, and confirm that https://numdeco.de loads.
 
 #### Multiplayer server with lobbies
 

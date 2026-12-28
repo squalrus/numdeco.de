@@ -218,3 +218,47 @@ body {
   background: none;
   cursor: pointer;
 }
+
+strong.score {
+  display: block;
+}
+
+.share-link {
+  width: 100%;
+  max-width: 20rem;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 0.5rem;
+  font: inherit;
+}
+
+.solved {
+  width: 100%;
+  max-width: 20rem;
+  margin-top: 0.5rem;
+}
+
+.solved summary {
+  padding: 0.6rem;
+  color: light-dark(#666, #aaa);
+  cursor: pointer;
+}
+
+.solved ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.solved li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.solved .quiet-button {
+  margin: 0;
+  font-size: 1rem;
+}

@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.7.0] — 2026-12-28
+
+### Added
+
+- **Share links.** Share a finished game, with your score to beat, or a single number you solved. Whoever opens the link plays exactly the same numbers. (Ref R18; `src/share/`, `src/game/ResultScreen.tsx`, `src/App.tsx`)
+- **Live at numdeco.de.** The site is online at https://numdeco.de, hosted on Netlify. (Ref R11)
+
+### Changed
+
+- **README.** Now explains how sharing works. (`README.md`)
+- **Backlog.** Adds showing the version number in the footer. (`BACKLOG.md`)
+
 ## [0.6.0] — 2026-12-28
 
 ### Added

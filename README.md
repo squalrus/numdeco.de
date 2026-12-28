@@ -57,9 +57,12 @@ Use these words the same way in the code, the interface and the docs.
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
 
-## Sharing & Competing (Planned)
+## Sharing & Competing
 
-- **Share one challenge** or **a whole deck** by link, so others play exactly the same numbers.
+- **Share one challenge** or **a whole deck** by link from the result screen, so others play exactly the same numbers. A deck link includes your score to beat. Anyone can edit a link, so that score isn't proof.
+
+Planned:
+
 - **Build a deck** by collecting challenges while playing.
 - **Compete live** in a lobby, or **in your own time** by playing the same deck and comparing results.
 
