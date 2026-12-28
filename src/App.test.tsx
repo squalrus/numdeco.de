@@ -9,6 +9,7 @@ import { numberToWords, RULESETS, type RulesetId } from './numbers/numberToWords
 const SEED = 5
 
 beforeEach(() => {
+  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['performance', 'setInterval', 'clearInterval'] })
   vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
     ;(array as Uint32Array)[0] = SEED
@@ -24,7 +25,12 @@ afterEach(() => {
   delete document.documentElement.dataset.theme
 })
 
-const select = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Number language' })
+const language = () =>
+  screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
+const chooseLanguage = (name: RegExp) => {
+  fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
+  fireEvent.click(screen.getByRole('button', { name }))
+}
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const answers = (rulesetId: RulesetId, mode: ModeId = 'practice') => {
   const deck = generateDeck({ ...MODES[mode].settings, rulesetId }, SEED)
@@ -45,7 +51,8 @@ test('plays a whole game in English, then another', () => {
     screen.getByText(words(value, 'englishGermanRules'))
     answer(value)
   }
-  screen.getByText(/100% correct/)
+  screen.getByText('100%')
+  screen.getByText('10 fast')
   wait(1_000)
   click('Play again')
   screen.getByText('1 / 10')
@@ -78,24 +85,25 @@ test('quitting and changing language both go back to the start', () => {
   click('Practice')
   click('Quit')
   click('Practice')
-  fireEvent.change(select(), { target: { value: 'german' } })
+  click('Quit')
+  chooseLanguage(/^Deutsch/)
   click('Practice')
   expect(screen.getByText(words(answers('german')[0]!, 'german')).closest('p')?.lang).toBe('de')
 })
 
 test('remembers the language', () => {
   render(<App />)
-  expect(select().value).toBe('englishGermanRules')
-  fireEvent.change(select(), { target: { value: 'german' } })
+  expect(language()).toContain('English · German rules')
+  chooseLanguage(/^Deutsch/)
   cleanup()
   render(<App />)
-  expect(select().value).toBe('german')
+  expect(language()).toContain('Deutsch')
 })
 
 test('falls back to English when the saved language is unknown', () => {
   localStorage.setItem('ruleset', 'toString')
   render(<App />)
-  expect(select().value).toBe('englishGermanRules')
+  expect(language()).toContain('English · German rules')
 })
 
 test('switches theme and remembers it', () => {
@@ -108,10 +116,10 @@ test('switches theme and remembers it', () => {
   screen.getByRole('button', { name: 'Switch to light mode' })
 })
 
-test('typing with the dropdown focused still goes to the answer', () => {
+test('typing with a button focused still goes to the answer', () => {
   render(<App />)
   click('Practice')
-  select().focus()
+  screen.getByRole('button', { name: 'Quit' }).focus()
   answer(answers('englishGermanRules')[0]!)
   screen.getByText('2 / 10')
 })
@@ -124,7 +132,8 @@ test('Time Attack counts down and stops when time is up', () => {
   wait(30_000)
   expect(screen.getByRole('timer').textContent).toBe('60 s')
   wait(60_000)
-  screen.getByText('3 numbers · 100% correct')
+  screen.getByText('Numbers')
+  screen.getByText('3 fast')
 })
 
 test('an Enter pressed just as time runs out does not skip the result', () => {
@@ -132,7 +141,7 @@ test('an Enter pressed just as time runs out does not skip the result', () => {
   click('Time Attack')
   wait(90_000)
   click('Play again')
-  screen.getByText(/0 numbers/)
+  screen.getByText('Accuracy')
   wait(1_000)
   click('Play again')
   expect(screen.getByRole('timer').textContent).toBe('90 s')
@@ -157,4 +166,41 @@ test('shows the streak and speed bonus until a wrong answer', () => {
   answer(1)
   expect(screen.queryByText(/×/)).toBeNull()
   expect(container.querySelector('.speed-bonus > div')).toBeNull()
+})
+
+test('finds a language by typing part of its name', () => {
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
+  fireEvent.change(screen.getByLabelText('Find a language'), { target: { value: 'deu' } })
+  screen.getByRole('button', { name: /^Deutsch/ })
+  expect(screen.queryByRole('button', { name: /^English \(/ })).toBeNull()
+})
+
+test('warns when the last 10 seconds start', () => {
+  render(<App />)
+  click('Time Attack')
+  wait(79_000)
+  expect(screen.queryByText('Last 10 s')).toBeNull()
+  wait(1_000)
+  screen.getByText('Last 10 s')
+})
+
+test('playing has no header, and other screens do', () => {
+  render(<App />)
+  screen.getByRole('link', { name: 'GitHub' })
+  click('Practice')
+  expect(screen.queryByRole('link')).toBeNull()
+})
+
+test('other addresses show About or a missing page', () => {
+  window.history.replaceState(null, '', '/about')
+  render(<App />)
+  screen.getByRole('heading', { name: 'About Num Decode' })
+  cleanup()
+  window.history.replaceState(null, '', '/nowhere')
+  render(<App />)
+  screen.getByRole('heading', { name: 'fourhundredfour' })
+  click('Back to start')
+  expect(window.location.pathname).toBe('/')
+  screen.getByRole('button', { name: 'Practice' })
 })

@@ -1,5 +1,11 @@
 import { challengeAt, type Challenge, type Deck } from '../decks/deck'
 
+/**
+ * How a number went: right the first time while the speed bonus lasted ('fast') or after it
+ * ran out ('slow'), or only after a wrong answer ('retried').
+ */
+export type Mark = 'fast' | 'slow' | 'retried'
+
 /** One play-through of a deck. Times are in milliseconds, all from the same clock. */
 export interface Game {
   deck: Deck
@@ -12,6 +18,8 @@ export interface Game {
   /** Numbers in a row answered right the first time. */
   streak: number
   wrongAnswers: number
+  /** One for each finished round. */
+  marks: readonly Mark[]
   startedAt: number
   roundStartedAt: number
   /** Whether the current round already has a wrong answer. */
@@ -44,6 +52,7 @@ export function startGame(
     score: 0,
     streak: 0,
     wrongAnswers: 0,
+    marks: [],
     startedAt: now,
     roundStartedAt: now,
     missed: false,
@@ -84,12 +93,15 @@ export function submitAnswer(current: Game, digits: string, now: number): Game {
     }
   }
 
-  const points = pointsFor(digits.length, now - game.roundStartedAt, game.streak, game.missed)
+  const ms = now - game.roundStartedAt
+  const points = pointsFor(digits.length, ms, game.streak, game.missed)
+  const mark = game.missed ? 'retried' : ms < speedBonusMs(digits.length) ? 'fast' : 'slow'
   const round = game.round + 1
   return {
     ...game,
     round,
     score: game.score + points,
+    marks: [...game.marks, mark],
     streak: game.missed ? 0 : game.streak + 1,
     roundStartedAt: now,
     missed: false,

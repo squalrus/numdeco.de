@@ -1,73 +1,110 @@
 // @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
+import { generateDeck } from '../decks/deck'
+import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
+import { deckLink } from '../share/links'
 import { EXAMPLE, SLIDES, TRY_OUT, WORDS } from './slides'
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   // happy-dom may not have animations, and they don't matter here.
   Element.prototype.animate = vi.fn<Element['animate']>()
 })
 
 afterEach(() => {
   cleanup()
-  vi.useRealTimers()
   localStorage.clear()
+  window.history.replaceState(null, '', '/')
 })
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const answer = (digits: number) => {
   for (const key of [...String(digits), 'Enter']) fireEvent.keyDown(document.body, { key })
 }
-/** Plays the current slide to its last frame. */
-const finishSlide = () => {
-  for (let i = 0; i < 20; i++) act(() => vi.advanceTimersByTime(2_000))
+const seen = () => localStorage.getItem('introSeen') !== null
+const reopen = () => {
+  cleanup()
+  render(<App />)
+}
+const openShared = () => {
+  const deck = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
+  window.history.replaceState(null, '', new URL(deckLink('https://example.com', deck, 'practice', 747)).search)
+  render(<App />)
 }
 
 test('the example follows the real rules', () => {
-  const lastWords = (slide: number) =>
-    SLIDES[slide]!.frames!.at(-1)!.words.map((id) => WORDS[id].text).join('')
-  expect(lastWords(2)).toBe(numberToWords(EXAMPLE, RULESETS.englishStandard))
-  expect(lastWords(3)).toBe(numberToWords(EXAMPLE, RULESETS.englishGermanRules))
-  expect(SLIDES.at(-1)!.frames!.at(-1)!.digits).toBe(String(EXAMPLE))
+  const words = (slide: number) => SLIDES[slide]!.words.map((id) => WORDS[id].text).join('')
+  expect(words(2)).toBe(numberToWords(EXAMPLE, RULESETS.englishStandard))
+  expect(words(4)).toBe(numberToWords(EXAMPLE, RULESETS.englishGermanRules))
 })
 
-test('plays from the first slide to a practice game', () => {
+test('a first visit starts with the first slide and leads to a practice game', () => {
   render(<App />)
-  click('How it works')
-  screen.getByText('siebenundvierzigtausendfünfhundertdreiundachtzig')
-  click('Next')
+  screen.getByRole('region', { name: 'How it works' })
   screen.getByText('forty-seven thousand five hundred eighty-three')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }))
   click('Next')
-  finishSlide()
+  screen.getByText('Find every space and hyphen.')
+  click('Next')
   screen.getByText('fortyseventhousandfivehundredeightythree')
   click('Next')
-  finishSlide()
-  screen.getByText('sevenandfortythousandfivehundredthreeandeighty')
   click('Next')
-  expect(screen.queryByText('47583')).toBeNull()
-  finishSlide()
-  screen.getByText('47583')
-  click('Try it')
+  screen.getByText('sevenandfortythousandfivehundredthreeandeighty')
+  click('Try three')
 
   answer(1)
   screen.getByText('Try again')
+  screen.getByText(/oneandtwenty is 21/)
+  expect(seen()).toBe(false)
   for (const { value } of TRY_OUT) answer(value)
-  screen.getByText('You’ve got it!')
-  click('Practice')
+  screen.getByText('You’ve got it')
+  expect(seen()).toBe(true)
+  click('Play Practice')
   screen.getByText('1 / 10')
   click('Quit')
+  click('How it works')
+  screen.getByText('Start with a normal number')
+})
+
+test('skipping is remembered, but just leaving is not', () => {
+  render(<App />)
+  click('Next')
+  click('Back')
+  click('Back')
+  screen.getByRole('region', { name: 'How it works' })
+  reopen()
+  screen.getByRole('region', { name: 'How it works' })
+
+  click('Skip')
+  expect(screen.queryByRole('region')).toBeNull()
+  reopen()
+  expect(screen.queryByRole('region')).toBeNull()
   screen.getByRole('button', { name: 'How it works' })
 })
 
-test('Back steps through the slides and out to the start', () => {
-  render(<App />)
-  click('How it works')
-  click('Next')
-  click('Back')
-  screen.getByText('This is a number')
-  click('Back')
-  screen.getByRole('button', { name: 'Practice' })
+test('a shared game stays within reach during the whole intro', () => {
+  openShared()
+  click('New here? See how it works')
+  for (let step = 0; step < SLIDES.length; step++) {
+    screen.getByRole('button', { name: 'Back to your shared game' })
+    click(step === SLIDES.length - 1 ? 'Try three' : 'Next')
+  }
+  screen.getByRole('button', { name: 'Back to your shared game' })
+  for (const { value } of TRY_OUT) answer(value)
+  screen.getByText('Score to beat')
+  click('Back to your shared game')
+  screen.getByText('You’ve been challenged')
+  expect(window.location.search).not.toBe('')
+  click('Play')
+  screen.getByText('1 / 10')
+})
+
+test('going back to the shared game early does not count as seen', () => {
+  openShared()
+  click('New here? See how it works')
+  click('Back to your shared game')
+  screen.getByText('You’ve been challenged')
+  expect(seen()).toBe(false)
 })

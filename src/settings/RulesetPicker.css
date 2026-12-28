@@ -1,0 +1,137 @@
+.ruleset-button,
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.ruleset-button {
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 0 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ruleset-button .long-name {
+  display: none;
+}
+
+.theme-toggle {
+  flex: none;
+  width: 2.75rem;
+  padding: 0;
+}
+
+@media (hover: hover) {
+  :is(.ruleset-button, .theme-toggle):hover {
+    border-color: var(--ink);
+  }
+}
+
+.ruleset-dialog {
+  width: min(30rem, 100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.ruleset-dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.ruleset-content {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem;
+}
+
+.ruleset-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ruleset-heading h2 {
+  font-size: 1.375rem;
+}
+
+.ruleset-heading .button {
+  padding-inline: 0.25rem;
+  font-size: 1rem;
+}
+
+.ruleset-content input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  background: var(--surface);
+}
+
+.ruleset-content li {
+  border-top: 1px solid var(--line);
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+.ruleset-content li button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  text-align: left;
+  background: none;
+  cursor: pointer;
+}
+
+.ruleset-content li button:is(:hover, [aria-current='true']) {
+  background: var(--key);
+}
+
+/* Inside the list, an outer outline would be cut off. */
+.ruleset-content li button:focus-visible {
+  outline-offset: -3px;
+}
+
+.ruleset-content li b {
+  display: block;
+  font-size: 1.0625rem;
+}
+
+.ruleset-content li button b {
+  color: var(--ink);
+}
+
+.planned-language {
+  padding: 0.25rem 0.75rem;
+}
+
+@media (min-width: 56.25rem) {
+  .ruleset-button {
+    font-size: 1rem;
+  }
+
+  .ruleset-button .long-name {
+    display: inline;
+  }
+
+  .ruleset-button .short-name {
+    display: none;
+  }
+}

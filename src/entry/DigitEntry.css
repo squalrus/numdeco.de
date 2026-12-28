@@ -1,40 +1,147 @@
 .digit-entry {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
   width: 100%;
+}
+
+/* Takes the spare space, so the keypad never moves. */
+.reading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5rem;
 }
 
 .digits {
   display: block;
-  margin: 1rem 0;
-  font-size: clamp(4rem, min(16vh, 22vw), 9rem);
+  font-size: 3.25rem;
+}
+
+.judged {
+  display: block;
+}
+
+.judged.right {
+  color: var(--good);
+  animation: pop 0.3s;
+}
+
+.judged.wrong {
+  color: var(--warn);
+  animation: shake 0.36s;
+}
+
+@keyframes pop {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes shake {
+  15%,
+  55% {
+    transform: translateX(-0.75rem);
+  }
+  35%,
+  75% {
+    transform: translateX(0.75rem);
+  }
+  90% {
+    transform: translateX(-0.25rem);
+  }
 }
 
 .keypad {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
-  max-width: 24rem;
+  width: 100%;
+  max-width: 21.375rem;
   margin: 0 auto;
 }
 
 .keypad button {
-  min-height: clamp(3rem, 8vh, 4rem);
-  font-size: 1.5rem;
+  height: 3.5rem;
+  padding: 0 0.25rem;
+  border: 2px solid var(--key);
+  border-radius: 4px;
+  font-size: 1.625rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
   background: var(--key);
+  cursor: pointer;
   /* Fast double taps must type twice, not zoom the page. */
   touch-action: manipulation;
   user-select: none;
-  /* Fades out on release, so even a quick tap is seen. */
-  transition: background-color 0.2s;
 }
 
 /* Clear and Enter are words, so they are smaller than the digits. */
 .keypad button:is(:nth-child(10), :nth-child(12)) {
-  font-size: 1.1rem;
+  font-size: 1.0625rem;
+}
+
+.keypad button:nth-child(10) {
+  border-color: var(--edge);
+  background: var(--surface);
+}
+
+.keypad button:nth-child(12) {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+@media (hover: hover) {
+  .keypad button:hover {
+    filter: brightness(1.12);
+  }
 }
 
 .keypad button:active,
 .keypad button.pressed {
-  background: var(--key-pressed);
-  transition: none;
+  transform: translateY(2px);
+  filter: brightness(0.85);
+}
+
+@media (min-width: 56.25rem) {
+  .reading {
+    gap: 1.75rem;
+  }
+
+  .digits {
+    font-size: 3.5rem;
+  }
+
+  .keypad {
+    max-width: 22.5rem;
+  }
+}
+
+/* Small phones, and phones with a tall browser bar. */
+@media (max-height: 43.75rem) {
+  .digit-entry {
+    gap: 0.25rem;
+  }
+
+  .reading {
+    gap: 0.5rem;
+  }
+
+  .digits {
+    font-size: 2.25rem;
+  }
+
+  .keypad button {
+    height: 3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .judged {
+    animation: none;
+  }
 }

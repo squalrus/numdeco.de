@@ -13,6 +13,10 @@
   fill: currentColor;
 }
 
+.segments .colon {
+  flex-basis: 0.18em;
+}
+
 .segments .unlit {
-  fill: light-dark(#f0f0f0, #222);
+  fill: var(--unlit);
 }

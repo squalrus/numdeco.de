@@ -1,0 +1,56 @@
+.play-button {
+  min-height: 4rem;
+  font-size: 1.5rem;
+}
+
+.button.offer {
+  min-height: 3.5rem;
+}
+
+.already {
+  max-width: 25rem;
+}
+
+.already h1 {
+  font-size: 1.625rem;
+  text-align: center;
+}
+
+.already .card {
+  padding: 1rem;
+}
+
+.already .lead {
+  font-size: 1.0625rem;
+}
+
+.already .lead b {
+  color: var(--ink);
+}
+
+.recorded-score {
+  font-size: 5rem;
+}
+
+.already .facts {
+  font-size: 0.9375rem;
+  color: var(--quiet);
+}
+
+.already .share {
+  min-height: 3rem;
+  font-size: 1.125rem;
+}
+
+.button.text.how {
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.broken-digits {
+  color: var(--line);
+}
+
+.already .primary {
+  min-height: 3.5rem;
+}

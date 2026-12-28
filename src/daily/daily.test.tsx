@@ -10,6 +10,7 @@ const TODAY = '2026-12-28'
 const DECK = dailyDeck(TODAY, 'englishGermanRules')
 
 beforeEach(() => {
+  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['Date', 'performance'] })
   vi.setSystemTime(new Date(2026, 11, 28, 23, 59))
 })
@@ -79,34 +80,39 @@ test.each(['nonsense', 'null', '[]', '{"2026-12-28":"lots"}'])('survives saved s
 
 test('the first finished try counts, and a replay does not change it', () => {
   render(<App />)
-  click(/^Daily deck December 28$/)
+  click(/^Daily deck Mon 28 Dec$/)
   answer(values(DECK)[0]!)
   click('Quit')
   expect(dailyScore(TODAY)).toBeUndefined()
 
   click(/^Daily deck/)
   playAll(DECK, true)
-  screen.getByText('Daily deck · December 28')
+  screen.getByText('Daily deck · 28 Dec')
   const first = dailyScore(TODAY)!
   expect(first).toBeGreaterThan(0)
-  expect(screen.queryByText(/first try counts/)).toBeNull()
+  expect(screen.queryByText('Replay finished')).toBeNull()
+  screen.getByText('1 retried')
 
   wait(1_000)
   click('Play again')
   playAll(DECK)
-  screen.getByText(`Your first try counts: ${first}`)
+  screen.getByText('Replay finished')
+  screen.getByText(String(first), { selector: 'b' })
   expect(dailyScore(TODAY)).toBe(first)
   click('Change mode')
-  screen.getByRole('button', { name: `Daily deck December 28 · ${first} points` })
+  click(`Daily deck Mon 28 Dec Your score: ${first}`)
+  screen.getByText('You’ve played this deck')
+  click('Play again for fun')
+  screen.getByText('1 / 10')
 })
 
 test('a page left open overnight offers the new day', () => {
   saveDailyScore(TODAY, 500)
   render(<App />)
-  screen.getByRole('button', { name: 'Daily deck December 28 · 500 points' })
+  screen.getByRole('button', { name: 'Daily deck Mon 28 Dec Your score: 500' })
   wait(120_000)
   act(() => void window.dispatchEvent(new Event('focus')))
-  screen.getByRole('button', { name: 'Daily deck December 29' })
+  screen.getByRole('button', { name: 'Daily deck Tue 29 Dec' })
 })
 
 test('a game finished after midnight counts for the day it started', () => {
@@ -125,10 +131,38 @@ test("a friend's daily link counts, but not in another mode", () => {
     render(<App />)
   }
   open(deckLink('https://example.com', DECK, 'timeAttack', 5))
-  screen.getByText('Time Attack')
+  screen.getByText(/^Time Attack · 90 seconds/)
   open(deckLink('https://example.com', DECK, 'practice', 5))
-  screen.getByText('Daily deck · December 28')
+  screen.getByText('Daily deck · Mon 28 Dec')
   click('Play')
   playAll(DECK)
   expect(dailyScore(TODAY)).toBeGreaterThan(0)
+})
+
+test('the calendar plays missed days, shows finished ones and locks the future', () => {
+  saveDailyScore('2026-12-05', 612)
+  render(<App />)
+  click('Past days')
+  screen.getByRole('heading', { name: 'December 2026' })
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true)
+  expect(screen.queryByRole('button', { name: /^29/ })).toBeNull()
+
+  click('5, score 612')
+  screen.getByText('You’ve played this deck')
+  click('Other games')
+  click('Past days')
+  click('4, missed')
+  playAll(dailyDeck('2026-12-04', 'englishGermanRules'))
+  expect(dailyScore('2026-12-04')).toBeGreaterThan(0)
+})
+
+test('the calendar moves between months, starting with the first', () => {
+  vi.setSystemTime(new Date(2027, 1, 3))
+  render(<App />)
+  click('Past days')
+  screen.getByRole('heading', { name: 'February 2027' })
+  click('Previous month')
+  click('Previous month')
+  screen.getByRole('heading', { name: 'December 2026' })
+  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true)
 })

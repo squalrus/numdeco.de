@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import './DigitEntry.css'
@@ -13,11 +13,21 @@ const KEYS: { key: EntryKey; label: string }[] = [
 interface DigitEntryProps {
   /** Called with the raw digits when the player submits. The entry is then cleared. */
   onSubmit: (digits: string) => void
+  /** How the last submitted answer was judged. Its digits stay visible for a moment. */
+  verdict?: 'right' | 'wrong'
+  /** Shown above the digits, such as the number to read. */
+  children?: ReactNode
+  /** Shown under the digits. */
+  hint?: ReactNode
 }
 
+/** How long a judged answer stays visible. Typing the next one ends it early. */
+const VERDICT_MS = 360
+
 /** Shows the digits typed so far and takes input from the keyboard or the on-screen keypad. */
-export function DigitEntry({ onSubmit }: DigitEntryProps) {
+export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProps) {
   const [entry, setEntry] = useState('')
+  const [judged, setJudged] = useState<{ digits: string }>()
   // Keyboard keys being held down, by physical key, to highlight their buttons.
   const [held, setHeld] = useState<ReadonlyMap<string, EntryKey>>(new Map())
   // Holds the newest digits, so fast presses never build on an outdated render.
@@ -28,7 +38,9 @@ export function DigitEntry({ onSubmit }: DigitEntryProps) {
     const result = pressKey(latest.current, key)
     latest.current = result.entry
     setEntry(result.entry)
-    if (result.submitted !== undefined) onSubmit(result.submitted)
+    if (result.submitted === undefined) return
+    setJudged({ digits: result.submitted })
+    onSubmit(result.submitted)
   }
 
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
@@ -64,13 +76,30 @@ export function DigitEntry({ onSubmit }: DigitEntryProps) {
     }
   }, [])
 
+  useEffect(() => {
+    if (!judged) return
+    const timer = setTimeout(() => setJudged(undefined), VERDICT_MS)
+    return () => clearTimeout(timer)
+  }, [judged])
+
   const highlighted = new Set(held.values())
 
   return (
     <div className="digit-entry" ref={container}>
-      <output className="digits" aria-label="Your answer">
-        <SegmentDisplay digits={entry} />
-      </output>
+      <div className="reading">
+        {children}
+        <output className="digits" aria-label="Your answer">
+          {judged && verdict && entry === '' ? (
+            <span className={`judged ${verdict}`}>
+              {/* The verdict is announced, so the old digits don't need to be. */}
+              <SegmentDisplay digits={judged.digits} spoken="" />
+            </span>
+          ) : (
+            <SegmentDisplay digits={entry} />
+          )}
+        </output>
+        {hint}
+      </div>
       <div className="keypad" role="group" aria-label="Keypad">
         {KEYS.map(({ key, label }) => (
           <button

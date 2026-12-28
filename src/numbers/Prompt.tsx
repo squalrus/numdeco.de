@@ -13,14 +13,12 @@ export function Prompt({ challenge }: { challenge: Challenge }) {
       lang={ruleset.language}
       aria-live="polite"
     >
-      <span>
-        {splitWords(text, ruleset.language).map((part, i) => (
-          <Fragment key={i}>
-            {i > 0 && <wbr />}
-            {part}
-          </Fragment>
-        ))}
-      </span>
+      {splitWords(text, ruleset.language).map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && <wbr />}
+          {part}
+        </Fragment>
+      ))}
     </p>
   )
 }

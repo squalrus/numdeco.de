@@ -35,16 +35,30 @@ export function dayOfDeck(deck: Deck): Day | undefined {
   ) {
     return undefined
   }
-  const parts = /^(20\d\d)(\d\d)(\d\d)$/.exec(String(deck.seed))
+  return dayOfSeed(deck.seed)
+}
+
+/** The day whose Practice deck has this seed, if any. */
+export function dayOfSeed(seed: number): Day | undefined {
+  const parts = /^(20\d\d)(\d\d)(\d\d)$/.exec(String(seed))
   if (!parts) return undefined
   const day = `${parts[1]}-${parts[2]}-${parts[3]}`
   // Impossible dates such as February 30 roll over to another day.
   return dayOf(toDate(day)) === day ? day : undefined
 }
 
-/** For example "December 28". */
-export function formatDay(day: Day): string {
-  return toDate(day).toLocaleDateString('en', { month: 'long', day: 'numeric' })
+/** For example "December 28", with the year when it isn't today's. */
+export function formatDay(day: Day, today: Day): string {
+  const year = day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
+  return toDate(day).toLocaleDateString('en', { month: 'long', day: 'numeric', year })
+}
+
+/** For example "28 Dec", or "Mon 28 Dec" with the weekday. */
+export function shortDay(day: Day, weekday = false): string {
+  const date = toDate(day)
+  const month = date.toLocaleDateString('en', { month: 'short' })
+  const name = weekday ? `${date.toLocaleDateString('en', { weekday: 'short' })} ` : ''
+  return `${name}${date.getDate()} ${month}`
 }
 
 /** The first score of each day, saved on this device. */

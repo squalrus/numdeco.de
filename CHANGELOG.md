@@ -2,6 +2,32 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.11.0] — 2026-12-28
+
+### Added
+
+- **Logo.** A clock-style 23 with a line under the 3, because "dreiundzwanzig" says the 3 first. It's also the browser icon. (Ref R31; `src/shell/Logo.tsx`, `public/favicon.svg`)
+- **How it works on a first visit.** The first slide is already open on the start screen. Skip it or finish it and it won't open by itself again. From a friend's link you can look at it and go back to the shared game at any point. (Ref R41; `src/intro/`)
+- **Past daily decks.** A calendar shows your scores and lets you play the days you missed. (Ref R32; `src/daily/Calendar.tsx`)
+- **Seeds.** Every generated deck shows its seed. Tap it to copy a link, or type one in to play it. Future daily decks stay closed until their day. (Ref R40; `src/seed/`)
+- **Recorded scores.** The first finished try of any deck is the one that counts. Opening a deck again shows that score and offers a replay for fun. (`src/results/`, `src/share/AlreadyPlayed.tsx`)
+- **Pattern of a game.** See which numbers were fast, slow or needed another try, and share it along with your score. (Ref R25; `src/results/`, `src/share/shareText.ts`)
+- **About page.** The story behind the game, how German numbers are formed, and what's coming. (Ref R20; `src/pages/About.tsx`)
+- **Footer.** Shows the version and links to GitHub, with its star count. (Refs R23 and R36; `src/shell/`)
+- **"No page here" screen** for wrong addresses, and a clearer one for broken links. (`src/pages/NotFound.tsx`, `src/share/BrokenLink.tsx`, `netlify.toml`)
+
+### Changed
+
+- **New design everywhere,** in light and dark mode, with the Barlow typeface. Playing has no header or footer, so nothing distracts from the number. (Ref R31; `src/index.css` and every screen)
+- **Speed bar.** Wider, centred between the number and your digits, and shrinks towards the middle. (Ref R39; `src/game/Play.css`)
+- **Right and wrong answers** show briefly in green or red, without slowing you down. (`src/entry/DigitEntry.tsx`)
+- **How it works** starts from a normal English number and changes one thing at a time. (`src/intro/slides.ts`)
+- **Number language** is picked from a searchable list that shows an example of each. (`src/settings/RulesetPicker.tsx`)
+- **Tagline.** "Type German-style numbers as fast as you can", on the start screen, in search results and in link previews. (Ref R38; `index.html`)
+- **Background** of faint clock digits. Each one hides a number that shows around the mouse. (Ref R43; `src/shell/Backdrop.tsx`)
+- **Link preview image** in the new design. (Ref R44; `public/og-image.png`)
+- **README and backlog.** Cover the new screens and terms, and add a changelog page, one deck ID instead of a seed, no single-number sharing, and shuffled replays. (`README.md`, `BACKLOG.md`)
+
 ## [0.10.0] — 2026-12-28
 
 ### Added
