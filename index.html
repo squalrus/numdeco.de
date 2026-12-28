@@ -4,6 +4,13 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="Read a spelled-out number and type its digits as fast as you can." />
+    <script>
+      // Set a saved theme before the page draws, so it doesn't flash the other one.
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
     <title>numdeco.de</title>
   </head>
   <body>

@@ -1,6 +1,6 @@
 # numdeco.de
 
-> Decode massive spelled-out numbers into raw digits under studio pressure.
+> Decode massive spelled-out numbers into raw digits under pressure.
 
 Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Num Decode") challenges players to read long, unbroken written numbers and type the exact digits as fast as possible.
 
@@ -11,17 +11,20 @@ Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Nu
 - **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading.
 - **Hardcore Expansion:** French / Danish base-20 (vigesimal) counting systems.
 
-## Studio Keypad & UI Rules
+English (Standard) is the default. A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
+
+## Keypad & Input Rules
 
 - **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
-- **All-or-Nothing Clear:** In Studio mode, there is no single-digit Backspace—hitting `CLEAR` wipes the entire entry.
-- **Sudden Death:** One wrong digit loses the round in 1v1 / Studio Duel mode.
+- **All-or-Nothing Clear:** You can't delete a single digit. `Clear`, `Escape` and `Backspace` all wipe the entire entry.
+- **Submit:** `Enter` submits. A wrong answer wipes the entry and you try the same number again, except in Duel.
+- **Sudden Death:** In Duel, one wrong answer loses the round.
 
 ## Game Modes
 
-1. **Studio Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
+1. **Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
 2. **Time Attack (60s / 90s):** Solve as many numbers as possible before the buzzer.
-3. **Endless Escalation:** Starts at 4 digits and scales up into the millions and billions.
+3. **Endless:** Starts at 4 digits and scales up into the millions and billions.
 
 ## Terminology
 
@@ -35,6 +38,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
 | **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. |
+| **Game mode** | The rules a game is played by: Duel, Time Attack or Endless. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. |

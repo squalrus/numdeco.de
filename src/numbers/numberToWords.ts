@@ -1,6 +1,7 @@
 export const MAX_NUMBER = 999_999_999_999
 
 export interface Ruleset {
+  name: string
   language: 'de' | 'en'
   /** Say the ones before the tens: 21 is "einundzwanzig" or "oneandtwenty". */
   flipTensAndOnes: boolean
@@ -9,9 +10,24 @@ export interface Ruleset {
 }
 
 export const RULESETS = {
-  german: { language: 'de', flipTensAndOnes: true, spaceAroundMillions: true },
-  englishGermanRules: { language: 'en', flipTensAndOnes: true, spaceAroundMillions: true },
-  englishStandard: { language: 'en', flipTensAndOnes: false, spaceAroundMillions: false },
+  englishStandard: {
+    name: 'English (Standard)',
+    language: 'en',
+    flipTensAndOnes: false,
+    spaceAroundMillions: false,
+  },
+  englishGermanRules: {
+    name: 'English (German Rules)',
+    language: 'en',
+    flipTensAndOnes: true,
+    spaceAroundMillions: true,
+  },
+  german: {
+    name: 'German (Authentic)',
+    language: 'de',
+    flipTensAndOnes: true,
+    spaceAroundMillions: true,
+  },
 } as const satisfies Record<string, Ruleset>
 
 export type RulesetId = keyof typeof RULESETS
