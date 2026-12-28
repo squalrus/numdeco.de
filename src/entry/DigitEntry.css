@@ -32,10 +32,14 @@
   /* Fast double taps must type twice, not zoom the page. */
   touch-action: manipulation;
   user-select: none;
+  /* Fades out on release, so even a quick tap is seen. */
+  transition: background-color 0.2s;
 }
 
-.keypad button:active {
-  background: light-dark(#e5e5e5, #333);
+.keypad button:active,
+.keypad button.pressed {
+  background: light-dark(#ccc, #555);
+  transition: none;
 }
 
 .keypad button:focus-visible {

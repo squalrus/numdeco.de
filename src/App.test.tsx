@@ -1,14 +1,15 @@
 // @vitest-environment happy-dom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from './App'
 import { challengeAt, generateDeck } from './decks/deck'
-import { PRACTICE_ROUNDS, PRACTICE_SETTINGS } from './game/practice'
+import { MODES, type ModeId } from './game/modes'
 import { numberToWords, RULESETS, type RulesetId } from './numbers/numberToWords'
 
 const SEED = 5
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['performance', 'setInterval', 'clearInterval'] })
   vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
     ;(array as Uint32Array)[0] = SEED
     return array
@@ -18,16 +19,18 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.restoreAllMocks()
+  vi.useRealTimers()
   localStorage.clear()
   delete document.documentElement.dataset.theme
 })
 
 const select = () => screen.getByRole<HTMLSelectElement>('combobox', { name: 'Number language' })
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
-const answers = (rulesetId: RulesetId) => {
-  const deck = generateDeck({ ...PRACTICE_SETTINGS, rulesetId }, SEED)
-  return Array.from({ length: PRACTICE_ROUNDS }, (_, i) => challengeAt(deck, i)!.value)
+const answers = (rulesetId: RulesetId, mode: ModeId = 'practice') => {
+  const deck = generateDeck({ ...MODES[mode].settings, rulesetId }, SEED)
+  return Array.from({ length: 10 }, (_, i) => challengeAt(deck, i)!.value)
 }
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const words = (value: number, id: RulesetId) => numberToWords(value, RULESETS[id])
 const answer = (digits: string | number) => {
   for (const key of [...String(digits), 'Enter']) {
@@ -37,19 +40,20 @@ const answer = (digits: string | number) => {
 
 test('plays a whole game in English, then another', () => {
   render(<App />)
-  click('Start')
+  click('Practice')
   for (const value of answers('englishStandard')) {
     screen.getByText(words(value, 'englishStandard'))
     answer(value)
   }
   screen.getByText(/100% correct/)
+  wait(1_000)
   click('Play again')
   screen.getByText('1 / 10')
 })
 
 test('a wrong answer keeps the same number', () => {
   render(<App />)
-  click('Start')
+  click('Practice')
   const first = answers('englishStandard')[0]!
   answer(1)
   screen.getByText('Try again')
@@ -61,8 +65,8 @@ test('a wrong answer keeps the same number', () => {
 
 test('holding Enter does not skip the result', () => {
   render(<App />)
-  click('Start')
-  answers('englishStandard').forEach(answer)
+  click('Practice')
+  for (const value of answers('englishStandard')) answer(value)
   const button = screen.getByRole('button', { name: 'Play again' })
   expect(document.activeElement).toBe(button)
   expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false)
@@ -71,11 +75,11 @@ test('holding Enter does not skip the result', () => {
 
 test('quitting and changing language both go back to the start', () => {
   render(<App />)
-  click('Start')
+  click('Practice')
   click('Quit')
-  click('Start')
+  click('Practice')
   fireEvent.change(select(), { target: { value: 'german' } })
-  click('Start')
+  click('Practice')
   expect(screen.getByText(words(answers('german')[0]!, 'german')).lang).toBe('de')
 })
 
@@ -106,8 +110,51 @@ test('switches theme and remembers it', () => {
 
 test('typing with the dropdown focused still goes to the answer', () => {
   render(<App />)
-  click('Start')
+  click('Practice')
   select().focus()
   answer(answers('englishStandard')[0]!)
   screen.getByText('2 / 10')
+})
+
+test('Time Attack counts down and stops when time is up', () => {
+  render(<App />)
+  click('Time Attack')
+  expect(screen.getByRole('timer').textContent).toBe('90 s')
+  for (const value of answers('englishStandard', 'timeAttack').slice(0, 3)) answer(value)
+  wait(30_000)
+  expect(screen.getByRole('timer').textContent).toBe('60 s')
+  wait(60_000)
+  screen.getByText('3 numbers · 100% correct')
+})
+
+test('an Enter pressed just as time runs out does not skip the result', () => {
+  render(<App />)
+  click('Time Attack')
+  wait(90_000)
+  click('Play again')
+  screen.getByText(/0 numbers/)
+  wait(1_000)
+  click('Play again')
+  expect(screen.getByRole('timer').textContent).toBe('90 s')
+})
+
+test('changing mode returns to the start with the last mode ready', () => {
+  render(<App />)
+  click('Time Attack')
+  wait(90_000)
+  click('Change mode')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Time Attack' }))
+})
+
+test('shows the streak and speed bonus until a wrong answer', () => {
+  const { container } = render(<App />)
+  click('Practice')
+  const [first, second] = answers('englishStandard')
+  answer(first!)
+  answer(second!)
+  screen.getByText('×1.2')
+  expect(container.querySelector('.speed-bonus > div')).not.toBeNull()
+  answer(1)
+  expect(screen.queryByText(/×/)).toBeNull()
+  expect(container.querySelector('.speed-bonus > div')).toBeNull()
 })

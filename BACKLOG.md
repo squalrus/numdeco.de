@@ -7,10 +7,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | Gameplay | S | H | — |
-| 15 | R6 | [Time Attack mode](#time-attack-mode) | Gameplay | S | H | — |
 | 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | Platform | S | H | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | Gameplay | M | H | — |
 | 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
+| 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
 
 ---
 
@@ -27,7 +27,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | — | — |
-| 15 | R6 | [Time Attack mode](#time-attack-mode) | feature | S | H | — | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | H | — | — |
 | 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | — | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | R18 | — |
@@ -91,14 +90,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Depends:** —
 **Why** — This is the signature mode, matching the Schlag den Star rules.
 **Notes:** Best-of-7 or best-of-11. The first correct submission wins the point; a wrong one gives it to the opponent. The bot needs tunable speed and error rate. Open question: does 1v1 also mean two players on one device before online play exists?
-
-#### Time Attack mode
-
-**Ref:** R6
-**Type:** feature
-**Depends:** —
-**Why** — Gives solo players a short, replayable score chase.
-**Notes:** 60s and 90s variants; solve as many numbers as possible before time runs out. Could submit automatically once enough digits are typed, for rapid-fire play.
 
 #### Endless mode
 

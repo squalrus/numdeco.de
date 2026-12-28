@@ -68,7 +68,7 @@ body {
 
 .ruleset-select:focus-visible,
 .theme-toggle:focus-visible,
-.start-button:focus-visible,
+.big-button:focus-visible,
 .quiet-button:focus-visible {
   outline: 3px solid light-dark(#06c, #6cf);
   outline-offset: 2px;
@@ -107,6 +107,60 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.progress > * {
+  flex: 1;
+}
+
+.progress > :first-child {
+  text-align: left;
+}
+
+.progress .message {
+  flex: 0 0 auto;
+}
+
+.progress .points {
+  text-align: right;
+}
+
+.streak {
+  margin-right: 0.5rem;
+  color: light-dark(#0a7a2f, #5fd388);
+}
+
+.countdown {
+  font-weight: 700;
+}
+
+.countdown.ending {
+  color: light-dark(#c62828, #ff7b7b);
+}
+
+.speed-bonus {
+  width: 100%;
+  max-width: 20rem;
+  height: 0.25rem;
+}
+
+.speed-bonus > div {
+  height: 100%;
+  border-radius: 0.125rem;
+  background: light-dark(#0a7a2f, #5fd388);
+  transform-origin: left;
+  animation: drain linear forwards;
+}
+
+@keyframes drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.modes {
+  display: grid;
+  gap: 0.75rem;
+}
+
 .app .score {
   font-size: clamp(4rem, 20vw, 9rem);
   font-weight: 700;
@@ -141,7 +195,7 @@ body {
   }
 }
 
-.start-button {
+.big-button {
   min-height: 4rem;
   padding: 0 2.5rem;
   border: 0;

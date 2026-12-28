@@ -1,25 +1,33 @@
 import { useState } from 'react'
 import { generateDeck } from './decks/deck'
-import { startGame, submitAnswer, type Game } from './game/game'
+import { endIfTimeUp, startGame, submitAnswer, type Game } from './game/game'
+import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
-import { PRACTICE_ROUNDS, PRACTICE_SETTINGS } from './game/practice'
 import { ResultScreen } from './game/ResultScreen'
+import { StartScreen } from './game/StartScreen'
 import { initialRuleset, RulesetSelect } from './settings/RulesetSelect'
 import { ThemeToggle } from './settings/ThemeToggle'
 
 export function App() {
   const [rulesetId, setRulesetId] = useState(initialRuleset)
+  const [modeId, setModeId] = useState<ModeId>('practice')
   const [game, setGame] = useState<Game>()
-  const playing = game !== undefined && game.finishedAt === undefined
+  const leaveGame = () => setGame(undefined)
 
-  function start() {
-    const deck = generateDeck({ ...PRACTICE_SETTINGS, rulesetId })
-    setGame(startGame(deck, PRACTICE_ROUNDS, performance.now()))
+  function start(id: ModeId) {
+    const { settings, limits } = MODES[id]
+    setModeId(id)
+    setGame(startGame(generateDeck({ ...settings, rulesetId }), limits, performance.now()))
   }
 
   function submit(digits: string) {
     const now = performance.now()
     setGame((current) => current && submitAnswer(current, digits, now))
+  }
+
+  function checkTime() {
+    const now = performance.now()
+    setGame((current) => current && endIfTimeUp(current, now))
   }
 
   return (
@@ -31,31 +39,18 @@ export function App() {
           onChange={(id) => {
             setRulesetId(id)
             // A game keeps one ruleset, so changing it goes back to the start.
-            setGame(undefined)
+            leaveGame()
           }}
         />
         <ThemeToggle />
       </header>
       <main className="app">
-        {playing ? (
-          <PlayScreen game={game} onSubmit={submit} onQuit={() => setGame(undefined)} />
+        {!game ? (
+          <StartScreen preferred={modeId} onStart={start} />
+        ) : game.finishedAt === undefined ? (
+          <PlayScreen game={game} onSubmit={submit} onTimeUp={checkTime} onQuit={leaveGame} />
         ) : (
-          <>
-            {game ? <ResultScreen game={game} /> : <p>Read the number. Type the digits.</p>}
-            <button
-              key={game ? 'again' : 'start'}
-              type="button"
-              className="start-button"
-              autoFocus
-              onClick={start}
-              // Holding Enter on the last answer must not skip the result.
-              onKeyDown={(event) => {
-                if (event.repeat) event.preventDefault()
-              }}
-            >
-              {game ? 'Play again' : 'Start'}
-            </button>
-          </>
+          <ResultScreen game={game} onPlayAgain={() => start(modeId)} onChangeMode={leaveGame} />
         )}
       </main>
     </>
