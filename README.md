@@ -47,6 +47,18 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Build a deck** by collecting challenges while playing.
 - **Compete live** in a lobby, or **in your own time** by playing the same deck and comparing results.
 
+## Development
+
+Built with Vite, React and TypeScript. Needs Node 22.12 or a newer LTS version.
+
+```sh
+npm install
+npm run dev      # start the local dev server
+npm test         # run the tests
+npm run build    # type-check and build to dist/
+npm run preview  # serve the built site locally
+```
+
 ## Status & Backlog
 
 The game is not playable yet. Single-player will run entirely in the browser, with no backend.

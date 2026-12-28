@@ -6,7 +6,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 20 | R1 | [Scaffold static frontend](#scaffold-static-frontend) | Platform | S | H | — |
+| 22 | R4 | [Studio keypad and keyboard input](#studio-keypad-and-keyboard-input) | Interface | S | H | — |
+| 17 | R2 | [Number-to-word generator for German and English](#number-to-word-generator-for-german-and-english) | Number engine | M | H | — |
+| 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | Platform | S | H | — |
+| 11 | R20 | [About page](#about-page) | Interface | S | M | — |
 
 ---
 
@@ -16,7 +19,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 17 | R2 | [Number-to-word generator for German and English](#number-to-word-generator-for-german-and-english) | feature | M | H | R1 | — |
+| 17 | R2 | [Number-to-word generator for German and English](#number-to-word-generator-for-german-and-english) | feature | M | H | — | — |
 | 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | feature | M | H | R2 | — |
 | 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | feature | M | L | R2 | — |
 
@@ -24,7 +27,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 | R3 | [Core round loop with validation and scoring](#core-round-loop-with-validation-and-scoring) | feature | M | H | R1, R2, R17 | — |
+| 22 | R3 | [Core round loop with validation and scoring](#core-round-loop-with-validation-and-scoring) | feature | M | H | R2, R17 | — |
 | 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | R3, R17 | — |
 | 15 | R6 | [Time Attack mode](#time-attack-mode) | feature | S | H | R3, R4 | — |
 | 14 | R5 | [Studio Duel against a bot](#studio-duel-against-a-bot) | feature | M | H | R3, R4 | — |
@@ -36,8 +39,8 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 | R4 | [Studio keypad and keyboard input](#studio-keypad-and-keyboard-input) | feature | S | H | R1 | — |
-| 11 | R20 | [About page](#about-page) | feature | S | M | R1 | — |
+| 22 | R4 | [Studio keypad and keyboard input](#studio-keypad-and-keyboard-input) | feature | S | H | — | — |
+| 11 | R20 | [About page](#about-page) | feature | S | M | — | — |
 | 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | R3, R4 | — |
 | 9 | R8 | [Studio broadcast visual design](#studio-broadcast-visual-design) | feature | M | M | R3, R4 | — |
 
@@ -45,8 +48,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 20 | R1 | [Scaffold static frontend](#scaffold-static-frontend) | feature | S | H | — | — |
-| 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | feature | S | H | R1 | — |
+| 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | feature | S | H | — | — |
 | 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | R3 | — |
 | 10 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | M | R17 | — |
 | 9 | R16 | [Synced online duels](#synced-online-duels) | feature | M | M | R5, R13 | — |
@@ -62,7 +64,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R2
 **Type:** feature
-**Depends:** R1
+**Depends:** —
 **Why** — Every mode depends on correct spelled-out prompts, and a wrong prompt makes a correct answer lose the round.
 **Notes:** Deterministic, 0 to 999,999,999,999. Flags: `flipTensAndOnes`, `removeSpacesUnderMillion`, `language`. Covers three rulesets: German (Authentic), English (German Rules) and English (Standard). Test cases from the spec: `sechshundertvierundfünfzigtausenddreihunderteinundzwanzig` = 654321, `fourandeightythousandninehundredtwoandthirty` = 84932, `sevenhundredsixteenthousandfourhundredeight` = 716408. Also test eins/ein/eine, Million/Millionen and Milliarde/Milliarden. Open question: does English (Standard) keep spaces around million and billion?
 
@@ -88,7 +90,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R3
 **Type:** feature
-**Depends:** R1, R2, R17
+**Depends:** R2, R17
 **Why** — This is the playable core that every mode builds on: show a number, take digits, judge the answer, start the next round.
 **Notes:** Take challenges from a deck (R17) rather than generating numbers inside the loop. Submit with Enter, or auto-submit in rapid-fire mode. Points come from speed and streak. Wrong-answer handling should be configurable: Studio loses the round, while Practice / Arcade highlights the error and applies a penalty. Open questions: the scoring formula, the penalty size, and whether Practice is its own mode (the spec mentions it but does not list it under Play Modes).
 
@@ -146,7 +148,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R4
 **Type:** feature
-**Depends:** R1
+**Depends:** —
 **Why** — Players need fast entry on both touch and desktop, and the strict input rules create the show's tension.
 **Notes:** On-screen keypad plus `0-9`, `Enter` and `Escape` (Clear). Show the raw digit string with no separators. In Studio mode Clear wipes the whole entry and Backspace does nothing. Open question: is Backspace allowed in the other modes?
 
@@ -162,7 +164,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R20
 **Type:** feature
-**Depends:** R1
+**Depends:** —
 **Why** — Newcomers may not know the show or why German numbers read "backwards", so the game can seem confusing at first.
 **Notes:** Two parts. The story: Chad watched Schlag den Star, was confused by the Zahlen schreiben game, and built this. The lesson: how German numbers are formed, such as `einundzwanzig` being "one-and-twenty", written as one word under a million. Chad should supply or approve the personal story. Open questions: should it be in English, German or both, and should it say the site is unofficial and not connected to the show?
 
@@ -176,14 +178,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Platform
 
-#### Scaffold static frontend
-
-**Ref:** R1
-**Type:** feature
-**Depends:** —
-**Why** — Nothing else can be built or played until there is a page to run.
-**Notes:** Vanilla HTML/CSS/JS or a light Vite + React/TS SPA; the choice is still open. No backend is needed for single-player.
-
 #### Personal bests and stats
 
 **Ref:** R10
@@ -196,7 +190,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R11
 **Type:** feature
-**Depends:** R1
+**Depends:** —
 **Why** — The game has to be online for anyone to play it.
 **Notes:** Azure Static Web Apps or Netlify; not decided yet. Includes DNS and HTTPS for the domain.
 
