@@ -1,0 +1,76 @@
+import { expect, test } from 'vitest'
+import { challengeAt, generateDeck, type Deck, type DeckSettings } from './deck'
+
+const SETTINGS: DeckSettings = { rulesetId: 'german', minDigits: 4, maxDigits: 9, growEvery: 0 }
+const values = (deck: Deck, count: number) =>
+  Array.from({ length: count }, (_, i) => challengeAt(deck, i)!.value)
+const lengths = (deck: Deck, count: number) => values(deck, count).map((v) => String(v).length)
+
+// If this fails, every deck already shared has changed. Add a new deck version instead.
+test('version 1 decks never change', () => {
+  expect(values(generateDeck(SETTINGS, 20_261_228), 6)).toEqual([
+    7_777, 89_925, 645_624_367, 50_235_973, 265_809, 7_356_449,
+  ])
+})
+
+test('gives the same challenges in any order', () => {
+  const deck = generateDeck(SETTINGS, 1)
+  const later = challengeAt(deck, 50)
+  values(deck, 50)
+  expect(challengeAt(deck, 50)).toEqual(later)
+})
+
+test('neighbouring seeds share no early numbers', () => {
+  const all = [0, 1, 2, 3].flatMap((seed) =>
+    values(generateDeck({ ...SETTINGS, minDigits: 9 }, seed), 50),
+  )
+  expect(new Set(all).size).toBe(200)
+})
+
+test('random lengths use the whole range evenly', () => {
+  const counts = new Map<number, number>()
+  for (const n of lengths(generateDeck(SETTINGS, 7), 6_000)) counts.set(n, (counts.get(n) ?? 0) + 1)
+  expect([...counts.keys()].sort()).toEqual([4, 5, 6, 7, 8, 9])
+  for (const count of counts.values()) {
+    expect(count).toBeGreaterThan(850)
+    expect(count).toBeLessThan(1_150)
+  }
+})
+
+test('growing decks gain a digit in steps, then stay at the maximum', () => {
+  const deck = generateDeck({ ...SETTINGS, maxDigits: 6, growEvery: 2 }, 7)
+  expect(lengths(deck, 8)).toEqual([4, 4, 5, 5, 6, 6, 6, 6])
+})
+
+test('covers every one-digit number and reaches 12 digits', () => {
+  const small = generateDeck({ ...SETTINGS, minDigits: 1, maxDigits: 1 }, 3)
+  expect(new Set(values(small, 300)).size).toBe(10)
+  const large = generateDeck({ ...SETTINGS, minDigits: 12, maxDigits: 12 }, 3)
+  expect(new Set(lengths(large, 300))).toEqual(new Set([12]))
+})
+
+test('a new deck gets its own seed', () => {
+  expect(generateDeck(SETTINGS).seed).not.toBe(generateDeck(SETTINGS).seed)
+})
+
+test('a picked deck ends after its last challenge', () => {
+  const challenge = { value: 21, rulesetId: 'german' } as const
+  const deck: Deck = { kind: 'picked', challenges: [challenge] }
+  expect(challengeAt(deck, 0)).toEqual(challenge)
+  expect(challengeAt(deck, 1)).toBeUndefined()
+})
+
+test.each([
+  { minDigits: 0 },
+  { maxDigits: 13 },
+  { minDigits: 6, maxDigits: 5 },
+  { growEvery: 32 },
+  { growEvery: 1.5 },
+])('rejects settings %o', (change) => {
+  expect(() => generateDeck({ ...SETTINGS, ...change }, 1)).toThrow(RangeError)
+})
+
+test('rejects bad seeds and positions', () => {
+  expect(() => generateDeck(SETTINGS, 2 ** 32)).toThrow(RangeError)
+  expect(() => challengeAt(generateDeck(SETTINGS, 1), -1)).toThrow(RangeError)
+})

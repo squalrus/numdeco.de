@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.4.0] — 2026-12-28
+
+### Added
+
+- **Practice mode.** The first playable version: ten numbers with no time limit, growing from 3 to 7 digits. You get points for speed and streaks, another try after a wrong answer, and a result at the end. (Ref R3; `src/game/`, `src/App.tsx`)
+- **Seeded decks and IDs.** Every game now plays from a deck that can be recreated exactly from its ID. Sharing by link is not available yet. (Ref R17; `src/decks/`)
+
+### Changed
+
+- **More room for the game.** The site name moved to the top bar, and the page fits without scrolling on phones and desktop. (`src/index.css`, `src/entry/DigitEntry.css`)
+- **README.** Now explains scoring, Practice mode and how IDs work. (`README.md`)
+
 ## [0.3.0] — 2026-12-28
 
 ### Added

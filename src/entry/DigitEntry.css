@@ -5,7 +5,7 @@
 .digits {
   display: block;
   min-height: 1.2em;
-  font-size: clamp(2rem, 11vw, 6rem);
+  font-size: clamp(2rem, min(11vw, 10vh), 6rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1.2;
