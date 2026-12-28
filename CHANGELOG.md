@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.6.0] — 2026-12-28
+
+### Added
+
+- **Netlify setup.** The project is ready to be hosted on Netlify, with tests run before every deploy. The site is not online yet: the Netlify account and domain still need connecting. (Part of Ref R11; `netlify.toml`)
+
+### Changed
+
+- **Deployment docs.** The README and working guidelines explain how deploys work. (`README.md`, `CLAUDE.md`)
+
 ## [0.5.0] — 2026-12-28
 
 ### Added
