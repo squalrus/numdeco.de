@@ -1,3 +1,4 @@
+import { dayOfDeck, formatDay } from '../daily/daily'
 import { MODES } from '../game/modes'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { Invitation } from './links'
@@ -12,6 +13,8 @@ interface InvitationScreenProps {
 export function InvitationScreen({ invitation, onPlay, onDecline }: InvitationScreenProps) {
   const { deck, modeId, scoreToBeat } = invitation
   const single = deck.kind === 'picked' && deck.challenges.length === 1
+  const day = modeId === 'practice' ? dayOfDeck(deck) : undefined
+  const title = day === undefined ? MODES[modeId].name : `Daily deck · ${formatDay(day)}`
   return (
     <>
       {scoreToBeat !== undefined && (
@@ -22,7 +25,7 @@ export function InvitationScreen({ invitation, onPlay, onDecline }: InvitationSc
           </div>
         </>
       )}
-      <p>{single ? 'Can you read this number?' : MODES[modeId].name}</p>
+      <p>{single ? 'Can you read this number?' : title}</p>
       <button type="button" className="big-button" autoFocus onClick={onPlay}>
         Play
       </button>

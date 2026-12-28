@@ -1,0 +1,134 @@
+// @vitest-environment happy-dom
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App } from '../App'
+import { challengeAt, generateDeck, type Deck } from '../decks/deck'
+import { deckLink } from '../share/links'
+import { dailyDeck, dailyScore, dayOf, dayOfDeck, saveDailyScore } from './daily'
+
+const TODAY = '2026-12-28'
+const DECK = dailyDeck(TODAY, 'englishGermanRules')
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date', 'performance'] })
+  vi.setSystemTime(new Date(2026, 11, 28, 23, 59))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
+
+const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const answer = (value: number) => {
+  for (const key of [...String(value), 'Enter']) fireEvent.keyDown(document.body, { key })
+}
+const playAll = (deck: Deck, wrongFirst = false) => {
+  if (wrongFirst) answer(1)
+  for (let i = 0; i < 10; i++) answer(challengeAt(deck, i)!.value)
+}
+const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
+const values = (deck: Deck) => Array.from({ length: 10 }, (_, i) => challengeAt(deck, i)!.value)
+
+// If this fails, players on different versions would get different numbers on the same day.
+test('a daily deck never changes', () => {
+  expect(values(DECK)).toMatchInlineSnapshot(`
+    [
+      777,
+      899,
+      6456,
+      5023,
+      26580,
+      73564,
+      604221,
+      359743,
+      7363436,
+      7362281,
+    ]
+  `)
+})
+
+test('every ruleset gets the same numbers, and every day gets new ones', () => {
+  expect(values(dailyDeck(TODAY, 'german'))).toEqual(values(DECK))
+  expect(values(dailyDeck('2026-12-29', 'german'))).not.toEqual(values(DECK))
+})
+
+test('the day changes at local midnight', () => {
+  expect(dayOf(new Date(2026, 11, 28, 23, 59, 59))).toBe(TODAY)
+  expect(dayOf(new Date(2026, 11, 29))).toBe('2026-12-29')
+  expect(dayOf(new Date(2027, 0, 5))).toBe('2027-01-05')
+})
+
+test('recognises daily decks only', () => {
+  const settings = { rulesetId: 'german', minDigits: 3, maxDigits: 7, growEvery: 2 } as const
+  expect(dayOfDeck(DECK)).toBe(TODAY)
+  expect(dayOfDeck(generateDeck(settings, 5))).toBeUndefined()
+  expect(dayOfDeck(generateDeck(settings, 20_260_230))).toBeUndefined()
+  expect(dayOfDeck(generateDeck({ ...settings, growEvery: 3 }, 20_261_228))).toBeUndefined()
+  expect(dayOfDeck({ kind: 'picked', challenges: [{ value: 1, rulesetId: 'german' }] })).toBeUndefined()
+})
+
+test.each(['nonsense', 'null', '[]', '{"2026-12-28":"lots"}'])('survives saved scores of %s', (saved) => {
+  localStorage.setItem('dailyScores', saved)
+  expect(dailyScore(TODAY)).toBeUndefined()
+  saveDailyScore(TODAY, 7)
+  expect(dailyScore(TODAY)).toBe(7)
+})
+
+test('the first finished try counts, and a replay does not change it', () => {
+  render(<App />)
+  click(/^Daily deck December 28$/)
+  answer(values(DECK)[0]!)
+  click('Quit')
+  expect(dailyScore(TODAY)).toBeUndefined()
+
+  click(/^Daily deck/)
+  playAll(DECK, true)
+  screen.getByText('Daily deck · December 28')
+  const first = dailyScore(TODAY)!
+  expect(first).toBeGreaterThan(0)
+  expect(screen.queryByText(/first try counts/)).toBeNull()
+
+  wait(1_000)
+  click('Play again')
+  playAll(DECK)
+  screen.getByText(`Your first try counts: ${first}`)
+  expect(dailyScore(TODAY)).toBe(first)
+  click('Change mode')
+  screen.getByRole('button', { name: `Daily deck December 28 · ${first} points` })
+})
+
+test('a page left open overnight offers the new day', () => {
+  saveDailyScore(TODAY, 500)
+  render(<App />)
+  screen.getByRole('button', { name: 'Daily deck December 28 · 500 points' })
+  wait(120_000)
+  act(() => void window.dispatchEvent(new Event('focus')))
+  screen.getByRole('button', { name: 'Daily deck December 29' })
+})
+
+test('a game finished after midnight counts for the day it started', () => {
+  render(<App />)
+  click(/^Daily deck/)
+  wait(120_000)
+  playAll(DECK)
+  expect(dailyScore(TODAY)).toBeGreaterThan(0)
+  expect(dailyScore('2026-12-29')).toBeUndefined()
+})
+
+test("a friend's daily link counts, but not in another mode", () => {
+  const open = (link: string) => {
+    cleanup()
+    window.history.replaceState(null, '', new URL(link).search)
+    render(<App />)
+  }
+  open(deckLink('https://example.com', DECK, 'timeAttack', 5))
+  screen.getByText('Time Attack')
+  open(deckLink('https://example.com', DECK, 'practice', 5))
+  screen.getByText('Daily deck · December 28')
+  click('Play')
+  playAll(DECK)
+  expect(dailyScore(TODAY)).toBeGreaterThan(0)
+})

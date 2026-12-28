@@ -2,6 +2,21 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.10.0] — 2026-12-28
+
+### Added
+
+- **Daily deck.** Ten new numbers every day, the same for everyone in every language. Your first finished try is the score that counts; replays are just for fun. Friends' daily links count too. (Ref R24; `src/daily/`, `src/App.tsx`, `src/game/StartScreen.tsx`, `src/game/ResultScreen.tsx`, `src/share/InvitationScreen.tsx`)
+
+### Changed
+
+- **README.** Explains the daily deck and who the game is for: English speakers first, then German, then other languages. (`README.md`)
+- **Backlog.** Puts playing against other people ahead of the bot, and English speakers first. Adds visible seeds, browser language detection, analytics, a GitHub link with stars, contributed languages, a tagline and a wider speed bar, and one design prompt that covers them. (`BACKLOG.md`)
+
+### Fixed
+
+- **Backlog.** Repairs the Platform heading and the headings of the design and game log entries, broken by mistake in 0.9.0. (`BACKLOG.md`)
+
 ## [0.9.0] — 2026-12-28
 
 ### Added

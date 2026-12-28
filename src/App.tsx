@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { dailyDeck, dailyScore, dayOf, dayOfDeck, saveDailyScore } from './daily/daily'
 import { challengeAt, generateDeck, type Deck } from './decks/deck'
 import { endIfTimeUp, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
@@ -22,6 +23,14 @@ export function App() {
   // A shared game brings its own language, without changing the player's saved choice.
   const rulesetId = (invitation && challengeAt(invitation.deck, 0)?.rulesetId) ?? savedRuleset
 
+  // A daily deck opened from a friend's link counts as well.
+  const day = game && modeId === 'practice' ? dayOfDeck(game.deck) : undefined
+  const finalScore = game?.finishedAt === undefined ? undefined : game.score
+
+  useEffect(() => {
+    if (day !== undefined && finalScore !== undefined) saveDailyScore(day, finalScore)
+  }, [day, finalScore])
+
   function play(deck: Deck, id: ModeId) {
     setModeId(id)
     setGame(startGame(deck, MODES[id].limits, performance.now()))
@@ -31,6 +40,11 @@ export function App() {
     leaveLink()
     setShowIntro(false)
     play(generateDeck({ ...MODES[id].settings, rulesetId }), id)
+  }
+
+  function startDaily() {
+    leaveLink()
+    play(dailyDeck(dayOf(new Date()), rulesetId), 'practice')
   }
 
   function playInvitation() {
@@ -84,7 +98,12 @@ export function App() {
             game={game}
             modeId={modeId}
             scoreToBeat={invitation?.scoreToBeat}
-            onPlayAgain={invitation ? playInvitation : () => start(modeId)}
+            daily={day === undefined ? undefined : { day, firstScore: dailyScore(day) ?? game.score }}
+            onPlayAgain={
+              invitation || day !== undefined
+                ? () => play(game.deck, modeId)
+                : () => start(modeId)
+            }
             onChangeMode={goToStart}
           />
         ) : game ? (
@@ -101,7 +120,7 @@ export function App() {
         ) : (
           <>
             {link === 'broken' && <p role="alert">That link doesn't work. Try a new game instead.</p>}
-            <StartScreen preferred={modeId} onStart={start} onIntro={openIntro} />
+            <StartScreen preferred={modeId} onStart={start} onDaily={startDaily} onIntro={openIntro} />
           </>
         )}
       </main>
