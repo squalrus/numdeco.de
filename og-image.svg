@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <!-- Retro Background Gradient -->
+    <linearGradient id="ogBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0818" />
+      <stop offset="65%" stop-color="#1a103c" />
+      <stop offset="100%" stop-color="#2c044d" />
+    </linearGradient>
+
+    <!-- Neon Chrome Text Gradient ("NUM") -->
+    <linearGradient id="ogChrome" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="48%" stop-color="#ffffff" />
+      <stop offset="52%" stop-color="#192a56" />
+      <stop offset="80%" stop-color="#00a8ff" />
+      <stop offset="100%" stop-color="#8c7ae6" />
+    </linearGradient>
+
+    <!-- Arcade Sunset Gradient ("DECO") -->
+    <linearGradient id="ogSunset" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff200" />
+      <stop offset="50%" stop-color="#ff9f1a" />
+      <stop offset="100%" stop-color="#ff3838" />
+    </linearGradient>
+
+    <!-- German Flag Accent Stripe -->
+    <linearGradient id="ogDeFlag" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e272e" />
+      <stop offset="33%" stop-color="#1e272e" />
+      <stop offset="33%" stop-color="#ff3f34" />
+      <stop offset="66%" stop-color="#ff3f34" />
+      <stop offset="66%" stop-color="#ffd32a" />
+      <stop offset="100%" stop-color="#ffd32a" />
+    </linearGradient>
+
+    <!-- Neon Glow Filter -->
+    <filter id="ogGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Scanline Pattern -->
+    <pattern id="ogScanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" fill-opacity="0.25" />
+    </pattern>
+
+    <!-- Synthwave Grid -->
+    <pattern id="ogGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#ff007f" stroke-width="1" stroke-opacity="0.22" />
+    </pattern>
+  </defs>
+
+  <!-- Outer Frame -->
+  <rect x="0" y="0" width="1200" height="630" fill="url(#ogBg)" />
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="url(#ogGrid)" stroke="#ff007f" stroke-width="5" filter="url(#ogGlow)" />
+  <rect x="36" y="36" width="1128" height="558" rx="18" fill="none" stroke="#00f2fe" stroke-width="2" stroke-opacity="0.65" />
+
+  <!-- Corner Rivets -->
+  <circle cx="58" cy="58" r="6" fill="#00f2fe" />
+  <circle cx="1142" cy="58" r="6" fill="#00f2fe" />
+  <circle cx="58" cy="572" r="6" fill="#ff007f" />
+  <circle cx="1142" cy="572" r="6" fill="#ff007f" />
+
+  <!-- Top Arcade Header Bar -->
+  <text x="600" y="92" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="4" fill="#00f2fe" text-anchor="middle">
+    ★  A SQUALRUS GAMES PRODUCTION  ★  ZAHLEN SCHREIBEN EDITION  ★
+  </text>
+
+  <!-- Main Centerpiece Logo -->
+  <g transform="skewX(-7) translate(55, 0)">
+    <!-- 3D Extrusion Layers -->
+    <text x="608" y="256" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="146" letter-spacing="4" fill="#2c044d" text-anchor="middle">
+      NUMDECO<tspan font-size="102">.DE</tspan>
+    </text>
+    <text x="602" y="250" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="146" letter-spacing="4" fill="#ff007f" text-anchor="middle">
+      NUMDECO<tspan font-size="102">.DE</tspan>
+    </text>
+
+    <!-- Foreground Chrome & Sunset Fill -->
+    <text x="596" y="244" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="146" letter-spacing="4" stroke="#0b0818" stroke-width="3" paint-order="stroke" text-anchor="middle">
+      <tspan fill="url(#ogChrome)">NUM</tspan><tspan fill="url(#ogSunset)">DECO</tspan><tspan fill="#00f2fe" font-size="102" filter="url(#ogGlow)">.DE</tspan>
+    </text>
+
+    <!-- German Flag Accent Bar -->
+    <rect x="165" y="264" width="860" height="11" rx="3" fill="url(#ogDeFlag)" stroke="#ffffff" stroke-width="1.5" />
+  </g>
+
+  <!-- Live Gameplay Preview Box -->
+  <g transform="translate(130, 325)">
+    <rect x="0" y="0" width="940" height="175" rx="14" fill="#0b0818" fill-opacity="0.9" stroke="#00f2fe" stroke-width="2.5" />
+
+    <!-- Prompt Label -->
+    <text x="470" y="36" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="16" letter-spacing="3" fill="#ff007f" text-anchor="middle">
+      DECODE THE WORD WALL BEFORE THE BUZZER:
+    </text>
+
+    <!-- Example Compound Number -->
+    <text x="470" y="78" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="25" letter-spacing="0.5" fill="#ffffff" text-anchor="middle">
+      sechshundertvierundfünfzigtausenddreihunderteinundzwanzig
+    </text>
+
+    <!-- Divider Arrow -->
+    <text x="470" y="110" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="18" fill="#fff200" text-anchor="middle">
+      ▼  TYPE RAW DIGITS (NO BACKSPACE!)  ▼
+    </text>
+
+    <!-- Digital Input Display -->
+    <rect x="310" y="120" width="320" height="42" rx="6" fill="#130f40" stroke="#2ed573" stroke-width="2" />
+    <text x="470" y="149" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="28" letter-spacing="8" fill="#2ed573" text-anchor="middle" filter="url(#ogGlow)">
+      654321_
+    </text>
+  </g>
+
+  <!-- Bottom Tagline -->
+  <text x="600" y="556" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="22" letter-spacing="3" fill="#fff200" text-anchor="middle" filter="url(#ogGlow)">
+    WORDS IN  ►  DIGITS OUT  ►  DE · EN (GERMAN RULES) · FR
+  </text>
+
+  <!-- CRT Scanlines Overlay -->
+  <rect x="24" y="24" width="1152" height="582" rx="24" fill="url(#ogScanlines)" pointer-events="none" />
+</svg>
