@@ -9,9 +9,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
-| 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | Platform | S | M | — |
 | 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 | 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
+| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | Platform | S | M | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | Interface | S | M | — |
 
 ---
@@ -53,8 +53,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | H | — | — |
 | 13 | R16 | [Synced online duels](#synced-online-duels) | feature | M | H | R13 | — |
-| 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | feature | S | M | — | — |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | R26 | — |
+| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | — | — |
 | 7 | R48 | [Maintain version in package.json](#maintain-version-in-packagejson) | improvement | S | L | — | — |
 | 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | — | — |
 | 5 | R35 | [Google Analytics](#google-analytics) | feature | M | L | — | — |
@@ -180,23 +179,15 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Type:** cleanup
 **Depends:** —
 **Why** — Few people would open a link to try just one number. Sharing a whole deck is more fun and keeps the result screen simpler.
-**Notes:** Remove "Share one number" from the result screen, along with challenge links and challenge IDs if nothing else needs them. Building your own deck (R19) replaces it, and may want to reuse the list of solved numbers for picking. Decide whether challenge links that were already shared should keep opening. Update the README's sharing section and terminology table.
+**Notes:** Remove "Share one number" from the result screen, along with challenge links and challenge IDs if nothing else needs them. Building your own deck (R19) replaces it, and may want to reuse the list of solved numbers for picking. A shared number already opens as a one-number deck, but its ID starts with `c`, while a hand-picked deck's starts with `p`. Dropping the `c` format leaves one kind of ID, because a `p` ID can hold a single number too. Decide whether challenge links that were already shared should keep opening, including ones saved in a player's History. Update the README's sharing section and terminology table.
 
 ### Platform
-
-#### Log completed games on the device
-
-**Ref:** R26
-**Type:** feature
-**Depends:** —
-**Why** — A history of finished games lets players replay or share an old one, and gives stats and personal bests something to work from.
-**Notes:** The first finished game of each deck and mode is already saved in `localStorage`, up to 200 of them, with the score, time, accuracy and pattern (`src/results/results.ts`). It gives a deck its recorded score. Still missing: keeping every finished game, including replays, with its deck ID so it can be opened again, and a history screen that lists them. The saved data has a format version, so it can grow or move to a server later. The design has a sketch of the history screen and an empty state, "No results yet".
 
 #### Personal bests and stats
 
 **Ref:** R10
 **Type:** feature
-**Depends:** R26
+**Depends:** —
 **Why** — Saved records give players a reason to come back.
 **Notes:** Use `localStorage` for best times, accuracy and high scores per mode. Records should probably be separate per ruleset too, since difficulty differs.
 

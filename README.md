@@ -42,6 +42,8 @@ The **daily deck** is ten new numbers each day, played like Practice. Everyone g
 
 For every deck, your first finished try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays.
 
+**History** lists your last 200 finished games, replays included. Choosing one opens its deck again, to share or replay.
+
 - **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
 - **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers grow from 3 to 7 digits.
@@ -78,6 +80,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first finished try of a deck in one game mode. It never changes. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
+| **History** | The finished games saved in this browser, including replays. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |

@@ -16,6 +16,7 @@ interface StartScreenProps {
   onDaily: () => void
   onPlayDeck: () => void
   onCalendar: () => void
+  onHistory: () => void
   /** Opens the intro at a slide, counted from 0. */
   onIntro: (slide: number) => void
   onSkipIntro: () => void
@@ -28,6 +29,7 @@ export function StartScreen({
   onDaily,
   onPlayDeck,
   onCalendar,
+  onHistory,
   onIntro,
   onSkipIntro,
 }: StartScreenProps) {
@@ -95,6 +97,9 @@ export function StartScreen({
           )}
           <button type="button" className="button text" onClick={onCalendar}>
             Past days
+          </button>
+          <button type="button" className="button text" onClick={onHistory}>
+            History
           </button>
         </div>
       </div>
