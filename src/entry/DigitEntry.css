@@ -1,0 +1,44 @@
+.digit-entry {
+  width: 100%;
+}
+
+.digits {
+  display: block;
+  min-height: 1.2em;
+  font-size: clamp(2rem, 11vw, 6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  max-width: 20rem;
+  margin: 1rem auto 0;
+}
+
+.keypad button {
+  min-height: 3.5rem;
+  border: 1px solid light-dark(#ccc, #444);
+  border-radius: 0.5rem;
+  font: inherit;
+  font-size: 1.25rem;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  /* Fast double taps must type twice, not zoom the page. */
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.keypad button:active {
+  background: light-dark(#e5e5e5, #333);
+}
+
+.keypad button:focus-visible {
+  outline: 3px solid light-dark(#06c, #6cf);
+  outline-offset: 2px;
+}

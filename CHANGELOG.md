@@ -2,6 +2,19 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.3.0] — 2026-12-28
+
+### Added
+
+- **Keypad and keyboard input.** Type digits on the keyboard or the on-screen keypad. Escape, Backspace or Clear wipes the whole entry, and Enter submits it. The page has one fixed number to try it with. (Ref R4; `src/entry/`, `src/App.tsx`)
+- **Number language dropdown.** Choose English (Standard), English (German Rules) or German (Authentic). English (Standard) is the default, and the browser remembers your choice. (`src/settings/RulesetSelect.tsx`)
+- **Light and dark mode.** The page follows your device setting until you press the button to switch, then remembers your choice. (`src/settings/ThemeToggle.tsx`, `index.html`)
+
+### Changed
+
+- **Simpler mode names.** Studio Duel is now Duel, and Endless Escalation is now Endless. The README also describes the new input rules. (`README.md`, `BACKLOG.md`)
+- **Plain white page.** Replaces the dark-only placeholder. (`src/index.css`)
+
 ## [0.2.0] — 2026-12-27
 
 ### Added
