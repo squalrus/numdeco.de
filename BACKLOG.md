@@ -7,9 +7,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 22 | R4 | [Studio keypad and keyboard input](#studio-keypad-and-keyboard-input) | Interface | S | H | — |
-| 17 | R2 | [Number-to-word generator for German and English](#number-to-word-generator-for-german-and-english) | Number engine | M | H | — |
+| 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | Number engine | M | H | — |
 | 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | Platform | S | H | — |
 | 11 | R20 | [About page](#about-page) | Interface | S | M | — |
+| 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | Number engine | M | L | — |
 
 ---
 
@@ -19,21 +20,20 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 17 | R2 | [Number-to-word generator for German and English](#number-to-word-generator-for-german-and-english) | feature | M | H | — | — |
-| 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | feature | M | H | R2 | — |
-| 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | feature | M | L | R2 | — |
+| 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | feature | M | H | — | — |
+| 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | feature | M | L | — | — |
 
 ### Gameplay
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 | R3 | [Core round loop with validation and scoring](#core-round-loop-with-validation-and-scoring) | feature | M | H | R2, R17 | — |
+| 22 | R3 | [Core round loop with validation and scoring](#core-round-loop-with-validation-and-scoring) | feature | M | H | R17 | — |
 | 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | R3, R17 | — |
 | 15 | R6 | [Time Attack mode](#time-attack-mode) | feature | S | H | R3, R4 | — |
 | 14 | R5 | [Studio Duel against a bot](#studio-duel-against-a-bot) | feature | M | H | R3, R4 | — |
 | 11 | R7 | [Endless Escalation mode](#endless-escalation-mode) | feature | S | M | R3, R4 | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | R18 | — |
-| 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | R2, R3, R4 | — |
+| 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | R3, R4 | — |
 
 ### Interface
 
@@ -42,7 +42,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 22 | R4 | [Studio keypad and keyboard input](#studio-keypad-and-keyboard-input) | feature | S | H | — | — |
 | 11 | R20 | [About page](#about-page) | feature | S | M | — | — |
 | 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | R3, R4 | — |
-| 9 | R8 | [Studio broadcast visual design](#studio-broadcast-visual-design) | feature | M | M | R3, R4 | — |
+| 9 | R8 | [Clean visual design with alarm-clock digits](#clean-visual-design-with-alarm-clock-digits) | feature | M | M | R3, R4 | — |
 
 ### Platform
 
@@ -60,19 +60,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Number engine
 
-#### Number-to-word generator for German and English
-
-**Ref:** R2
-**Type:** feature
-**Depends:** —
-**Why** — Every mode depends on correct spelled-out prompts, and a wrong prompt makes a correct answer lose the round.
-**Notes:** Deterministic, 0 to 999,999,999,999. Flags: `flipTensAndOnes`, `removeSpacesUnderMillion`, `language`. Covers three rulesets: German (Authentic), English (German Rules) and English (Standard). Test cases from the spec: `sechshundertvierundfünfzigtausenddreihunderteinundzwanzig` = 654321, `fourandeightythousandninehundredtwoandthirty` = 84932, `sevenhundredsixteenthousandfourhundredeight` = 716408. Also test eins/ein/eine, Million/Millionen and Milliarde/Milliarden. Open question: does English (Standard) keep spaces around million and billion?
-
 #### Seeded decks with challenge and deck IDs
 
 **Ref:** R17
 **Type:** feature
-**Depends:** R2
+**Depends:** —
 **Why** — Players can only compete on equal terms, live or at different times, if the same challenges can be recreated exactly.
 **Notes:** See Terminology in the README. Every game plays from a deck, including random ones, so any game can be shared afterwards. A generated deck's ID holds its seed, ruleset, difficulty settings and a generator version, so later generator changes don't alter old decks. A hand-picked deck has no seed, so its ID must hold the list of challenges (or point to a stored copy once there is a backend). A challenge ID holds the number and ruleset. IDs should not show the answer in plain sight, though without a backend they can be decoded. Use a seeded random generator, not `Math.random()`.
 
@@ -80,7 +72,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R12
 **Type:** feature
-**Depends:** R2
+**Depends:** —
 **Why** — Base-20 counting gives experienced players a harder test.
 **Notes:** Example: `quatre-vingt-dix-neuf` = 99. The spec's `language` flag lists only `de`, `en` and `fr`, so Danish needs adding. Danish also flips tens and ones.
 
@@ -90,9 +82,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R3
 **Type:** feature
-**Depends:** R2, R17
+**Depends:** R17
 **Why** — This is the playable core that every mode builds on: show a number, take digits, judge the answer, start the next round.
-**Notes:** Take challenges from a deck (R17) rather than generating numbers inside the loop. Submit with Enter, or auto-submit in rapid-fire mode. Points come from speed and streak. Wrong-answer handling should be configurable: Studio loses the round, while Practice / Arcade highlights the error and applies a penalty. Open questions: the scoring formula, the penalty size, and whether Practice is its own mode (the spec mentions it but does not list it under Play Modes).
+**Notes:** Take challenges from a deck (R17) rather than generating numbers inside the loop. Submit with Enter, or auto-submit in rapid-fire mode. Points come from speed and streak. A wrong answer clears the entry and lets the player try the same number again, except in Studio Duel, where it ends the round and gives the point to the opponent. Practice / Arcade also highlights the error and applies a penalty. Open questions: the scoring formula, the penalty size, and whether Practice is its own mode (the spec mentions it but does not list it under Play Modes).
 
 #### Share a challenge or deck by link
 
@@ -138,7 +130,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R15
 **Type:** feature
-**Depends:** R2, R3, R4
+**Depends:** R3, R4
 **Why** — Hearing the number instead of reading it tests a different skill.
 **Notes:** The browser Speech Synthesis API avoids a backend, but voices vary by device. It may mispronounce the flipped English words, so test that first.
 
@@ -150,15 +142,15 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Type:** feature
 **Depends:** —
 **Why** — Players need fast entry on both touch and desktop, and the strict input rules create the show's tension.
-**Notes:** On-screen keypad plus `0-9`, `Enter` and `Escape` (Clear). Show the raw digit string with no separators. In Studio mode Clear wipes the whole entry and Backspace does nothing. Open question: is Backspace allowed in the other modes?
+**Notes:** On-screen keypad plus the keyboard. `0-9` type digits, `Escape` or `Backspace` clears the whole entry in every mode, and `Enter` submits. A wrong answer also clears the entry. Show the raw digit string with no separators.
 
-#### Studio broadcast visual design
+#### Clean visual design with alarm-clock digits
 
 **Ref:** R8
 **Type:** feature
 **Depends:** R3, R4
-**Why** — The high-pressure TV studio look sets the game apart from a plain typing test.
-**Notes:** High contrast, large crisp type and a countdown timer bar. Very long words must stay readable on phones without inserting misleading breaks. The arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` in the repo are possible inspiration only, not a chosen direction. Many social sites don't accept SVG previews, so the final share image needs a PNG version.
+**Why** — With little else on screen, all the attention goes to the number and the digits being typed.
+**Notes:** Very clean and white, with a dark mode. Minimal text, and what remains is big. The typed digits are the largest element, in a seven-segment font like an alarm clock; DSEG is a candidate, but check its licence. Include a simple countdown bar for timed modes. Very long words must stay readable on phones without inserting misleading breaks. This replaces the earlier TV studio look, so the arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` no longer fit and need replacing. The final share image needs a PNG version, since many social sites don't accept SVG. Open question: does dark mode follow the device setting only, or also get a switch?
 
 #### About page
 

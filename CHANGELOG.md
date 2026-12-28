@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.2.0] — 2026-12-27
+
+### Added
+
+- **Number generator.** Spells out any whole number from 0 to 999,999,999,999 in three rulesets: German (Authentic), English (German Rules) and English (Standard). The page does not use it yet. (Ref R2; `src/numbers/numberToWords.ts`)
+
+### Changed
+
+- **Planned design and controls.** The backlog now describes a clean white look with a dark mode and alarm-clock digits, a clear-everything Backspace, and another try after a wrong answer except in Studio Duel. (`BACKLOG.md`)
+
 ## [0.1.0] — 2026-12-27
 
 ### Added
