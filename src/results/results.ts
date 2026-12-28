@@ -62,7 +62,7 @@ export function recordResult(game: Game, modeId: ModeId): void {
 
 /** The same numbers in another ruleset count as the same deck. */
 function keyOf(deck: Deck, modeId: ModeId): string {
-  if (deck.kind === 'picked') return `${modeId}:${deckId(deck)}`
+  if (deck.kind === 'picked') return `${modeId}:${deckId(deck, modeId)}`
   const { seed, minDigits, maxDigits, growEvery } = deck
   return `${modeId}:${seed}:${minDigits}-${maxDigits}-${growEvery}`
 }

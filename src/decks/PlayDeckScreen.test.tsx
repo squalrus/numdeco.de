@@ -1,0 +1,78 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App } from '../App'
+import { dailyDeck } from '../daily/daily'
+import { MODES } from '../game/modes'
+import { numberToWords, RULESETS } from '../numbers/numberToWords'
+import { deckLink } from '../share/links'
+import { challengeAt, generateDeck } from './deck'
+import { deckId, formatDeckId } from './ids'
+
+const DECK = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, 4815)
+const ID = formatDeckId(deckId(DECK, 'timeAttack'))
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 28, 12))
+  localStorage.setItem('introSeen', '1')
+  render(<App />)
+  fireEvent.click(screen.getByRole('button', { name: 'Play a deck' }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  localStorage.clear()
+})
+
+const enter = (text: string) =>
+  fireEvent.change(screen.getByLabelText('Deck ID or link'), { target: { value: text } })
+const play = () => fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+const isReady = () =>
+  screen.getByRole('button', { name: 'Play' }).getAttribute('aria-disabled') === 'false'
+const language = () =>
+  screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
+
+test.each([
+  ['an ID', ID],
+  ['a link', deckLink('https://example.com', DECK, 'timeAttack', 5)],
+])('%s brings its own mode and language', (_, text) => {
+  enter(text)
+  screen.getByText(/^Time Attack · 90 seconds/)
+  play()
+  screen.getByText(numberToWords(challengeAt(DECK, 0)!.value, RULESETS.german))
+  screen.getByRole('button', { name: `Deck ID ${ID}. Copy it` })
+  screen.getByRole('timer')
+  fireEvent.click(screen.getByRole('button', { name: 'Quit' }))
+  expect(language()).toContain('English · German rules')
+})
+
+test('only complains once the ID is complete or submitted', () => {
+  enter('abc')
+  expect(screen.queryByText(/^No deck has this ID/)).toBeNull()
+  expect(isReady()).toBe(false)
+  play()
+  screen.getByText(/^No deck has this ID/)
+  enter('abcd')
+  expect(screen.queryByText(/^No deck has this ID/)).toBeNull()
+  enter('0000-0000')
+  screen.getByText(/^No deck has this ID/)
+  play()
+  screen.getByRole('heading', { name: 'Play a deck' })
+})
+
+test('a future daily deck stays closed', () => {
+  const daily = (day: string) => deckId(dailyDeck(day, 'german'), 'practice')
+  enter(daily('2026-12-30'))
+  screen.getByText('This daily deck opens on December 30')
+  expect(isReady()).toBe(false)
+  play()
+  screen.getByRole('heading', { name: 'Play a deck' })
+
+  enter(daily('2027-12-30'))
+  screen.getByText('This daily deck opens on December 30, 2027')
+
+  enter(daily('2026-12-28'))
+  expect(isReady()).toBe(true)
+})

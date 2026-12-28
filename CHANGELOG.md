@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.11.1] — 2026-12-28
+
+### Changed
+
+- **Deck IDs.** Every generated deck has one short ID, such as `wrb1-w7v9`, which holds its game mode and language too. It replaces the visible seed. Tap it to copy the ID; a hand-picked deck's ID is too long to show, so its label says "Copy deck ID". (Refs R45 and R27; `src/decks/ids.ts`, `src/decks/DeckIdLabel.tsx`)
+- **Play a deck.** Replaces "Play a seed". Type a deck ID, or paste a link or a whole shared message, and see which game it is before you play. A future daily deck is refused until its day. (Ref R45; `src/decks/PlayDeckScreen.tsx`)
+- **Shorter links.** Shared decks now use `/d/` followed by the deck ID, for example `numdeco.de/d/wrb1w7v9?beat=747`. Links from before this version (`/?deck=…` and `/?challenge=…`) no longer open their game; they show the start page. (Refs R45 and R27; `src/share/links.ts`, `netlify.toml`)
+- **Random decks skip daily dates.** Random seeds never fall on a date that a daily deck uses, so a random deck can't be mistaken for one. (Ref R45; `src/decks/deck.ts`)
+- **README.** Explains deck IDs and the new "Play a deck" screen in place of seeds. (`README.md`)
+
 ## [0.11.0] — 2026-12-28
 
 ### Added

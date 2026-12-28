@@ -33,9 +33,9 @@ export const CrossIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
-export const LinkIcon = ({ size = 14 }: IconProps) => (
+export const CopyIcon = ({ size = 14 }: IconProps) => (
   <Icon size={size}>
-    <path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-6-6l-1.5 1.5M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 6 6l1.5-1.5" />
+    <path d="M9 9h11v11H9zM15 9V4H4v11h5" />
   </Icon>
 )
 

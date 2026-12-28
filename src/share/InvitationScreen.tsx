@@ -1,6 +1,6 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { gameRules, gameTitle } from '../game/titles'
-import { SeedLabel } from '../seed/SeedLabel'
+import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { Invitation } from './links'
 import './Share.css'
 
@@ -26,7 +26,7 @@ export function InvitationScreen({
       <div className="card">
         <h1>You’ve been challenged</h1>
         <InvitationDetails invitation={invitation} />
-        <SeedLabel deck={invitation.deck} modeId={invitation.modeId} />
+        <DeckIdLabel deck={invitation.deck} modeId={invitation.modeId} />
       </div>
       <button type="button" className="button primary play-button" autoFocus onClick={onPlay}>
         Play

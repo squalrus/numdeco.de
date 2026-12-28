@@ -35,7 +35,7 @@ export function ShareButton({ link, message, children, label, className }: Share
       <span role="status" className="visually-hidden">
         {result === 'copied' && 'Copied. Paste it into a message.'}
       </span>
-      {result === 'failed' && <CopyByHand link={link} />}
+      {result === 'failed' && <CopyByHand text={link} label="Copy this link yourself:" />}
     </>
   )
 }

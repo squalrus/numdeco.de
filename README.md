@@ -70,9 +70,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Ruleset** | How numbers are spelled out, such as English (German rules). |
 | **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
-| **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
+| **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
-| **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
+| **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
+| **Challenge ID** | The same for a single challenge. It works anywhere a deck ID does. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first finished try of a deck in one game mode. It never changes. |
@@ -87,7 +88,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 ## Sharing & Competing
 
 - **Share one challenge** or **a whole deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
-- **Copy a deck's link** by tapping its seed, or **play a seed** by typing it in. A future daily deck stays closed until its day.
+- **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link. A future daily deck's ID is refused until its day.
 
 Planned:
 

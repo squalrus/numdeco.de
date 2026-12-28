@@ -8,12 +8,12 @@ export async function copyText(text: string): Promise<boolean> {
   }
 }
 
-/** Lets the player copy a link by hand when the browser refuses. */
-export function CopyByHand({ link }: { link: string }) {
+/** Lets the player copy by hand when the browser refuses. */
+export function CopyByHand({ text, label }: { text: string; label: string }) {
   return (
     <label className="copy-by-hand">
-      Copy this link yourself:
-      <input readOnly value={link} onFocus={(event) => event.target.select()} />
+      {label}
+      <input readOnly value={text} onFocus={(event) => event.target.select()} />
     </label>
   )
 }

@@ -22,7 +22,7 @@ export interface GeneratedDeck extends DeckSettings {
   kind: 'generated'
   /** Raise this when challengeAt changes, and keep the old behaviour for older decks. */
   version: 1
-  /** A whole number that fits in 32 bits. */
+  /** A whole number up to MAX_SEED. Daily decks use their date, such as 20261228. */
   seed: number
 }
 
@@ -37,7 +37,11 @@ export type Deck = GeneratedDeck | PickedDeck
 export const MAX_DIGITS = String(MAX_NUMBER).length
 export const MAX_GROW_EVERY = 31
 export const MAX_PICKED = 100
-export const MAX_SEED = 0xffff_ffff
+/** Fits in the 25 bits a deck ID has for it. */
+export const MAX_SEED = 2 ** 25 - 1
+/** Seeds that are dates from 2000 to 2099. Only daily decks use them. */
+const FIRST_DATE_SEED = 20_000_000
+const DATE_SEEDS = 1_000_000
 
 /** Creates a generated deck, with a random seed unless one is given. */
 export function generateDeck(settings: DeckSettings, seed = randomSeed()): GeneratedDeck {
@@ -90,8 +94,10 @@ function isWithin(value: number, min: number, max: number): boolean {
   return Number.isInteger(value) && value >= min && value <= max
 }
 
+/** Skips the dates, so an ordinary deck is never mistaken for a daily one. */
 function randomSeed(): number {
-  return crypto.getRandomValues(new Uint32Array(1))[0]!
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0]! % (MAX_SEED + 1 - DATE_SEEDS)
+  return seed < FIRST_DATE_SEED ? seed : seed + DATE_SEEDS
 }
 
 /** A repeatable number from 0 up to but not including 1, with 53 random bits. */

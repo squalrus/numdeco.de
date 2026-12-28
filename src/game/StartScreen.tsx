@@ -14,7 +14,7 @@ interface StartScreenProps {
   preferred: ModeId
   onStart: (id: ModeId) => void
   onDaily: () => void
-  onSeed: () => void
+  onPlayDeck: () => void
   onCalendar: () => void
   /** Opens the intro at a slide, counted from 0. */
   onIntro: (slide: number) => void
@@ -26,7 +26,7 @@ export function StartScreen({
   preferred,
   onStart,
   onDaily,
-  onSeed,
+  onPlayDeck,
   onCalendar,
   onIntro,
   onSkipIntro,
@@ -82,10 +82,10 @@ export function StartScreen({
         ))}
         <button
           type="button"
-          className={firstVisit ? 'button text' : 'button seed'}
-          onClick={onSeed}
+          className={firstVisit ? 'button text' : 'button play-deck'}
+          onClick={onPlayDeck}
         >
-          Play a seed
+          Play a deck
         </button>
         <div className="more">
           {!firstVisit && (

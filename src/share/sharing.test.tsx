@@ -4,10 +4,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { MODES } from '../game/modes'
+import { deckId, formatDeckId } from '../decks/ids'
 import { challengeLink, deckLink } from './links'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
 const DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
+const TIMED = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, 5)
 
 beforeEach(() => {
   localStorage.setItem('introSeen', '1')
@@ -24,7 +26,7 @@ afterEach(() => {
 
 const open = (link: string) => {
   cleanup()
-  window.history.replaceState(null, '', new URL(link).search)
+  window.history.replaceState(null, '', link.replace(/^https?:\/\/[^/]+/, ''))
   render(<App />)
 }
 const click = (name: string) => act(async () => void fireEvent.click(screen.getByRole('button', { name })))
@@ -65,23 +67,23 @@ test('a single shared number can be played and shared on', async () => {
   screen.getByText('sechshundertvierundfünfzigtausenddreihunderteinundzwanzig')
   type(654_321)
   await click('Share 654321')
-  expect(new URL(copiedLink()).search).toBe(new URL(link).search)
+  expect(new URL(copiedLink()).pathname).toBe(new URL(link).pathname)
 })
 
 test('leaving a shared game clears the link and restores the saved language', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 5))
   await click('Other games')
   screen.getByRole('button', { name: 'Time Attack' })
-  expect(window.location.search).toBe('')
+  expect(window.location.pathname + window.location.search).toBe('/')
   expect(language()).toContain('English · German rules')
 })
 
 test('a broken link says so and still offers a game', async () => {
-  open('https://example.com/?deck=nope')
+  open('https://example.com/d/nope')
   screen.getByText('That link doesn’t work')
   await click('Play a new game')
   screen.getByText('1 / 10')
-  expect(window.location.search).toBe('')
+  expect(window.location.pathname).toBe('/')
 })
 
 test('shows the link when copying is refused', async () => {
@@ -90,7 +92,7 @@ test('shows the link when copying is refused', async () => {
   await click('Play')
   playAll(DECK)
   await click('Share this game')
-  expect(screen.getByLabelText<HTMLInputElement>('Copy this link yourself:').value).toContain('?deck=g')
+  expect(screen.getByLabelText<HTMLInputElement>('Copy this link yourself:').value).toContain(`/d/${deckId(DECK, 'practice')}`)
 })
 
 test('a deck played before shows its recorded score, and replays never change it', async () => {
@@ -113,22 +115,26 @@ test('a deck played before shows its recorded score, and replays never change it
   expect(new URL(copiedLink()).searchParams.get('beat')).toBe(score)
   expect(copied()).toContain('□■■■■ ■■■■■')
 
-  // The same deck in the other mode has other rounds, so it's not played yet.
-  open(deckLink('https://example.com', DECK, 'timeAttack', 5))
+  // The same seed in the other mode gives another deck, so it's not played yet.
+  open(deckLink('https://example.com', TIMED, 'timeAttack', 5))
   screen.getByText('You’ve been challenged')
 })
 
-test('tapping the seed copies the deck link, without a score', async () => {
+test('tapping the deck ID copies just the ID', async () => {
+  const id = formatDeckId(deckId(DECK, 'practice'))
   open(deckLink('https://example.com', DECK, 'practice', 5))
-  await click('Seed 5. Copy a link to this deck')
-  screen.getByText('Link copied', { selector: '[role=status]' })
-  expect(new URL(copiedLink()).searchParams.has('beat')).toBe(false)
+  await click(`Deck ID ${id}. Copy it`)
+  screen.getByText('Deck ID copied', { selector: '[role=status]' })
+  expect(copied()).toBe(id)
   writeText.mockRejectedValue(new Error('denied'))
-  await click('Seed 5. Copy a link to this deck')
-  screen.getByLabelText('Copy this link yourself:')
+  await click(`Deck ID ${id}. Copy it`)
+  expect(screen.getByLabelText<HTMLInputElement>('Copy this deck ID yourself:').value).toBe(id)
 })
 
-test('hand-picked decks have no seed', () => {
-  open(challengeLink('https://example.com', { value: 654_321, rulesetId: 'german' }))
-  expect(screen.queryByText(/^Seed/)).toBeNull()
+test('a hand-picked deck has an ID to copy, but too long to show', async () => {
+  const link = challengeLink('https://example.com', { value: 654_321, rulesetId: 'german' })
+  open(link)
+  await click('Copy deck ID')
+  expect(copied()).toMatch(/^p[0-9a-z]+$/)
+  expect(screen.queryByText(copied())).toBeNull()
 })
