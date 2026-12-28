@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 260" width="100%" height="100%">
+  <defs>
+    <!-- Retro Background Grid Gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0b0818" />
+      <stop offset="100%" stop-color="#1a103c" />
+    </linearGradient>
+
+    <!-- Neon Chrome Text Gradient ("NUM") -->
+    <linearGradient id="chromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00f2fe" />
+      <stop offset="48%" stop-color="#ffffff" />
+      <stop offset="52%" stop-color="#192a56" />
+      <stop offset="80%" stop-color="#00a8ff" />
+      <stop offset="100%" stop-color="#8c7ae6" />
+    </linearGradient>
+
+    <!-- Arcade Sunset Gradient ("DECO") -->
+    <linearGradient id="sunsetGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff200" />
+      <stop offset="50%" stop-color="#ff9f1a" />
+      <stop offset="100%" stop-color="#ff3838" />
+    </linearGradient>
+
+    <!-- German Flag Accent Stripe -->
+    <linearGradient id="deFlag" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1e272e" />
+      <stop offset="33%" stop-color="#1e272e" />
+      <stop offset="33%" stop-color="#ff3f34" />
+      <stop offset="66%" stop-color="#ff3f34" />
+      <stop offset="66%" stop-color="#ffd32a" />
+      <stop offset="100%" stop-color="#ffd32a" />
+    </linearGradient>
+
+    <!-- Neon Glow Filter -->
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="4" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    <!-- Scanline Pattern -->
+    <pattern id="scanlines" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="2" fill="#000000" fill-opacity="0.28" />
+    </pattern>
+
+    <!-- Perspective Grid Pattern -->
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#ff007f" stroke-width="0.75" stroke-opacity="0.25" />
+    </pattern>
+  </defs>
+
+  <!-- Outer Arcade Bezel / Cabinet Marquee Frame -->
+  <rect x="10" y="10" width="780" height="240" rx="18" fill="url(#bgGrad)" stroke="#ff007f" stroke-width="4" filter="url(#neonGlow)" />
+  <rect x="18" y="18" width="764" height="224" rx="12" fill="url(#grid)" stroke="#00f2fe" stroke-width="1.5" stroke-opacity="0.6" />
+
+  <!-- Corner Arcade Rivets / LED Dots -->
+  <circle cx="34" cy="34" r="4" fill="#00f2fe" />
+  <circle cx="766" cy="34" r="4" fill="#00f2fe" />
+  <circle cx="34" cy="226" r="4" fill="#ff007f" />
+  <circle cx="766" cy="226" r="4" fill="#ff007f" />
+
+  <!-- Top Flipped-Digit Ticker (Nod to German Inverted Tens/Ones: 21 -> 12) -->
+  <g font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="13" letter-spacing="3" text-anchor="middle">
+    <text x="400" y="46" fill="#00f2fe" opacity="0.85">
+      [ EINUNDZWANZIG ⇄ 21 ]  ★  [ HIGH SCORE: 654321 ]
+    </text>
+  </g>
+
+  <!-- Main Logo Group (Slightly Skewed for 80s/90s Arcade Speed) -->
+  <g transform="skewX(-7) translate(32, 0)">
+    <!-- Drop Shadow / 3D Extrusion -->
+    <text x="86" y="148" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="96" letter-spacing="3" fill="#2c044d">
+      NUMDECO<tspan font-size="68">.DE</tspan>
+    </text>
+    <text x="82" y="144" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="96" letter-spacing="3" fill="#ff007f">
+      NUMDECO<tspan font-size="68">.DE</tspan>
+    </text>
+
+    <!-- Foreground Chrome & Sunset Fill -->
+    <text x="78" y="140" font-family="Impact, 'Arial Black', sans-serif" font-weight="900" font-size="96" letter-spacing="3" stroke="#0b0818" stroke-width="2.5" paint-order="stroke">
+      <tspan fill="url(#chromeGrad)">NUM</tspan><tspan fill="url(#sunsetGrad)">DECO</tspan><tspan fill="#00f2fe" font-size="68" filter="url(#neonGlow)">.DE</tspan>
+    </text>
+
+    <!-- German Flag Speed Underline Bar -->
+    <rect x="78" y="154" width="585" height="8" rx="2" fill="url(#deFlag)" stroke="#ffffff" stroke-width="1" />
+  </g>
+
+  <!-- Arcade Keypad Mini-Badge on Bottom Right -->
+  <g transform="translate(650, 174)">
+    <rect x="0" y="0" width="106" height="44" rx="6" fill="#130f40" stroke="#00f2fe" stroke-width="1.5" />
+    <rect x="8" y="8" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="28" y="8" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="48" y="8" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="68" y="8" width="30" height="12" rx="2" fill="#ff3838" />
+    <text x="83" y="17" font-family="monospace" font-size="8" font-weight="bold" fill="#ffffff" text-anchor="middle">CLR</text>
+
+    <rect x="8" y="24" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="28" y="24" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="48" y="24" width="16" height="12" rx="2" fill="#00f2fe" />
+    <rect x="68" y="24" width="30" height="12" rx="2" fill="#2ed573" />
+    <text x="83" y="33" font-family="monospace" font-size="8" font-weight="bold" fill="#0b0818" text-anchor="middle">OK</text>
+  </g>
+
+  <!-- Bottom Tagline -->
+  <text x="355" y="202" font-family="'Courier New', Courier, monospace" font-weight="bold" font-size="15" letter-spacing="2" fill="#fff200" text-anchor="middle" filter="url(#neonGlow)">
+    WORDS IN  ►  DIGITS OUT  ►  INSERT COIN
+  </text>
+
+  <!-- CRT Scanlines Overlay -->
+  <rect x="18" y="18" width="764" height="224" rx="12" fill="url(#scanlines)" pointer-events="none" />
+</svg>

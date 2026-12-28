@@ -1,1 +1,54 @@
 # numdeco.de
+
+> Decode massive spelled-out numbers into raw digits under studio pressure.
+
+Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Num Decode") challenges players to read long, unbroken written numbers and type the exact digits as fast as possible.
+
+## Core Mechanics & Rulesets
+
+- **German (Authentic):** Standard German compound numbers—no spaces under one million, flipped tens and ones (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
+- **English (German Rules / "Brain-Twist"):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `sevenhundredsixteenthousandfourhundredeight` = `716408`).
+- **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading.
+- **Hardcore Expansion:** French / Danish base-20 (vigesimal) counting systems.
+
+## Studio Keypad & UI Rules
+
+- **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
+- **All-or-Nothing Clear:** In Studio mode, there is no single-digit Backspace—hitting `CLEAR` wipes the entire entry.
+- **Sudden Death:** One wrong digit loses the round in 1v1 / Studio Duel mode.
+
+## Game Modes
+
+1. **Studio Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
+2. **Time Attack (60s / 90s):** Solve as many numbers as possible before the buzzer.
+3. **Endless Escalation:** Starts at 4 digits and scales up into the millions and billions.
+
+## Terminology
+
+Use these words the same way in the code, the interface and the docs.
+
+| Term | Meaning |
+| --- | --- |
+| **Prompt** | The spelled-out number shown on screen, such as `einundzwanzig`. |
+| **Ruleset** | How numbers are spelled out, such as German (Authentic). |
+| **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
+| **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. |
+| **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
+| **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. |
+| **Round** | One attempt at one challenge. |
+| **Game** | One play-through of a deck in one game mode, from first round to final result. |
+| **Lobby** | Where players gather online before a live game. |
+
+We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
+
+## Sharing & Competing (Planned)
+
+- **Share one challenge** or **a whole deck** by link, so others play exactly the same numbers.
+- **Build a deck** by collecting challenges while playing.
+- **Compete live** in a lobby, or **in your own time** by playing the same deck and comparing results.
+
+## Status & Backlog
+
+The game is not playable yet. Single-player will run entirely in the browser, with no backend.
+
+See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.
