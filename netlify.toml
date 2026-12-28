@@ -20,3 +20,15 @@
   for = "/assets/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The app draws these pages itself. Files that exist are always served first.
+[[redirects]]
+  from = "/about"
+  to = "/index.html"
+  status = 200
+
+# Any other address gets the app's "no page here" screen.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 404

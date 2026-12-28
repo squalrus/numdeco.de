@@ -25,79 +25,55 @@ export const WORDS = {
 
 export type WordId = keyof typeof WORDS
 
-/** One still picture. A slide plays its frames in order and stops on the last. */
-export interface Frame {
-  words: readonly WordId[]
-  gaps?: 'plain' | 'marked'
-  /** Words underlined in red. */
-  marked?: readonly WordId[]
-  /** Digits typed so far. */
-  digits?: string
-  /** How long to wait before the next frame. */
-  ms: number
-}
-
 export interface Slide {
   title: string
   text: string
-  /** Without frames, the slide shows the example in German. */
-  frames?: readonly Frame[]
+  words: readonly WordId[]
+  /** The spaces and hyphens between the words. Left out once they are gone. */
+  gaps?: 'plain' | 'marked'
+  /** Underlined words. */
+  marked?: readonly WordId[]
 }
 
 const NORMAL: WordId[] = ['forty', 'seven', 'thousand', 'five', 'hundred', 'eighty', 'three']
 const SWAPPED: WordId[] = [
   'seven', 'and1', 'forty', 'thousand', 'five', 'hundred', 'three', 'and2', 'eighty',
 ]
-const PARTS: { words: WordId[]; digits: string }[] = [
-  { words: ['seven', 'and1', 'forty', 'thousand'], digits: '47' },
-  { words: ['five', 'hundred'], digits: '5' },
-  { words: ['three', 'and2', 'eighty'], digits: '83' },
-]
+const TENS_AND_ONES: WordId[] = ['forty', 'seven', 'eighty', 'three']
 
+/** Each rule takes two slides: first find what changes, then change it. */
 export const SLIDES: readonly Slide[] = [
   {
-    title: 'This is a number',
-    text: 'In German, it’s written as one long word.',
-  },
-  {
-    title: 'The same number in English',
-    text: 'Two rules make it look German.',
-    frames: [{ words: NORMAL, gaps: 'plain', ms: 0 }],
+    title: 'Start with a normal number',
+    text: 'Forty-seven thousand, the way you’d write it.',
+    words: NORMAL,
+    gaps: 'plain',
   },
   {
     title: 'Rule 1: No spaces',
-    text: 'Every space and hyphen goes.',
-    frames: [
-      { words: NORMAL, gaps: 'marked', ms: 2_000 },
-      { words: NORMAL, ms: 0 },
-    ],
+    text: 'Find every space and hyphen.',
+    words: NORMAL,
+    gaps: 'marked',
   },
   {
-    title: 'Rule 2: Swap the tens and ones',
-    text: 'Forty-seven becomes seven-and-forty.',
-    frames: [
-      { words: NORMAL, marked: ['forty', 'seven', 'eighty', 'three'], ms: 2_000 },
-      { words: SWAPPED, marked: ['seven', 'and1', 'forty', 'three', 'and2', 'eighty'], ms: 0 },
-    ],
+    title: 'Rule 1: No spaces',
+    text: 'Close them all up.',
+    words: NORMAL,
   },
   {
-    title: 'Now read it',
-    text: 'Take it one part at a time, and type as you go.',
-    frames: readingFrames(),
+    title: 'Rule 2: Swap tens and ones',
+    text: 'Find each pair.',
+    words: NORMAL,
+    marked: TENS_AND_ONES,
+  },
+  {
+    title: 'Rule 2: Swap tens and ones',
+    text: 'Ones first, joined by “and”.',
+    words: SWAPPED,
+    marked: TENS_AND_ONES,
   },
 ]
 
-/** Underlines each part in turn, then types its digits. */
-function readingFrames(): Frame[] {
-  const frames: Frame[] = [{ words: SWAPPED, digits: '', ms: 1_000 }]
-  let digits = ''
-  for (const part of PARTS) {
-    frames.push({ words: SWAPPED, marked: part.words, digits, ms: 1_200 })
-    for (const digit of part.digits) {
-      digits += digit
-      frames.push({ words: SWAPPED, marked: part.words, digits, ms: 500 })
-    }
-  }
-  frames.push({ words: SWAPPED, digits, ms: 0 })
-  return frames
-}
+/** The intro's steps: the slides, then the numbers to try, then the end. */
+export const TRY_OUT_STEP = SLIDES.length
+export const DONE_STEP = TRY_OUT_STEP + 1

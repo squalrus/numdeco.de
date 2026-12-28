@@ -1,13 +1,13 @@
 import { useLayoutEffect, useRef } from 'react'
-import { WORDS, type Frame } from './slides'
+import { WORDS, type Slide } from './slides'
 
 const MOVE_MS = 600
 
-/** Shows a frame's words. When they change place, they slide there. */
-export function MovingWords({ frame }: { frame: Frame }) {
+/** Shows a slide's words. When they change place on the next slide, they move there. */
+export function MovingWords({ slide }: { slide: Slide }) {
   const container = useRef<HTMLSpanElement>(null)
   const places = useRef(new Map<string, { x: number; y: number }>())
-  const { words, gaps, marked = [] } = frame
+  const { words, gaps, marked = [] } = slide
 
   useLayoutEffect(() => {
     const before = places.current

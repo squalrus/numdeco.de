@@ -14,12 +14,12 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 ## Core Mechanics & Rulesets
 
-- **English (German Rules / "Brain-Twist"):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `oneandtwenty` = `21`), and spaces around `million`. This is the default.
-- **German (Authentic):** Standard German compound numbers with the same structure (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
+- **English (German rules):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `oneandtwenty` = `21`), and spaces around `million`. This is the default.
+- **Deutsch:** Standard German compound numbers with the same structure (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
 - **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading. Whether to keep it is under review.
 - **Later:** Other languages, such as the French and Danish base-20 (vigesimal) counting systems.
 
-A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
+A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers both choices.
 
 ## Keypad & Input Rules
 
@@ -30,13 +30,17 @@ A dropdown switches ruleset, and a button switches between light and dark mode. 
 
 ## How It Works Intro
 
-**How it works** on the start screen teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and always uses English (German Rules).
+**How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and always uses English (German rules).
+
+On a first visit its first slide is already open on the start screen. Finishing or skipping it is remembered in the browser, and after that it's an ordinary link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game.
 
 ## Game Modes
 
 Practice and Time Attack are playable now; the others are planned.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Your first finished try is the score that counts, saved in your browser; you can replay the deck, but that score stays. Opening a friend's daily link counts as your try for that day.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. **Past days** shows a calendar where you can play any day you missed, back to December 2026.
+
+For every deck, your first finished try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays.
 
 - **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
 - **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
@@ -52,6 +56,10 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 - **Streak:** 10% more for each number in a row you got right the first time, up to double.
 - **Wrong answer:** ends the streak, and that number earns only its base points.
 
+## Look
+
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen has no header, footer or background, so nothing distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
+
 ## Terminology
 
 Use these words the same way in the code, the interface and the docs.
@@ -59,7 +67,7 @@ Use these words the same way in the code, the interface and the docs.
 | Term | Meaning |
 | --- | --- |
 | **Prompt** | The spelled-out number shown on screen, such as `einundzwanzig`. |
-| **Ruleset** | How numbers are spelled out, such as German (Authentic). |
+| **Ruleset** | How numbers are spelled out, such as English (German rules). |
 | **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
@@ -67,6 +75,9 @@ Use these words the same way in the code, the interface and the docs.
 | **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
+| **Recorded score** | The score of the first finished try of a deck in one game mode. It never changes. |
+| **Replay** | Any later try of a deck that already has a recorded score. |
+| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. |
@@ -75,7 +86,8 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share one challenge** or **a whole deck** by link from the result screen, so others play exactly the same numbers. A deck link includes your score to beat. Anyone can edit a link, so that score isn't proof.
+- **Share one challenge** or **a whole deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
+- **Copy a deck's link** by tapping its seed, or **play a seed** by typing it in. A future daily deck stays closed until its day.
 
 Planned:
 

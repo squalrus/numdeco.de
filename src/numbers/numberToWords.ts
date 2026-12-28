@@ -2,6 +2,8 @@ export const MAX_NUMBER = 999_999_999_999
 
 export interface Ruleset {
   name: string
+  /** For tight spaces. The second one is for phones. */
+  shortNames: readonly [string, string]
   language: 'de' | 'en'
   /** Say the ones before the tens: 21 is "einundzwanzig" or "oneandtwenty". */
   flipTensAndOnes: boolean
@@ -12,18 +14,21 @@ export interface Ruleset {
 export const RULESETS = {
   englishStandard: {
     name: 'English (Standard)',
+    shortNames: ['English · Standard', 'EN · Standard'],
     language: 'en',
     flipTensAndOnes: false,
     spaceAroundMillions: false,
   },
   englishGermanRules: {
-    name: 'English (German Rules)',
+    name: 'English (German rules)',
+    shortNames: ['English · German rules', 'EN · German rules'],
     language: 'en',
     flipTensAndOnes: true,
     spaceAroundMillions: true,
   },
   german: {
-    name: 'German (Authentic)',
+    name: 'Deutsch',
+    shortNames: ['Deutsch', 'Deutsch'],
     language: 'de',
     flipTensAndOnes: true,
     spaceAroundMillions: true,

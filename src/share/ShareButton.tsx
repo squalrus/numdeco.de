@@ -1,15 +1,16 @@
 import { useState } from 'react'
+import { CopyByHand, copyText } from './copy'
 
 interface ShareButtonProps {
   link: string
-  /** Sent along with the link by apps that support it. */
+  /** Goes above the link. */
   message: string
   children: string
   label?: string
   className: string
 }
 
-/** Opens the share menu on touch devices and copies the link elsewhere. */
+/** Opens the share menu on touch devices and copies the message elsewhere. */
 export function ShareButton({ link, message, children, label, className }: ShareButtonProps) {
   const [result, setResult] = useState<'copied' | 'failed'>()
 
@@ -23,31 +24,18 @@ export function ShareButton({ link, message, children, label, className }: Share
         if (error instanceof DOMException && error.name === 'AbortError') return
       }
     }
-    try {
-      await navigator.clipboard.writeText(link)
-      setResult('copied')
-    } catch {
-      setResult('failed')
-    }
+    setResult((await copyText(`${message}\n${link}`)) ? 'copied' : 'failed')
   }
 
-  // Browsers can refuse to copy, so let the player do it by hand.
-  if (result === 'failed') {
-    return (
-      <input
-        className="share-link"
-        aria-label="Link to copy"
-        readOnly
-        autoFocus
-        value={link}
-        onFocus={(event) => event.target.select()}
-      />
-    )
-  }
   return (
-    <button type="button" className={className} aria-label={label} onClick={share}>
-      {children}
-      {result === 'copied' && <span role="status"> ✓ Link copied</span>}
-    </button>
+    <>
+      <button type="button" className={className} aria-label={label} onClick={share}>
+        {result === 'copied' ? 'Copied' : children}
+      </button>
+      <span role="status" className="visually-hidden">
+        {result === 'copied' && 'Copied. Paste it into a message.'}
+      </span>
+      {result === 'failed' && <CopyByHand link={link} />}
+    </>
   )
 }
