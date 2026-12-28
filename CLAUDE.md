@@ -8,6 +8,10 @@
 
 Before shipping, run both `npm test` and `npm run build`.
 
+## Deployment
+
+Merging to `main` deploys to Netlify, so treat a merge as a release. Build settings and headers live in `netlify.toml`; change them there, not on the Netlify website. The build runs on Linux, where file names are case-sensitive.
+
 ## Working with the backlog
 
 [BACKLOG.md](./BACKLOG.md) tracks proposed work. Items are candidates, not commitments.

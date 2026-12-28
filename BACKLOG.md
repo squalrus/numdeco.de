@@ -157,7 +157,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Type:** feature
 **Depends:** —
 **Why** — The game has to be online for anyone to play it.
-**Notes:** Azure Static Web Apps or Netlify; not decided yet. Includes DNS and HTTPS for the domain.
+**Notes:** Using Netlify; `netlify.toml` is in place. Still to do: connect the GitHub repo on Netlify, check the game on its `netlify.app` address, point the domain's DNS at it, and confirm that https://numdeco.de loads.
 
 #### Multiplayer server with lobbies
 

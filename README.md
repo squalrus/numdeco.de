@@ -75,6 +75,10 @@ npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
+## Deployment
+
+Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml). Merging to `main` runs the tests, builds the site and puts it live. If a test or the build fails, the live site stays as it was. Each pull request gets its own preview link.
+
 ## Status & Backlog
 
 Practice and Time Attack are playable. Single-player runs entirely in the browser, with no backend.
