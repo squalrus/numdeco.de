@@ -80,7 +80,7 @@ test('quitting and changing language both go back to the start', () => {
   click('Practice')
   fireEvent.change(select(), { target: { value: 'german' } })
   click('Practice')
-  expect(screen.getByText(words(answers('german')[0]!, 'german')).lang).toBe('de')
+  expect(screen.getByText(words(answers('german')[0]!, 'german')).closest('p')?.lang).toBe('de')
 })
 
 test('remembers the language', () => {

@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 import './DigitEntry.css'
 
 const KEYS: { key: EntryKey; label: string }[] = [
@@ -68,7 +69,7 @@ export function DigitEntry({ onSubmit }: DigitEntryProps) {
   return (
     <div className="digit-entry" ref={container}>
       <output className="digits" aria-label="Your answer">
-        {entry}
+        <SegmentDisplay digits={entry} />
       </output>
       <div className="keypad" role="group" aria-label="Keypad">
         {KEYS.map(({ key, label }) => (

@@ -4,31 +4,23 @@
 
 .digits {
   display: block;
-  min-height: 1.2em;
-  font-size: clamp(2rem, min(11vw, 10vh), 6rem);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  line-height: 1.2;
-  white-space: nowrap;
+  margin: 1rem 0;
+  font-size: clamp(4rem, min(16vh, 22vw), 9rem);
 }
 
 .keypad {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
-  max-width: 20rem;
-  margin: 1rem auto 0;
+  max-width: 24rem;
+  margin: 0 auto;
 }
 
 .keypad button {
-  min-height: 3.5rem;
-  border: 1px solid light-dark(#ccc, #444);
-  border-radius: 0.5rem;
-  font: inherit;
-  font-size: 1.25rem;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
+  min-height: clamp(3rem, 8vh, 4rem);
+  font-size: 1.5rem;
+  font-weight: 600;
+  background: var(--key);
   /* Fast double taps must type twice, not zoom the page. */
   touch-action: manipulation;
   user-select: none;
@@ -36,13 +28,13 @@
   transition: background-color 0.2s;
 }
 
-.keypad button:active,
-.keypad button.pressed {
-  background: light-dark(#ccc, #555);
-  transition: none;
+/* Clear and Enter are words, so they are smaller than the digits. */
+.keypad button:is(:nth-child(10), :nth-child(12)) {
+  font-size: 1.1rem;
 }
 
-.keypad button:focus-visible {
-  outline: 3px solid light-dark(#06c, #6cf);
-  outline-offset: 2px;
+.keypad button:active,
+.keypad button.pressed {
+  background: var(--key-pressed);
+  transition: none;
 }

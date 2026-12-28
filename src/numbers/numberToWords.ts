@@ -112,6 +112,20 @@ export function numberToWords(value: number, ruleset: Ruleset): string {
   return parts.join(ruleset.spaceAroundMillions ? ' ' : '')
 }
 
+/**
+ * Splits a spelled-out number into its words, so long ones can wrap between them.
+ * Joining the parts gives the original text, including any spaces.
+ */
+export function splitWords(text: string, language: Ruleset['language']): string[] {
+  const { zero, small, tens, and, hundred, thousand, million, billion, one } = VOCABULARY[language]
+  const words = [zero, ...small, ...tens, and, hundred, thousand, ...Object.values(one)]
+    .concat(Object.values(million), Object.values(billion))
+    .filter((word) => word !== '')
+    // Longest first, so "dreizehn" is not read as "drei" and "zehn".
+    .sort((a, b) => b.length - a.length)
+  return text.match(new RegExp(`(?:${words.join('|')}) ?`, 'g')) ?? [text]
+}
+
 function underMillion(value: number, words: Vocabulary, ruleset: Ruleset): string {
   const thousands = Math.floor(value / 1000)
   const prefix =

@@ -1,0 +1,18 @@
+.segments {
+  display: flex;
+  justify-content: center;
+  gap: 0.12em;
+  height: 1em;
+}
+
+/* Digits shrink together when a long number would not fit. */
+.segments svg {
+  flex: 0 1 0.56em;
+  min-width: 0;
+  height: 100%;
+  fill: currentColor;
+}
+
+.segments .unlit {
+  fill: light-dark(#f0f0f0, #222);
+}

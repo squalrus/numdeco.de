@@ -1,0 +1,10 @@
+.prompt > span {
+  font-size: clamp(1.6rem, 5.5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.prompt.long > span {
+  font-size: clamp(1.4rem, 4vw, 3rem);
+}

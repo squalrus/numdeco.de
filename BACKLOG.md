@@ -6,11 +6,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
+| 16 | R24 | [Daily deck](#daily-deck) | Gameplay | S | H | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | Gameplay | M | H | — |
+| 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | Platform | S | M | — |
 | 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 | 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | Platform | S | M | — |
-| 11 | R20 | [About page](#about-page) | Interface | S | M | — |
 
 ---
 
@@ -26,8 +26,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 16 | R24 | [Daily deck](#daily-deck) | feature | S | H | — | — |
 | 14 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | H | — | — |
 | 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | — | — |
+| 11 | R25 | [Show the run as a pattern in share text](#show-the-run-as-a-pattern-in-share-text) | improvement | S | M | — | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | — | — |
 | 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | — | — |
 
@@ -38,17 +40,17 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | — | — |
 | 11 | R20 | [About page](#about-page) | feature | S | M | — | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
-| 9 | R8 | [Clean visual design with alarm-clock digits](#clean-visual-design-with-alarm-clock-digits) | feature | M | M | — | — |
 | 7 | R23 | [Show the version in the footer](#show-the-version-in-the-footer) | feature | S | L | — | — |
 
 ### Platform
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | — | — |
+| 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | feature | S | M | — | — |
+| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | R26 | — |
 | 10 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | M | — | — |
 | 9 | R16 | [Synced online duels](#synced-online-duels) | feature | M | M | R5, R13 | — |
-| 7 | R14 | [Daily deck with global leaderboard](#daily-deck-with-global-leaderboard) | feature | L | M | — | — |
+| 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | R24 | — |
 
 ---
 
@@ -82,6 +84,22 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — This is the signature mode, matching the Schlag den Star rules.
 **Notes:** Best-of-7 or best-of-11. The first correct submission wins the point; a wrong one gives it to the opponent. The bot needs tunable speed and error rate. Open question: does 1v1 also mean two players on one device before online play exists?
 
+#### Daily deck
+
+**Ref:** R24
+**Type:** feature
+**Depends:** —
+**Why** — One shared deck a day gives players a reason to come back and something to compare.
+**Notes:** Use the date as the seed, so everyone gets the same numbers with no server. Add a Daily button to the start screen. Open questions: does each language get its own daily deck, does the day change at midnight local time or at one time for everyone, and does only the first try count?
+
+#### Show the run as a pattern in share text
+
+**Ref:** R25
+**Type:** improvement
+**Depends:** —
+**Why** — A pattern shows how a run went at a glance, without giving away any numbers, and makes the link more tempting to open.
+**Notes:** One symbol per number, for example 🟩 fast and right first time, 🟨 right first time but slow, 🟥 needed another try. Add the mode, score and link. The game must start recording each round's time and wrong answers, which it does not keep today. Long Time Attack runs need wrapping. Copying on desktop currently copies only the link, so it should copy the whole text.
+
 #### Endless mode
 
 **Ref:** R7
@@ -99,14 +117,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Notes:** The browser Speech Synthesis API avoids a backend, but voices vary by device. It may mispronounce the flipped English words, so test that first.
 
 ### Interface
-
-#### Clean visual design with alarm-clock digits
-
-**Ref:** R8
-**Type:** feature
-**Depends:** —
-**Why** — With little else on screen, all the attention goes to the number and the digits being typed.
-**Notes:** Very clean and white; the dark mode and its button already exist. Minimal text, and what remains is big. The typed digits are the largest element, in a seven-segment font like an alarm clock; DSEG is a candidate, but check its licence. Include a simple countdown bar for timed modes. Very long words must stay readable on phones without inserting misleading breaks. The keypad should also stay in place when a prompt takes more lines, so taps don't miss. This replaces the earlier TV studio look, so the arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` no longer fit and need replacing. The final share image needs a PNG version, since many social sites don't accept SVG.
 
 #### Show the version in the footer
 
@@ -142,11 +152,19 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Platform
 
+#### Log completed games on the device
+
+**Ref:** R26
+**Type:** feature
+**Depends:** —
+**Why** — A history of finished games lets players replay or share an old one, and gives stats and personal bests something to work from.
+**Notes:** Start with `localStorage`. For each finished game, save the deck ID (which includes the seed), mode, score, accuracy, time and date. Hand-picked decks have no seed, so log the deck ID for every game. Set a limit on entries, and include a format version so the log can move to a server later. Open question: should there be a history screen now, or only the saved data?
+
 #### Personal bests and stats
 
 **Ref:** R10
 **Type:** feature
-**Depends:** —
+**Depends:** R26
 **Why** — Saved records give players a reason to come back.
 **Notes:** Use `localStorage` for best times, accuracy and high scores per mode. Records should probably be separate per ruleset too, since difficulty differs.
 
@@ -166,13 +184,13 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — Racing a real person is the closest match to the TV game.
 **Notes:** Second half of real-time multiplayer. Both players get the same deck and see each prompt at the same moment. The server decides who answered first, allowing for network delay, and applies the Duel rules from R5.
 
-#### Daily deck with global leaderboard
+#### Global leaderboard for the daily deck
 
 **Ref:** R14
 **Type:** feature
-**Depends:** —
-**Why** — A shared daily puzzle gives players a routine and a way to compare scores.
-**Notes:** Use the date as the deck's seed so everyone gets the same challenges. The leaderboard needs a backend and protection against faked scores; the daily deck could ship first without it.
+**Depends:** R24
+**Why** — Players want to see how they did against everyone, not only the people they share with.
+**Notes:** Needs a backend, a way to name players, and protection against faked scores, for example by checking the submitted run against the deck.
 
 ---
 
