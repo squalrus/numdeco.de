@@ -1,0 +1,56 @@
+import { expect, test } from 'vitest'
+import type { Deck } from '../decks/deck'
+import { accuracy, currentChallenge, pointsFor, startGame, submitAnswer } from './game'
+
+const DECK: Deck = {
+  kind: 'picked',
+  challenges: [21, 345, 6_789].map((value) => ({ value, rulesetId: 'german' })),
+}
+
+test('moves through the deck and finishes after the last round', () => {
+  let game = startGame(DECK, 10, 1_000)
+  expect(game.rounds).toBe(3)
+  for (const answer of ['21', '345']) game = submitAnswer(game, answer, 2_000)
+  expect(currentChallenge(game)?.value).toBe(6_789)
+  expect(game.finishedAt).toBeUndefined()
+
+  game = submitAnswer(game, '6789', 5_000)
+  expect(game).toMatchObject({ round: 3, streak: 3, finishedAt: 5_000 })
+  expect(currentChallenge(game)).toBeUndefined()
+  expect(submitAnswer(game, '1', 6_000)).toBe(game)
+})
+
+test('a wrong answer keeps the challenge and ends the streak', () => {
+  let game = submitAnswer(startGame(DECK, 3, 0), '21', 0)
+  expect(game.streak).toBe(1)
+  game = submitAnswer(game, '354', 100)
+  expect(currentChallenge(game)?.value).toBe(345)
+  expect(game).toMatchObject({ streak: 0, wrongAnswers: 1, lastAnswer: { correct: false } })
+
+  game = submitAnswer(game, '345', 200)
+  expect(game.lastAnswer).toEqual({ correct: true, points: 30 })
+  expect(game.streak).toBe(0)
+  expect(accuracy(game)).toBe(67)
+
+  game = submitAnswer(game, '6789', 200)
+  expect(game).toMatchObject({ streak: 1, lastAnswer: { points: 80 } })
+})
+
+test('extra zeros are wrong', () => {
+  expect(submitAnswer(startGame(DECK, 3, 0), '021', 0).round).toBe(0)
+})
+
+test('plays only the requested number of rounds', () => {
+  expect(submitAnswer(startGame(DECK, 1, 0), '21', 9).finishedAt).toBe(9)
+})
+
+test.each([
+  ['instant', 5, 0, 0, false, 100],
+  ['half the bonus time', 5, 5_000, 0, false, 75],
+  ['slow', 5, 60_000, 0, false, 50],
+  ['streak of 3', 5, 60_000, 3, false, 65],
+  ['very long streak', 5, 0, 50, false, 200],
+  ['after a mistake', 5, 0, 0, true, 50],
+])('points: %s', (_, digits, ms, streak, missed, points) => {
+  expect(pointsFor(digits, ms, streak, missed)).toBe(points)
+})

@@ -22,9 +22,19 @@ English (Standard) is the default. A dropdown switches ruleset, and a button swi
 
 ## Game Modes
 
-1. **Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
-2. **Time Attack (60s / 90s):** Solve as many numbers as possible before the buzzer.
-3. **Endless:** Starts at 4 digits and scales up into the millions and billions.
+Practice is playable now; the others are planned.
+
+- **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
+- **Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
+- **Time Attack (60s / 90s):** Solve as many numbers as possible before the buzzer.
+- **Endless:** Starts at 4 digits and scales up into the millions and billions.
+
+## Scoring
+
+- **Base:** 10 points per digit.
+- **Speed:** up to double for a fast answer. The bonus runs out after 2 seconds per digit.
+- **Streak:** 10% more for each number in a row you got right the first time, up to double.
+- **Wrong answer:** ends the streak, and that number earns only its base points.
 
 ## Terminology
 
@@ -35,10 +45,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Prompt** | The spelled-out number shown on screen, such as `einundzwanzig`. |
 | **Ruleset** | How numbers are spelled out, such as German (Authentic). |
 | **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
-| **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. |
+| **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
-| **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. |
-| **Game mode** | The rules a game is played by: Duel, Time Attack or Endless. |
+| **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
+| **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. |
@@ -65,6 +75,6 @@ npm run preview  # serve the built site locally
 
 ## Status & Backlog
 
-The game is not playable yet. Single-player will run entirely in the browser, with no backend.
+Practice mode is playable. Single-player runs entirely in the browser, with no backend.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

@@ -6,11 +6,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | Number engine | M | H | — |
+| 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | Gameplay | S | H | — |
+| 15 | R6 | [Time Attack mode](#time-attack-mode) | Gameplay | S | H | — |
 | 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | Platform | S | H | — |
-| 11 | R20 | [About page](#about-page) | Interface | S | M | — |
-| 11 | R21 | [Translate the interface](#translate-the-interface) | Interface | S | M | — |
-| 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | Number engine | M | L | — |
+| 14 | R5 | [Duel against a bot](#duel-against-a-bot) | Gameplay | M | H | — |
+| 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 
 ---
 
@@ -20,53 +20,43 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 17 | R17 | [Seeded decks with challenge and deck IDs](#seeded-decks-with-challenge-and-deck-ids) | feature | M | H | — | — |
 | 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | feature | M | L | — | — |
 
 ### Gameplay
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 22 | R3 | [Core round loop with validation and scoring](#core-round-loop-with-validation-and-scoring) | feature | M | H | R17 | — |
-| 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | R3, R17 | — |
-| 15 | R6 | [Time Attack mode](#time-attack-mode) | feature | S | H | R3 | — |
-| 14 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | H | R3 | — |
-| 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | R3 | — |
+| 16 | R18 | [Share a challenge or deck by link](#share-a-challenge-or-deck-by-link) | feature | S | H | — | — |
+| 15 | R6 | [Time Attack mode](#time-attack-mode) | feature | S | H | — | — |
+| 14 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | H | — | — |
+| 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | — | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | R18 | — |
-| 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | R3 | — |
+| 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | — | — |
 | 11 | R20 | [About page](#about-page) | feature | S | M | — | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
-| 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | R3 | — |
-| 9 | R8 | [Clean visual design with alarm-clock digits](#clean-visual-design-with-alarm-clock-digits) | feature | M | M | R3 | — |
+| 9 | R8 | [Clean visual design with alarm-clock digits](#clean-visual-design-with-alarm-clock-digits) | feature | M | M | — | — |
 
 ### Platform
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | R11 | [Deploy to numdeco.de](#deploy-to-numdecode) | feature | S | H | — | — |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | R3 | — |
-| 10 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | M | R17 | — |
+| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | — | — |
+| 10 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | M | — | — |
 | 9 | R16 | [Synced online duels](#synced-online-duels) | feature | M | M | R5, R13 | — |
-| 7 | R14 | [Daily deck with global leaderboard](#daily-deck-with-global-leaderboard) | feature | L | M | R3, R17 | — |
+| 7 | R14 | [Daily deck with global leaderboard](#daily-deck-with-global-leaderboard) | feature | L | M | — | — |
 
 ---
 
 ## 📝 Open
 
 ### Number engine
-
-#### Seeded decks with challenge and deck IDs
-
-**Ref:** R17
-**Type:** feature
-**Depends:** —
-**Why** — Players can only compete on equal terms, live or at different times, if the same challenges can be recreated exactly.
-**Notes:** See Terminology in the README. Every game plays from a deck, including random ones, so any game can be shared afterwards. A generated deck's ID holds its seed, ruleset, difficulty settings and a generator version, so later generator changes don't alter old decks. A hand-picked deck has no seed, so its ID must hold the list of challenges (or point to a stored copy once there is a backend). A challenge ID holds the number and ruleset. IDs should not show the answer in plain sight, though without a backend they can be decoded. Use a seeded random generator, not `Math.random()`.
 
 #### French and Danish hardcore rulesets
 
@@ -78,19 +68,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Gameplay
 
-#### Core round loop with validation and scoring
-
-**Ref:** R3
-**Type:** feature
-**Depends:** R17
-**Why** — This is the playable core that every mode builds on: show a number, take digits, judge the answer, start the next round.
-**Notes:** Take challenges from a deck (R17) rather than generating numbers inside the loop. Submit with Enter, or auto-submit in rapid-fire mode. Points come from speed and streak. A wrong answer clears the entry and lets the player try the same number again, except in Duel, where it ends the round and gives the point to the opponent. Practice / Arcade also highlights the error and applies a penalty. Open questions: the scoring formula, the penalty size, and whether Practice is its own mode (the spec mentions it but does not list it under Play Modes).
-
 #### Share a challenge or deck by link
 
 **Ref:** R18
 **Type:** feature
-**Depends:** R3, R17
+**Depends:** —
 **Why** — "You have to try this one" links let friends compete without being online together, and bring in new players.
 **Notes:** Share one challenge or a whole deck from the results screen; opening the link starts it with the same ruleset. Works without a backend. Open question: should the link also carry the sender's result to beat? It would be easy to fake.
 
@@ -106,7 +88,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R5
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — This is the signature mode, matching the Schlag den Star rules.
 **Notes:** Best-of-7 or best-of-11. The first correct submission wins the point; a wrong one gives it to the opponent. The bot needs tunable speed and error rate. Open question: does 1v1 also mean two players on one device before online play exists?
 
@@ -114,15 +96,15 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R6
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — Gives solo players a short, replayable score chase.
-**Notes:** 60s and 90s variants; solve as many numbers as possible before time runs out.
+**Notes:** 60s and 90s variants; solve as many numbers as possible before time runs out. Could submit automatically once enough digits are typed, for rapid-fire play.
 
 #### Endless mode
 
 **Ref:** R7
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — Eases new players in with short numbers and keeps strong players challenged.
 **Notes:** Starts at 4 digits and grows with the streak into the millions and billions. For a shared seed to give everyone the same numbers, length must depend on position in the deck, not on each player's speed. Open questions: how fast it grows, and what ends a run.
 
@@ -130,7 +112,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R15
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — Hearing the number instead of reading it tests a different skill.
 **Notes:** The browser Speech Synthesis API avoids a backend, but voices vary by device. It may mispronounce the flipped English words, so test that first.
 
@@ -140,9 +122,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R8
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — With little else on screen, all the attention goes to the number and the digits being typed.
-**Notes:** Very clean and white; the dark mode and its button already exist. Minimal text, and what remains is big. The typed digits are the largest element, in a seven-segment font like an alarm clock; DSEG is a candidate, but check its licence. Include a simple countdown bar for timed modes. Very long words must stay readable on phones without inserting misleading breaks. This replaces the earlier TV studio look, so the arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` no longer fit and need replacing. The final share image needs a PNG version, since many social sites don't accept SVG.
+**Notes:** Very clean and white; the dark mode and its button already exist. Minimal text, and what remains is big. The typed digits are the largest element, in a seven-segment font like an alarm clock; DSEG is a candidate, but check its licence. Include a simple countdown bar for timed modes. Very long words must stay readable on phones without inserting misleading breaks. The keypad should also stay in place when a prompt takes more lines, so taps don't miss. This replaces the earlier TV studio look, so the arcade-style `logo.svg`, `favicon.svg` and `og-image.svg` no longer fit and need replacing. The final share image needs a PNG version, since many social sites don't accept SVG.
 
 #### Translate the interface
 
@@ -164,7 +146,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R9
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — Sound gives instant feedback while the player's eyes stay on the number.
 **Notes:** Distinct sounds for keypresses, buzzer lock-ins and round wins. Include a mute control; browsers block audio until the first user interaction.
 
@@ -174,7 +156,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R10
 **Type:** feature
-**Depends:** R3
+**Depends:** —
 **Why** — Saved records give players a reason to come back.
 **Notes:** Use `localStorage` for best times, accuracy and high scores per mode. Records should probably be separate per ruleset too, since difficulty differs.
 
@@ -190,7 +172,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R13
 **Type:** feature
-**Depends:** R17
+**Depends:** —
 **Why** — Players need a way to find each other before they can race online.
 **Notes:** First half of real-time multiplayer; synced duels (R16) are the second. A WebSocket server where a player creates a lobby, shares its link, and picks a deck by ID. This is the project's first backend, so it also needs hosting. Handle players leaving and reconnecting.
 
@@ -206,7 +188,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 **Ref:** R14
 **Type:** feature
-**Depends:** R3, R17
+**Depends:** —
 **Why** — A shared daily puzzle gives players a routine and a way to compare scores.
 **Notes:** Use the date as the deck's seed so everyone gets the same challenges. The leaderboard needs a backend and protection against faked scores; the daily deck could ship first without it.
 

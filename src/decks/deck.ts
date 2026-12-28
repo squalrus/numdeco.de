@@ -1,0 +1,111 @@
+import { MAX_NUMBER, type RulesetId } from '../numbers/numberToWords'
+
+export interface Challenge {
+  value: number
+  rulesetId: RulesetId
+}
+
+export interface DeckSettings {
+  rulesetId: RulesetId
+  /** Fewest and most digits a number can have, from 1 to 12. */
+  minDigits: number
+  maxDigits: number
+  /**
+   * 0 picks a random length for every challenge. Otherwise numbers start at
+   * minDigits and gain a digit after this many challenges, up to maxDigits.
+   */
+  growEvery: number
+}
+
+/** Built from a seed. It never runs out, so the game mode decides how many rounds to play. */
+export interface GeneratedDeck extends DeckSettings {
+  kind: 'generated'
+  /** Raise this when challengeAt changes, and keep the old behaviour for older decks. */
+  version: 1
+  /** A whole number that fits in 32 bits. */
+  seed: number
+}
+
+/** Chosen by a player, so it has no seed. */
+export interface PickedDeck {
+  kind: 'picked'
+  challenges: readonly Challenge[]
+}
+
+export type Deck = GeneratedDeck | PickedDeck
+
+export const MAX_DIGITS = String(MAX_NUMBER).length
+export const MAX_GROW_EVERY = 31
+export const MAX_PICKED = 100
+export const MAX_SEED = 0xffff_ffff
+
+/** Creates a generated deck, with a random seed unless one is given. */
+export function generateDeck(settings: DeckSettings, seed = randomSeed()): GeneratedDeck {
+  const { rulesetId, minDigits, maxDigits, growEvery } = settings
+  const deck: GeneratedDeck = {
+    kind: 'generated',
+    version: 1,
+    seed,
+    rulesetId,
+    minDigits,
+    maxDigits,
+    growEvery,
+  }
+  if (!isValidDeck(deck)) throw new RangeError(`Invalid deck: ${JSON.stringify(deck)}`)
+  return deck
+}
+
+/** The challenge at a position, counted from 0, or undefined past the end of a picked deck. */
+export function challengeAt(deck: Deck, index: number): Challenge | undefined {
+  if (!Number.isSafeInteger(index) || index < 0) throw new RangeError(`Invalid position: ${index}`)
+  if (deck.kind === 'picked') return deck.challenges[index]
+
+  const { seed, minDigits, maxDigits, growEvery, rulesetId } = deck
+  const digits =
+    growEvery === 0
+      ? minDigits + Math.floor(random(seed, index, 0) * (maxDigits - minDigits + 1))
+      : Math.min(maxDigits, minDigits + Math.floor(index / growEvery))
+  const lowest = digits === 1 ? 0 : 10 ** (digits - 1)
+  const value = lowest + Math.floor(random(seed, index, 1) * (10 ** digits - lowest))
+  return { value, rulesetId }
+}
+
+export function isValidChallenge({ value }: Challenge): boolean {
+  return isWithin(value, 0, MAX_NUMBER)
+}
+
+export function isValidDeck(deck: Deck): boolean {
+  if (deck.kind === 'picked') {
+    return isWithin(deck.challenges.length, 1, MAX_PICKED) && deck.challenges.every(isValidChallenge)
+  }
+  return (
+    isWithin(deck.seed, 0, MAX_SEED) &&
+    isWithin(deck.minDigits, 1, MAX_DIGITS) &&
+    isWithin(deck.maxDigits, deck.minDigits, MAX_DIGITS) &&
+    isWithin(deck.growEvery, 0, MAX_GROW_EVERY)
+  )
+}
+
+function isWithin(value: number, min: number, max: number): boolean {
+  return Number.isInteger(value) && value >= min && value <= max
+}
+
+function randomSeed(): number {
+  return crypto.getRandomValues(new Uint32Array(1))[0]!
+}
+
+/** A repeatable number from 0 up to but not including 1, with 53 random bits. */
+function random(seed: number, index: number, draw: number): number {
+  const base = mix32(mix32(seed) + index)
+  const high = mix32(base + draw * 2) >>> 5
+  const low = mix32(base + draw * 2 + 1) >>> 6
+  return (high * 2 ** 26 + low) / 2 ** 53
+}
+
+/** Scrambles a 32-bit number. Uses integer steps only, so every browser gives the same result. */
+export function mix32(value: number): number {
+  let x = (value + 0x9e3779b9) | 0
+  x = Math.imul(x ^ (x >>> 16), 0x21f0aaad)
+  x = Math.imul(x ^ (x >>> 15), 0x735a2d97)
+  return (x ^ (x >>> 15)) >>> 0
+}
