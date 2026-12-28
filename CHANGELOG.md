@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.1.0] — 2026-12-27
+
+### Added
+
+- **Frontend scaffold.** A first page that runs in the browser, built with Vite, React and TypeScript. It is a placeholder; the game is not playable yet. (Ref R1; `index.html`, `src/`, `vite.config.ts`)
+- **Tests.** `npm test` runs the test suite, including on Windows when the folder is opened with a lowercase drive letter. (`scripts/vitest.mjs`, `src/App.test.tsx`)
+
+### Changed
+
+- **Developer docs.** The README and working guidelines now list the commands to run, test and build the site. (`README.md`, `CLAUDE.md`)
+
 ## [0.0.1] — 2026-12-27
 
 ### Added

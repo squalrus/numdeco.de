@@ -1,5 +1,13 @@
 # CLAUDE.md
 
+## Commands
+
+- `npm run dev`: local dev server
+- `npm test`: run the tests. Use this rather than `npx vitest`, which finds no tests on Windows when the folder is opened with a lowercase drive letter.
+- `npm run build`: type-check and build to `dist/`
+
+Before shipping, run both `npm test` and `npm run build`.
+
 ## Working with the backlog
 
 [BACKLOG.md](./BACKLOG.md) tracks proposed work. Items are candidates, not commitments.
