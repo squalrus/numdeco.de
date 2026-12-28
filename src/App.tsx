@@ -5,6 +5,7 @@ import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
 import { ResultScreen } from './game/ResultScreen'
 import { StartScreen } from './game/StartScreen'
+import { Intro } from './intro/Intro'
 import { initialRuleset, RulesetSelect } from './settings/RulesetSelect'
 import { ThemeToggle } from './settings/ThemeToggle'
 import { InvitationScreen } from './share/InvitationScreen'
@@ -15,6 +16,7 @@ export function App() {
   const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
   const [modeId, setModeId] = useState<ModeId>('practice')
   const [game, setGame] = useState<Game>()
+  const [showIntro, setShowIntro] = useState(false)
 
   const invitation = link === 'broken' ? undefined : link
   // A shared game brings its own language, without changing the player's saved choice.
@@ -27,6 +29,7 @@ export function App() {
 
   function start(id: ModeId) {
     leaveLink()
+    setShowIntro(false)
     play(generateDeck({ ...MODES[id].settings, rulesetId }), id)
   }
 
@@ -42,7 +45,13 @@ export function App() {
 
   function goToStart() {
     leaveLink()
+    setShowIntro(false)
     setGame(undefined)
+  }
+
+  function openIntro() {
+    leaveLink()
+    setShowIntro(true)
   }
 
   function submit(digits: string) {
@@ -87,10 +96,12 @@ export function App() {
           />
         ) : invitation ? (
           <InvitationScreen invitation={invitation} onPlay={playInvitation} onDecline={goToStart} />
+        ) : showIntro ? (
+          <Intro onPractice={() => start('practice')} onExit={goToStart} />
         ) : (
           <>
             {link === 'broken' && <p role="alert">That link doesn't work. Try a new game instead.</p>}
-            <StartScreen preferred={modeId} onStart={start} />
+            <StartScreen preferred={modeId} onStart={start} onIntro={openIntro} />
           </>
         )}
       </main>

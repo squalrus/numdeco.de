@@ -2,7 +2,7 @@ import { RULESETS, type RulesetId } from '../numbers/numberToWords'
 import { readSetting, saveSetting } from './storage'
 
 const RULESET_KEY = 'ruleset'
-const DEFAULT_RULESET: RulesetId = 'englishStandard'
+const DEFAULT_RULESET: RulesetId = 'englishGermanRules'
 
 export function initialRuleset(): RulesetId {
   const saved = readSetting(RULESET_KEY)

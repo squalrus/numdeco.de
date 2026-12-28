@@ -4,9 +4,10 @@ interface StartScreenProps {
   /** The mode that Enter starts. */
   preferred: ModeId
   onStart: (id: ModeId) => void
+  onIntro: () => void
 }
 
-export function StartScreen({ preferred, onStart }: StartScreenProps) {
+export function StartScreen({ preferred, onStart, onIntro }: StartScreenProps) {
   return (
     <>
       <p>Read the number. Type the digits.</p>
@@ -23,6 +24,9 @@ export function StartScreen({ preferred, onStart }: StartScreenProps) {
           </button>
         ))}
       </div>
+      <button type="button" className="quiet-button" onClick={onIntro}>
+        How it works
+      </button>
     </>
   )
 }

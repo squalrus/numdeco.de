@@ -41,8 +41,8 @@ const answer = (digits: string | number) => {
 test('plays a whole game in English, then another', () => {
   render(<App />)
   click('Practice')
-  for (const value of answers('englishStandard')) {
-    screen.getByText(words(value, 'englishStandard'))
+  for (const value of answers('englishGermanRules')) {
+    screen.getByText(words(value, 'englishGermanRules'))
     answer(value)
   }
   screen.getByText(/100% correct/)
@@ -54,10 +54,10 @@ test('plays a whole game in English, then another', () => {
 test('a wrong answer keeps the same number', () => {
   render(<App />)
   click('Practice')
-  const first = answers('englishStandard')[0]!
+  const first = answers('englishGermanRules')[0]!
   answer(1)
   screen.getByText('Try again')
-  screen.getByText(words(first, 'englishStandard'))
+  screen.getByText(words(first, 'englishGermanRules'))
   answer(first)
   screen.getByText('+30')
   screen.getByText('2 / 10')
@@ -66,7 +66,7 @@ test('a wrong answer keeps the same number', () => {
 test('holding Enter does not skip the result', () => {
   render(<App />)
   click('Practice')
-  for (const value of answers('englishStandard')) answer(value)
+  for (const value of answers('englishGermanRules')) answer(value)
   const button = screen.getByRole('button', { name: 'Play again' })
   expect(document.activeElement).toBe(button)
   expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false)
@@ -85,7 +85,7 @@ test('quitting and changing language both go back to the start', () => {
 
 test('remembers the language', () => {
   render(<App />)
-  expect(select().value).toBe('englishStandard')
+  expect(select().value).toBe('englishGermanRules')
   fireEvent.change(select(), { target: { value: 'german' } })
   cleanup()
   render(<App />)
@@ -95,7 +95,7 @@ test('remembers the language', () => {
 test('falls back to English when the saved language is unknown', () => {
   localStorage.setItem('ruleset', 'toString')
   render(<App />)
-  expect(select().value).toBe('englishStandard')
+  expect(select().value).toBe('englishGermanRules')
 })
 
 test('switches theme and remembers it', () => {
@@ -112,7 +112,7 @@ test('typing with the dropdown focused still goes to the answer', () => {
   render(<App />)
   click('Practice')
   select().focus()
-  answer(answers('englishStandard')[0]!)
+  answer(answers('englishGermanRules')[0]!)
   screen.getByText('2 / 10')
 })
 
@@ -120,7 +120,7 @@ test('Time Attack counts down and stops when time is up', () => {
   render(<App />)
   click('Time Attack')
   expect(screen.getByRole('timer').textContent).toBe('90 s')
-  for (const value of answers('englishStandard', 'timeAttack').slice(0, 3)) answer(value)
+  for (const value of answers('englishGermanRules', 'timeAttack').slice(0, 3)) answer(value)
   wait(30_000)
   expect(screen.getByRole('timer').textContent).toBe('60 s')
   wait(60_000)
@@ -149,7 +149,7 @@ test('changing mode returns to the start with the last mode ready', () => {
 test('shows the streak and speed bonus until a wrong answer', () => {
   const { container } = render(<App />)
   click('Practice')
-  const [first, second] = answers('englishStandard')
+  const [first, second] = answers('englishGermanRules')
   answer(first!)
   answer(second!)
   screen.getByText('×1.2')

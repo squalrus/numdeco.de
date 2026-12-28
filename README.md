@@ -11,7 +11,7 @@ Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Nu
 - **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading.
 - **Hardcore Expansion:** French / Danish base-20 (vigesimal) counting systems.
 
-English (Standard) is the default. A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
+English (German Rules) is the default. A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
 
 ## Keypad & Input Rules
 
@@ -19,6 +19,10 @@ English (Standard) is the default. A dropdown switches ruleset, and a button swi
 - **All-or-Nothing Clear:** You can't delete a single digit. `Clear`, `Escape` and `Backspace` all wipe the entire entry.
 - **Submit:** `Enter` submits. A wrong answer wipes the entry and you try the same number again, except in Duel.
 - **Sudden Death:** In Duel, one wrong answer loses the round.
+
+## How It Works Intro
+
+**How it works** on the start screen teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and always uses English (German Rules).
 
 ## Game Modes
 
@@ -51,6 +55,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
 | **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
+| **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. |
