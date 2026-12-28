@@ -139,6 +139,18 @@ select {
   gap: 0.75rem;
 }
 
+/* The date and score go on a second line. */
+.daily {
+  padding-block: 0.5rem;
+  line-height: 1.25;
+}
+
+.daily small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
 /* Playing. The number takes the spare space, so the keypad never moves. */
 
 .play {

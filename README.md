@@ -4,14 +4,22 @@
 
 Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Num Decode") challenges players to read long, unbroken written numbers and type the exact digits as fast as possible.
 
+## Who It's For
+
+numdeco.de is made for English speakers and inspired by German. That sets the order for the numbers, the interface and everything written about the game:
+
+1. **English with German rules** comes first. It's the default, and new features are designed and written for it.
+2. **German** comes second. Real German numbers are playable from the start, and German is the first translation planned for the interface.
+3. **Other languages** may follow later.
+
 ## Core Mechanics & Rulesets
 
-- **German (Authentic):** Standard German compound numbers—no spaces under one million, flipped tens and ones (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
-- **English (German Rules / "Brain-Twist"):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `sevenhundredsixteenthousandfourhundredeight` = `716408`).
-- **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading.
-- **Hardcore Expansion:** French / Danish base-20 (vigesimal) counting systems.
+- **English (German Rules / "Brain-Twist"):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `oneandtwenty` = `21`), and spaces around `million`. This is the default.
+- **German (Authentic):** Standard German compound numbers with the same structure (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
+- **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading. Whether to keep it is under review.
+- **Later:** Other languages, such as the French and Danish base-20 (vigesimal) counting systems.
 
-English (German Rules) is the default. A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
+A dropdown switches ruleset, and a button switches between light and dark mode. The browser remembers both choices.
 
 ## Keypad & Input Rules
 
@@ -28,8 +36,10 @@ English (German Rules) is the default. A dropdown switches ruleset, and a button
 
 Practice and Time Attack are playable now; the others are planned.
 
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Your first finished try is the score that counts, saved in your browser; you can replay the deck, but that score stays. Opening a friend's daily link counts as your try for that day.
+
 - **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
-- **Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
+- **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers grow from 3 to 7 digits.
 - **Endless:** Starts at 4 digits and scales up into the millions and billions.
 
@@ -53,6 +63,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. |
+| **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Challenge ID / Deck ID** | The code that identifies a challenge or deck in a share link. A generated deck's ID includes its seed. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |

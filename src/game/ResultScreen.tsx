@@ -1,4 +1,5 @@
 import { challengeAt } from '../decks/deck'
+import { formatDay, type Day } from '../daily/daily'
 import { challengeLink, deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { SegmentDisplay } from '../display/SegmentDisplay'
@@ -12,6 +13,8 @@ interface ResultScreenProps {
   game: Game
   modeId: ModeId
   scoreToBeat?: number
+  /** Set for a daily deck. Its first score is the one that counts and gets shared. */
+  daily?: { day: Day; firstScore: number }
   onPlayAgain: () => void
   onChangeMode: () => void
 }
@@ -21,6 +24,7 @@ export function ResultScreen({
   game,
   modeId,
   scoreToBeat,
+  daily,
   onPlayAgain,
   onChangeMode,
 }: ResultScreenProps) {
@@ -30,13 +34,18 @@ export function ResultScreen({
       ? `${((finishedAt - game.startedAt) / 1000).toFixed(1)} s`
       : `${game.round} ${game.round === 1 ? 'number' : 'numbers'}`
   const solved = Array.from({ length: game.round }, (_, i) => challengeAt(game.deck, i)!)
+  const sharedScore = daily?.firstScore ?? game.score
   const site = window.location.origin
 
   return (
     <>
+      {daily && <p>Daily deck · {formatDay(daily.day)}</p>}
       <div className="score">
         <SegmentDisplay digits={String(game.score)} spoken={`Score ${game.score}`} />
       </div>
+      {daily && daily.firstScore !== game.score && (
+        <p>Your first try counts: {daily.firstScore}</p>
+      )}
       {scoreToBeat !== undefined && <p>{compare(game.score, scoreToBeat)}</p>}
       <p>
         {summary} · {accuracy(game)}% correct
@@ -56,8 +65,8 @@ export function ResultScreen({
       </button>
       <ShareButton
         className="quiet-button"
-        link={deckLink(site, game.deck, modeId, game.score)}
-        message={game.score > 0 ? `Can you beat ${game.score}?` : 'Can you read these numbers?'}
+        link={deckLink(site, game.deck, modeId, sharedScore)}
+        message={shareMessage(sharedScore, daily?.day)}
       >
         Share this game
       </ShareButton>
@@ -86,6 +95,11 @@ export function ResultScreen({
       )}
     </>
   )
+}
+
+function shareMessage(score: number, day: Day | undefined): string {
+  const deck = day === undefined ? '' : ` on the ${formatDay(day)} daily deck`
+  return score > 0 ? `Can you beat ${score}${deck}?` : 'Can you read these numbers?'
 }
 
 function compare(score: number, scoreToBeat: number): string {
