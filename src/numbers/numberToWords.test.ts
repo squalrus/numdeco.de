@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { MAX_NUMBER, numberToWords, RULESETS, type RulesetId } from './numberToWords'
+import { MAX_NUMBER, numberToWords, RULESETS, splitWords, type RulesetId } from './numberToWords'
 
 const EXAMPLES: Record<RulesetId, [number, string][]> = {
   german: [
@@ -60,6 +60,24 @@ describe.each(rulesetIds)('%s', (id) => {
     )
     expect(wrong).toEqual([])
   })
+})
+
+test('splits a number into its words', () => {
+  expect(splitWords('zwei Millionen dreizehntausendeinhunderteinundzwanzig', 'de')).toEqual([
+    'zwei ', 'Millionen ', 'dreizehn', 'tausend', 'ein', 'hundert', 'ein', 'und', 'zwanzig',
+  ])
+  expect(splitWords('eightyeightthousandeighteen', 'en')).toEqual([
+    'eighty', 'eight', 'thousand', 'eighteen',
+  ])
+})
+
+test.each(rulesetIds)('splitting %s numbers loses nothing', (id) => {
+  const { language } = RULESETS[id]
+  const wrong = sampleNumbers().filter((value) => {
+    const text = numberToWords(value, RULESETS[id])
+    return splitWords(text, language).join('') !== text
+  })
+  expect(wrong).toEqual([])
 })
 
 test.each([-1, 1.5, NaN, Infinity, MAX_NUMBER + 1])('rejects %d', (value) => {

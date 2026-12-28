@@ -1,5 +1,5 @@
 import { DigitEntry } from '../entry/DigitEntry'
-import { numberToWords, RULESETS } from '../numbers/numberToWords'
+import { Prompt } from '../numbers/Prompt'
 import { Countdown } from './Countdown'
 import { currentChallenge, deadlineOf, speedBonusMs, streakMultiplier, type Game } from './game'
 
@@ -13,13 +13,12 @@ interface PlayScreenProps {
 export function PlayScreen({ game, onSubmit, onTimeUp, onQuit }: PlayScreenProps) {
   const challenge = currentChallenge(game)
   if (!challenge) return null
-  const ruleset = RULESETS[challenge.rulesetId]
   const last = game.lastAnswer
   const deadline = deadlineOf(game)
   const bonusMs = speedBonusMs(String(challenge.value).length)
 
   return (
-    <>
+    <div className="play">
       <div className="progress">
         {deadline === undefined ? (
           <span aria-label={`Number ${game.round + 1} of ${game.rounds}`}>
@@ -48,9 +47,7 @@ export function PlayScreen({ game, onSubmit, onTimeUp, onQuit }: PlayScreenProps
           <span aria-label={`Score ${game.score}`}>{game.score}</span>
         </span>
       </div>
-      <p className="prompt" lang={ruleset.language} aria-live="polite">
-        {numberToWords(challenge.value, ruleset)}
-      </p>
+      <Prompt challenge={challenge} />
       <div className="speed-bonus" aria-hidden="true">
         {/* The key restarts the bar for each number. A wrong answer loses the bonus. */}
         {!game.missed && <div key={game.round} style={{ animationDuration: `${bonusMs}ms` }} />}
@@ -59,6 +56,6 @@ export function PlayScreen({ game, onSubmit, onTimeUp, onQuit }: PlayScreenProps
       <button type="button" className="quiet-button" onClick={onQuit}>
         Quit
       </button>
-    </>
+    </div>
   )
 }

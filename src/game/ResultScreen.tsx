@@ -1,6 +1,7 @@
 import { challengeAt } from '../decks/deck'
 import { challengeLink, deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 import { accuracy, type Game } from './game'
 import type { ModeId } from './modes'
 
@@ -33,9 +34,9 @@ export function ResultScreen({
 
   return (
     <>
-      <p className="score" aria-label={`Score ${game.score}`}>
-        {game.score}
-      </p>
+      <div className="score">
+        <SegmentDisplay digits={String(game.score)} spoken={`Score ${game.score}`} />
+      </div>
       {scoreToBeat !== undefined && <p>{compare(game.score, scoreToBeat)}</p>}
       <p>
         {summary} · {accuracy(game)}% correct

@@ -1,4 +1,5 @@
 import { MODES } from '../game/modes'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { Invitation } from './links'
 
 interface InvitationScreenProps {
@@ -14,10 +15,12 @@ export function InvitationScreen({ invitation, onPlay, onDecline }: InvitationSc
   return (
     <>
       {scoreToBeat !== undefined && (
-        <p>
-          Score to beat
-          <strong className="score">{scoreToBeat}</strong>
-        </p>
+        <>
+          <p>Score to beat</p>
+          <div className="score">
+            <SegmentDisplay digits={String(scoreToBeat)} />
+          </div>
+        </>
       )}
       <p>{single ? 'Can you read this number?' : MODES[modeId].name}</p>
       <button type="button" className="big-button" autoFocus onClick={onPlay}>

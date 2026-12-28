@@ -2,6 +2,27 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.8.0] — 2026-12-28
+
+### Added
+
+- **Alarm-clock digits.** Your answer, scores and the Time Attack countdown now appear in large seven-segment digits. (Ref R8; `src/display/`)
+- **Icon and link preview.** The site has a browser tab icon, and shared links include a preview picture. (`public/`, `index.html`)
+
+### Changed
+
+- **Clean new look.** A white page with soft grey keys, less clutter and a matching dark mode. (`src/index.css`, `src/entry/DigitEntry.css`)
+- **Backlog.** Adds a daily deck, a pattern in share text and a log of completed games. The leaderboard is now a separate item. (`BACKLOG.md`)
+
+### Fixed
+
+- **Long numbers no longer break in the middle of a word.** (`src/numbers/Prompt.tsx`)
+- **The keypad stays in place** when a number takes more lines, except for the longest numbers on very small phones. (`src/index.css`)
+
+### Removed
+
+- **Draft arcade artwork.** The unused logo, icon and share image. (`logo.svg`, `favicon.svg`, `og-image.svg`)
+
 ## [0.7.0] — 2026-12-28
 
 ### Added

@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 
 interface CountdownProps {
   /** When time runs out, on the performance.now() clock. */
@@ -24,7 +25,7 @@ export function Countdown({ deadline, onTimeUp }: CountdownProps) {
   const seconds = Math.max(0, Math.ceil((deadline - now) / 1000))
   return (
     <span role="timer" className={seconds <= 10 ? 'countdown ending' : 'countdown'}>
-      {seconds} s
+      <SegmentDisplay digits={String(seconds)} spoken={`${seconds} s`} />
     </span>
   )
 }
