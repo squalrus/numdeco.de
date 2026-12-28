@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { generateDeck } from './decks/deck'
+import { challengeAt, generateDeck, type Deck } from './decks/deck'
 import { endIfTimeUp, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
@@ -7,17 +7,42 @@ import { ResultScreen } from './game/ResultScreen'
 import { StartScreen } from './game/StartScreen'
 import { initialRuleset, RulesetSelect } from './settings/RulesetSelect'
 import { ThemeToggle } from './settings/ThemeToggle'
+import { InvitationScreen } from './share/InvitationScreen'
+import { readLink } from './share/links'
 
 export function App() {
-  const [rulesetId, setRulesetId] = useState(initialRuleset)
+  const [link, setLink] = useState(() => readLink(window.location.search))
+  const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
   const [modeId, setModeId] = useState<ModeId>('practice')
   const [game, setGame] = useState<Game>()
-  const leaveGame = () => setGame(undefined)
+
+  const invitation = link === 'broken' ? undefined : link
+  // A shared game brings its own language, without changing the player's saved choice.
+  const rulesetId = (invitation && challengeAt(invitation.deck, 0)?.rulesetId) ?? savedRuleset
+
+  function play(deck: Deck, id: ModeId) {
+    setModeId(id)
+    setGame(startGame(deck, MODES[id].limits, performance.now()))
+  }
 
   function start(id: ModeId) {
-    const { settings, limits } = MODES[id]
-    setModeId(id)
-    setGame(startGame(generateDeck({ ...settings, rulesetId }), limits, performance.now()))
+    leaveLink()
+    play(generateDeck({ ...MODES[id].settings, rulesetId }), id)
+  }
+
+  function playInvitation() {
+    if (invitation) play(invitation.deck, invitation.modeId)
+  }
+
+  function leaveLink() {
+    if (link === undefined) return
+    setLink(undefined)
+    window.history.replaceState(null, '', window.location.pathname)
+  }
+
+  function goToStart() {
+    leaveLink()
+    setGame(undefined)
   }
 
   function submit(digits: string) {
@@ -37,20 +62,36 @@ export function App() {
         <RulesetSelect
           value={rulesetId}
           onChange={(id) => {
-            setRulesetId(id)
+            setSavedRuleset(id)
             // A game keeps one ruleset, so changing it goes back to the start.
-            leaveGame()
+            goToStart()
           }}
         />
         <ThemeToggle />
       </header>
       <main className="app">
-        {!game ? (
-          <StartScreen preferred={modeId} onStart={start} />
-        ) : game.finishedAt === undefined ? (
-          <PlayScreen game={game} onSubmit={submit} onTimeUp={checkTime} onQuit={leaveGame} />
+        {game?.finishedAt !== undefined ? (
+          <ResultScreen
+            game={game}
+            modeId={modeId}
+            scoreToBeat={invitation?.scoreToBeat}
+            onPlayAgain={invitation ? playInvitation : () => start(modeId)}
+            onChangeMode={goToStart}
+          />
+        ) : game ? (
+          <PlayScreen
+            game={game}
+            onSubmit={submit}
+            onTimeUp={checkTime}
+            onQuit={() => setGame(undefined)}
+          />
+        ) : invitation ? (
+          <InvitationScreen invitation={invitation} onPlay={playInvitation} onDecline={goToStart} />
         ) : (
-          <ResultScreen game={game} onPlayAgain={() => start(modeId)} onChangeMode={leaveGame} />
+          <>
+            {link === 'broken' && <p role="alert">That link doesn't work. Try a new game instead.</p>}
+            <StartScreen preferred={modeId} onStart={start} />
+          </>
         )}
       </main>
     </>
