@@ -66,7 +66,7 @@ test('leaving a shared game clears the link and restores the saved language', as
   await click('Other games')
   screen.getByRole('button', { name: 'Time Attack' })
   expect(window.location.search).toBe('')
-  expect(language()).toBe('englishStandard')
+  expect(language()).toBe('englishGermanRules')
 })
 
 test('a broken link says so and still offers a game', async () => {

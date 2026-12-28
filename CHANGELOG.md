@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.9.0] — 2026-12-28
+
+### Added
+
+- **How it works.** A short intro shows English speakers how German numbers are built: no spaces, and swapped tens and ones. It walks through one number step by step, then gives you three to try. (Ref R29; `src/intro/`, `src/game/StartScreen.tsx`, `src/App.tsx`)
+
+### Changed
+
+- **English (German Rules) is now the default.** New players start with the swapped tens and ones the game is about. English (Standard) is still in the list, and a language you already chose is kept. (Ref R30; `src/settings/RulesetSelect.tsx`)
+- **README.** Covers the intro and the new default. (`README.md`)
+- **Backlog.** Adds shorter share links, better copy and search text, a design pass with a logo, a calendar of past daily decks, and a decision on keeping English (Standard). (`BACKLOG.md`)
+
 ## [0.8.0] — 2026-12-28
 
 ### Added
