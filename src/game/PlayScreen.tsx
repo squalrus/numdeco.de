@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
-import { SeedLabel } from '../seed/SeedLabel'
+import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { Countdown, ENDING_SECONDS } from './Countdown'
 import { currentChallenge, deadlineOf, speedBonusMs, streakMultiplier, type Game } from './game'
 import type { ModeId } from './modes'
@@ -30,7 +30,7 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
         <button type="button" className="button text" onClick={onQuit}>
           Quit
         </button>
-        <SeedLabel deck={game.deck} modeId={modeId} />
+        <DeckIdLabel deck={game.deck} modeId={modeId} />
       </div>
       <div className="progress">
         {deadline === undefined ? (

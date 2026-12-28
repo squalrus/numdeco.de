@@ -1,94 +1,145 @@
+import { MODES, type ModeId } from '../game/modes'
 import type { RulesetId } from '../numbers/numberToWords'
-import { isValidChallenge, isValidDeck, mix32, type Challenge, type Deck } from './deck'
+import {
+  generateDeck,
+  isValidChallenge,
+  isValidDeck,
+  mix32,
+  type Challenge,
+  type Deck,
+} from './deck'
 
 /*
- * An ID holds everything needed to recreate a challenge or deck, so sharing needs no server.
+ * An ID holds everything needed to play the same game, including its mode and ruleset, so
+ * sharing needs no server.
  *
- * Format: one letter for the kind, then base-32 characters holding the packed fields and a
- * checksum that catches typos. The fields are scrambled so the answer isn't in plain sight.
- * That only stops accidental spoilers: anyone with this code can decode an ID.
+ * Format: base-32 characters holding the packed fields and a checksum that catches typos. The
+ * fields are scrambled so the answer isn't in plain sight. That only stops accidental spoilers:
+ * anyone with this code can decode an ID.
  *
- * Shared links depend on this format. Never change what an existing kind letter, ruleset
- * code or field width means; add a new kind letter instead.
+ * A generated deck's ID always has 8 characters. The others are longer and start with a letter
+ * for their kind: "p" for a hand-picked deck, "c" for a single challenge.
+ *
+ * Shared links depend on this format. Never change what an existing code or field width means;
+ * add a new code instead.
  */
 const RULESET_CODES: Record<RulesetId, number> = {
   englishStandard: 0,
   englishGermanRules: 1,
   german: 2,
 }
+const MODE_CODES: Record<ModeId, number> = { practice: 0, timeAttack: 1 }
+
+/**
+ * What a generated deck is for. Its position here is its code, so only add to the end, up to 32.
+ * A code also stands for the mode's deck settings and deck version 1: if either changes, keep
+ * the old ones for these codes and add new codes.
+ */
+const GENERATED: readonly (readonly [ModeId, RulesetId])[] = [
+  ['practice', 'englishStandard'],
+  ['practice', 'englishGermanRules'],
+  ['practice', 'german'],
+  ['timeAttack', 'englishStandard'],
+  ['timeAttack', 'englishGermanRules'],
+  ['timeAttack', 'german'],
+]
 
 type Kind = 'c' | 'g' | 'p' // challenge, generated deck, picked deck
 type Field = readonly [value: number, bits: number]
 
-const BITS = { ruleset: 4, value: 40, version: 4, digits: 4, growEvery: 5, seed: 32, count: 7 }
+const BITS = { ruleset: 4, value: 40, mode: 4, count: 7, generated: 5, seed: 25 }
 const CHECKSUM_BITS = 10
+const GENERATED_LENGTH = 8
 /** No i, l, o or u, which are easy to misread. */
 const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 
-export function challengeId(challenge: Challenge): string {
-  if (!isValidChallenge(challenge)) throw new RangeError('Invalid challenge')
-  return encode('c', challengeFields(challenge))
+/** A deck and the mode to play it in. */
+export interface DeckInMode {
+  deck: Deck
+  modeId: ModeId
 }
 
-export function deckId(deck: Deck): string {
+export function challengeId(challenge: Challenge): string {
+  if (!isValidChallenge(challenge)) throw new RangeError('Invalid challenge')
+  return 'c' + encode('c', challengeFields(challenge))
+}
+
+export function deckId(deck: Deck, modeId: ModeId): string {
   if (!isValidDeck(deck)) throw new RangeError('Invalid deck')
   if (deck.kind === 'picked') {
-    return encode('p', [
-      ...deck.challenges.flatMap(challengeFields),
-      [deck.challenges.length, BITS.count],
-    ])
+    return (
+      'p' +
+      encode('p', [
+        ...deck.challenges.flatMap(challengeFields),
+        [MODE_CODES[modeId], BITS.mode],
+        [deck.challenges.length, BITS.count],
+      ])
+    )
+  }
+  const code = GENERATED.findIndex(([mode, ruleset]) => mode === modeId && ruleset === deck.rulesetId)
+  const { minDigits, maxDigits, growEvery } = MODES[modeId].settings
+  if (
+    code === -1 ||
+    deck.minDigits !== minDigits ||
+    deck.maxDigits !== maxDigits ||
+    deck.growEvery !== growEvery
+  ) {
+    throw new RangeError(`Not a ${modeId} deck`)
   }
   return encode('g', [
     [deck.seed, BITS.seed],
-    [deck.growEvery, BITS.growEvery],
-    [deck.maxDigits, BITS.digits],
-    [deck.minDigits, BITS.digits],
-    [RULESET_CODES[deck.rulesetId], BITS.ruleset],
-    [deck.version, BITS.version],
+    [code, BITS.generated],
   ])
 }
 
-/** Reads a challenge ID. Returns undefined if it is mistyped or not a challenge ID. */
-export function parseChallengeId(id: string): Challenge | undefined {
+/** Splits a generated deck's ID in two, which is easier to read. Other IDs stay as they are. */
+export function formatDeckId(id: string): string {
+  return id.length === GENERATED_LENGTH ? `${id.slice(0, 4)}-${id.slice(4)}` : id
+}
+
+/**
+ * Reads the ID of a deck or challenge. A challenge becomes a deck with one number. Returns
+ * undefined if the ID is mistyped or from a newer version.
+ */
+export function parseDeckId(id: string): DeckInMode | undefined {
   const text = normalize(id)
-  const take = decode('c', text)
+  if (text.length === GENERATED_LENGTH) return parseGenerated(text)
+  if (text.startsWith('c')) return parseChallenge(text)
+  return text.startsWith('p') ? parsePicked(text) : undefined
+}
+
+function parseGenerated(text: string): DeckInMode | undefined {
+  const take = decode('g', text)
+  const game = take && GENERATED[take(BITS.generated)]
+  if (!game) return undefined
+  const [modeId, rulesetId] = game
+  const seed = take(BITS.seed)
+  return { deck: generateDeck({ ...MODES[modeId].settings, rulesetId }, seed), modeId }
+}
+
+function parseChallenge(text: string): DeckInMode | undefined {
+  const take = decode('c', text.slice(1))
   const challenge = take && takeChallenge(take)
   return challenge && isValidChallenge(challenge) && challengeId(challenge) === text
-    ? challenge
+    ? { deck: { kind: 'picked', challenges: [challenge] }, modeId: 'practice' }
     : undefined
 }
 
-/** Reads a deck ID. Returns undefined if it is mistyped, not a deck ID, or from a newer version. */
-export function parseDeckId(id: string): Deck | undefined {
-  const text = normalize(id)
-  const deck = text.startsWith('p') ? parsePicked(text) : parseGenerated(text)
-  return deck && isValidDeck(deck) && deckId(deck) === text ? deck : undefined
-}
-
-function parseGenerated(text: string): Deck | undefined {
-  const take = decode('g', text)
-  if (!take || take(BITS.version) !== 1) return undefined
-  const rulesetId = rulesetFrom(take(BITS.ruleset))
-  const minDigits = take(BITS.digits)
-  const maxDigits = take(BITS.digits)
-  const growEvery = take(BITS.growEvery)
-  const seed = take(BITS.seed)
-  return (
-    rulesetId && { kind: 'generated', version: 1, seed, rulesetId, minDigits, maxDigits, growEvery }
-  )
-}
-
-function parsePicked(text: string): Deck | undefined {
-  const take = decode('p', text)
+function parsePicked(text: string): DeckInMode | undefined {
+  const take = decode('p', text.slice(1))
   if (!take) return undefined
+  const count = take(BITS.count)
+  const modeId = keyWith(MODE_CODES, take(BITS.mode))
+  if (!modeId) return undefined
   const challenges: Challenge[] = []
-  for (let left = take(BITS.count); left > 0; left--) {
+  for (let left = count; left > 0; left--) {
     const challenge = takeChallenge(take)
     if (!challenge) return undefined
     // Fields come out last to first.
     challenges.unshift(challenge)
   }
-  return { kind: 'picked', challenges }
+  const deck: Deck = { kind: 'picked', challenges }
+  return isValidDeck(deck) && deckId(deck, modeId) === text ? { deck, modeId } : undefined
 }
 
 function challengeFields({ value, rulesetId }: Challenge): Field[] {
@@ -99,13 +150,13 @@ function challengeFields({ value, rulesetId }: Challenge): Field[] {
 }
 
 function takeChallenge(take: (bits: number) => number): Challenge | undefined {
-  const rulesetId = rulesetFrom(take(BITS.ruleset))
+  const rulesetId = keyWith(RULESET_CODES, take(BITS.ruleset))
   const value = take(BITS.value)
   return rulesetId && { value, rulesetId }
 }
 
-function rulesetFrom(code: number): RulesetId | undefined {
-  return (Object.keys(RULESET_CODES) as RulesetId[]).find((id) => RULESET_CODES[id] === code)
+function keyWith<Key extends string>(codes: Record<Key, number>, code: number): Key | undefined {
+  return (Object.keys(codes) as Key[]).find((key) => codes[key] === code)
 }
 
 function encode(kind: Kind, fields: readonly Field[]): string {
@@ -124,14 +175,13 @@ function encode(kind: Kind, fields: readonly Field[]): string {
     text = ALPHABET[Number(packed & 31n)]! + text
     packed >>= 5n
   }
-  return kind + text
+  return text
 }
 
 /** Returns a function that takes fields off the end, or undefined if the ID is not intact. */
-function decode(kind: Kind, text: string): ((bits: number) => number) | undefined {
-  const body = text.slice(1)
+function decode(kind: Kind, body: string): ((bits: number) => number) | undefined {
   // Longer than any valid ID, so don't spend time on it.
-  if (text[0] !== kind || body.length > 1000) return undefined
+  if (body.length > 1000) return undefined
 
   let packed = 0n
   for (const char of body) {
@@ -168,7 +218,7 @@ function maskFor(checksum: number, length: number): bigint {
   return BigInt.asUintN(bits, mask)
 }
 
-/** Forgives capitals, spaces around the ID, and letters that look like digits. */
+/** Forgives capitals, spaces, hyphens, and letters that look like digits. */
 function normalize(id: string): string {
-  return id.trim().toLowerCase().replace(/[il]/g, '1').replace(/o/g, '0')
+  return id.toLowerCase().replace(/[\s-]/g, '').replace(/[il]/g, '1').replace(/o/g, '0')
 }

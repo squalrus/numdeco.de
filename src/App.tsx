@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOf, type Day } from './daily/daily'
 import { challengeAt, generateDeck, type Deck } from './decks/deck'
+import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { endIfTimeUp, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
@@ -13,7 +14,6 @@ import { TryOut } from './intro/TryOut'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
-import { SeedScreen } from './seed/SeedScreen'
 import { initialRuleset, RulesetPicker } from './settings/RulesetPicker'
 import { readSetting, saveSetting } from './settings/storage'
 import { AlreadyPlayed } from './share/AlreadyPlayed'
@@ -22,7 +22,7 @@ import { InvitationScreen } from './share/InvitationScreen'
 import { readLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 
-type View = 'start' | 'seed' | 'calendar' | 'about' | 'notFound' | 'brokenLink'
+type View = 'start' | 'playDeck' | 'calendar' | 'about' | 'notFound' | 'brokenLink'
 
 /** A deck waiting to be played: a friend's, or one of your own that you have played before. */
 interface WaitingDeck extends Invitation {
@@ -51,9 +51,9 @@ export function App() {
   const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
   const [lastMode, setLastMode] = useState<ModeId>('practice')
 
-  // A shared game brings its own language, without changing the player's saved choice.
-  const rulesetId =
-    (waiting?.shared ? challengeAt(waiting.deck, 0)?.rulesetId : undefined) ?? savedRuleset
+  // A deck brings its own language, without changing the player's saved choice.
+  const deck = session?.game.deck ?? waiting?.deck
+  const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? savedRuleset
 
   useEffect(() => {
     if (session) recordResult(session.game, session.modeId)
@@ -77,12 +77,12 @@ export function App() {
   }
 
   /** Plays a deck the player picked, or shows its score first if it has one. */
-  function open(deck: Deck, modeId: ModeId) {
-    if (recordedResult(deck, modeId)) setWaiting({ deck, modeId, shared: false })
-    else play(deck, modeId, true)
+  function open({ deck, modeId, scoreToBeat }: Invitation) {
+    if (recordedResult(deck, modeId)) setWaiting({ deck, modeId, scoreToBeat, shared: false })
+    else play(deck, modeId, true, scoreToBeat)
   }
 
-  const openDay = (day: Day) => open(dailyDeck(day, rulesetId), 'practice')
+  const openDay = (day: Day) => open({ deck: dailyDeck(day, rulesetId), modeId: 'practice' })
 
   function playWaiting() {
     if (waiting) play(waiting.deck, waiting.modeId, true, waiting.scoreToBeat)
@@ -226,15 +226,8 @@ export function App() {
         return <NotFound onHome={goToStart} onPractice={() => start('practice')} />
       case 'brokenLink':
         return <BrokenLink onPlay={() => start('practice')} onDecline={goToStart} />
-      case 'seed':
-        return (
-          <SeedScreen
-            onPlay={(seed, modeId) =>
-              open(generateDeck({ ...MODES[modeId].settings, rulesetId }, seed), modeId)
-            }
-            onBack={goToStart}
-          />
-        )
+      case 'playDeck':
+        return <PlayDeckScreen onPlay={open} onBack={goToStart} />
       case 'calendar':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'start':
@@ -244,7 +237,7 @@ export function App() {
             preferred={lastMode}
             onStart={start}
             onDaily={() => openDay(dayOf(new Date()))}
-            onSeed={() => setView('seed')}
+            onPlayDeck={() => setView('playDeck')}
             onCalendar={() => setView('calendar')}
             onIntro={setIntroStep}
             onSkipIntro={skipIntro}
@@ -280,12 +273,12 @@ export function App() {
 
 function initialView(): View {
   if (window.location.pathname === '/about') return 'about'
-  if (window.location.pathname !== '/') return 'notFound'
-  return readLink(window.location.search) === 'broken' ? 'brokenLink' : 'start'
+  const link = readLink(window.location.pathname, window.location.search)
+  if (link === 'broken') return 'brokenLink'
+  return link || window.location.pathname === '/' ? 'start' : 'notFound'
 }
 
 function sharedDeck(): WaitingDeck | undefined {
-  if (initialView() !== 'start') return undefined
-  const link = readLink(window.location.search)
+  const link = readLink(window.location.pathname, window.location.search)
   return link && link !== 'broken' ? { ...link, shared: true } : undefined
 }

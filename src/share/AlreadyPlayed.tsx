@@ -2,7 +2,7 @@ import { dayOf, shortDay } from '../daily/daily'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
-import { SeedLabel } from '../seed/SeedLabel'
+import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { deckLink, type Invitation } from './links'
 import { ShareButton } from './ShareButton'
 import { shareText } from './shareText'
@@ -38,7 +38,7 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
         )}
         {scoreToBeat !== undefined && <p className="facts">Score to beat: {scoreToBeat}</p>}
         {details && <RunPattern marks={details.marks} />}
-        <SeedLabel deck={deck} modeId={modeId} />
+        <DeckIdLabel deck={deck} modeId={modeId} />
       </div>
       <p className="lead">
         Your recorded score stays <b>{score}</b>. Playing again won’t change it.

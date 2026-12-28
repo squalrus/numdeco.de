@@ -2,7 +2,7 @@ import { challengeAt } from '../decks/deck'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
-import { SeedLabel } from '../seed/SeedLabel'
+import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { challengeLink, deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
@@ -66,7 +66,7 @@ export function ResultScreen({
           {scoreToBeat !== undefined && <Fact name="To beat" value={String(scoreToBeat)} />}
         </dl>
         <RunPattern marks={game.marks} />
-        <SeedLabel deck={game.deck} modeId={modeId} />
+        <DeckIdLabel deck={game.deck} modeId={modeId} />
       </div>
       <div className="actions">
         <button

@@ -22,8 +22,7 @@ export function dailyDeck(day: Day, rulesetId: RulesetId): GeneratedDeck {
 
 /**
  * The day a deck belongs to, or undefined if it isn't a daily deck. The seed is the date, so a
- * shared daily deck is recognised too. About 1 in 100,000 Practice decks match by accident, which
- * only mislabels that game.
+ * shared daily deck is recognised too. Random decks never use a date as their seed.
  */
 export function dayOfDeck(deck: Deck): Day | undefined {
   if (deck.kind !== 'generated') return undefined
@@ -35,12 +34,7 @@ export function dayOfDeck(deck: Deck): Day | undefined {
   ) {
     return undefined
   }
-  return dayOfSeed(deck.seed)
-}
-
-/** The day whose Practice deck has this seed, if any. */
-export function dayOfSeed(seed: number): Day | undefined {
-  const parts = /^(20\d\d)(\d\d)(\d\d)$/.exec(String(seed))
+  const parts = /^(20\d\d)(\d\d)(\d\d)$/.exec(String(deck.seed))
   if (!parts) return undefined
   const day = `${parts[1]}-${parts[2]}-${parts[3]}`
   // Impossible dates such as February 30 roll over to another day.

@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest'
-import { challengeAt, generateDeck, type Deck, type DeckSettings } from './deck'
+import { expect, test, vi } from 'vitest'
+import { challengeAt, generateDeck, MAX_SEED, type Deck, type DeckSettings } from './deck'
 
 const SETTINGS: DeckSettings = { rulesetId: 'german', minDigits: 4, maxDigits: 9, growEvery: 0 }
 const values = (deck: Deck, count: number) =>
@@ -53,6 +53,22 @@ test('a new deck gets its own seed', () => {
   expect(generateDeck(SETTINGS).seed).not.toBe(generateDeck(SETTINGS).seed)
 })
 
+test('random seeds skip the dates that daily decks use', () => {
+  const seedFrom = (random: number) => {
+    const spy = vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
+      ;(array as Uint32Array)[0] = random
+      return array
+    })
+    const { seed } = generateDeck(SETTINGS)
+    spy.mockRestore()
+    return seed
+  }
+  expect(seedFrom(19_999_999)).toBe(19_999_999)
+  expect(seedFrom(20_000_000)).toBe(21_000_000)
+  expect(seedFrom(MAX_SEED - 1_000_000)).toBe(MAX_SEED)
+  expect(seedFrom(MAX_SEED + 1 - 1_000_000)).toBe(0)
+})
+
 test('a picked deck ends after its last challenge', () => {
   const challenge = { value: 21, rulesetId: 'german' } as const
   const deck: Deck = { kind: 'picked', challenges: [challenge] }
@@ -71,6 +87,6 @@ test.each([
 })
 
 test('rejects bad seeds and positions', () => {
-  expect(() => generateDeck(SETTINGS, 2 ** 32)).toThrow(RangeError)
+  expect(() => generateDeck(SETTINGS, MAX_SEED + 1)).toThrow(RangeError)
   expect(() => challengeAt(generateDeck(SETTINGS, 1), -1)).toThrow(RangeError)
 })

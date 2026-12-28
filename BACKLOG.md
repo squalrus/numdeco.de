@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
-| 13 | R45 | [One deck ID instead of a visible seed](#one-deck-id-instead-of-a-visible-seed) | Interface | M | H | — |
 | 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | Platform | S | M | — |
 | 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 | 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
+| 11 | R21 | [Translate the interface](#translate-the-interface) | Interface | S | M | — |
 
 ---
 
@@ -40,7 +40,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 13 | R45 | [One deck ID instead of a visible seed](#one-deck-id-instead-of-a-visible-seed) | improvement | M | H | — | — |
 | 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | — | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
 | 11 | R34 | [Auto-select language from browser settings](#auto-select-language-from-browser-settings) | feature | S | M | — | — |
@@ -56,8 +55,8 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 13 | R16 | [Synced online duels](#synced-online-duels) | feature | M | H | R13 | — |
 | 12 | R26 | [Log completed games on the device](#log-completed-games-on-the-device) | feature | S | M | — | — |
 | 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | R26 | — |
+| 7 | R48 | [Maintain version in package.json](#maintain-version-in-packagejson) | improvement | S | L | — | — |
 | 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | — | — |
-| 5 | R27 | [Shorten share links](#shorten-share-links) | improvement | M | L | — | — |
 | 5 | R35 | [Google Analytics](#google-analytics) | feature | M | L | — | — |
 
 ---
@@ -175,23 +174,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Notes:** Clicking the version in the footer opens `/changelog`: every release, newest first, with its version, date and one short line written for players. Follow the Blockwise project, which keeps a typed list of `{ version, date, summary }` with summaries under 75 characters (`apps/web/src/app/changelog/entries.ts`) and a small page that lists them. CHANGELOG.md keeps the full detail. Add a test that the newest entry matches the latest CHANGELOG.md heading, so a release can't forget its line, and add that step to the shipping instructions in CLAUDE.md. Write entries for the releases so far. The page also needs a route in `src/App.tsx` and a 200 redirect in `netlify.toml`, like `/about`.
 
 
-#### One deck ID instead of a visible seed
-
-**Ref:** R45
-**Type:** improvement
-**Depends:** —
-**Why** — Players see a seed on screen and a different deck ID in the link, which is confusing. One value that can be copied, pasted and typed in makes sharing a deck simpler.
-**Notes:** Replaces the visible seed added in 0.11.0. Decks are still built from a seed, but players never see it.
-
-- **What it holds:** everything needed to play the same game, including the mode, which is a separate part of the link today. The same numbers in another mode or language get another ID.
-- **Label:** shows the deck ID and copies the ID itself. The share buttons still copy a full link with the score to beat.
-- **"Play a deck":** replaces "Play a seed". It takes an ID or a pasted link, and needs no mode choice.
-- **Hand-picked decks:** also have an ID, but it grows with every number, so decide how to show a long one.
-- **Daily decks:** a future day's ID is refused until that day, as seeds are now.
-
-Do it together with shorter IDs (R27), so the format changes only once. It's easiest before links are shared widely; after that, old links must keep working. Update the Seed and Deck ID entries in the README's terminology table.
-
-
 #### Remove single-number sharing
 
 **Ref:** R46
@@ -242,36 +224,6 @@ Do it together with shorter IDs (R27), so the format changes only once. It's eas
 **Why** — Players want to see how they did against everyone, not only the people they share with.
 **Notes:** Needs a backend, a way to name players, and protection against faked scores, for example by checking the submitted run against the deck.
 
-#### Shorten share links
-
-**Ref:** R27
-**Type:** improvement
-**Depends:** —
-**Why** — Shorter links look cleaner in a chat and are easier to read out or type.
-**Notes:** Wait until it's clear which options links need to carry, then review every variation together and change the format once. As of 2026-12-28 the site hasn't been shared, so the format can change freely, with no support for old links. Best done before sharing it widely; after that, old links would need to keep working.
-
-Links today:
-
-| Link | Example |
-| --- | --- |
-| Challenge | `/?challenge=c7xeww88p4pa` |
-| Deck and mode | `/?deck=g1y5as4y7kkajg&mode=practice` |
-| Deck, mode and score to beat | `/?deck=g1y5as4y7kkajg&mode=practice&beat=747` |
-
-`mode` is `practice` or `timeAttack`; a link without it opens Practice. Hand-picked decks use the same deck links with an ID starting with `p`, which grows with each challenge. Add new variations here as features ship. Likely sources: Duel (R5), Endless (R7), hand-picked decks (R19), Daily deck (R24) and lobbies (R13).
-
-Shorter addresses to consider:
-
-- Shorter parameter names: `/?c=c7xeww88p4pa`
-- Paths: `/c/c7xeww88p4pa`, `/d/g1y5as4y7kkajg`, `/d/g1y5as4y7kkajg/p/747` (`p` for Practice). These need a Netlify rewrite so every path loads the app.
-- The ID's first letter already gives its kind, so `/c7xeww88p4pa` could work alone.
-
-Shorter IDs to consider (each character holds 5 bits):
-
-- Generated deck, 14 characters: the kind letter, then a 32-bit seed, 21 bits of settings and version, and a 10-bit checksum. A 20-bit seed still allows about a million decks per combination of settings. With one 5-bit code for common settings and a 5-bit checksum, the ID drops to 7 characters, but more typos go unnoticed.
-- Challenge, 12 characters: the kind letter, then 40 bits for the number, 4 for the ruleset and a 10-bit checksum. Small numbers could use fewer bits, but the ID's length would then hint at the number's size.
-- Until the site is shared, the ID format can change in place, without a new kind letter. Update the "never change" comments and the fixed IDs in the tests to match (`src/decks/ids.ts`, `src/share/links.ts`).
-
 #### Google Analytics
 
 **Ref:** R35
@@ -279,6 +231,14 @@ Shorter IDs to consider (each character holds 5 bits):
 **Depends:** —
 **Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
 **Notes:** Measure only what the answer needs: mode started, ruleset, intro finished, daily deck played. Never send the numbers, scores or share-link IDs. The main audience is English speakers, but some visitors will be in Germany and elsewhere in the EU, so plan for GDPR: Google Analytics would need an opt-in consent banner before any cookie is set, and the privacy policy must say what's collected. A privacy-friendly alternative, such as a cookieless, self-hosted counter, could avoid the banner altogether. Decide that before adding anything. Open question: is a banner worth building for this alone?
+
+#### Maintain version in package.json
+
+**Ref:** R48
+**Type:** improvement
+**Depends:** —
+**Why** — `package.json` has no `version` field, so the package metadata doesn't say which release the code is. Tools and the build can't read the version from it.
+**Notes:** CLAUDE.md says the version comes from the latest `## [X.Y.Z]` heading in CHANGELOG.md, and no separate version file is kept. Either keep `package.json` in step with that heading when shipping (add it to the shipping steps in CLAUDE.md and BACKLOG.md), or have the build read the version from CHANGELOG.md so there is only one copy. The second avoids drift, but needs a small script. Check that `npm run build` still passes after the change.
 
 ---
 

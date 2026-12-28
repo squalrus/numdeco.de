@@ -30,7 +30,7 @@ const reopen = () => {
 }
 const openShared = () => {
   const deck = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
-  window.history.replaceState(null, '', new URL(deckLink('https://example.com', deck, 'practice', 747)).search)
+  window.history.replaceState(null, '', deckLink('', deck, 'practice', 747))
   render(<App />)
 }
 

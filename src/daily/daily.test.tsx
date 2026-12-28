@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
+import { MODES } from '../game/modes'
 import { deckLink } from '../share/links'
 import { dailyDeck, dailyScore, dayOf, dayOfDeck, saveDailyScore } from './daily'
 
@@ -127,12 +128,13 @@ test('a game finished after midnight counts for the day it started', () => {
 test("a friend's daily link counts, but not in another mode", () => {
   const open = (link: string) => {
     cleanup()
-    window.history.replaceState(null, '', new URL(link).search)
+    window.history.replaceState(null, '', link)
     render(<App />)
   }
-  open(deckLink('https://example.com', DECK, 'timeAttack', 5))
+  const timed = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, DECK.seed)
+  open(deckLink('', timed, 'timeAttack', 5))
   screen.getByText(/^Time Attack · 90 seconds/)
-  open(deckLink('https://example.com', DECK, 'practice', 5))
+  open(deckLink('', DECK, 'practice', 5))
   screen.getByText('Daily deck · Mon 28 Dec')
   click('Play')
   playAll(DECK)

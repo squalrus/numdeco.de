@@ -21,9 +21,14 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 
-# The app draws these pages itself. Files that exist are always served first.
+# The app draws these pages itself, including shared decks at /d/. Files that exist are always served first.
 [[redirects]]
   from = "/about"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/d/*"
   to = "/index.html"
   status = 200
 

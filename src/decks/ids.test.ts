@@ -1,14 +1,15 @@
 import { expect, test } from 'vitest'
+import { MODE_IDS, MODES, type ModeId } from '../game/modes'
 import { MAX_NUMBER, RULESETS, type RulesetId } from '../numbers/numberToWords'
 import { generateDeck, MAX_PICKED, MAX_SEED, type Challenge, type Deck } from './deck'
-import { challengeId, deckId, parseChallengeId, parseDeckId } from './ids'
+import { challengeId, deckId, formatDeckId, parseDeckId } from './ids'
 
 const rulesetIds = Object.keys(RULESETS) as RulesetId[]
+const deckOf = (modeId: ModeId, rulesetId: RulesetId, seed: number) =>
+  generateDeck({ ...MODES[modeId].settings, rulesetId }, seed)
 const CHALLENGE: Challenge = { value: 654_321, rulesetId: 'german' }
-const GENERATED = generateDeck(
-  { rulesetId: 'german', minDigits: 4, maxDigits: 9, growEvery: 0 },
-  20_261_228,
-)
+const GENERATED = deckOf('practice', 'german', 20_261_228)
+const ID = deckId(GENERATED, 'practice')
 const PICKED: Deck = {
   kind: 'picked',
   challenges: [
@@ -19,72 +20,98 @@ const PICKED: Deck = {
 
 // If this fails, links people have already shared will break.
 test('IDs never change', () => {
-  expect(challengeId(CHALLENGE)).toBe('c9mzmfd1wc83')
-  expect(deckId(GENERATED)).toBe('gwy8xssng13e92')
-  expect(deckId(PICKED)).toBe('pe47bbvymved6bkqkhszh8')
+  expect(challengeId(CHALLENGE)).toMatchInlineSnapshot(`"c9mzmfd1wc83"`)
+  expect(deckId(PICKED, 'timeAttack')).toMatchInlineSnapshot(`"pap5r873mqdeffgbbb49f5h"`)
+  const ids = MODE_IDS.flatMap((modeId) =>
+    rulesetIds.map((rulesetId) => {
+      const { minDigits, maxDigits, growEvery } = MODES[modeId].settings
+      const id = deckId(deckOf(modeId, rulesetId, 20_261_228), modeId)
+      return `${id} ${modeId} ${rulesetId} ${minDigits}-${maxDigits}-${growEvery}`
+    }),
+  )
+  expect(ids).toMatchInlineSnapshot(`
+    [
+      "yk7x2hmy practice englishStandard 3-7-2",
+      "wrb1w7v9 practice englishGermanRules 3-7-2",
+      "vgcdk2yv practice german 3-7-2",
+      "4p0kz3ep timeAttack englishStandard 3-7-3",
+      "n98ha5xd timeAttack englishGermanRules 3-7-3",
+      "h1qp7aj6 timeAttack german 3-7-3",
+    ]
+  `)
 })
 
 test('challenges survive a round trip', () => {
   for (const rulesetId of rulesetIds) {
     for (const value of [0, 1, 21, 999_999, 1_000_000, 2 ** 32, MAX_NUMBER]) {
       const challenge = { value, rulesetId }
-      expect(parseChallengeId(challengeId(challenge))).toEqual(challenge)
+      expect(parseDeckId(challengeId(challenge))).toEqual({
+        deck: { kind: 'picked', challenges: [challenge] },
+        modeId: 'practice',
+      })
     }
   }
 })
 
-test('decks survive a round trip', () => {
-  const decks: Deck[] = [GENERATED, PICKED]
-  for (const rulesetId of rulesetIds) {
-    decks.push(
-      generateDeck({ rulesetId, minDigits: 1, maxDigits: 12, growEvery: 31 }, MAX_SEED),
-      generateDeck({ rulesetId, minDigits: 1, maxDigits: 1, growEvery: 0 }, 0),
-      {
-        kind: 'picked',
-        challenges: Array.from({ length: MAX_PICKED }, (_, i) => ({ value: i * 7_919, rulesetId })),
-      },
-    )
+test('decks survive a round trip with their mode, and generated ones have 8 characters', () => {
+  for (const modeId of MODE_IDS) {
+    for (const rulesetId of rulesetIds) {
+      for (const seed of [0, 1, 20_261_228, MAX_SEED]) {
+        const deck = deckOf(modeId, rulesetId, seed)
+        const id = deckId(deck, modeId)
+        expect(id).toHaveLength(8)
+        expect(parseDeckId(id)).toEqual({ deck, modeId })
+      }
+      const challenges = Array.from({ length: MAX_PICKED }, (_, i) => ({ value: i * 7_919, rulesetId }))
+      for (const deck of [PICKED, { kind: 'picked', challenges }] satisfies Deck[]) {
+        expect(parseDeckId(deckId(deck, modeId))).toEqual({ deck, modeId })
+      }
+    }
   }
-  for (const deck of decks) expect(parseDeckId(deckId(deck))).toEqual(deck)
 })
 
-test('accepts capitals, outer spaces and look-alike letters', () => {
-  expect(parseChallengeId(' C9MZMFDLWC83 ')).toEqual(CHALLENGE)
+test('accepts capitals, spaces, hyphens and look-alike letters', () => {
+  const sloppy = ` ${formatDeckId(ID).toUpperCase().replaceAll('0', 'O').replaceAll('1', 'l')} `
+  expect(sloppy).toContain('-')
+  expect(parseDeckId(sloppy)?.deck).toEqual(GENERATED)
+})
+
+test('only generated decks get a hyphen', () => {
+  expect(formatDeckId(ID)).toBe(`${ID.slice(0, 4)}-${ID.slice(4)}`)
+  expect(formatDeckId(challengeId(CHALLENGE))).toBe(challengeId(CHALLENGE))
 })
 
 test('rejects almost every single-character typo', () => {
-  const id = deckId(GENERATED)
   let tried = 0
   let accepted = 0
-  for (let i = 1; i < id.length; i++) {
-    for (const char of '0123456789abcdefghjkmnpqrstvwxyz') {
-      if (char === id[i]) continue
-      tried++
-      if (parseDeckId(id.slice(0, i) + char + id.slice(i + 1))) accepted++
+  for (let seed = 0; seed < 500; seed++) {
+    const id = deckId(deckOf('practice', 'german', seed), 'practice')
+    for (let i = 0; i < id.length; i++) {
+      for (const char of '0123456789abcdefghjkmnpqrstvwxyz') {
+        if (char === id[i]) continue
+        tried++
+        if (parseDeckId(id.slice(0, i) + char + id.slice(i + 1))) accepted++
+      }
     }
   }
-  // A 10-bit checksum misses about 1 in 1,000.
-  expect(tried).toBe(403)
-  expect(accepted).toBeLessThanOrEqual(2)
+  // Fewer than 1 in 1,000 go unnoticed.
+  expect(tried).toBe(124_000)
+  expect(accepted).toBeLessThan(124)
 })
 
-test.each(['', 'g', 'c', 'p', 'hello', 'c9mz mfd1wc83', 'g'.repeat(5_000), 'p0', 'c0000000000'])(
+test.each(['', 'g', 'c', 'p', 'hello', '00000000', 'g'.repeat(5_000), 'p0', 'c0000000000'])(
   'rejects %j',
   (id) => {
-    expect(parseChallengeId(id)).toBeUndefined()
     expect(parseDeckId(id)).toBeUndefined()
   },
 )
 
-test('keeps challenge and deck IDs apart', () => {
-  expect(parseDeckId(challengeId(CHALLENGE))).toBeUndefined()
-  expect(parseChallengeId(deckId(GENERATED))).toBeUndefined()
-})
-
 test('refuses to make IDs for invalid input', () => {
   expect(() => challengeId({ ...CHALLENGE, value: MAX_NUMBER + 1 })).toThrow(RangeError)
-  expect(() => deckId({ kind: 'picked', challenges: [] })).toThrow(RangeError)
+  expect(() => deckId({ kind: 'picked', challenges: [] }, 'practice')).toThrow(RangeError)
   expect(() =>
-    deckId({ kind: 'picked', challenges: Array(MAX_PICKED + 1).fill(CHALLENGE) }),
+    deckId({ kind: 'picked', challenges: Array(MAX_PICKED + 1).fill(CHALLENGE) }, 'practice'),
   ).toThrow(RangeError)
+  // An ID has no room for settings other than the mode's own.
+  expect(() => deckId(GENERATED, 'timeAttack')).toThrow(RangeError)
 })
