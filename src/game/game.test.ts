@@ -1,6 +1,13 @@
 import { expect, test } from 'vitest'
 import type { Deck } from '../decks/deck'
-import { accuracy, currentChallenge, pointsFor, startGame, submitAnswer } from './game'
+import {
+  accuracy,
+  currentChallenge,
+  endIfTimeUp,
+  pointsFor,
+  startGame,
+  submitAnswer,
+} from './game'
 
 const DECK: Deck = {
   kind: 'picked',
@@ -8,7 +15,7 @@ const DECK: Deck = {
 }
 
 test('moves through the deck and finishes after the last round', () => {
-  let game = startGame(DECK, 10, 1_000)
+  let game = startGame(DECK, { rounds: 10 }, 1_000)
   expect(game.rounds).toBe(3)
   for (const answer of ['21', '345']) game = submitAnswer(game, answer, 2_000)
   expect(currentChallenge(game)?.value).toBe(6_789)
@@ -21,7 +28,7 @@ test('moves through the deck and finishes after the last round', () => {
 })
 
 test('a wrong answer keeps the challenge and ends the streak', () => {
-  let game = submitAnswer(startGame(DECK, 3, 0), '21', 0)
+  let game = submitAnswer(startGame(DECK, { rounds: 3 }, 0), '21', 0)
   expect(game.streak).toBe(1)
   game = submitAnswer(game, '354', 100)
   expect(currentChallenge(game)?.value).toBe(345)
@@ -37,11 +44,11 @@ test('a wrong answer keeps the challenge and ends the streak', () => {
 })
 
 test('extra zeros are wrong', () => {
-  expect(submitAnswer(startGame(DECK, 3, 0), '021', 0).round).toBe(0)
+  expect(submitAnswer(startGame(DECK, { rounds: 3 }, 0), '021', 0).round).toBe(0)
 })
 
 test('plays only the requested number of rounds', () => {
-  expect(submitAnswer(startGame(DECK, 1, 0), '21', 9).finishedAt).toBe(9)
+  expect(submitAnswer(startGame(DECK, { rounds: 1 }, 0), '21', 9).finishedAt).toBe(9)
 })
 
 test.each([
@@ -53,4 +60,20 @@ test.each([
   ['after a mistake', 5, 0, 0, true, 50],
 ])('points: %s', (_, digits, ms, streak, missed, points) => {
   expect(pointsFor(digits, ms, streak, missed)).toBe(points)
+})
+
+test('a timed game ends at the deadline', () => {
+  const game = submitAnswer(startGame(DECK, { timeLimit: 60_000 }, 1_000), '21', 2_000)
+  expect(endIfTimeUp(game, 60_999)).toBe(game)
+  expect(endIfTimeUp(game, 61_050)).toMatchObject({ finishedAt: 61_000, round: 1 })
+})
+
+test('an answer after the deadline does not count', () => {
+  const game = submitAnswer(startGame(DECK, { timeLimit: 60_000 }, 0), '21', 60_000)
+  expect(game).toMatchObject({ finishedAt: 60_000, round: 0, score: 0, wrongAnswers: 0 })
+})
+
+test('an untimed game never runs out of time', () => {
+  const game = startGame(DECK, { rounds: 3 }, 0)
+  expect(endIfTimeUp(game, 1e9)).toBe(game)
 })

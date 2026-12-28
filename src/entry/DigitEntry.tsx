@@ -17,6 +17,8 @@ interface DigitEntryProps {
 /** Shows the digits typed so far and takes input from the keyboard or the on-screen keypad. */
 export function DigitEntry({ onSubmit }: DigitEntryProps) {
   const [entry, setEntry] = useState('')
+  // Keyboard keys being held down, by physical key, to highlight their buttons.
+  const [held, setHeld] = useState<ReadonlyMap<string, EntryKey>>(new Map())
   // Holds the newest digits, so fast presses never build on an outdated render.
   const latest = useRef('')
   const container = useRef<HTMLDivElement>(null)
@@ -34,14 +36,34 @@ export function DigitEntry({ onSubmit }: DigitEntryProps) {
     if (!key || !takeKey(event, container.current)) return
     // Also stops Enter from clicking a keypad button that has focus.
     event.preventDefault()
-    if (!event.repeat) press(key)
+    if (event.repeat) return
+    setHeld((current) => new Map(current).set(event.code, key))
+    press(key)
   })
 
   useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKeyDown(event)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
+    const down = (event: KeyboardEvent) => onKeyDown(event)
+    const up = (event: KeyboardEvent) =>
+      setHeld((current) => {
+        if (!current.has(event.code)) return current
+        const next = new Map(current)
+        next.delete(event.code)
+        return next
+      })
+    // Keys released while another window has focus are never reported.
+    const releaseAll = () => setHeld(new Map())
+
+    window.addEventListener('keydown', down)
+    window.addEventListener('keyup', up)
+    window.addEventListener('blur', releaseAll)
+    return () => {
+      window.removeEventListener('keydown', down)
+      window.removeEventListener('keyup', up)
+      window.removeEventListener('blur', releaseAll)
+    }
   }, [])
+
+  const highlighted = new Set(held.values())
 
   return (
     <div className="digit-entry" ref={container}>
@@ -50,7 +72,12 @@ export function DigitEntry({ onSubmit }: DigitEntryProps) {
       </output>
       <div className="keypad" role="group" aria-label="Keypad">
         {KEYS.map(({ key, label }) => (
-          <button key={key} type="button" onClick={() => press(key)}>
+          <button
+            key={key}
+            type="button"
+            className={highlighted.has(key) ? 'pressed' : undefined}
+            onClick={() => press(key)}
+          >
             {label}
           </button>
         ))}

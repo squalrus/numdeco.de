@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.5.0] — 2026-12-28
+
+### Added
+
+- **Time Attack mode.** Solve as many numbers as you can in 90 seconds. The start screen now has a button for each mode. (Ref R6; `src/game/modes.ts`, `src/game/Countdown.tsx`, `src/game/StartScreen.tsx`)
+- **Visible bonuses.** A shrinking bar shows how much speed bonus is left, and a multiplier such as ×1.3 shows your streak. (Ref R22; `src/game/PlayScreen.tsx`)
+- **Key highlighting.** On-screen keys light up when you press them on your keyboard. (`src/entry/DigitEntry.tsx`)
+
+### Changed
+
+- **Result screen.** You can now change mode after a game. Play again waits a moment before it responds, so pressing Enter as a game ends doesn't skip your result. (`src/game/ResultScreen.tsx`)
+
 ## [0.4.0] — 2026-12-28
 
 ### Added

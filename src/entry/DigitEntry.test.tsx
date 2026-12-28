@@ -76,3 +76,23 @@ test('leaves Enter alone on other controls', () => {
   expect(onSubmit).not.toHaveBeenCalled()
   expect(digits()).toBe('7')
 })
+
+test('highlights on-screen keys while their keyboard keys are held', () => {
+  setup()
+  const pressed = () =>
+    screen.getAllByRole('button').filter((b) => b.className === 'pressed').map((b) => b.textContent)
+  const send = (type: 'keyDown' | 'keyUp', key: string, code: string) =>
+    fireEvent[type](document.body, { key, code })
+
+  send('keyDown', '1', 'Digit1')
+  send('keyDown', '2', 'Numpad2')
+  expect(pressed()).toEqual(['1', '2'])
+  // Matched by physical key: Shift can change what the key reports on release.
+  send('keyUp', '!', 'Digit1')
+  expect(pressed()).toEqual(['2'])
+  send('keyUp', '2', 'Numpad2')
+  send('keyDown', 'Backspace', 'Backspace')
+  expect(pressed()).toEqual(['Clear'])
+  fireEvent.blur(window)
+  expect(pressed()).toEqual([])
+})

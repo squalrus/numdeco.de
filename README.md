@@ -22,14 +22,16 @@ English (Standard) is the default. A dropdown switches ruleset, and a button swi
 
 ## Game Modes
 
-Practice is playable now; the others are planned.
+Practice and Time Attack are playable now; the others are planned.
 
 - **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
 - **Duel (vs. Bot / 1v1):** Best-of-7 or Best-of-11 head-to-head race.
-- **Time Attack (60s / 90s):** Solve as many numbers as possible before the buzzer.
+- **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers grow from 3 to 7 digits.
 - **Endless:** Starts at 4 digits and scales up into the millions and billions.
 
 ## Scoring
+
+While you play, a shrinking bar shows how much speed bonus is left, and a multiplier such as `×1.3` shows your streak.
 
 - **Base:** 10 points per digit.
 - **Speed:** up to double for a fast answer. The bonus runs out after 2 seconds per digit.
@@ -75,6 +77,6 @@ npm run preview  # serve the built site locally
 
 ## Status & Backlog
 
-Practice mode is playable. Single-player runs entirely in the browser, with no backend.
+Practice and Time Attack are playable. Single-player runs entirely in the browser, with no backend.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.
