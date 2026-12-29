@@ -4,6 +4,7 @@ import { useText } from '../text/text'
 import { countUsage } from '../usage/usage'
 import { deckId, formatDeckId, type DeckInMode } from './ids'
 import { MAX_NAME, myDecks, newKey, saveMyDeck, type MyDeck } from './myDecks'
+import { tellDeck } from './publishedDecks'
 import './MyDecks.css'
 
 /** Keeps any deck, such as a friend's, under My decks. Once saved, it can be given a name. */
@@ -19,6 +20,7 @@ export function SaveDeck({ deck, modeId }: DeckInMode) {
     const name = title === t.modes[modeId] ? `${title} ${formatDeckId(id)}` : title
     saveMyDeck({ key: newKey(myDecks()), name, deck, modeId, built: false })
     countUsage({ event: 'deckSaved' })
+    tellDeck(id, 'saved')
     setMine(find())
   }
 

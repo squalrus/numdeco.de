@@ -7,7 +7,9 @@ import { deckLanguage } from '../share/links'
 import { CheckIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { MAX_PICKED, type Challenge } from './deck'
+import { deckId } from './ids'
 import { builtChallenges, isSameChallenge, myDecks, newKey, saveMyDeck, type MyDeck } from './myDecks'
+import { isOwnPublished } from './publishedDecks'
 import './MyDecks.css'
 
 interface AddNumbersProps {
@@ -23,8 +25,10 @@ export function AddNumbers({ challenges, marks, onOpenDeck }: AddNumbersProps) {
   const t = useText()
   const { language } = RULESETS[challenges[0]!.rulesetId]
   const [decks, setDecks] = useState(myDecks)
-  // The address decides the language, so a deck can't mix two.
-  const offered = decks.filter(({ deck, built }) => built && deckLanguage(deck) === language)
+  // The address decides the language, so a deck can't mix two. A published deck can't change.
+  const offered = decks.filter(
+    ({ deck, modeId, built }) => built && deckLanguage(deck) === language && !isOwnPublished(deckId(deck, modeId)),
+  )
   const [chosen, setChosen] = useState(() => offered.at(-1)?.key)
   const target = offered.find(({ key }) => key === chosen)
   const inTarget = target ? builtChallenges(target) : []

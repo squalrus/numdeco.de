@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.19.0] — 2026-12-29
+
+### Added
+
+- **Published decks.** You can publish a deck you built under My decks. Anyone can then find it under Popular decks, in its language, and play it. Its counts show how often it was started, finished, saved and liked. Only first tries count, and a deck can be liked once you've played it. Taking a deck down deletes its counts. Its name stays in your browser, and the counts keep no record of who did what. (Ref R55; `src/decks/publishing.ts`, `src/decks/publishedDecks.ts`, `src/decks/PublishedDeck.tsx`, `src/decks/PopularDecksScreen.tsx`, `server/DecksObject.ts`, `server/index.ts`, `wrangler.jsonc`, `netlify.toml`)
+
+### Changed
+
+- **Privacy page.** Explains published decks and their counts, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+- **README and CLAUDE.md.** Cover published decks, and say when the counting rule has its exception. (`README.md`, `CLAUDE.md`)
+
 ## [0.18.0] — 2026-12-29
 
 ### Added

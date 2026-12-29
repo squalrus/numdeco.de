@@ -15,6 +15,8 @@ import { DeckIdLabel } from './DeckIdLabel'
 import { deckId, type DeckInMode } from './ids'
 import { builtChallenges, deleteMyDeck, myDecks, saveMyDeck, type MyDeck } from './myDecks'
 import { DeckName } from './SaveDeck'
+import { PublishDeck, PublishedCounts } from './PublishedDeck'
+import { isOwnPublished, takeDownDeck, tellDeck } from './publishedDecks'
 import { TypeNumber } from './TypeNumber'
 import './MyDecks.css'
 
@@ -48,7 +50,14 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
       },
   )
   const [deleting, setDeleting] = useState(false)
+  const [isFailed, setIsFailed] = useState(false)
   const { deck, modeId, built } = mine
+  const idOf = ({ deck, modeId }: MyDeck) =>
+    deck.kind === 'picked' && deck.challenges.length === 0 ? undefined : deckId(deck, modeId)
+  const id = idOf(mine)
+  const [isOwn, setIsOwn] = useState(() => id !== undefined && isOwnPublished(id))
+  // The counts belong to these numbers, so a published deck has to be taken down first.
+  const canChange = built && !isOwn
   const challenges = builtChallenges(mine)
   const shown = built ? challenges : seenChallenges(mine)
   // A new deck isn't saved until it has a number.
@@ -59,6 +68,8 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
     saveMyDeck(changed)
     setMine(changed)
     setDeleting(false)
+    const id = idOf(changed)
+    setIsOwn(id !== undefined && isOwnPublished(id))
     onChange(changed)
   }
 
@@ -71,8 +82,16 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
     buttons?.[to > from ? buttons.length - 1 : 0]?.focus()
   }
 
-  function remove() {
+  async function remove() {
     if (!deleting) return setDeleting(true)
+    if (id !== undefined) {
+      // Only this screen can take it down, so the deck stays until that has worked.
+      if (isOwn && !(await takeDownDeck(id))) {
+        setDeleting(false)
+        return setIsFailed(true)
+      }
+      if (!built) tellDeck(id, 'unsaved')
+    }
     deleteMyDeck(mine)
     onBack()
   }
@@ -82,7 +101,7 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
       <h1 className="title">{mine.name}</h1>
       <DeckName mine={mine} label={t.myDecks.name} onChange={setMine} />
       {!built && <p>{gameRules(t, deck, modeId)}</p>}
-      {built &&
+      {canChange &&
         (challenges.length < MAX_PICKED ? (
           <TypeNumber
             rulesetId={challenges[0]?.rulesetId ?? rulesetId}
@@ -92,6 +111,7 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
         ) : (
           <p className="quiet">{t.myDecks.full(MAX_PICKED)}</p>
         ))}
+      {isOwn && <p className="quiet">{t.published.locked}</p>}
       {!built && shown.length === 0 && <p className="quiet">{t.myDecks.hidden}</p>}
       {shown.length > 0 && (
         <>
@@ -100,7 +120,7 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
             {shown.map((challenge, i) => (
               <li key={i}>
                 <NumberText challenge={challenge} />
-                {built && (
+                {canChange && (
                   <span className="number-tools">
                     <button
                       type="button"
@@ -150,6 +170,28 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
             {t.myDecks.share}
           </ShareButton>
           <DeckIdLabel deck={deck} modeId={modeId} />
+          {built ? (
+            <PublishDeck
+              // Starts afresh for changed numbers. ShareButton beside it already has the plain ID as its key.
+              key={`publish-${id}`}
+              deck={deck}
+              modeId={modeId}
+              isOwn={isOwn}
+              onChange={() => {
+                setIsOwn(id !== undefined && isOwnPublished(id))
+                setIsFailed(false)
+                // The address says whether the deck is published.
+                onChange(mine)
+              }}
+            />
+          ) : (
+            <PublishedCounts deck={deck} modeId={modeId} canLike={shown.length > 0} />
+          )}
+          {isFailed && (
+            <p className="problem" role="alert">
+              {t.published.problems.failed}
+            </p>
+          )}
           <button type="button" className="button text" onClick={remove}>
             {deleting ? t.myDecks.reallyDelete : built ? t.myDecks.delete : t.myDecks.unsave}
           </button>

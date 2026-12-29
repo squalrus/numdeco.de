@@ -5,6 +5,7 @@ import { RunPattern } from '../results/RunPattern'
 import { AddNumbers } from '../decks/AddNumbers'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { MyDeck } from '../decks/myDecks'
+import { PublishedCounts } from '../decks/PublishedDeck'
 import { SaveDeck } from '../decks/SaveDeck'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
@@ -84,6 +85,7 @@ export function ResultScreen({
         </dl>
         <RunPattern marks={game.marks} />
         <DeckIdLabel deck={game.deck} modeId={modeId} />
+        <PublishedCounts deck={game.deck} modeId={modeId} canLike />
       </div>
       <div className="actions">
         <button

@@ -4,11 +4,13 @@ import { Calendar } from './daily/Calendar'
 import { dailyDeck, type Day } from './daily/daily'
 import { useToday } from './daily/useToday'
 import { challengeAt, generateDeck } from './decks/deck'
-import type { DeckInMode } from './decks/ids'
+import { deckId, type DeckInMode } from './decks/ids'
 import { MyDeckScreen } from './decks/MyDeckScreen'
 import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
 import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
+import { PopularDecksScreen } from './decks/PopularDecksScreen'
+import { rememberPublished, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -64,6 +66,12 @@ const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
 function countEnd(game: Game, modeId: ModeId, play: Play) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
+  if (play === 'first' && !game.quit) tellDeck(deckId(game.deck, modeId), 'completed')
+}
+
+/** Remembers that a deck is published, if its link or the list says so. */
+function noteIfPublished({ deck, modeId, isPublished }: Invitation) {
+  if (isPublished) rememberPublished(deckId(deck, modeId))
 }
 
 export function App() {
@@ -71,7 +79,12 @@ export function App() {
   const { entry, go, replace, leaveTo } = useNavigation(stop)
   const { path, search } = entry
   const { introStep, opened, mine } = entry.state
-  const route = useMemo(() => readRoute(path, search), [path, search])
+  const route = useMemo(() => {
+    const route = readRoute(path, search)
+    // Before anything is drawn, because the screens look up whether their deck is published.
+    if (route.page === 'deck') noteIfPublished(route.invitation)
+    return route
+  }, [path, search])
   const today = useToday()
   const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
   const [lastMode, setLastMode] = useState<ModeId>()
@@ -169,6 +182,7 @@ export function App() {
     const recorded = recordedResult(deck, modeId)
     setLastMode(modeId)
     countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
+    if (!recorded) tellDeck(deckId(deck, modeId), 'started')
     setSession({
       // The first try has the same order for everyone, so recorded scores stay comparable.
       game: startGame(deck, MODES[modeId].limits, performance.now(), recorded && Math.floor(Math.random() * 2 ** 32)),
@@ -206,8 +220,11 @@ export function App() {
     else replace(target, { from: entry.state.from })
   }
 
-  const openDeck = ({ deck, modeId, scoreToBeat }: Invitation) =>
+  function openDeck(invitation: Invitation) {
+    const { deck, modeId, scoreToBeat } = invitation
+    noteIfPublished(invitation)
     go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
+  }
 
   function replay(game: DeckInMode) {
     openDeck(game)
@@ -231,6 +248,7 @@ export function App() {
   }
 
   const goToStart = () => leaveTo(start)
+  const openPopular = () => go(pageAddress('popularDecks', language))
   const goToMyDecks = () => leaveTo(pageAddress('myDecks', language))
 
   function markIntroSeen() {
@@ -447,9 +465,11 @@ export function App() {
       case 'brokenLink':
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
       case 'playDeck':
-        return <PlayDeckScreen onPlay={openDeck} onBack={goToStart} />
+        return <PlayDeckScreen onPlay={openDeck} onPopular={openPopular} onBack={goToStart} />
+      case 'popularDecks':
+        return <PopularDecksScreen key={language} onOpenDeck={openDeck} onBack={goToStart} />
       case 'myDecks':
-        return <MyDecksScreen onOpenDeck={openMyDeck} onBack={goToStart} />
+        return <MyDecksScreen onOpenDeck={openMyDeck} onPopular={openPopular} onBack={goToStart} />
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':

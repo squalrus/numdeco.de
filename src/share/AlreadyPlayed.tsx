@@ -3,6 +3,7 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { factsText, type RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { PublishedCounts } from '../decks/PublishedDeck'
 import { SaveDeck } from '../decks/SaveDeck'
 import { useText } from '../text/text'
 import { deckLink, type Invitation } from './links'
@@ -41,6 +42,7 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
         {scoreToBeat !== undefined && <p className="facts">{t.share.toBeat(scoreToBeat)}</p>}
         {details && <RunPattern marks={details.marks} />}
         <DeckIdLabel deck={deck} modeId={modeId} />
+        <PublishedCounts deck={deck} modeId={modeId} canLike />
       </div>
       <p className="lead">
         {t.share.stays[0]}

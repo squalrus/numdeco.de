@@ -108,6 +108,12 @@ export const StarIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
+export const LikeIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <path d="M4 11h4v9H4zM8 11l4-8c1.7 0 2.5 1 2.5 2.5V9H20l-1.5 11H8" />
+  </Icon>
+)
+
 export const SoundIcon = ({ size = 20, on }: IconProps & { on: boolean }) => (
   <Icon size={size}>
     <path d="M4 9h4l5-4v14l-5-4H4z" />
