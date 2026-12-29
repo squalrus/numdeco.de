@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Verdict } from '../game/Verdict'
 import { Prompt } from '../numbers/Prompt'
+import { playSound } from '../sound/sounds'
+import { useText } from '../text/text'
 import { ReturnButton } from './Intro'
 import { TRY_OUT } from './slides'
 import '../game/Play.css'
@@ -16,13 +18,16 @@ interface TryOutProps {
 
 /** A few numbers to solve, with no score or clock. */
 export function TryOut({ onDone, onBack, onSkip, onReturn }: TryOutProps) {
+  const t = useText()
   const [solved, setSolved] = useState(0)
   const [wrongAnswers, setWrongAnswers] = useState(0)
   const challenge = TRY_OUT[solved]!
   const verdict = wrongAnswers > 0 ? 'wrong' : solved > 0 ? 'right' : undefined
 
   function submit(digits: string) {
-    if (digits !== String(challenge.value)) {
+    const correct = digits === String(challenge.value)
+    playSound(correct ? 'right' : 'wrong')
+    if (!correct) {
       setWrongAnswers(wrongAnswers + 1)
     } else if (solved === TRY_OUT.length - 1) {
       onDone()
@@ -37,21 +42,21 @@ export function TryOut({ onDone, onBack, onSkip, onReturn }: TryOutProps) {
       {onReturn && <ReturnButton onClick={onReturn} />}
       <div className="play-top">
         <button type="button" className="button text" onClick={onBack}>
-          Back
+          {t.back}
         </button>
         <button type="button" className="button text skip" onClick={onSkip}>
-          Skip
+          {t.skip}
         </button>
       </div>
       <div className="progress">
-        <span aria-label={`Number ${solved + 1} of ${TRY_OUT.length}`}>
+        <span aria-label={t.game.round(solved + 1, TRY_OUT.length)}>
           {solved + 1} / {TRY_OUT.length}
         </span>
         <span role="alert">
           {verdict && (
             // The key replays the motion for each answer.
             <Verdict key={`${solved}-${wrongAnswers}`} correct={verdict === 'right'}>
-              {verdict === 'right' ? 'Correct' : 'Try again'}
+              {verdict === 'right' ? t.game.correct : t.tryAgain}
             </Verdict>
           )}
         </span>
@@ -62,7 +67,7 @@ export function TryOut({ onDone, onBack, onSkip, onReturn }: TryOutProps) {
         verdict={verdict}
         hint={
           wrongAnswers > 0 && (
-            <p className="hint">Tens and ones are swapped: oneandtwenty is 21.</p>
+            <p className="hint">{t.intro.hint}</p>
           )
         }
       >

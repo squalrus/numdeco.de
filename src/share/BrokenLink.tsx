@@ -1,4 +1,5 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { useText } from '../text/text'
 import './Share.css'
 
 interface BrokenLinkProps {
@@ -8,20 +9,21 @@ interface BrokenLinkProps {
 
 /** Shown when a shared link can't be read. */
 export function BrokenLink({ onPlay, onDecline }: BrokenLinkProps) {
+  const t = useText()
   return (
     <div className="column">
       <div className="big-digits broken-digits">
         <SegmentDisplay digits="404" spoken="" />
       </div>
-      <h1 className="title center">That link doesn’t work</h1>
+      <h1 className="title center">{t.share.broken}</h1>
       <p className="lead">
-        Part of it may be missing. Ask your friend to send it again, or pick another game.
+        {t.share.brokenHelp}
       </p>
       <button type="button" className="button primary" autoFocus onClick={onPlay}>
-        Play a new game
+        {t.share.newGame}
       </button>
       <button type="button" className="button text" onClick={onDecline}>
-        Other games
+        {t.otherGames}
       </button>
     </div>
   )

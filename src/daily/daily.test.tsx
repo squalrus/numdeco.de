@@ -36,20 +36,9 @@ const values = (deck: Deck) => Array.from({ length: 10 }, (_, i) => challengeAt(
 
 // If this fails, players on different versions would get different numbers on the same day.
 test('a daily deck never changes', () => {
-  expect(values(DECK)).toMatchInlineSnapshot(`
-    [
-      777,
-      899,
-      6456,
-      5023,
-      26580,
-      73564,
-      604221,
-      359743,
-      7363436,
-      7362281,
-    ]
-  `)
+  expect(values(DECK)).toEqual([
+    701, 838, 62_907, 57_817, 2_903, 70_804, 60_010, 3_730, 7_440_390, 700_080,
+  ])
 })
 
 test('every ruleset gets the same numbers, and every day gets new ones', () => {
@@ -79,10 +68,10 @@ test.each(['nonsense', 'null', '[]', '{"2026-12-28":"lots"}'])('survives saved s
   expect(dailyScore(TODAY)).toBe(7)
 })
 
-test('the first finished try counts, and a replay does not change it', () => {
+test('the first try counts, and a replay does not change it', () => {
   render(<App />)
   click(/^Daily deck Mon 28 Dec$/)
-  answer(values(DECK)[0]!)
+  // Nothing was answered, so this doesn't count yet.
   click('Quit')
   expect(dailyScore(TODAY)).toBeUndefined()
 
@@ -105,6 +94,42 @@ test('the first finished try counts, and a replay does not change it', () => {
   screen.getByText('You’ve played this deck')
   click('Play again for fun')
   screen.getByText('1 / 10')
+})
+
+test.each([
+  ['quitting', () => click('Quit')],
+  ['leaving the page', () => act(() => void window.dispatchEvent(new Event('pagehide')))],
+])('%s after an answer uses up the first try', (_, leave) => {
+  render(<App />)
+  click(/^Daily deck/)
+  answer(values(DECK)[0]!)
+  leave()
+  const score = dailyScore(TODAY)!
+  expect(score).toBeGreaterThan(0)
+
+  click(/^Daily deck/)
+  screen.getByText('You’ve played this deck')
+  screen.getByText(/1 number · 100% · Quit$/)
+  click('Play again for fun')
+  playAll(DECK)
+  screen.getByText('Replay finished')
+  expect(dailyScore(TODAY)).toBe(score)
+
+  click('Change mode')
+  click('History')
+  expect(screen.getAllByText(/ · Quit$/)).toHaveLength(1)
+  // Neither the quit game nor the replay is a personal best.
+  expect(screen.queryByText('Personal bests')).toBeNull()
+})
+
+test('leaving the page after a finished game does not save it twice', () => {
+  render(<App />)
+  click(/^Daily deck/)
+  playAll(DECK)
+  act(() => void window.dispatchEvent(new Event('pagehide')))
+  click('Change mode')
+  click('History')
+  expect(screen.getAllByRole('button', { name: /^Daily deck/ })).toHaveLength(1)
 })
 
 test('a page left open overnight offers the new day', () => {

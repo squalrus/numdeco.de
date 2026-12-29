@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ThemeToggle } from '../settings/ThemeToggle'
+import { useText } from '../text/text'
 import { Backdrop } from './Backdrop'
 import { StarIcon } from './icons'
 import { Logo, SiteAddress } from './Logo'
@@ -18,6 +19,7 @@ interface ShellProps {
 
 /** The header, footer and backdrop around every screen except playing. */
 export function Shell({ language, showName, onHome, children }: ShellProps) {
+  const t = useText()
   const stars = useStars()
   return (
     <>
@@ -26,7 +28,7 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
         <a
           className="logo"
           href="/"
-          aria-label="Num Decode, start"
+          aria-label={t.shell.home}
           onClick={(event) => {
             // Opening the start screen in a new tab should still work.
             if (event.ctrlKey || event.metaKey || event.shiftKey) return
@@ -52,13 +54,13 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
         <a href="https://github.com/squalrus/numdeco.de">
           GitHub
           {stars !== undefined && stars > 0 && (
-            <span className="stars" title="Stars on GitHub">
+            <span className="stars" title={t.shell.stars}>
               <StarIcon /> {stars}
             </span>
           )}
         </a>
-        <a href="/about">About</a>
-        <a className="version" href="/changelog" title="What’s new">
+        <a href="/about">{t.shell.about}</a>
+        <a className="version" href="/changelog" title={t.shell.whatsNew}>
           v{VERSION}
         </a>
       </footer>

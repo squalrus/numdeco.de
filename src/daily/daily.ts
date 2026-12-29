@@ -1,5 +1,6 @@
 import { generateDeck, type Deck, type DeckSettings, type GeneratedDeck } from '../decks/deck'
 import type { RulesetId } from '../numbers/numberToWords'
+import type { Text } from '../text/text'
 import { readSetting, saveSetting } from '../settings/storage'
 
 /** A calendar day in the player's own time zone, such as "2026-12-28". */
@@ -42,17 +43,17 @@ export function dayOfDeck(deck: Deck): Day | undefined {
 }
 
 /** For example "December 28", with the year when it isn't today's. */
-export function formatDay(day: Day, today: Day): string {
+export function formatDay(t: Text, day: Day, today: Day): string {
   const year = day.slice(0, 4) === today.slice(0, 4) ? undefined : 'numeric'
-  return toDate(day).toLocaleDateString('en', { month: 'long', day: 'numeric', year })
+  return toDate(day).toLocaleDateString(t.locale, { month: 'long', day: 'numeric', year })
 }
 
 /** For example "28 Dec", or "Mon 28 Dec" with the weekday. */
-export function shortDay(day: Day, weekday = false): string {
+export function shortDay(t: Text, day: Day, weekday = false): string {
   const date = toDate(day)
-  const month = date.toLocaleDateString('en', { month: 'short' })
-  const name = weekday ? `${date.toLocaleDateString('en', { weekday: 'short' })} ` : ''
-  return `${name}${date.getDate()} ${month}`
+  const month = date.toLocaleDateString(t.locale, { month: 'short' })
+  const name = weekday ? `${date.toLocaleDateString(t.locale, { weekday: 'short' })} ` : ''
+  return `${name}${t.shortDate(date.getDate(), month)}`
 }
 
 /** The first score of each day, saved on this device. */

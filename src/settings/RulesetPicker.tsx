@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { numberToWords, RULESETS, type RulesetId } from '../numbers/numberToWords'
 import { CheckIcon, DownIcon } from '../shell/icons'
+import { useText } from '../text/text'
 import { readSetting, saveSetting } from './storage'
 import './RulesetPicker.css'
 
@@ -12,9 +13,16 @@ const EXAMPLE = 21
 const OFFERED: readonly RulesetId[] = ['englishGermanRules', 'german', 'englishStandard']
 const PLANNED = ['Dansk', 'Français']
 
+/** The player's saved choice, or the best guess until they make one. */
 export function initialRuleset(): RulesetId {
   const saved = readSetting(RULESET_KEY)
-  return saved !== null && Object.hasOwn(RULESETS, saved) ? (saved as RulesetId) : DEFAULT_RULESET
+  if (saved !== null && Object.hasOwn(RULESETS, saved)) return saved as RulesetId
+  return prefersGerman(navigator.languages) ? 'german' : DEFAULT_RULESET
+}
+
+/** Whether German comes before English in the languages a browser asks for. */
+export function prefersGerman(languages: readonly string[]): boolean {
+  return languages.map((tag) => tag.toLowerCase().split('-')[0]).find((tag) => tag === 'de' || tag === 'en') === 'de'
 }
 
 interface RulesetPickerProps {
@@ -22,8 +30,9 @@ interface RulesetPickerProps {
   onChange: (id: RulesetId) => void
 }
 
-/** Chooses the language of the numbers in a dialog, which has room for many more. */
+/** Chooses the language of the numbers, and of the interface with it, in a dialog, which has room for many more. */
 export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
+  const t = useText()
   const dialog = useRef<HTMLDialogElement>(null)
   const [filter, setFilter] = useState('')
   const matches = (name: string) => name.toLowerCase().includes(filter.trim().toLowerCase())
@@ -33,7 +42,6 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
 
   function choose(id: RulesetId) {
     dialog.current?.close()
-    if (id === value) return
     saveSetting(RULESET_KEY, id)
     onChange(id)
   }
@@ -44,7 +52,7 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
         type="button"
         className="ruleset-button"
         aria-haspopup="dialog"
-        aria-label={`Number language: ${long}`}
+        aria-label={t.picker.button(long)}
         onClick={() => {
           setFilter('')
           dialog.current?.showModal()
@@ -57,7 +65,7 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
       <dialog
         ref={dialog}
         className="ruleset-dialog"
-        aria-label="Number language"
+        aria-label={t.picker.title}
         onClick={(event) => {
           // The dialog's own area is covered by its content, so this is a click beside it.
           if (event.target === event.currentTarget) event.currentTarget.close()
@@ -65,14 +73,14 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
       >
         <div className="ruleset-content">
           <div className="ruleset-heading">
-            <h2>Number language</h2>
+            <h2>{t.picker.title}</h2>
             <button type="button" className="button text" onClick={() => dialog.current?.close()}>
-              Close
+              {t.close}
             </button>
           </div>
           <input
-            aria-label="Find a language"
-            placeholder="Find a language"
+            aria-label={t.picker.find}
+            placeholder={t.picker.find}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
@@ -91,11 +99,11 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
             ))}
             {planned.map((name) => (
               <li key={name} className="planned-language">
-                <b>{name}</b> Coming soon
+                <b>{name}</b> {t.comingSoon}
               </li>
             ))}
             {offered.length + planned.length === 0 && (
-              <li className="planned-language">No language matches.</li>
+              <li className="planned-language">{t.picker.none}</li>
             )}
           </ul>
         </div>

@@ -3,7 +3,7 @@ import { accuracy, type Game } from '../game/game'
 import { MODE_IDS, MODES, type ModeId } from '../game/modes'
 import { RULESETS, type RulesetId } from '../numbers/numberToWords'
 import { readSetting, saveSetting } from '../settings/storage'
-import { pastGames } from './history'
+import { decimal, type Text } from '../text/text'
 
 /**
  * Personal bests in one game mode and ruleset. Only the first try of a generated deck counts:
@@ -27,7 +27,9 @@ export interface StatsInMode extends Stats {
 
 const STATS_KEY = 'stats'
 /** Raise this when the saved shape changes. */
-const FORMAT = 1
+const FORMAT = 2
+/** Practice and Time Attack had easier numbers then, so only its Endless bests still count. */
+const EASIER_FORMAT = 1
 
 type Saved = [decks: number, score: number, accuracy: number, ms: number, numbers: number]
 type AllStats = Record<string, Stats>
@@ -47,9 +49,9 @@ export function allStats(): StatsInMode[] {
   )
 }
 
-/** Counts a finished game. Call this before adding it to the history, or it could count twice. */
+/** Counts a finished game. One the player quit doesn't count, because its time and accuracy mean little. */
 export function addToStats(game: Game, modeId: ModeId, replay: boolean): void {
-  if (game.finishedAt === undefined || replay || game.deck.kind === 'picked') return
+  if (game.finishedAt === undefined || game.quit || replay || game.deck.kind === 'picked') return
   const { rulesetId } = challengeAt(game.deck, 0)!
   const stats = readStats()
   add(stats, keyOf(modeId, rulesetId), {
@@ -67,13 +69,9 @@ export function addToStats(game: Game, modeId: ModeId, replay: boolean): void {
 }
 
 /** For example "3 decks · 41.2 s · 90%", with the best of each. */
-export function statsText({ modeId, decks, ms, numbers, accuracy }: StatsInMode): string {
-  const best = 'timeLimit' in MODES[modeId].limits ? count(numbers, 'number') : `${(ms / 1000).toFixed(1)} s`
-  return `${count(decks, 'deck')} · ${best} · ${accuracy}%`
-}
-
-function count(amount: number, noun: string): string {
-  return `${amount} ${amount === 1 ? noun : `${noun}s`}`
+export function statsText(t: Text, { modeId, decks, ms, numbers, accuracy }: StatsInMode): string {
+  const best = 'timeLimit' in MODES[modeId].limits ? t.numbers(numbers) : `${decimal(t, ms / 1000)} s`
+  return `${t.decks(decks)} · ${best} · ${accuracy}%`
 }
 
 function keyOf(modeId: ModeId, rulesetId: RulesetId): string {
@@ -96,32 +94,20 @@ function add(stats: AllStats, key: string, game: Stats): void {
 function readStats(): AllStats {
   try {
     const saved: unknown = JSON.parse(readSetting(STATS_KEY) ?? 'null')
-    if (typeof saved === 'object' && saved !== null) {
-      const { format, stats } = saved as { format?: unknown; stats?: unknown }
-      if (format === FORMAT && typeof stats === 'object' && stats !== null) {
-        return Object.fromEntries(
-          Object.entries(stats).flatMap(([key, value]: [string, unknown]) => {
-            if (!isSaved(value)) return []
-            const [decks, score, accuracy, ms, numbers] = value
-            return [[key, { decks, score, accuracy, ms, numbers }]]
-          }),
-        )
-      }
-    }
+    if (typeof saved !== 'object' || saved === null) return {}
+    const { format, stats } = saved as { format?: unknown; stats?: unknown }
+    if (typeof stats !== 'object' || stats === null) return {}
+    if (format !== FORMAT && format !== EASIER_FORMAT) return {}
+    return Object.fromEntries(
+      Object.entries(stats).flatMap(([key, value]: [string, unknown]) => {
+        if (!isSaved(value) || (format === EASIER_FORMAT && !key.startsWith('endless:'))) return []
+        const [decks, score, accuracy, ms, numbers] = value
+        return [[key, { decks, score, accuracy, ms, numbers }]]
+      }),
+    )
   } catch {
-    // Unreadable, so start again from the history.
+    return {}
   }
-  return statsFromHistory()
-}
-
-/** Games played before stats were saved still count, as far back as the history goes. */
-function statsFromHistory(): AllStats {
-  const stats: AllStats = {}
-  for (const { deck, modeId, score, ms, accuracy, marks, replay } of pastGames()) {
-    if (replay || deck.kind === 'picked') continue
-    add(stats, keyOf(modeId, deck.rulesetId), { decks: 1, score, accuracy, ms, numbers: marks.length })
-  }
-  return stats
 }
 
 function isSaved(value: unknown): value is Saved {

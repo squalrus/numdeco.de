@@ -29,7 +29,20 @@
   justify-content: space-between;
 }
 
-.play-top .button {
+.play-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.play-top .sound-toggle {
+  justify-content: center;
+  min-width: 2.75rem;
+  padding: 0;
+}
+
+.play-top .button:not(.sound-toggle) {
   min-width: 3rem;
   padding: 0.25rem 0.5rem 0.25rem 0;
   font-size: 1rem;

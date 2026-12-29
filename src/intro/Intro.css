@@ -8,7 +8,8 @@
 /* The empty column on the left keeps the steps in the middle. */
 .step-bar {
   display: grid;
-  grid-template-columns: 3rem 1fr 3rem;
+  /* Centres the steps while there is room. A long word for Skip moves them instead of covering them. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(max-content, 1fr);
   align-items: center;
 }
 
@@ -20,6 +21,7 @@
 }
 
 .steps span {
+  flex: 0 1 1.75rem;
   width: 1.75rem;
   height: 0.25rem;
   background: var(--line);

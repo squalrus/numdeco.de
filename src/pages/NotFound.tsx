@@ -1,5 +1,6 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
+import { useText } from '../text/text'
 import './Pages.css'
 
 interface NotFoundProps {
@@ -8,19 +9,21 @@ interface NotFoundProps {
 }
 
 export function NotFound({ onHome, onPractice }: NotFoundProps) {
+  const t = useText()
+  const ruleset = RULESETS[t.locale === 'de' ? 'german' : 'englishGermanRules']
   return (
     <div className="not-found">
-      <h1>{numberToWords(404, RULESETS.englishGermanRules)}</h1>
+      <h1>{numberToWords(404, ruleset)}</h1>
       <div className="not-found-digits">
         <SegmentDisplay digits="404" />
       </div>
-      <p className="lead">You read it right. There’s just no page here.</p>
+      <p className="lead">{t.notFound.text}</p>
       <div className="column">
         <button type="button" className="button primary" autoFocus onClick={onHome}>
-          Back to start
+          {t.backToStart}
         </button>
         <button type="button" className="button text" onClick={onPractice}>
-          Practice instead
+          {t.notFound.practice}
         </button>
       </div>
     </div>

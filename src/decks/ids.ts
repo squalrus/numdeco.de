@@ -25,8 +25,8 @@ const MODE_CODES: Record<ModeId, number> = { practice: 0, timeAttack: 1, endless
 
 /**
  * What a generated deck is for. Its position here is its code, so only add to the end, up to 32.
- * A code also stands for the mode's deck settings, including the deck version: if they change,
- * keep the old ones for these codes and add new codes.
+ * A code also stands for the mode's deck settings and for how numbers are made from a seed: once
+ * links have been shared, keep the old ones for these codes and add new codes.
  */
 const GENERATED: readonly (readonly [ModeId, RulesetId])[] = [
   ['practice', 'englishStandard'],
@@ -68,13 +68,12 @@ export function deckId(deck: Deck, modeId: ModeId): string {
     )
   }
   const code = GENERATED.findIndex(([mode, ruleset]) => mode === modeId && ruleset === deck.rulesetId)
-  const { minDigits, maxDigits, growEvery, version } = MODES[modeId].settings
+  const { minDigits, maxDigits, growEvery } = MODES[modeId].settings
   if (
     code === -1 ||
     deck.minDigits !== minDigits ||
     deck.maxDigits !== maxDigits ||
-    deck.growEvery !== growEvery ||
-    deck.version !== version
+    deck.growEvery !== growEvery
   ) {
     throw new RangeError(`Not a ${modeId} deck`)
   }

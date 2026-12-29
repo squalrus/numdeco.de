@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
-| 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
-| 11 | R21 | [Translate the interface](#translate-the-interface) | Interface | S | M | — |
-| 11 | R34 | [Auto-select language from browser settings](#auto-select-language-from-browser-settings) | Interface | S | M | — |
-| 11 | R49 | [Mixed lengths and more zeros in every mode](#mixed-lengths-and-more-zeros-in-every-mode) | Gameplay | S | M | — |
+| 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | Gameplay | M | M | — |
+| 9 | R28 | [Improve copy and SEO content](#improve-copy-and-seo-content) | Interface | M | M | — |
+| 7 | R33 | [Decide whether to keep English (Standard)](#decide-whether-to-keep-english-standard) | Number engine | S | L | — |
+| 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | Gameplay | S | L | — |
 
 ---
 
@@ -30,7 +30,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R49 | [Mixed lengths and more zeros in every mode](#mixed-lengths-and-more-zeros-in-every-mode) | improvement | S | M | — | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | — | — |
 | 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | improvement | S | L | — | — |
 | 5 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | L | — | — |
@@ -40,9 +39,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | — | — |
-| 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
-| 11 | R34 | [Auto-select language from browser settings](#auto-select-language-from-browser-settings) | feature | S | M | — | — |
 | 9 | R28 | [Improve copy and SEO content](#improve-copy-and-seo-content) | improvement | M | M | — | — |
 
 ### Platform
@@ -82,7 +78,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Type:** feature
 **Depends:** —
 **Why** — Each language's words and rules are now written into the number code, so a new language means changing the core game. If each language were a self-contained file, other people could add or correct one without touching the rest.
-**Notes:** Today the vocabulary lives in `VOCABULARY` and the rules in `RULESETS` in `src/numbers/numberToWords.ts`. Idea: one file per language, holding its words, its rules, its examples and its tests, registered in one place. Contributors add a folder and a test runs for it. Open questions: where a language's display name and help text live (R21 also needs them), how a test checks a new language (for example, every example in its file must match the number engine), and how to review a contribution from someone who doesn't read code. English (German Rules) and German stay the two main languages, maintained in the project; contributed languages are listed after them. The current `RulesetId` codes in `src/decks/ids.ts` must never change. A new language gets a new code. Links that use an existing language keep working.
+**Notes:** Today the vocabulary lives in `VOCABULARY` and the rules in `RULESETS` in `src/numbers/numberToWords.ts`. Idea: one file per language, holding its words, its rules, its examples and its tests, registered in one place. Contributors add a folder and a test runs for it. Open questions: where a language's display name and help text live (interface text is in `src/text/`, one file per language), how a test checks a new language (for example, every example in its file must match the number engine), and how to review a contribution from someone who doesn't read code. English (German Rules) and German stay the two main languages, maintained in the project; contributed languages are listed after them. The current `RulesetId` codes in `src/decks/ids.ts` must never change. A new language gets a new code. Links that use an existing language keep working.
 
 ### Gameplay
 
@@ -118,39 +114,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — Replaying a deck in the same order lets players remember what comes next, so it stops being practice.
 **Notes:** Only replays are shuffled. The first try keeps the same order for everyone, so recorded scores stay comparable. Shuffle numbers of the same length among themselves, so they still get longer during the game. Time Attack never runs out of numbers, so shuffle within each group of the same length. Open question: always shuffle, or offer it as a choice?
 
-#### Mixed lengths and more zeros in every mode
-
-**Ref:** R49
-**Type:** improvement
-**Depends:** —
-**Why** — In Practice, Time Attack and the daily deck, players always know how long the next number will be. Endless mixes lengths and adds more zeros as it goes on, which is less predictable and harder.
-**Notes:** Endless already does this with deck version 2 (`mixedValue` in `src/decks/deck.ts`), so the other modes mostly need `version: 2` in `src/game/modes.ts` and `src/daily/daily.ts`. As of 2026-12-28 no links have been shared, so the existing deck codes in `src/decks/ids.ts` can change their meaning. If that's no longer true when this starts, add new codes and keep the old ones. Past daily decks would get new numbers while keeping their recorded scores, so either accept that or switch from a set date. Personal bests may need resetting, since the difficulty changes. Version 2 was tuned for 4 to 12 digits; check that it feels right for 3 to 7.
-
 ### Interface
-
-#### Translate the interface
-
-**Ref:** R21
-**Type:** feature
-**Depends:** —
-**Why** — German speakers can play with German numbers, but the buttons and messages around them are still in English.
-**Notes:** English is the original and stays the default; German is the first translation, and others come later. New text is written in English first. Covers visible text such as "Clear", "Enter" and "Try again", plus the labels read by screen readers, and the page's `lang` attribute. Keep all text in one place per language so later features add to it. The language dropdown currently changes only the numbers. Open question: should the interface follow that dropdown, or have its own setting? Following it would mean English speakers who practise German numbers also get German buttons.
-
-#### Audio cues
-
-**Ref:** R9
-**Type:** feature
-**Depends:** —
-**Why** — Sound gives instant feedback while the player's eyes stay on the number.
-**Notes:** Distinct sounds for keypresses, buzzer lock-ins and round wins. Include a mute control; browsers block audio until the first user interaction.
-
-#### Auto-select language from browser settings
-
-**Ref:** R34
-**Type:** feature
-**Depends:** —
-**Why** — English speakers already start on the right numbers. German speakers, the second audience, shouldn't have to find the dropdown first.
-**Notes:** On a first visit, pick the ruleset from `navigator.languages`: German (`de`) gives German (Authentic), and anything else gives English (German Rules), the default. A visitor who lists English before German gets English. Only use this until the player makes their own choice, which the saved setting already covers. Open question: should the page's interface language follow it too (R21), or only the numbers?
 
 #### Improve copy and SEO content
 
@@ -158,7 +122,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Type:** improvement
 **Depends:** —
 **Why** — Clearer wording helps new players understand the game quickly, and better search metadata helps people find the site.
-**Notes:** Review every visible text string for clarity and consistency, using the terms in README.md. For search, check the page title and description, the headings, and the link preview text, so each page says what it is. Keep the copy in one place per language so it lines up with R21 (Translate the interface). Write for English speakers first, including the search terms. Open questions: which English search terms should the site target, and does the About page carry most of the explanation.
+**Notes:** Review every visible text string for clarity and consistency, using the terms in README.md. For search, check the page title and description, the headings, and the link preview text, so each page says what it is. The copy is in `src/text/`, one file per language, so change the English and German together. Write for English speakers first, including the search terms. Open questions: which English search terms should the site target, and does the About page carry most of the explanation.
 
 ### Platform
 

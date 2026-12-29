@@ -3,6 +3,7 @@ import { generateDeck } from '../decks/deck'
 import { deckId, formatDeckId } from '../decks/ids'
 import { MODES } from '../game/modes'
 import { deckLink, readLink, readPasted } from './links'
+import { TEXTS } from '../text/text'
 import { shareText } from './shareText'
 
 const SITE = 'https://example.com'
@@ -40,7 +41,7 @@ test.each(['-5', '0', '1e9', '99999999', 'abc', '<b>'])('ignores a score of %s',
 
 test('reads a pasted ID, link or whole message', () => {
   const link = deckLink(SITE, DECK, 'timeAttack', 950)
-  const message = `${shareText(DECK, 'timeAttack', 950)}\n${link}`
+  const message = `${shareText(TEXTS.en, DECK, 'timeAttack', 950)}\n${link}`
   expect(readPasted(formatDeckId(ID))).toEqual(GAME)
   expect(readPasted(link)).toEqual({ ...GAME, scoreToBeat: 950 })
   expect(readPasted(message)).toEqual({ ...GAME, scoreToBeat: 950 })

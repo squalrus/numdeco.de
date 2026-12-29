@@ -11,25 +11,15 @@ export interface DeckSettings {
   minDigits: number
   maxDigits: number
   /**
-   * 0 picks a random length for every challenge. Otherwise numbers start at
-   * minDigits and gain a digit after this many challenges, up to maxDigits.
+   * The longest number so far starts at minDigits and gains a digit after this many challenges,
+   * up to maxDigits. Lengths vary around it: see challengeAt.
    */
   growEvery: number
-  /** How numbers are made from the seed: see challengeAt. 1 unless given. */
-  version?: DeckVersion
 }
-
-/**
- * Version 1 grows in even steps. Version 2 mixes lengths around the current step, and adds more
- * zeros as the deck goes on.
- */
-export type DeckVersion = 1 | 2
 
 /** Built from a seed. It never runs out, so the game mode decides how many rounds to play. */
 export interface GeneratedDeck extends DeckSettings {
   kind: 'generated'
-  /** Raise this when challengeAt changes, and keep the old behaviour for older decks. */
-  version: DeckVersion
   /** A whole number up to MAX_SEED. Daily decks use their date, such as 20261228. */
   seed: number
 }
@@ -53,10 +43,9 @@ const DATE_SEEDS = 1_000_000
 
 /** Creates a generated deck, with a random seed unless one is given. */
 export function generateDeck(settings: DeckSettings, seed = randomSeed()): GeneratedDeck {
-  const { rulesetId, minDigits, maxDigits, growEvery, version = 1 } = settings
+  const { rulesetId, minDigits, maxDigits, growEvery } = settings
   const deck: GeneratedDeck = {
     kind: 'generated',
-    version,
     seed,
     rulesetId,
     minDigits,
@@ -72,26 +61,21 @@ export function challengeAt(deck: Deck, index: number): Challenge | undefined {
   if (!Number.isSafeInteger(index) || index < 0) throw new RangeError(`Invalid position: ${index}`)
   if (deck.kind === 'picked') return deck.challenges[index]
 
-  const { seed, minDigits, maxDigits, growEvery, rulesetId } = deck
-  if (deck.version === 2) return { value: mixedValue(deck, index), rulesetId }
-  const digits =
-    growEvery === 0
-      ? minDigits + Math.floor(random(seed, index, 0) * (maxDigits - minDigits + 1))
-      : Math.min(maxDigits, minDigits + Math.floor(index / growEvery))
-  const lowest = digits === 1 ? 0 : 10 ** (digits - 1)
-  const value = lowest + Math.floor(random(seed, index, 1) * (10 ** digits - lowest))
-  return { value, rulesetId }
+  return { value: valueAt(deck, index), rulesetId: deck.rulesetId }
 }
 
 const LEAST_ZEROS = 0.1
 const MOST_ZEROS = 0.4
 
 /**
+ * Once links have been shared, changing this changes their numbers. Keep the old way for the
+ * existing deck codes then, and add new codes.
+ *
  * A number from two digits shorter to one digit longer than the current step. Zeros make a
  * number harder, because its words skip them, so their share grows along with the length.
  */
-function mixedValue({ seed, minDigits, maxDigits, growEvery }: GeneratedDeck, index: number): number {
-  const step = Math.min(maxDigits, minDigits + Math.floor(index / Math.max(1, growEvery)))
+function valueAt({ seed, minDigits, maxDigits, growEvery }: GeneratedDeck, index: number): number {
+  const step = Math.min(maxDigits, minDigits + Math.floor(index / growEvery))
   const mixed = step - 2 + Math.floor(random(seed, index, 0) * 4)
   const digits = Math.min(maxDigits, Math.max(minDigits, mixed))
   const progress = maxDigits === minDigits ? 0 : (step - minDigits) / (maxDigits - minDigits)
@@ -119,7 +103,7 @@ export function isValidDeck(deck: Deck): boolean {
     isWithin(deck.seed, 0, MAX_SEED) &&
     isWithin(deck.minDigits, 1, MAX_DIGITS) &&
     isWithin(deck.maxDigits, deck.minDigits, MAX_DIGITS) &&
-    isWithin(deck.growEvery, 0, MAX_GROW_EVERY)
+    isWithin(deck.growEvery, 1, MAX_GROW_EVERY)
   )
 }
 

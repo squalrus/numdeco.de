@@ -1,7 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { SoundToggle } from '../sound/SoundToggle'
+import { playSound } from '../sound/sounds'
+import { decimal, useText } from '../text/text'
 import { Countdown, ENDING_SECONDS } from './Countdown'
 import { currentChallenge, deadlineOf, speedBonusMs, streakMultiplier, type Game } from './game'
 import type { ModeId } from './modes'
@@ -17,7 +20,15 @@ interface PlayScreenProps {
 }
 
 export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScreenProps) {
+  const t = useText()
   const [ending, setEnding] = useState(false)
+  const answers = game.round + game.wrongAnswers
+  const correct = game.lastAnswer?.correct
+  useEffect(() => {
+    if (correct !== undefined) playSound(correct ? 'right' : 'wrong')
+    // Two right answers in a row are still two sounds.
+  }, [answers, correct])
+
   const challenge = currentChallenge(game)
   if (!challenge) return null
   const last = game.lastAnswer
@@ -28,13 +39,16 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
     <main className="play">
       <div className="play-top">
         <button type="button" className="button text" onClick={onQuit}>
-          Quit
+          {t.game.quit}
         </button>
-        <DeckIdLabel deck={game.deck} modeId={modeId} />
+        <span className="play-tools">
+          <DeckIdLabel deck={game.deck} modeId={modeId} />
+          <SoundToggle />
+        </span>
       </div>
       <div className="progress">
         {deadline === undefined ? (
-          <span aria-label={`Number ${game.round + 1} of ${game.rounds}`}>
+          <span aria-label={t.game.round(game.round + 1, game.rounds)}>
             {game.round + 1} / {game.rounds}
           </span>
         ) : (
@@ -43,7 +57,7 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
         <span role="alert">
           {/* When answers add time, the last seconds can start again and again. */}
           {ending && !game.missed && !game.timeChanges ? (
-            <span className="verdict wrong">Last {ENDING_SECONDS} s</span>
+            <span className="verdict wrong">{t.game.lastSeconds(ENDING_SECONDS)}</span>
           ) : (
             last && (
               // The key replays the motion when the same result comes twice.
@@ -52,18 +66,18 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
                   ? secondsText(last.timeChange)
                   : last.correct
                     ? `+${last.points}`
-                    : 'Try again'}
+                    : t.tryAgain}
               </Verdict>
             )
           )}
         </span>
         <span className="points">
           {game.streak > 0 && (
-            <span className="accent" title="Streak bonus">
-              ×{streakMultiplier(game.streak).toFixed(1)}
+            <span className="accent" title={t.game.streakBonus}>
+              ×{decimal(t, streakMultiplier(game.streak))}
             </span>
           )}
-          <span aria-label={`Score ${game.score}`}>{game.score}</span>
+          <span aria-label={t.game.score(game.score)}>{game.score}</span>
         </span>
       </div>
       <DigitEntry onSubmit={onSubmit} verdict={last && (last.correct ? 'right' : 'wrong')}>

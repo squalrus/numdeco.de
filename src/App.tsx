@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOf, type Day } from './daily/daily'
 import { challengeAt, generateDeck, type Deck } from './decks/deck'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
-import { endIfTimeUp, startGame, submitAnswer, type Game } from './game/game'
+import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
 import { ResultScreen } from './game/ResultScreen'
@@ -24,7 +24,9 @@ import { AlreadyPlayed } from './share/AlreadyPlayed'
 import { BrokenLink } from './share/BrokenLink'
 import { InvitationScreen } from './share/InvitationScreen'
 import { readLink, type Invitation } from './share/links'
+import { RULESETS, type RulesetId } from './numbers/numberToWords'
 import { Shell } from './shell/Shell'
+import { TextContext, TEXTS } from './text/text'
 
 type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'changelog' | 'notFound' | 'brokenLink'
 
@@ -48,13 +50,33 @@ interface Session {
 const INTRO_KEY = 'introSeen'
 
 export function App() {
+  const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
+  // Follows the player's own choice. A friend's deck changes only the numbers.
+  const { language } = RULESETS[savedRuleset]
+
+  useEffect(() => {
+    document.documentElement.lang = language
+  }, [language])
+
+  return (
+    <TextContext value={TEXTS[language]}>
+      <Screens savedRuleset={savedRuleset} onRuleset={setSavedRuleset} />
+    </TextContext>
+  )
+}
+
+interface ScreensProps {
+  savedRuleset: RulesetId
+  onRuleset: (id: RulesetId) => void
+}
+
+function Screens({ savedRuleset, onRuleset }: ScreensProps) {
   const [view, setView] = useState(initialView)
   const [waiting, setWaiting] = useState(sharedDeck)
   const [session, setSession] = useState<Session>()
   // Slides, then the try-out, then the end. Undefined while the intro is closed.
   const [introStep, setIntroStep] = useState<number>()
   const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
-  const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
   const [lastMode, setLastMode] = useState<ModeId>('practice')
 
   // A deck brings its own language, without changing the player's saved choice.
@@ -62,11 +84,37 @@ export function App() {
   const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? savedRuleset
 
   useEffect(() => {
-    if (!session) return
+    if (session) record(session)
+  }, [session])
+
+  // Leaving the page counts as quitting, or a reload would give a second first try.
+  const onLeave = useEffectEvent(() => quit())
+  useEffect(() => {
+    const leave = () => onLeave()
+    window.addEventListener('pagehide', leave)
+    return () => window.removeEventListener('pagehide', leave)
+  }, [])
+
+  /** Saves a game that is over. Does nothing for one still being played. */
+  function record(session: Session) {
     recordResult(session.game, session.modeId)
     addToStats(session.game, session.modeId, session.recorded !== undefined)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
-  }, [session])
+  }
+
+  /**
+   * Stops the current game. It counts once a number has been answered, so nobody can look at a
+   * deck's numbers first and then play it for a score.
+   */
+  function quit() {
+    if (!session || session.game.finishedAt !== undefined) return
+    const { game } = session
+    if (game.round + game.wrongAnswers > 0) {
+      // Not left to the effect, which never runs when the page is closing.
+      record({ ...session, game: quitGame(game, performance.now()) })
+    }
+    setSession(undefined)
+  }
 
   function play(deck: Deck, modeId: ModeId, repeats: boolean, scoreToBeat?: number) {
     setLastMode(modeId)
@@ -154,10 +202,12 @@ export function App() {
         modeId={session.modeId}
         onSubmit={submit}
         onTimeUp={checkTime}
-        onQuit={() => setSession(undefined)}
+        onQuit={quit}
       />
     )
   }
+  // It teaches with English words, so it's no help to someone playing in German.
+  const hasIntro = RULESETS[savedRuleset].language === 'en'
   const returnToShared = waiting?.shared ? closeIntro : undefined
   if (!session && introStep === TRY_OUT_STEP) {
     return (
@@ -225,7 +275,7 @@ export function App() {
           invitation={waiting}
           firstVisit={!introSeen}
           onPlay={playWaiting}
-          onIntro={() => setIntroStep(0)}
+          onIntro={hasIntro ? () => setIntroStep(0) : undefined}
           onDecline={goToStart}
         />
       )
@@ -250,14 +300,14 @@ export function App() {
       case 'start':
         return (
           <StartScreen
-            firstVisit={!introSeen}
+            firstVisit={hasIntro && !introSeen}
             preferred={lastMode}
             onStart={start}
             onDaily={() => openDay(dayOf(new Date()))}
             onPlayDeck={() => setView('playDeck')}
             onCalendar={() => setView('calendar')}
             onHistory={() => setView('history')}
-            onIntro={setIntroStep}
+            onIntro={hasIntro ? setIntroStep : undefined}
             onSkipIntro={skipIntro}
           />
         )
@@ -276,9 +326,9 @@ export function App() {
           <RulesetPicker
             value={rulesetId}
             onChange={(id) => {
-              setSavedRuleset(id)
+              onRuleset(id)
               // A game keeps one ruleset, so changing it goes back to the start.
-              if (session || waiting) goToStart()
+              if (id !== rulesetId && (session || waiting)) goToStart()
             }}
           />
         )

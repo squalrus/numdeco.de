@@ -25,9 +25,8 @@ export const WORDS = {
 
 export type WordId = keyof typeof WORDS
 
+/** The titles and texts are in text/, one for each slide. */
 export interface Slide {
-  title: string
-  text: string
   words: readonly WordId[]
   /** The spaces and hyphens between the words. Left out once they are gone. */
   gaps?: 'plain' | 'marked'
@@ -44,31 +43,21 @@ const TENS_AND_ONES: WordId[] = ['forty', 'seven', 'eighty', 'three']
 /** Each rule takes two slides: first find what changes, then change it. */
 export const SLIDES: readonly Slide[] = [
   {
-    title: 'Start with a normal number',
-    text: 'Forty-seven thousand, the way you’d write it.',
     words: NORMAL,
     gaps: 'plain',
   },
   {
-    title: 'Rule 1: No spaces',
-    text: 'Find every space and hyphen.',
     words: NORMAL,
     gaps: 'marked',
   },
   {
-    title: 'Rule 1: No spaces',
-    text: 'Close them all up.',
     words: NORMAL,
   },
   {
-    title: 'Rule 2: Swap tens and ones',
-    text: 'Find each pair.',
     words: NORMAL,
     marked: TENS_AND_ONES,
   },
   {
-    title: 'Rule 2: Swap tens and ones',
-    text: 'Ones first, joined by “and”.',
     words: SWAPPED,
     marked: TENS_AND_ONES,
   },

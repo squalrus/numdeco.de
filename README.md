@@ -9,7 +9,7 @@ Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Nu
 numdeco.de is made for English speakers and inspired by German. That sets the order for the numbers, the interface and everything written about the game:
 
 1. **English with German rules** comes first. It's the default, and new features are designed and written for it.
-2. **German** comes second. Real German numbers are playable from the start, and German is the first translation planned for the interface.
+2. **German** comes second. Real German numbers are playable, and the interface is translated into German.
 3. **Other languages** may follow later.
 
 ## Core Mechanics & Rulesets
@@ -21,6 +21,10 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers both choices.
 
+The interface follows the chosen ruleset: German with Deutsch, and English otherwise. A friend's deck brings its own ruleset but doesn't change the interface. On a first visit, a browser that prefers German to English starts with Deutsch; everyone else starts with English (German rules).
+
+Key presses, right and wrong answers, and the end of a game have short sounds. A button on the playing screen turns them off, and the browser remembers that too.
+
 ## Keypad & Input Rules
 
 - **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
@@ -30,24 +34,26 @@ A dialog switches ruleset, and a button switches between light and dark mode. Ch
 
 ## How It Works Intro
 
-**How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and always uses English (German rules).
+**How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-On a first visit its first slide is already open on the start screen. Finishing or skipping it is remembered in the browser, and after that it's an ordinary link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game.
+On a first visit its first slide is already open on the start screen. Finishing or skipping it is remembered in the browser, and after that it's an ordinary link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
+
+In every mode, numbers get longer during the game, but in mixed lengths, so the next one is hard to predict. They also get more zeros, which are harder because the words skip them.
 
 Practice, Time Attack and Endless are playable now; Duel is planned.
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. **Past days** shows a calendar where you can play any day you missed, back to December 2026.
 
-For every deck, your first finished try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays.
+For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**History** lists your last 200 finished games, replays included. Choosing one opens its deck again, to share or replay. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
+**History** lists your last 200 games, including replays and games you quit. Choosing one opens its deck again, to share or replay. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
-- **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
+- **Practice:** Ten numbers with no time limit, from 3 up to 7 digits.
 - **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
-- **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers grow from 3 to 7 digits.
-- **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers grow from 4 to 12 digits in mixed lengths, with more and more zeros, which are harder because the words skip them.
+- **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers go from 3 up to 7 digits.
+- **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers go from 4 up to 12 digits.
 
 ## Scoring
 
@@ -60,7 +66,7 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen has no header, footer or background, so nothing distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen has no header, footer or background, so nothing distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
 
 ## Terminology
 
@@ -77,10 +83,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
-| **Recorded score** | The score of the first finished try of a deck in one game mode. It never changes. |
+| **Recorded score** | The score of the first try of a deck in one game mode, finished or quit. It never changes. |
 | **Personal best** | The best result so far in one game mode and ruleset, from first tries of generated decks. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
-| **History** | The finished games saved in this browser, including replays. |
+| **History** | The games saved in this browser, including replays and games that were quit. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |

@@ -22,6 +22,10 @@ When shipping a backlog item: branch off `main` as `vX.Y.Z`, move the entry to C
 
 Use the terms defined under [Terminology in README.md](./README.md#terminology) in code, UI text and docs. In particular, a collection of challenges is a *deck*, never a *set*. Update that table before introducing a new term.
 
+## Interface text
+
+Never write text for players directly in a component. Add it to `src/text/en.ts` first, then to `src/text/de.ts`; the build fails if a translation is missing. Use `useText()` to read it. The lines in `src/changelog/entries.ts` are the exception: they are only in English.
+
 ## Version tracking
 
 Version is derived from CHANGELOG.md — the latest `## [X.Y.Z]` heading is the current version, and the site's footer reads it from there. Keep `package.json` in step by running `npm version X.Y.Z --no-git-tag-version`, which updates the lock file too. A test fails if they differ.

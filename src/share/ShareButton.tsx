@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useText } from '../text/text'
 import { CopyByHand, copyText } from './copy'
 
 interface ShareButtonProps {
@@ -11,6 +12,7 @@ interface ShareButtonProps {
 
 /** Opens the share menu on touch devices and copies the message elsewhere. */
 export function ShareButton({ link, message, children, className }: ShareButtonProps) {
+  const t = useText()
   const [result, setResult] = useState<'copied' | 'failed'>()
 
   async function share() {
@@ -29,12 +31,12 @@ export function ShareButton({ link, message, children, className }: ShareButtonP
   return (
     <>
       <button type="button" className={className} onClick={share}>
-        {result === 'copied' ? 'Copied' : children}
+        {result === 'copied' ? t.share.copied : children}
       </button>
       <span role="status" className="visually-hidden">
-        {result === 'copied' && 'Copied. Paste it into a message.'}
+        {result === 'copied' && t.share.copiedLong}
       </span>
-      {result === 'failed' && <CopyByHand text={link} label="Copy this link yourself:" />}
+      {result === 'failed' && <CopyByHand text={link} label={t.share.byHand} />}
     </>
   )
 }
