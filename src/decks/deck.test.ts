@@ -13,6 +13,31 @@ test('version 1 decks never change', () => {
   ])
 })
 
+// The same goes for these.
+test('version 2 decks never change', () => {
+  const deck = generateDeck({ ...SETTINGS, growEvery: 1, version: 2 }, 20_261_228)
+  expect(values(deck, 8)).toEqual([
+    7_015, 8_385, 6_290_751, 57_707_552, 2_903_800, 708_030_030, 60_000_409, 3_720_055,
+  ])
+})
+
+test('version 2 mixes lengths and adds zeros as it grows', () => {
+  const settings = { ...SETTINGS, maxDigits: 12, growEvery: 3, version: 2 } as const
+  const decks = Array.from({ length: 300 }, (_, seed) => generateDeck(settings, seed))
+  const at = (index: number) => decks.map((deck) => String(challengeAt(deck, index)!.value))
+  const lengthsAt = (index: number) => [...new Set(at(index).map((v) => v.length))].sort((a, b) => a - b)
+  expect(lengthsAt(0)).toEqual([4, 5])
+  expect(lengthsAt(9)).toEqual([5, 6, 7, 8])
+  expect(lengthsAt(60)).toEqual([10, 11, 12])
+
+  const zeros = (index: number) => {
+    const digits = at(index).map((v) => v.slice(1)).join('')
+    return digits.replace(/[^0]/g, '').length / digits.length
+  }
+  expect(zeros(0)).toBeCloseTo(0.1, 1)
+  expect(zeros(60)).toBeCloseTo(0.4, 1)
+})
+
 test('gives the same challenges in any order', () => {
   const deck = generateDeck(SETTINGS, 1)
   const later = challengeAt(deck, 50)

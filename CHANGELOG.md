@@ -2,6 +2,26 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.13.0] — 2026-12-28
+
+### Added
+
+- **Endless mode.** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers grow from 4 to 12 digits in mixed lengths, with more and more zeros. (Ref R7; `src/game/modes.ts`, `src/game/game.ts`, `src/decks/deck.ts`)
+- **Personal bests.** The result screen compares your score with your best, and History shows your bests for each game mode and language. Only the first try of a generated deck counts. Games already in your History are included. (Ref R10; `src/results/stats.ts`, `src/results/HistoryScreen.tsx`, `src/game/ResultScreen.tsx`)
+- **What's new page.** Choose the version in the footer to see every release, one line each. (Ref R42; `src/changelog/`, `src/shell/Shell.tsx`, `netlify.toml`)
+
+### Changed
+
+- **Start screen.** The buttons are a little closer together on phones, so all of them fit without scrolling. (`src/game/Start.css`)
+- **About page.** Endless mode and personal bests are no longer listed as coming soon. (`src/pages/About.tsx`)
+- **Version in `package.json`.** It now holds the release version, and a test checks that it matches this file. (Ref R48; `package.json`, `src/changelog/changelog.test.tsx`)
+- **README and working guidelines.** Cover Endless, personal bests and the new release steps. (`README.md`, `CLAUDE.md`)
+- **Backlog.** Adds mixed lengths and more zeros for the other modes. (`BACKLOG.md`)
+
+### Removed
+
+- **Sharing a single number.** Share the whole deck instead. Links to a single number no longer open, and those games no longer show in History. (Ref R46; `src/game/ResultScreen.tsx`, `src/decks/ids.ts`, `src/share/links.ts`)
+
 ## [0.12.0] — 2026-12-28
 
 ### Added

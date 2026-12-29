@@ -1,15 +1,14 @@
 import { expect, test } from 'vitest'
-import { generateDeck, type Challenge } from '../decks/deck'
+import { generateDeck } from '../decks/deck'
 import { deckId, formatDeckId } from '../decks/ids'
 import { MODES } from '../game/modes'
-import { challengeLink, deckLink, readLink, readPasted } from './links'
+import { deckLink, readLink, readPasted } from './links'
 import { shareText } from './shareText'
 
 const SITE = 'https://example.com'
 const DECK = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, 5)
 const ID = deckId(DECK, 'timeAttack')
 const GAME = { deck: DECK, modeId: 'timeAttack' }
-const CHALLENGE: Challenge = { value: 654_321, rulesetId: 'german' }
 const read = (link: string) => {
   const { pathname, search } = new URL(link)
   return readLink(pathname, search)
@@ -20,15 +19,6 @@ test('a deck link is short and brings back the deck, mode and score', () => {
   expect(link).toBe(`${SITE}/d/${ID}?beat=950`)
   expect(read(link)).toEqual({ ...GAME, scoreToBeat: 950 })
   expect(deckLink(SITE, DECK, 'timeAttack', 0)).toBe(`${SITE}/d/${ID}`)
-})
-
-test('a challenge link brings back one number and does not show it', () => {
-  const link = challengeLink(SITE, CHALLENGE)
-  expect(link).not.toContain('654321')
-  expect(read(link)).toMatchObject({
-    deck: { kind: 'picked', challenges: [CHALLENGE] },
-    modeId: 'practice',
-  })
 })
 
 test('allows a slash at the end and unrelated parameters', () => {

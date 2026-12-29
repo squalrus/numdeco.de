@@ -15,13 +15,21 @@ export interface DeckSettings {
    * minDigits and gain a digit after this many challenges, up to maxDigits.
    */
   growEvery: number
+  /** How numbers are made from the seed: see challengeAt. 1 unless given. */
+  version?: DeckVersion
 }
+
+/**
+ * Version 1 grows in even steps. Version 2 mixes lengths around the current step, and adds more
+ * zeros as the deck goes on.
+ */
+export type DeckVersion = 1 | 2
 
 /** Built from a seed. It never runs out, so the game mode decides how many rounds to play. */
 export interface GeneratedDeck extends DeckSettings {
   kind: 'generated'
   /** Raise this when challengeAt changes, and keep the old behaviour for older decks. */
-  version: 1
+  version: DeckVersion
   /** A whole number up to MAX_SEED. Daily decks use their date, such as 20261228. */
   seed: number
 }
@@ -45,10 +53,10 @@ const DATE_SEEDS = 1_000_000
 
 /** Creates a generated deck, with a random seed unless one is given. */
 export function generateDeck(settings: DeckSettings, seed = randomSeed()): GeneratedDeck {
-  const { rulesetId, minDigits, maxDigits, growEvery } = settings
+  const { rulesetId, minDigits, maxDigits, growEvery, version = 1 } = settings
   const deck: GeneratedDeck = {
     kind: 'generated',
-    version: 1,
+    version,
     seed,
     rulesetId,
     minDigits,
@@ -65,6 +73,7 @@ export function challengeAt(deck: Deck, index: number): Challenge | undefined {
   if (deck.kind === 'picked') return deck.challenges[index]
 
   const { seed, minDigits, maxDigits, growEvery, rulesetId } = deck
+  if (deck.version === 2) return { value: mixedValue(deck, index), rulesetId }
   const digits =
     growEvery === 0
       ? minDigits + Math.floor(random(seed, index, 0) * (maxDigits - minDigits + 1))
@@ -72,6 +81,30 @@ export function challengeAt(deck: Deck, index: number): Challenge | undefined {
   const lowest = digits === 1 ? 0 : 10 ** (digits - 1)
   const value = lowest + Math.floor(random(seed, index, 1) * (10 ** digits - lowest))
   return { value, rulesetId }
+}
+
+const LEAST_ZEROS = 0.1
+const MOST_ZEROS = 0.4
+
+/**
+ * A number from two digits shorter to one digit longer than the current step. Zeros make a
+ * number harder, because its words skip them, so their share grows along with the length.
+ */
+function mixedValue({ seed, minDigits, maxDigits, growEvery }: GeneratedDeck, index: number): number {
+  const step = Math.min(maxDigits, minDigits + Math.floor(index / Math.max(1, growEvery)))
+  const mixed = step - 2 + Math.floor(random(seed, index, 0) * 4)
+  const digits = Math.min(maxDigits, Math.max(minDigits, mixed))
+  const progress = maxDigits === minDigits ? 0 : (step - minDigits) / (maxDigits - minDigits)
+  const zeros = LEAST_ZEROS + (MOST_ZEROS - LEAST_ZEROS) * progress
+
+  // The first digit is never a zero.
+  let value = 1 + Math.floor(random(seed, index, 1) * 9)
+  for (let i = 1; i < digits; i++) {
+    const draw = random(seed, index, i + 1)
+    const digit = draw < zeros ? 0 : Math.min(9, 1 + Math.floor(((draw - zeros) / (1 - zeros)) * 9))
+    value = value * 10 + digit
+  }
+  return value
 }
 
 export function isValidChallenge({ value }: Challenge): boolean {

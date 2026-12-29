@@ -15,7 +15,8 @@ export function gameRules(deck: Deck, modeId: ModeId): string {
   const { limits, name } = MODES[modeId]
   const parts: string[] = [name]
   if ('timeLimit' in limits) {
-    parts.push(`${limits.timeLimit / 1000} seconds`)
+    const seconds = `${limits.timeLimit / 1000} seconds`
+    parts.push('timeChanges' in limits ? `${seconds} to start` : seconds)
   } else {
     const count = deck.kind === 'picked' ? Math.min(limits.rounds, deck.challenges.length) : limits.rounds
     parts.push(count === 1 ? '1 number' : `${count} numbers`)

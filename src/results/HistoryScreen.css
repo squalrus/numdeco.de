@@ -8,6 +8,7 @@
   margin-top: 0.5rem;
 }
 
+.history li.best,
 .history li button {
   display: flex;
   align-items: center;
@@ -20,8 +21,16 @@
   border-radius: 4px;
   line-height: 1.3;
   text-align: left;
+}
+
+.history li button {
   background: var(--surface);
   cursor: pointer;
+}
+
+/* No button, so it doesn't look like one. */
+.history li.best {
+  border-color: var(--line);
 }
 
 @media (hover: hover) {

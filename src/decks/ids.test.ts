@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { MODE_IDS, MODES, type ModeId } from '../game/modes'
 import { MAX_NUMBER, RULESETS, type RulesetId } from '../numbers/numberToWords'
 import { generateDeck, MAX_PICKED, MAX_SEED, type Challenge, type Deck } from './deck'
-import { challengeId, deckId, formatDeckId, parseDeckId } from './ids'
+import { deckId, formatDeckId, parseDeckId } from './ids'
 
 const rulesetIds = Object.keys(RULESETS) as RulesetId[]
 const deckOf = (modeId: ModeId, rulesetId: RulesetId, seed: number) =>
@@ -20,7 +20,6 @@ const PICKED: Deck = {
 
 // If this fails, links people have already shared will break.
 test('IDs never change', () => {
-  expect(challengeId(CHALLENGE)).toMatchInlineSnapshot(`"c9mzmfd1wc83"`)
   expect(deckId(PICKED, 'timeAttack')).toMatchInlineSnapshot(`"pap5r873mqdeffgbbb49f5h"`)
   const ids = MODE_IDS.flatMap((modeId) =>
     rulesetIds.map((rulesetId) => {
@@ -37,20 +36,11 @@ test('IDs never change', () => {
       "4p0kz3ep timeAttack englishStandard 3-7-3",
       "n98ha5xd timeAttack englishGermanRules 3-7-3",
       "h1qp7aj6 timeAttack german 3-7-3",
+      "4070wc0w endless englishStandard 4-12-3",
+      "b8pgbg7c endless englishGermanRules 4-12-3",
+      "4cqdtf61 endless german 4-12-3",
     ]
   `)
-})
-
-test('challenges survive a round trip', () => {
-  for (const rulesetId of rulesetIds) {
-    for (const value of [0, 1, 21, 999_999, 1_000_000, 2 ** 32, MAX_NUMBER]) {
-      const challenge = { value, rulesetId }
-      expect(parseDeckId(challengeId(challenge))).toEqual({
-        deck: { kind: 'picked', challenges: [challenge] },
-        modeId: 'practice',
-      })
-    }
-  }
 })
 
 test('decks survive a round trip with their mode, and generated ones have 8 characters', () => {
@@ -70,6 +60,17 @@ test('decks survive a round trip with their mode, and generated ones have 8 char
   }
 })
 
+test('hand-picked numbers of every size survive a round trip', () => {
+  for (const value of [0, 1, 21, 999_999, 1_000_000, 2 ** 32, MAX_NUMBER]) {
+    const deck: Deck = { kind: 'picked', challenges: [{ value, rulesetId: 'german' }] }
+    expect(parseDeckId(deckId(deck, 'practice'))).toEqual({ deck, modeId: 'practice' })
+  }
+})
+
+test('IDs of single challenges no longer work', () => {
+  expect(parseDeckId('c9mzmfd1wc83')).toBeUndefined()
+})
+
 test('accepts capitals, spaces, hyphens and look-alike letters', () => {
   const sloppy = ` ${formatDeckId(ID).toUpperCase().replaceAll('0', 'O').replaceAll('1', 'l')} `
   expect(sloppy).toContain('-')
@@ -78,7 +79,8 @@ test('accepts capitals, spaces, hyphens and look-alike letters', () => {
 
 test('only generated decks get a hyphen', () => {
   expect(formatDeckId(ID)).toBe(`${ID.slice(0, 4)}-${ID.slice(4)}`)
-  expect(formatDeckId(challengeId(CHALLENGE))).toBe(challengeId(CHALLENGE))
+  const picked = deckId(PICKED, 'practice')
+  expect(formatDeckId(picked)).toBe(picked)
 })
 
 test('rejects almost every single-character typo', () => {
@@ -107,7 +109,8 @@ test.each(['', 'g', 'c', 'p', 'hello', '00000000', 'g'.repeat(5_000), 'p0', 'c00
 )
 
 test('refuses to make IDs for invalid input', () => {
-  expect(() => challengeId({ ...CHALLENGE, value: MAX_NUMBER + 1 })).toThrow(RangeError)
+  const tooLarge = { ...CHALLENGE, value: MAX_NUMBER + 1 }
+  expect(() => deckId({ kind: 'picked', challenges: [tooLarge] }, 'practice')).toThrow(RangeError)
   expect(() => deckId({ kind: 'picked', challenges: [] }, 'practice')).toThrow(RangeError)
   expect(() =>
     deckId({ kind: 'picked', challenges: Array(MAX_PICKED + 1).fill(CHALLENGE) }, 'practice'),

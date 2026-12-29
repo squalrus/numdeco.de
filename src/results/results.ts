@@ -2,7 +2,7 @@ import { dailyScore, dayOfDeck, saveDailyScore } from '../daily/daily'
 import type { Deck } from '../decks/deck'
 import { deckId } from '../decks/ids'
 import { accuracy, type Game, type Mark } from '../game/game'
-import type { ModeId } from '../game/modes'
+import { MODES, type ModeId } from '../game/modes'
 import { readSetting, saveSetting } from '../settings/storage'
 
 export interface GameDetails {
@@ -61,10 +61,10 @@ export function recordResult(game: Game, modeId: ModeId): void {
   if (day !== undefined) saveDailyScore(day, game.score)
 }
 
-/** For example "41.2 s · 90%", or "12 numbers · 90%" in Time Attack. */
+/** For example "41.2 s · 90%", or "12 numbers · 90%" against the clock. */
 export function factsText(modeId: ModeId, { ms, accuracy, marks }: GameDetails): string {
   const amount =
-    modeId === 'timeAttack'
+    'timeLimit' in MODES[modeId].limits
       ? `${marks.length} ${marks.length === 1 ? 'number' : 'numbers'}`
       : `${(ms / 1000).toFixed(1)} s`
   return `${amount} · ${accuracy}%`

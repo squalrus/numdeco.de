@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOf, type Day } from './daily/daily'
 import { challengeAt, generateDeck, type Deck } from './decks/deck'
@@ -16,6 +17,7 @@ import { NotFound } from './pages/NotFound'
 import { addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
+import { addToStats, statsFor } from './results/stats'
 import { initialRuleset, RulesetPicker } from './settings/RulesetPicker'
 import { readSetting, saveSetting } from './settings/storage'
 import { AlreadyPlayed } from './share/AlreadyPlayed'
@@ -24,7 +26,7 @@ import { InvitationScreen } from './share/InvitationScreen'
 import { readLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 
-type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'notFound' | 'brokenLink'
+type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'changelog' | 'notFound' | 'brokenLink'
 
 /** A deck waiting to be played: a friend's, or one of your own that you have played before. */
 interface WaitingDeck extends Invitation {
@@ -37,6 +39,8 @@ interface Session {
   scoreToBeat?: number
   /** The deck's result from before this game, if it had one. */
   recorded?: RecordedResult
+  /** The best score in this mode and ruleset from before this game. */
+  best?: number
   /** Whether "Play again" repeats the same deck instead of making a new one. */
   repeats: boolean
 }
@@ -60,6 +64,7 @@ export function App() {
   useEffect(() => {
     if (!session) return
     recordResult(session.game, session.modeId)
+    addToStats(session.game, session.modeId, session.recorded !== undefined)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }, [session])
 
@@ -71,6 +76,7 @@ export function App() {
       modeId,
       scoreToBeat,
       recorded: recordedResult(deck, modeId),
+      best: deck.kind === 'generated' ? statsFor(modeId, deck.rulesetId)?.score : undefined,
       repeats,
     })
   }
@@ -169,13 +175,14 @@ export function App() {
 
   function screen() {
     if (session) {
-      const { game, modeId, scoreToBeat, recorded, repeats } = session
+      const { game, modeId, scoreToBeat, recorded, best, repeats } = session
       return (
         <ResultScreen
           game={game}
           modeId={modeId}
           scoreToBeat={scoreToBeat}
           recorded={recorded}
+          best={best}
           onPlayAgain={() =>
             repeats ? play(game.deck, modeId, true, scoreToBeat) : start(modeId)
           }
@@ -226,6 +233,8 @@ export function App() {
     switch (view) {
       case 'about':
         return <About />
+      case 'changelog':
+        return <Changelog onBack={goToStart} />
       case 'notFound':
         return <NotFound onHome={goToStart} onPractice={() => start('practice')} />
       case 'brokenLink':
@@ -282,6 +291,7 @@ export function App() {
 
 function initialView(): View {
   if (window.location.pathname === '/about') return 'about'
+  if (window.location.pathname === '/changelog') return 'changelog'
   const link = readLink(window.location.pathname, window.location.search)
   if (link === 'broken') return 'brokenLink'
   return link || window.location.pathname === '/' ? 'start' : 'notFound'

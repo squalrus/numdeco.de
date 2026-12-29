@@ -1,5 +1,5 @@
-import type { Challenge, Deck } from '../decks/deck'
-import { challengeId, deckId, parseDeckId, type DeckInMode } from '../decks/ids'
+import type { Deck } from '../decks/deck'
+import { deckId, parseDeckId, type DeckInMode } from '../decks/ids'
 import type { ModeId } from '../game/modes'
 
 /** A game someone was invited to by link. */
@@ -15,10 +15,6 @@ const BEAT = 'beat'
 export function deckLink(site: string, deck: Deck, modeId: ModeId, score: number): string {
   const link = `${site}${PATH}${deckId(deck, modeId)}`
   return score > 0 ? `${link}?${BEAT}=${score}` : link
-}
-
-export function challengeLink(site: string, challenge: Challenge): string {
-  return `${site}${PATH}${challengeId(challenge)}`
 }
 
 /** Reads the page's address. Returns undefined if it isn't a shared link, or 'broken' for a bad one. */
