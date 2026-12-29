@@ -8,8 +8,6 @@ const PLANNED = [
   'Play live against friends',
   'Daily leaderboard',
   'Build and share your own decks',
-  'Personal bests',
-  'Endless mode',
   'Audio-only mode',
 ]
 

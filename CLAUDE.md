@@ -16,7 +16,7 @@ Merging to `main` deploys to Netlify, so treat a merge as a release. Build setti
 
 [BACKLOG.md](./BACKLOG.md) tracks proposed work. Items are candidates, not commitments.
 
-When shipping a backlog item: branch off `main` as `vX.Y.Z`, move the entry to CHANGELOG.md, bump the version where `## Version tracking` says, build, commit, push, then open a PR with `gh pr create`.
+When shipping a backlog item: branch off `main` as `vX.Y.Z`, move the entry to CHANGELOG.md, bump the version where `## Version tracking` says, add the release's line for players to `src/changelog/entries.ts`, build, commit, push, then open a PR with `gh pr create`.
 
 ## Terminology
 
@@ -24,4 +24,4 @@ Use the terms defined under [Terminology in README.md](./README.md#terminology) 
 
 ## Version tracking
 
-Version is derived from CHANGELOG.md — the latest `## [X.Y.Z]` heading is the current version. No separate version file is maintained.
+Version is derived from CHANGELOG.md — the latest `## [X.Y.Z]` heading is the current version, and the site's footer reads it from there. Keep `package.json` in step by running `npm version X.Y.Z --no-git-tag-version`, which updates the lock file too. A test fails if they differ.

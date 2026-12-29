@@ -3,11 +3,13 @@ import { dayOf, formatDay, type Day } from '../daily/daily'
 import { useToday } from '../daily/useToday'
 import { challengeAt } from '../decks/deck'
 import type { DeckInMode } from '../decks/ids'
+import { MODES } from '../game/modes'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
 import { pastGames, type PastGame } from './history'
 import './HistoryScreen.css'
 import { factsText } from './results'
+import { allStats, statsText } from './stats'
 
 interface HistoryScreenProps {
   onOpen: (game: DeckInMode) => void
@@ -15,14 +17,36 @@ interface HistoryScreenProps {
   onBack: () => void
 }
 
-/** Lists the games finished in this browser. Choosing one opens its deck again. */
+/** Shows personal bests and the games finished in this browser. Choosing one opens its deck again. */
 export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps) {
   const today = useToday()
   const [days] = useState(() => byDay(pastGames()))
+  const [bests] = useState(allStats)
 
   return (
     <div className="column history">
       <h1 className="title">History</h1>
+      {bests.length > 0 && (
+        <section>
+          <h2>Personal bests</h2>
+          <ul>
+            {bests.map((stats) => (
+              <li key={`${stats.modeId}:${stats.rulesetId}`} className="best">
+                <span>
+                  <b>{MODES[stats.modeId].name}</b>
+                  <small>
+                    {RULESETS[stats.rulesetId].name} · {statsText(stats)}
+                  </small>
+                </span>{' '}
+                <span className="past-score">
+                  {stats.score}
+                  <span className="visually-hidden"> points</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {days.length === 0 ? (
         <>
           <div className="card">

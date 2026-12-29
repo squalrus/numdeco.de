@@ -1,13 +1,6 @@
 import { MODES, type ModeId } from '../game/modes'
 import type { RulesetId } from '../numbers/numberToWords'
-import {
-  generateDeck,
-  isValidChallenge,
-  isValidDeck,
-  mix32,
-  type Challenge,
-  type Deck,
-} from './deck'
+import { generateDeck, isValidDeck, mix32, type Challenge, type Deck } from './deck'
 
 /*
  * An ID holds everything needed to play the same game, including its mode and ruleset, so
@@ -17,8 +10,8 @@ import {
  * fields are scrambled so the answer isn't in plain sight. That only stops accidental spoilers:
  * anyone with this code can decode an ID.
  *
- * A generated deck's ID always has 8 characters. The others are longer and start with a letter
- * for their kind: "p" for a hand-picked deck, "c" for a single challenge.
+ * A generated deck's ID always has 8 characters. A hand-picked deck's is longer and starts with
+ * "p". IDs starting with "c" were single challenges until 0.12.0, so don't use that letter again.
  *
  * Shared links depend on this format. Never change what an existing code or field width means;
  * add a new code instead.
@@ -28,12 +21,12 @@ const RULESET_CODES: Record<RulesetId, number> = {
   englishGermanRules: 1,
   german: 2,
 }
-const MODE_CODES: Record<ModeId, number> = { practice: 0, timeAttack: 1 }
+const MODE_CODES: Record<ModeId, number> = { practice: 0, timeAttack: 1, endless: 2 }
 
 /**
  * What a generated deck is for. Its position here is its code, so only add to the end, up to 32.
- * A code also stands for the mode's deck settings and deck version 1: if either changes, keep
- * the old ones for these codes and add new codes.
+ * A code also stands for the mode's deck settings, including the deck version: if they change,
+ * keep the old ones for these codes and add new codes.
  */
 const GENERATED: readonly (readonly [ModeId, RulesetId])[] = [
   ['practice', 'englishStandard'],
@@ -42,9 +35,12 @@ const GENERATED: readonly (readonly [ModeId, RulesetId])[] = [
   ['timeAttack', 'englishStandard'],
   ['timeAttack', 'englishGermanRules'],
   ['timeAttack', 'german'],
+  ['endless', 'englishStandard'],
+  ['endless', 'englishGermanRules'],
+  ['endless', 'german'],
 ]
 
-type Kind = 'c' | 'g' | 'p' // challenge, generated deck, picked deck
+type Kind = 'g' | 'p' // generated deck, picked deck
 type Field = readonly [value: number, bits: number]
 
 const BITS = { ruleset: 4, value: 40, mode: 4, count: 7, generated: 5, seed: 25 }
@@ -57,11 +53,6 @@ const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 export interface DeckInMode {
   deck: Deck
   modeId: ModeId
-}
-
-export function challengeId(challenge: Challenge): string {
-  if (!isValidChallenge(challenge)) throw new RangeError('Invalid challenge')
-  return 'c' + encode('c', challengeFields(challenge))
 }
 
 export function deckId(deck: Deck, modeId: ModeId): string {
@@ -77,12 +68,13 @@ export function deckId(deck: Deck, modeId: ModeId): string {
     )
   }
   const code = GENERATED.findIndex(([mode, ruleset]) => mode === modeId && ruleset === deck.rulesetId)
-  const { minDigits, maxDigits, growEvery } = MODES[modeId].settings
+  const { minDigits, maxDigits, growEvery, version } = MODES[modeId].settings
   if (
     code === -1 ||
     deck.minDigits !== minDigits ||
     deck.maxDigits !== maxDigits ||
-    deck.growEvery !== growEvery
+    deck.growEvery !== growEvery ||
+    deck.version !== version
   ) {
     throw new RangeError(`Not a ${modeId} deck`)
   }
@@ -97,14 +89,10 @@ export function formatDeckId(id: string): string {
   return id.length === GENERATED_LENGTH ? `${id.slice(0, 4)}-${id.slice(4)}` : id
 }
 
-/**
- * Reads the ID of a deck or challenge. A challenge becomes a deck with one number. Returns
- * undefined if the ID is mistyped or from a newer version.
- */
+/** Reads a deck's ID. Returns undefined if it's mistyped or from a newer version. */
 export function parseDeckId(id: string): DeckInMode | undefined {
   const text = normalize(id)
   if (text.length === GENERATED_LENGTH) return parseGenerated(text)
-  if (text.startsWith('c')) return parseChallenge(text)
   return text.startsWith('p') ? parsePicked(text) : undefined
 }
 
@@ -115,14 +103,6 @@ function parseGenerated(text: string): DeckInMode | undefined {
   const [modeId, rulesetId] = game
   const seed = take(BITS.seed)
   return { deck: generateDeck({ ...MODES[modeId].settings, rulesetId }, seed), modeId }
-}
-
-function parseChallenge(text: string): DeckInMode | undefined {
-  const take = decode('c', text.slice(1))
-  const challenge = take && takeChallenge(take)
-  return challenge && isValidChallenge(challenge) && challengeId(challenge) === text
-    ? { deck: { kind: 'picked', challenges: [challenge] }, modeId: 'practice' }
-    : undefined
 }
 
 function parsePicked(text: string): DeckInMode | undefined {

@@ -36,18 +36,18 @@ On a first visit its first slide is already open on the start screen. Finishing 
 
 ## Game Modes
 
-Practice and Time Attack are playable now; the others are planned.
+Practice, Time Attack and Endless are playable now; Duel is planned.
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. **Past days** shows a calendar where you can play any day you missed, back to December 2026.
 
 For every deck, your first finished try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays.
 
-**History** lists your last 200 finished games, replays included. Choosing one opens its deck again, to share or replay.
+**History** lists your last 200 finished games, replays included. Choosing one opens its deck again, to share or replay. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, growing from 3 to 7 digits.
 - **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers grow from 3 to 7 digits.
-- **Endless:** Starts at 4 digits and scales up into the millions and billions.
+- **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers grow from 4 to 12 digits in mixed lengths, with more and more zeros, which are harder because the words skip them.
 
 ## Scoring
 
@@ -70,15 +70,15 @@ Use these words the same way in the code, the interface and the docs.
 | --- | --- |
 | **Prompt** | The spelled-out number shown on screen, such as `einundzwanzig`. |
 | **Ruleset** | How numbers are spelled out, such as English (German rules). |
-| **Challenge** | One number in one ruleset. The smallest thing you can share: "you have to try this one". |
+| **Challenge** | One number in one ruleset. |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
-| **Challenge ID** | The same for a single challenge. It works anywhere a deck ID does. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first finished try of a deck in one game mode. It never changes. |
+| **Personal best** | The best result so far in one game mode and ruleset, from first tries of generated decks. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **History** | The finished games saved in this browser, including replays. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
@@ -90,7 +90,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share one challenge** or **a whole deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
+- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
 - **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link. A future daily deck's ID is refused until its day.
 
 Planned:
@@ -116,6 +116,6 @@ Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml
 
 ## Status & Backlog
 
-Practice and Time Attack are playable. Single-player runs entirely in the browser, with no backend.
+Practice, Time Attack and Endless are playable. Single-player runs entirely in the browser, with no backend.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

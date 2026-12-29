@@ -58,7 +58,9 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
           )}
         </a>
         <a href="/about">About</a>
-        <span className="version">v{VERSION}</span>
+        <a className="version" href="/changelog" title="What’s new">
+          v{VERSION}
+        </a>
       </footer>
     </>
   )

@@ -76,7 +76,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-.version {
+.footer .version {
+  justify-content: flex-end;
   margin-left: auto;
   font-variant-numeric: tabular-nums;
 }

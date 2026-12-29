@@ -41,13 +41,18 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
           <Countdown deadline={deadline} onTimeUp={onTimeUp} onEnding={() => setEnding(true)} />
         )}
         <span role="alert">
-          {ending && !game.missed ? (
+          {/* When answers add time, the last seconds can start again and again. */}
+          {ending && !game.missed && !game.timeChanges ? (
             <span className="verdict wrong">Last {ENDING_SECONDS} s</span>
           ) : (
             last && (
               // The key replays the motion when the same result comes twice.
               <Verdict key={`${game.round}-${game.wrongAnswers}`} correct={last.correct}>
-                {last.correct ? `+${last.points}` : 'Try again'}
+                {last.timeChange !== undefined
+                  ? secondsText(last.timeChange)
+                  : last.correct
+                    ? `+${last.points}`
+                    : 'Try again'}
               </Verdict>
             )
           )}
@@ -70,4 +75,9 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
       </DigitEntry>
     </main>
   )
+}
+
+/** For example "+4 s" or "−5 s". */
+function secondsText(ms: number): string {
+  return `${ms < 0 ? '−' : '+'}${Math.abs(ms) / 1000} s`
 }

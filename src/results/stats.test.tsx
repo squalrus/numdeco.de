@@ -1,0 +1,96 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test } from 'vitest'
+import { App } from '../App'
+import { challengeAt, generateDeck, type Deck } from '../decks/deck'
+import { deckId } from '../decks/ids'
+import { startGame, submitAnswer, type Game } from '../game/game'
+import { MODES } from '../game/modes'
+import { addToHistory } from './history'
+import { addToStats, allStats, statsFor } from './stats'
+
+const deckOf = (seed: number) =>
+  generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, seed)
+
+function finish(deck: Deck, ms: number, mistakes = 0): Game {
+  let game = startGame(deck, { rounds: 1 }, 0)
+  for (let i = 0; i < mistakes; i++) game = submitAnswer(game, '1', 0)
+  return submitAnswer(game, String(challengeAt(deck, 0)!.value), ms)
+}
+
+beforeEach(() => localStorage.setItem('introSeen', '1'))
+
+afterEach(() => {
+  cleanup()
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
+
+test('keeps the best of each, apart for each mode and ruleset', () => {
+  const quick = finish(deckOf(1), 1_000, 1)
+  const clean = finish(deckOf(2), 3_000)
+  addToStats(quick, 'practice', false)
+  addToStats(clean, 'practice', false)
+  expect(statsFor('practice', 'german')).toEqual({
+    decks: 2,
+    score: clean.score,
+    accuracy: 100,
+    ms: 1_000,
+    numbers: 1,
+  })
+  expect(statsFor('timeAttack', 'german')).toBeUndefined()
+  expect(statsFor('practice', 'englishGermanRules')).toBeUndefined()
+})
+
+test('ignores replays, hand-picked decks and unfinished games', () => {
+  const picked: Deck = { kind: 'picked', challenges: [{ value: 21, rulesetId: 'german' }] }
+  addToStats(finish(deckOf(1), 1_000), 'practice', true)
+  addToStats(finish(picked, 1_000), 'practice', false)
+  addToStats(startGame(deckOf(1), { rounds: 1 }, 0), 'practice', false)
+  expect(allStats()).toEqual([])
+})
+
+test('starts from the history, without counting a game twice', () => {
+  addToHistory(finish(deckOf(1), 1_000), 'practice', false)
+  addToHistory(finish(deckOf(1), 500), 'practice', true)
+  expect(statsFor('practice', 'german')).toMatchObject({ decks: 1, ms: 1_000 })
+  const game = finish(deckOf(2), 2_000)
+  addToStats(game, 'practice', false)
+  addToHistory(game, 'practice', false)
+  expect(statsFor('practice', 'german')).toMatchObject({ decks: 2, ms: 1_000 })
+})
+
+test.each(['nonsense', 'null', '{"format":2,"stats":{}}', '{"format":1,"stats":{"practice:german":[1]}}'])(
+  'survives saved stats of %s',
+  (saved) => {
+    localStorage.setItem('stats', saved)
+    expect(allStats()).toEqual([])
+  },
+)
+
+test('the result compares with the best so far, and History shows it', () => {
+  const play = (seed: number, mistakes: number) => {
+    cleanup()
+    window.history.replaceState(null, '', `/d/${deckId(deckOf(seed), 'practice')}`)
+    render(<App />)
+    fireEvent.click(screen.getByRole('button', { name: 'Play' }))
+    const type = (value: number) => {
+      for (const key of [...String(value), 'Enter']) fireEvent.keyDown(document.body, { key })
+    }
+    for (let i = 0; i < 10; i++) {
+      for (let j = 0; j < mistakes; j++) type(1)
+      type(challengeAt(deckOf(seed), i)!.value)
+    }
+  }
+  play(1, 1)
+  expect(screen.queryByText(/personal best/i)).toBeNull()
+  play(2, 0)
+  screen.getByText(/^New personal best! Before: \d+$/)
+  play(3, 1)
+  screen.getByText(/^Personal best: \d+$/)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
+  fireEvent.click(screen.getByRole('button', { name: 'History' }))
+  screen.getByRole('heading', { name: 'Personal bests' })
+  screen.getByText(/^Deutsch · 3 decks · .* s · 100%$/)
+})

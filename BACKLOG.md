@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
-| 11 | R7 | [Endless mode](#endless-mode) | Gameplay | S | M | — |
 | 11 | R9 | [Audio cues](#audio-cues) | Interface | S | M | — |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | Platform | S | M | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | Interface | S | M | — |
+| 11 | R34 | [Auto-select language from browser settings](#auto-select-language-from-browser-settings) | Interface | S | M | — |
+| 11 | R49 | [Mixed lengths and more zeros in every mode](#mixed-lengths-and-more-zeros-in-every-mode) | Gameplay | S | M | — |
 
 ---
 
@@ -30,7 +30,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R7 | [Endless mode](#endless-mode) | feature | S | M | — | — |
+| 11 | R49 | [Mixed lengths and more zeros in every mode](#mixed-lengths-and-more-zeros-in-every-mode) | improvement | S | M | — | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | — | — |
 | 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | improvement | S | L | — | — |
 | 5 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | L | — | — |
@@ -43,9 +43,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 11 | R9 | [Audio cues](#audio-cues) | feature | S | M | — | — |
 | 11 | R21 | [Translate the interface](#translate-the-interface) | feature | S | M | — | — |
 | 11 | R34 | [Auto-select language from browser settings](#auto-select-language-from-browser-settings) | feature | S | M | — | — |
-| 11 | R42 | [Changelog page linked from the version](#changelog-page-linked-from-the-version) | feature | S | M | — | — |
 | 9 | R28 | [Improve copy and SEO content](#improve-copy-and-seo-content) | improvement | M | M | — | — |
-| 7 | R46 | [Remove single-number sharing](#remove-single-number-sharing) | cleanup | S | L | — | — |
 
 ### Platform
 
@@ -53,8 +51,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | H | — | — |
 | 13 | R16 | [Synced online duels](#synced-online-duels) | feature | M | H | R13 | — |
-| 11 | R10 | [Personal bests and stats](#personal-bests-and-stats) | feature | S | M | — | — |
-| 7 | R48 | [Maintain version in package.json](#maintain-version-in-packagejson) | improvement | S | L | — | — |
 | 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | — | — |
 | 5 | R35 | [Google Analytics](#google-analytics) | feature | M | L | — | — |
 
@@ -106,14 +102,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — Lets someone play a duel when nobody else is around. Low priority: playing against other people matters more.
 **Notes:** Uses the duel rules from R16. The bot needs tunable speed and error rate. Open question: does 1v1 also mean two players on one device before online play exists?
 
-#### Endless mode
-
-**Ref:** R7
-**Type:** feature
-**Depends:** —
-**Why** — Eases new players in with short numbers and keeps strong players challenged.
-**Notes:** Starts at 4 digits and grows with the streak into the millions and billions. For a shared seed to give everyone the same numbers, length must depend on position in the deck, not on each player's speed. Open questions: how fast it grows, and what ends a run.
-
 #### Audio-only mode with text-to-speech
 
 **Ref:** R15
@@ -129,6 +117,14 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Depends:** —
 **Why** — Replaying a deck in the same order lets players remember what comes next, so it stops being practice.
 **Notes:** Only replays are shuffled. The first try keeps the same order for everyone, so recorded scores stay comparable. Shuffle numbers of the same length among themselves, so they still get longer during the game. Time Attack never runs out of numbers, so shuffle within each group of the same length. Open question: always shuffle, or offer it as a choice?
+
+#### Mixed lengths and more zeros in every mode
+
+**Ref:** R49
+**Type:** improvement
+**Depends:** —
+**Why** — In Practice, Time Attack and the daily deck, players always know how long the next number will be. Endless mixes lengths and adds more zeros as it goes on, which is less predictable and harder.
+**Notes:** Endless already does this with deck version 2 (`mixedValue` in `src/decks/deck.ts`), so the other modes mostly need `version: 2` in `src/game/modes.ts` and `src/daily/daily.ts`. As of 2026-12-28 no links have been shared, so the existing deck codes in `src/decks/ids.ts` can change their meaning. If that's no longer true when this starts, add new codes and keep the old ones. Past daily decks would get new numbers while keeping their recorded scores, so either accept that or switch from a set date. Personal bests may need resetting, since the difficulty changes. Version 2 was tuned for 4 to 12 digits; check that it feels right for 3 to 7.
 
 ### Interface
 
@@ -164,32 +160,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — Clearer wording helps new players understand the game quickly, and better search metadata helps people find the site.
 **Notes:** Review every visible text string for clarity and consistency, using the terms in README.md. For search, check the page title and description, the headings, and the link preview text, so each page says what it is. Keep the copy in one place per language so it lines up with R21 (Translate the interface). Write for English speakers first, including the search terms. Open questions: which English search terms should the site target, and does the About page carry most of the explanation.
 
-#### Changelog page linked from the version
-
-**Ref:** R42
-**Type:** feature
-**Depends:** —
-**Why** — Returning players can't see what's new. The version in the footer is the natural place to look, but it doesn't lead anywhere.
-**Notes:** Clicking the version in the footer opens `/changelog`: every release, newest first, with its version, date and one short line written for players. Follow the Blockwise project, which keeps a typed list of `{ version, date, summary }` with summaries under 75 characters (`apps/web/src/app/changelog/entries.ts`) and a small page that lists them. CHANGELOG.md keeps the full detail. Add a test that the newest entry matches the latest CHANGELOG.md heading, so a release can't forget its line, and add that step to the shipping instructions in CLAUDE.md. Write entries for the releases so far. The page also needs a route in `src/App.tsx` and a 200 redirect in `netlify.toml`, like `/about`.
-
-
-#### Remove single-number sharing
-
-**Ref:** R46
-**Type:** cleanup
-**Depends:** —
-**Why** — Few people would open a link to try just one number. Sharing a whole deck is more fun and keeps the result screen simpler.
-**Notes:** Remove "Share one number" from the result screen, along with challenge links and challenge IDs if nothing else needs them. Building your own deck (R19) replaces it, and may want to reuse the list of solved numbers for picking. A shared number already opens as a one-number deck, but its ID starts with `c`, while a hand-picked deck's starts with `p`. Dropping the `c` format leaves one kind of ID, because a `p` ID can hold a single number too. Decide whether challenge links that were already shared should keep opening, including ones saved in a player's History. Update the README's sharing section and terminology table.
-
 ### Platform
-
-#### Personal bests and stats
-
-**Ref:** R10
-**Type:** feature
-**Depends:** —
-**Why** — Saved records give players a reason to come back.
-**Notes:** Use `localStorage` for best times, accuracy and high scores per mode. Records should probably be separate per ruleset too, since difficulty differs.
 
 #### Multiplayer server with lobbies
 
@@ -222,14 +193,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Depends:** —
 **Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
 **Notes:** Measure only what the answer needs: mode started, ruleset, intro finished, daily deck played. Never send the numbers, scores or share-link IDs. The main audience is English speakers, but some visitors will be in Germany and elsewhere in the EU, so plan for GDPR: Google Analytics would need an opt-in consent banner before any cookie is set, and the privacy policy must say what's collected. A privacy-friendly alternative, such as a cookieless, self-hosted counter, could avoid the banner altogether. Decide that before adding anything. Open question: is a banner worth building for this alone?
-
-#### Maintain version in package.json
-
-**Ref:** R48
-**Type:** improvement
-**Depends:** —
-**Why** — `package.json` has no `version` field, so the package metadata doesn't say which release the code is. Tools and the build can't read the version from it.
-**Notes:** CLAUDE.md says the version comes from the latest `## [X.Y.Z]` heading in CHANGELOG.md, and no separate version file is kept. Either keep `package.json` in step with that heading when shipping (add it to the shipping steps in CLAUDE.md and BACKLOG.md), or have the build read the version from CHANGELOG.md so there is only one copy. The second avoids drift, but needs a small script. Check that `npm run build` still passes after the change.
 
 ---
 

@@ -1,0 +1,26 @@
+export interface ChangelogEntry {
+  version: string
+  /** Such as "2026-12-28". */
+  date: string
+  /** One line for players, under 75 characters. CHANGELOG.md has the full detail. */
+  summary: string
+}
+
+/** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
+export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '0.13.0', date: '2026-12-28', summary: 'Endless mode, personal bests and this page' },
+  { version: '0.12.0', date: '2026-12-28', summary: 'History lists every game you finish' },
+  { version: '0.11.1', date: '2026-12-28', summary: 'Short deck IDs and links; play any deck by its ID' },
+  { version: '0.11.0', date: '2026-12-28', summary: 'New design, past daily decks and recorded scores' },
+  { version: '0.10.0', date: '2026-12-28', summary: 'Daily deck: ten new numbers every day' },
+  { version: '0.9.0', date: '2026-12-28', summary: 'How it works; English with German rules is the default' },
+  { version: '0.8.0', date: '2026-12-28', summary: 'Alarm-clock digits and a cleaner look' },
+  { version: '0.7.0', date: '2026-12-28', summary: 'Now online; share a game and your score by link' },
+  { version: '0.6.0', date: '2026-12-28', summary: 'Behind the scenes: getting ready to go online' },
+  { version: '0.5.0', date: '2026-12-28', summary: 'Time Attack; see your speed bonus and streak' },
+  { version: '0.4.0', date: '2026-12-28', summary: 'Practice, the first mode you can play' },
+  { version: '0.3.0', date: '2026-12-28', summary: 'Keypad, number languages, and light and dark mode' },
+  { version: '0.2.0', date: '2026-12-27', summary: 'Behind the scenes: spelling out numbers in three ways' },
+  { version: '0.1.0', date: '2026-12-27', summary: 'Behind the scenes: a first page' },
+  { version: '0.0.1', date: '2026-12-27', summary: 'Behind the scenes: the plan for the game' },
+]

@@ -3,6 +3,7 @@ import type { Deck } from '../decks/deck'
 import {
   accuracy,
   currentChallenge,
+  deadlineOf,
   endIfTimeUp,
   pointsFor,
   startGame,
@@ -71,6 +72,19 @@ test('a timed game ends at the deadline', () => {
 test('an answer after the deadline does not count', () => {
   const game = submitAnswer(startGame(DECK, { timeLimit: 60_000 }, 0), '21', 60_000)
   expect(game).toMatchObject({ finishedAt: 60_000, round: 0, score: 0, wrongAnswers: 0 })
+})
+
+test('answers can add and take away time', () => {
+  const limits = { timeLimit: 10_000, timeChanges: { perDigit: 1_000, wrong: -5_000 } }
+  let game = submitAnswer(startGame(DECK, limits, 0), '21', 1_000)
+  expect(deadlineOf(game)).toBe(12_000)
+  expect(game.lastAnswer?.timeChange).toBe(2_000)
+  game = submitAnswer(game, '1', 2_000)
+  expect(deadlineOf(game)).toBe(7_000)
+  expect(game.finishedAt).toBeUndefined()
+  // This one takes more time than is left.
+  game = submitAnswer(game, '1', 3_000)
+  expect(game).toMatchObject({ finishedAt: 3_000, wrongAnswers: 2, round: 1 })
 })
 
 test('an untimed game never runs out of time', () => {

@@ -40,12 +40,13 @@
 
 .modes {
   display: grid;
-  gap: 0.75rem;
+  gap: 0.5rem;
 }
 
+/* Low enough for every button to fit on a phone without scrolling. */
 .modes .mode,
 .modes .daily {
-  min-height: 3.75rem;
+  min-height: 3.25rem;
 }
 
 .modes .mode {
@@ -185,6 +186,14 @@
   .start .modes {
     grid-row: 1 / 3;
     grid-column: 2;
+  }
+
+  .start:not(.first-visit) .modes {
+    gap: 0.75rem;
+  }
+
+  .start:not(.first-visit) .modes :is(.mode, .daily) {
+    min-height: 3.75rem;
   }
 
   .first-visit {

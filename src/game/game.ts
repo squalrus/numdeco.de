@@ -11,7 +11,9 @@ export interface Game {
   deck: Deck
   /** Infinity when only the clock ends the game. */
   rounds: number
+  /** Answers can change it: see timeChanges. */
   timeLimit?: number
+  timeChanges?: TimeChanges
   /** Rounds finished so far, which is also the position of the current challenge. */
   round: number
   score: number
@@ -25,12 +27,22 @@ export interface Game {
   /** Whether the current round already has a wrong answer. */
   missed: boolean
   finishedAt?: number
-  lastAnswer?: { correct: boolean; points: number }
+  /** timeChange is what the answer did to the time limit, if anything. */
+  lastAnswer?: { correct: boolean; points: number; timeChange?: number }
+}
+
+/** What answers do to the time limit, in milliseconds. */
+export interface TimeChanges {
+  /** Added for each digit of a right answer. */
+  perDigit: number
+  /** Below zero, because a wrong answer takes time away. */
+  wrong: number
 }
 
 export interface GameLimits {
   rounds?: number
   timeLimit?: number
+  timeChanges?: TimeChanges
 }
 
 const POINTS_PER_DIGIT = 10
@@ -41,13 +53,14 @@ const MAX_STREAK_BONUS = 1
 
 export function startGame(
   deck: Deck,
-  { rounds = Infinity, timeLimit }: GameLimits,
+  { rounds = Infinity, timeLimit, timeChanges }: GameLimits,
   now: number,
 ): Game {
   return {
     deck,
     rounds: deck.kind === 'picked' ? Math.min(rounds, deck.challenges.length) : rounds,
     timeLimit,
+    timeChanges,
     round: 0,
     score: 0,
     streak: 0,
@@ -84,21 +97,28 @@ export function submitAnswer(current: Game, digits: string, now: number): Game {
   if (!challenge) return game
 
   if (digits !== String(challenge.value)) {
-    return {
+    const timeChange = game.timeChanges?.wrong
+    const next: Game = {
       ...game,
+      timeLimit: changed(game.timeLimit, timeChange),
       streak: 0,
       missed: true,
       wrongAnswers: game.wrongAnswers + 1,
-      lastAnswer: { correct: false, points: 0 },
+      lastAnswer: { correct: false, points: 0, timeChange },
     }
+    // Losing time can end the game at once. It ends now, not at a deadline that is in the past.
+    const deadline = deadlineOf(next)
+    return deadline !== undefined && deadline <= now ? { ...next, finishedAt: now } : next
   }
 
   const ms = now - game.roundStartedAt
   const points = pointsFor(digits.length, ms, game.streak, game.missed)
   const mark = game.missed ? 'retried' : ms < speedBonusMs(digits.length) ? 'fast' : 'slow'
+  const timeChange = game.timeChanges && game.timeChanges.perDigit * digits.length
   const round = game.round + 1
   return {
     ...game,
+    timeLimit: changed(game.timeLimit, timeChange),
     round,
     score: game.score + points,
     marks: [...game.marks, mark],
@@ -106,8 +126,12 @@ export function submitAnswer(current: Game, digits: string, now: number): Game {
     roundStartedAt: now,
     missed: false,
     finishedAt: round === game.rounds ? now : undefined,
-    lastAnswer: { correct: true, points },
+    lastAnswer: { correct: true, points, timeChange },
   }
+}
+
+function changed(timeLimit: number | undefined, change = 0): number | undefined {
+  return timeLimit === undefined ? undefined : timeLimit + change
 }
 
 /**

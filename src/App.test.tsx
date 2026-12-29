@@ -136,6 +136,27 @@ test('Time Attack counts down and stops when time is up', () => {
   screen.getByText('3 fast')
 })
 
+test('Endless adds time for right answers and takes it for wrong ones', () => {
+  render(<App />)
+  click('Endless')
+  expect(screen.getByRole('timer').textContent).toBe('30 s')
+  const first = answers('englishGermanRules', 'endless')[0]!
+  const gain = String(first).length
+  answer(first)
+  screen.getByText(`+${gain} s`)
+  wait(100)
+  expect(screen.getByRole('timer').textContent).toBe(`${30 + gain} s`)
+  answer(1)
+  screen.getByText('−5 s')
+  wait((24 + gain) * 1_000)
+  screen.getByRole('timer')
+  // Fewer than five seconds are left, so this ends the game, and Enter can't skip the result.
+  answer(1)
+  screen.getByRole('heading', { name: 'Endless' })
+  click('Play again')
+  screen.getByText('Accuracy')
+})
+
 test('an Enter pressed just as time runs out does not skip the result', () => {
   render(<App />)
   click('Time Attack')

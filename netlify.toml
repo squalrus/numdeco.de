@@ -28,6 +28,11 @@
   status = 200
 
 [[redirects]]
+  from = "/changelog"
+  to = "/index.html"
+  status = 200
+
+[[redirects]]
   from = "/d/*"
   to = "/index.html"
   status = 200

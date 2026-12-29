@@ -6,12 +6,11 @@ interface ShareButtonProps {
   /** Goes above the link. */
   message: string
   children: string
-  label?: string
   className: string
 }
 
 /** Opens the share menu on touch devices and copies the message elsewhere. */
-export function ShareButton({ link, message, children, label, className }: ShareButtonProps) {
+export function ShareButton({ link, message, children, className }: ShareButtonProps) {
   const [result, setResult] = useState<'copied' | 'failed'>()
 
   async function share() {
@@ -29,7 +28,7 @@ export function ShareButton({ link, message, children, label, className }: Share
 
   return (
     <>
-      <button type="button" className={className} aria-label={label} onClick={share}>
+      <button type="button" className={className} onClick={share}>
         {result === 'copied' ? 'Copied' : children}
       </button>
       <span role="status" className="visually-hidden">

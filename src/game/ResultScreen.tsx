@@ -1,9 +1,8 @@
-import { challengeAt } from '../decks/deck'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
-import { challengeLink, deckLink } from '../share/links'
+import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
 import { accuracy, type Game } from './game'
@@ -20,6 +19,8 @@ interface ResultScreenProps {
   scoreToBeat?: number
   /** Set when this deck already had a result. That one keeps counting, and is the one to share. */
   recorded?: RecordedResult
+  /** The best score in this mode and ruleset from before this game. */
+  best?: number
   onPlayAgain: () => void
   onChangeMode: () => void
 }
@@ -30,11 +31,11 @@ export function ResultScreen({
   modeId,
   scoreToBeat,
   recorded,
+  best,
   onPlayAgain,
   onChangeMode,
 }: ResultScreenProps) {
   const finishedAt = game.finishedAt ?? game.startedAt
-  const solved = Array.from({ length: game.round }, (_, i) => challengeAt(game.deck, i)!)
   const sharedScore = recorded?.score ?? game.score
   const sharedMarks = recorded ? recorded.details?.marks : game.marks
   const site = window.location.origin
@@ -55,6 +56,11 @@ export function ResultScreen({
           </div>
         ) : (
           scoreToBeat !== undefined && <p className="compared">{compare(game.score, scoreToBeat)}</p>
+        )}
+        {!recorded && best !== undefined && (
+          <p className={game.score > best ? 'new-best' : 'quiet'}>
+            {game.score > best ? `New personal best! Before: ${best}` : `Personal best: ${best}`}
+          </p>
         )}
         <dl>
           {game.timeLimit === undefined ? (
@@ -92,29 +98,6 @@ export function ResultScreen({
         <button type="button" className="button text" onClick={onChangeMode}>
           Change mode
         </button>
-        {solved.length > 0 && (
-          <details>
-            <summary>Share one number</summary>
-            <ul>
-              {solved.map((challenge, i) => (
-                <li key={i}>
-                  <span>{challenge.value}</span>
-                  <ShareButton
-                    className="button"
-                    label={`Share ${challenge.value}`}
-                    link={challengeLink(site, challenge)}
-                    message="Can you read this number?"
-                  >
-                    Share
-                  </ShareButton>
-                </li>
-              ))}
-            </ul>
-            <p className="later">
-              Collect numbers into a deck <small>Coming soon</small>
-            </p>
-          </details>
-        )}
       </div>
     </div>
   )

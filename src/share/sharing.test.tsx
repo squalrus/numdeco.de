@@ -5,10 +5,11 @@ import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { deckId, formatDeckId } from '../decks/ids'
-import { challengeLink, deckLink } from './links'
+import { deckLink } from './links'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
 const DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
+const PICKED: Deck = { kind: 'picked', challenges: [{ value: 654_321, rulesetId: 'german' }] }
 const TIMED = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, 5)
 
 beforeEach(() => {
@@ -60,14 +61,13 @@ test('a shared game can be played, compared and passed on', async () => {
   screen.getByText(/You beat|You tied with|still to beat/)
 })
 
-test('a single shared number can be played and shared on', async () => {
-  const link = challengeLink('https://example.com', { value: 654_321, rulesetId: 'german' })
-  open(link)
+test('a hand-picked deck can be played and shared on', async () => {
+  open(deckLink('https://example.com', PICKED, 'practice', 0))
   await click('Play')
   screen.getByText('sechshundertvierundfünfzigtausenddreihunderteinundzwanzig')
   type(654_321)
-  await click('Share 654321')
-  expect(new URL(copiedLink()).pathname).toBe(new URL(link).pathname)
+  await click('Share this game')
+  expect(new URL(copiedLink()).pathname).toBe(`/d/${deckId(PICKED, 'practice')}`)
 })
 
 test('leaving a shared game clears the link and restores the saved language', async () => {
@@ -132,8 +132,7 @@ test('tapping the deck ID copies just the ID', async () => {
 })
 
 test('a hand-picked deck has an ID to copy, but too long to show', async () => {
-  const link = challengeLink('https://example.com', { value: 654_321, rulesetId: 'german' })
-  open(link)
+  open(deckLink('https://example.com', PICKED, 'practice', 0))
   await click('Copy deck ID')
   expect(copied()).toMatch(/^p[0-9a-z]+$/)
   expect(screen.queryByText(copied())).toBeNull()
