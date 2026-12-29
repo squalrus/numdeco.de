@@ -4,7 +4,7 @@ import { DailyPanel } from '../daily/DailyPanel'
 import { useToday } from '../daily/useToday'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { IntroCard } from '../intro/IntroCard'
-import { CheckIcon, DeckIcon, EndlessIcon, HelpIcon, HistoryIcon } from '../shell/icons'
+import { CheckIcon, DeckIcon, EndlessIcon, FriendsIcon, HelpIcon, HistoryIcon } from '../shell/icons'
 import { SiteAddress } from '../shell/Logo'
 import { useText } from '../text/text'
 import { MODE_IDS, MODES, type ModeId } from './modes'
@@ -17,7 +17,7 @@ interface StartScreenProps {
   preferred?: ModeId
   onStart: (id: ModeId) => void
   onOpenDay: (day: Day) => void
-  onOpen: (page: 'myDecks' | 'pastDays' | 'history') => void
+  onOpen: (page: 'myDecks' | 'pastDays' | 'history' | 'lobby') => void
   onIntroSeen: () => void
   /** Leads from the intro's slides to its numbers to try. Left out where there is no intro. */
   onTryOut?: () => void
@@ -106,6 +106,10 @@ export function StartScreen({
             </button>
           ))}
         </div>
+        <button type="button" className="button friends-row" onClick={() => onOpen('lobby')}>
+          <FriendsIcon />
+          {t.lobby.title}
+        </button>
         <nav className="more" aria-label={t.start.more}>
           <button type="button" className="button" onClick={() => onOpen('myDecks')}>
             <DeckIcon />

@@ -1,0 +1,245 @@
+.lobby-form {
+  max-width: 25rem;
+}
+
+.lobby-field {
+  font-weight: 600;
+}
+
+.lobby-field input {
+  width: 100%;
+  height: 3.25rem;
+  margin-top: 0.375rem;
+  padding: 0 0.875rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  font-size: 1.25rem;
+  background: var(--surface);
+}
+
+.lobby-field input[aria-invalid='true'] {
+  border-color: var(--warn);
+}
+
+.lobby-watch {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lobby-watch input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.lobby-watch small {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  color: var(--quiet);
+}
+
+.lobby-problem {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+/* It stays in the page while empty, so screen readers notice when it fills. */
+:is(.lobby-problem, .lobby-lost):empty {
+  position: absolute;
+  padding: 0;
+  border: 0;
+}
+
+.lobby-code-entry {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--line);
+}
+
+.lobby-field .code-input {
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+
+.lobby {
+  display: grid;
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 27.5rem;
+  margin: 0 auto;
+  padding: 0.75rem 0;
+}
+
+.lobby section {
+  display: grid;
+  gap: 0.625rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.lobby h1,
+.lobby h2 {
+  font-size: 1.0625rem;
+}
+
+.lobby-lost {
+  padding: 0.625rem 0.875rem;
+  border: 2px solid var(--warn);
+  border-radius: 4px;
+  font-weight: 600;
+  background: var(--surface);
+}
+
+.lobby-invite {
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  text-align: center;
+  background: var(--surface);
+}
+
+.lobby-code {
+  /* Balances the space after the last letter. */
+  padding-left: 0.12em;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.lobby-members ul {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.lobby-members li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3rem;
+  padding: 0.125rem 0.125rem 0.125rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.lobby-members li b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.lobby-members li small,
+.lobby-deck small {
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+.lobby-members li.away {
+  border-style: dashed;
+  color: var(--quiet);
+  background: none;
+}
+
+.lobby-members .small-button {
+  border-color: transparent;
+  color: var(--quiet);
+  background: none;
+}
+
+.lobby-deck {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.lobby-deck b {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.lobby-deck small {
+  display: block;
+}
+
+.lobby .later small {
+  font-weight: 400;
+}
+
+.deck-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.deck-choices .small-button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.deck-picker {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.deck-picker summary {
+  min-height: 2.75rem;
+  padding: 0.625rem 0;
+  font-weight: 600;
+  color: var(--quiet);
+  cursor: pointer;
+}
+
+.deck-by-id {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 0.625rem;
+}
+
+.deck-by-id .small-button {
+  height: 3.25rem;
+}
+
+@media (hover: hover) {
+  .lobby-members .small-button:hover {
+    color: var(--warn);
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .lobby {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 6rem;
+    max-width: none;
+  }
+
+  .lobby-lost {
+    grid-column: 1 / 3;
+  }
+
+  .lobby-members {
+    grid-row: span 2;
+    grid-column: 2;
+  }
+
+  .lobby-code {
+    font-size: 6.5rem;
+  }
+}

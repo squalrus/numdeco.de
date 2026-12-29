@@ -19,9 +19,10 @@ import { gameRules, gameTitle } from './game/titles'
 import { IntroDone, IntroSlide } from './intro/Intro'
 import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
+import { LobbyScreen } from './live/LobbyScreen'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
-import { addressIn, pageAddress, pageLanguages, readAddress } from './pages/address'
+import { addressIn, lobbyAddress, pageAddress, pageLanguages, readAddress } from './pages/address'
 import { addressOf, useNavigation } from './pages/navigation'
 import { PageInfo, type PageId } from './pages/pageInfo'
 import { Privacy } from './pages/Privacy'
@@ -256,6 +257,8 @@ export function App() {
         return opened ? 'start' : 'deck'
       case 'newDeck':
         return 'myDecks'
+      case 'lobbyRoom':
+        return 'lobby'
       case 'brokenLink':
       case 'notFound':
         return 'start'
@@ -320,6 +323,8 @@ export function App() {
   function addressFor(other: Language): string {
     if (myDeckKey !== undefined) return pageAddress('myDecks', other)
     switch (route.page) {
+      case 'lobbyRoom':
+        return lobbyAddress(route.code, other)
       case 'newDeck':
       case 'deck':
       case 'brokenLink':
@@ -399,6 +404,19 @@ export function App() {
         return <PlayDeckScreen onPlay={openDeck} onBack={goToStart} />
       case 'myDecks':
         return <MyDecksScreen onOpenDeck={openMyDeck} onBack={goToStart} />
+      case 'lobby':
+      case 'lobbyRoom': {
+        const code = route.page === 'lobbyRoom' ? route.code : undefined
+        return (
+          <LobbyScreen
+            key={code}
+            code={code}
+            onOpen={(code) => go(lobbyAddress(code, language))}
+            onNew={() => go(pageAddress('lobby', language))}
+            onHome={goToStart}
+          />
+        )
+      }
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':

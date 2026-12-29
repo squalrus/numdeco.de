@@ -89,6 +89,13 @@ export const HistoryIcon = ({ size = 20 }: IconProps) => (
   </Icon>
 )
 
+export const FriendsIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="9" cy="8" r="3.5" />
+    <path d="M2.5 20a6.5 6.5 0 0 1 13 0M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8" />
+  </Icon>
+)
+
 export const EndlessIcon = ({ size = 38 }: IconProps) => (
   <Icon size={size}>
     <path d="M12 12c-2-2.7-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.5 4 5.5 4a4 4 0 0 0 0-8c-2 0-3.5 1.3-5.5 4z" />

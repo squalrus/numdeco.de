@@ -42,6 +42,7 @@ test.each([
   ['Play a deck', '/play-deck', 'Play a deck'],
   ['My decks', '/my-decks', 'My decks'],
   ['History', '/history', 'History'],
+  ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
   open('/')
   click(button)

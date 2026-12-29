@@ -27,7 +27,7 @@ Key presses, right and wrong answers, and the end of a game have short sounds. A
 
 ## Addresses
 
-Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks` and `/history`, each also under `/de/`. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks`, `/history` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
@@ -133,13 +133,13 @@ Built with Vite, React and TypeScript. Needs Node 22.19 or a newer LTS version.
 ```sh
 npm install
 npm run dev      # start the local dev server
-npm run server   # start the lobby server locally, at http://localhost:8787
+npm run server   # start the lobby server locally, at http://localhost:8787, for "Play with friends"
 npm test         # run the tests
 npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
-The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc).
+The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
 
 ## Deployment
 

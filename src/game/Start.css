@@ -65,6 +65,12 @@
   font-weight: 400;
 }
 
+.friends-row {
+  min-height: 3rem;
+  padding: 0.25rem 0.875rem;
+  font-size: 1.0625rem;
+}
+
 .modes {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

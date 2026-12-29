@@ -1,5 +1,5 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
-import { gameRules, gameTitle } from '../game/titles'
+import { gameRules, ownTitle } from '../game/titles'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { SaveDeck } from '../decks/SaveDeck'
 import { useText } from '../text/text'
@@ -59,13 +59,10 @@ export function InvitationScreen({
 export function InvitationDetails({ invitation }: { invitation: Invitation }) {
   const t = useText()
   const { deck, modeId, scoreToBeat } = invitation
-  const title = gameTitle(t, deck, modeId, true)
-  // An ordinary deck is named after its mode, which the rules already say.
-  const isNamed = !gameRules(t, deck, modeId).startsWith(title)
   return (
     <>
       <p>
-        <b>{isNamed ? title : t.share.sharedDeck}</b>
+        <b>{ownTitle(t, deck, modeId) ?? t.share.sharedDeck}</b>
         <br />
         <span className="quiet">{gameRules(t, deck, modeId)}</span>
       </p>

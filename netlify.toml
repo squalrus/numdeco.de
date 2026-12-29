@@ -64,6 +64,16 @@
   status = 200
 
 [[redirects]]
+  from = "/lobby"
+  to = "/lobby.html"
+  status = 200
+
+[[redirects]]
+  from = "/lobby/*"
+  to = "/lobby.html"
+  status = 200
+
+[[redirects]]
   from = "/my-decks/new"
   to = "/my-decks.html"
   status = 200
@@ -126,6 +136,16 @@
 [[redirects]]
   from = "/de/history"
   to = "/de/history.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/lobby"
+  to = "/de/lobby.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/lobby/*"
+  to = "/de/lobby.html"
   status = 200
 
 [[redirects]]
