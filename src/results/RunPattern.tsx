@@ -1,4 +1,5 @@
 import type { Mark } from '../game/game'
+import { useText } from '../text/text'
 import { inRows } from './pattern'
 import './RunPattern.css'
 
@@ -6,6 +7,7 @@ const MARKS: readonly Mark[] = ['fast', 'slow', 'retried']
 
 /** Shows how each number of a game went. Every mark has its own shape, so colour isn't needed. */
 export function RunPattern({ marks }: { marks: readonly Mark[] }) {
+  const t = useText()
   if (marks.length === 0) return null
   return (
     <div className="run">
@@ -22,14 +24,14 @@ export function RunPattern({ marks }: { marks: readonly Mark[] }) {
           </div>
         ))}
       </div>
-      <ul className="run-legend" aria-label="How each number went">
+      <ul className="run-legend" aria-label={t.marksLabel}>
         {MARKS.map((mark) => {
           const count = marks.filter((other) => other === mark).length
           return (
             count > 0 && (
               <li key={mark}>
                 <MarkIcon mark={mark} />
-                {count} {mark}
+                {count} {t.marks[mark]}
               </li>
             )
           )

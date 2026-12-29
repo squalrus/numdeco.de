@@ -3,9 +3,9 @@ import { dayOf, formatDay, type Day } from '../daily/daily'
 import { useToday } from '../daily/useToday'
 import { challengeAt } from '../decks/deck'
 import type { DeckInMode } from '../decks/ids'
-import { MODES } from '../game/modes'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
+import { useText } from '../text/text'
 import { pastGames, type PastGame } from './history'
 import './HistoryScreen.css'
 import { factsText } from './results'
@@ -19,28 +19,29 @@ interface HistoryScreenProps {
 
 /** Shows personal bests and the games finished in this browser. Choosing one opens its deck again. */
 export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps) {
+  const t = useText()
   const today = useToday()
   const [days] = useState(() => byDay(pastGames()))
   const [bests] = useState(allStats)
 
   return (
     <div className="column history">
-      <h1 className="title">History</h1>
+      <h1 className="title">{t.history.title}</h1>
       {bests.length > 0 && (
         <section>
-          <h2>Personal bests</h2>
+          <h2>{t.history.bests}</h2>
           <ul>
             {bests.map((stats) => (
               <li key={`${stats.modeId}:${stats.rulesetId}`} className="best">
                 <span>
-                  <b>{MODES[stats.modeId].name}</b>
+                  <b>{t.modes[stats.modeId]}</b>
                   <small>
-                    {RULESETS[stats.rulesetId].name} · {statsText(stats)}
+                    {RULESETS[stats.rulesetId].name} · {statsText(t, stats)}
                   </small>
                 </span>{' '}
                 <span className="past-score">
                   {stats.score}
-                  <span className="visually-hidden"> points</span>
+                  <span className="visually-hidden"> {t.pointsUnit}</span>
                 </span>
               </li>
             ))}
@@ -50,31 +51,31 @@ export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps
       {days.length === 0 ? (
         <>
           <div className="card">
-            <h2>No results yet</h2>
-            <p className="quiet">Every game you finish shows up here.</p>
+            <h2>{t.history.empty}</h2>
+            <p className="quiet">{t.history.emptyHelp}</p>
           </div>
           <button type="button" className="button primary" autoFocus onClick={onPractice}>
-            Play Practice
+            {t.playPractice}
           </button>
         </>
       ) : (
         days.map(([day, games]) => (
           <section key={day}>
-            <h2>{day === today ? 'Today' : formatDay(day, today)}</h2>
+            <h2>{day === today ? t.today : formatDay(t, day, today)}</h2>
             <ul>
               {games.map((game, i) => (
                 <li key={i}>
                   <button type="button" onClick={() => onOpen(game)}>
                     <span>
-                      <b>{gameTitle(game.deck, game.modeId)}</b>
-                      {game.replay && <span className="replay-tag"> Replay</span>}
+                      <b>{gameTitle(t, game.deck, game.modeId)}</b>
+                      {game.replay && <span className="replay-tag"> {t.history.replay}</span>}
                       <small>
-                        {RULESETS[challengeAt(game.deck, 0)!.rulesetId].name} · {factsText(game.modeId, game)}
+                        {RULESETS[challengeAt(game.deck, 0)!.rulesetId].name} · {factsText(t, game.modeId, game)}
                       </small>
                     </span>{' '}
                     <span className="past-score">
                       {game.score}
-                      <span className="visually-hidden"> points</span>
+                      <span className="visually-hidden"> {t.pointsUnit}</span>
                     </span>
                   </button>
                 </li>
@@ -84,7 +85,7 @@ export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps
         ))
       )}
       <button type="button" className="button text" onClick={onBack}>
-        Back
+        {t.back}
       </button>
     </div>
   )

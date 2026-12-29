@@ -116,5 +116,5 @@ test('groups games by day, with the year when it is not this one', () => {
   vi.setSystemTime(new Date(2027, 0, 3, 12))
   openHistory()
   const days = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-  expect(days).toEqual(['Personal bests', 'January 2', 'December 28, 2026'])
+  expect(days).toEqual(['January 2', 'December 28, 2026'])
 })

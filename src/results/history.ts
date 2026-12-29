@@ -25,6 +25,8 @@ type Saved = [
   accuracy: number,
   marks: string,
   replay: 0 | 1,
+  /** Only there for a game the player quit. */
+  quit?: 1,
 ]
 
 /** Adds a finished game. Unlike a recorded result, every replay is kept too. */
@@ -39,6 +41,7 @@ export function addToHistory(game: Game, modeId: ModeId, replay: boolean): void 
     lettersOf(game.marks),
     replay ? 1 : 0,
   ]
+  if (game.quit) saved.push(1)
   const games = [...readSaved(), saved].slice(-MAX_SAVED)
   saveSetting(HISTORY_KEY, JSON.stringify({ format: FORMAT, games }))
 }
@@ -48,10 +51,21 @@ export function pastGames(): PastGame[] {
   return readSaved()
     .flatMap((saved) => {
       if (!isSaved(saved)) return []
-      const [id, at, score, ms, accuracy, letters, replay] = saved
+      const [id, at, score, ms, accuracy, letters, replay, quit] = saved
       const game = parseDeckId(id)
       return game
-        ? [{ ...game, at, score, ms, accuracy, marks: marksFrom(letters), replay: replay === 1 }]
+        ? [
+            {
+              ...game,
+              at,
+              score,
+              ms,
+              accuracy,
+              marks: marksFrom(letters),
+              replay: replay === 1,
+              quit: quit === 1,
+            },
+          ]
         : []
     })
     .reverse()
@@ -71,7 +85,7 @@ function readSaved(): unknown[] {
 function isSaved(value: unknown): value is Saved {
   return (
     Array.isArray(value) &&
-    value.length === 7 &&
+    (value.length === 7 || (value.length === 8 && value[7] === 1)) &&
     typeof value[0] === 'string' &&
     value.slice(1, 5).every((part) => typeof part === 'number') &&
     areMarkLetters(value[5]) &&

@@ -1,6 +1,7 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { gameRules, gameTitle } from '../game/titles'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { useText } from '../text/text'
 import type { Invitation } from './links'
 import './Share.css'
 
@@ -9,7 +10,8 @@ interface InvitationScreenProps {
   /** Makes How it works stand out for someone who hasn't seen it. */
   firstVisit: boolean
   onPlay: () => void
-  onIntro: () => void
+  /** Left out where there is no intro. */
+  onIntro?: () => void
   onDecline: () => void
 }
 
@@ -21,21 +23,28 @@ export function InvitationScreen({
   onIntro,
   onDecline,
 }: InvitationScreenProps) {
+  const t = useText()
   return (
     <div className="column">
       <div className="card">
-        <h1>You’ve been challenged</h1>
+        <h1>{t.share.challenged}</h1>
         <InvitationDetails invitation={invitation} />
         <DeckIdLabel deck={invitation.deck} modeId={invitation.modeId} />
       </div>
       <button type="button" className="button primary play-button" autoFocus onClick={onPlay}>
-        Play
+        {t.play}
       </button>
-      <button type="button" className={firstVisit ? 'button offer' : 'button text how'} onClick={onIntro}>
-        New here? See how it works
-      </button>
+      {onIntro && (
+        <button
+          type="button"
+          className={firstVisit ? 'button offer' : 'button text how'}
+          onClick={onIntro}
+        >
+          {t.share.newHere}
+        </button>
+      )}
       <button type="button" className="button text" onClick={onDecline}>
-        Other games
+        {t.otherGames}
       </button>
     </div>
   )
@@ -43,20 +52,21 @@ export function InvitationScreen({
 
 /** Which game it is, and the score to beat. */
 export function InvitationDetails({ invitation }: { invitation: Invitation }) {
+  const t = useText()
   const { deck, modeId, scoreToBeat } = invitation
-  const title = gameTitle(deck, modeId, true)
+  const title = gameTitle(t, deck, modeId, true)
   // An ordinary deck is named after its mode, which the rules already say.
-  const isNamed = !gameRules(deck, modeId).startsWith(title)
+  const isNamed = !gameRules(t, deck, modeId).startsWith(title)
   return (
     <>
       <p>
-        <b>{isNamed ? title : 'Shared deck'}</b>
+        <b>{isNamed ? title : t.share.sharedDeck}</b>
         <br />
-        <span className="quiet">{gameRules(deck, modeId)}</span>
+        <span className="quiet">{gameRules(t, deck, modeId)}</span>
       </p>
       {scoreToBeat !== undefined && (
         <>
-          <p className="label">Score to beat</p>
+          <p className="label">{t.share.scoreToBeat}</p>
           <div className="big-digits">
             <SegmentDisplay digits={String(scoreToBeat)} />
           </div>

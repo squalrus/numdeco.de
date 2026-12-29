@@ -4,6 +4,7 @@ import { useToday } from '../daily/useToday'
 import { gameRules } from '../game/titles'
 import { readPasted, type Invitation } from '../share/links'
 import { ClockIcon, CrossIcon } from '../shell/icons'
+import { useText } from '../text/text'
 import './DeckId.css'
 
 interface PlayDeckScreenProps {
@@ -13,6 +14,7 @@ interface PlayDeckScreenProps {
 
 /** Lets a player type in a deck ID, or paste one or a shared link, to play that deck. */
 export function PlayDeckScreen({ onPlay, onBack }: PlayDeckScreenProps) {
+  const t = useText()
   const today = useToday()
   const [text, setText] = useState('')
   const [tried, setTried] = useState(false)
@@ -33,9 +35,9 @@ export function PlayDeckScreen({ onPlay, onBack }: PlayDeckScreenProps) {
 
   return (
     <form className="column deck-form" onSubmit={submit}>
-      <h1 className="title">Play a deck</h1>
+      <h1 className="title">{t.playDeck.title}</h1>
       <label className="deck-field">
-        Deck ID or link
+        {t.playDeck.field}
         <input
           autoComplete="off"
           autoCapitalize="none"
@@ -55,24 +57,24 @@ export function PlayDeckScreen({ onPlay, onBack }: PlayDeckScreenProps) {
         {isWrong ? (
           <p className="deck-problem">
             <CrossIcon size={14} />
-            No deck has this ID. Check it for typos.
+            {t.playDeck.wrong}
           </p>
         ) : opensOn ? (
           <p className="deck-wait">
             <ClockIcon />
-            This daily deck opens on {formatDay(opensOn, today)}
+            {t.playDeck.opensOn(formatDay(t, opensOn, today))}
           </p>
         ) : invitation ? (
-          <p>{gameRules(invitation.deck, invitation.modeId)}</p>
+          <p>{gameRules(t, invitation.deck, invitation.modeId)}</p>
         ) : (
-          <p className="quiet">A deck ID has 8 letters and digits. You can also paste a link.</p>
+          <p className="quiet">{t.playDeck.help}</p>
         )}
       </div>
       <button type="submit" className="button primary" aria-disabled={!ready}>
-        Play
+        {t.play}
       </button>
       <button type="button" className="button text" onClick={onBack}>
-        Back
+        {t.back}
       </button>
     </form>
   )

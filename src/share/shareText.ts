@@ -2,17 +2,19 @@ import type { Deck } from '../decks/deck'
 import type { Mark } from '../game/game'
 import type { ModeId } from '../game/modes'
 import { gameTitle } from '../game/titles'
+import type { Text } from '../text/text'
 import { patternText } from '../results/pattern'
 
 /** What a shared game says above its link. */
 export function shareText(
+  t: Text,
   deck: Deck,
   modeId: ModeId,
   score: number,
   marks: readonly Mark[] = [],
 ): string {
-  const title = gameTitle(deck, modeId).replace('Daily deck ·', 'Daily deck')
-  const lines = [`Num Decode · ${title}`, `${score} ${score === 1 ? 'point' : 'points'}`]
+  const title = gameTitle(t, deck, modeId).replace(`${t.dailyDeck} ·`, t.dailyDeck)
+  const lines = [`Num Decode · ${title}`, t.points(score)]
   if (marks.length > 0) lines.push(patternText(marks))
   return lines.join('\n')
 }

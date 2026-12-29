@@ -1,6 +1,7 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { InvitationDetails } from '../share/InvitationScreen'
 import type { Invitation } from '../share/links'
+import { useText } from '../text/text'
 import { MovingWords } from './MovingWords'
 import { EXAMPLE, SLIDES } from './slides'
 import { StepBar } from './StepBar'
@@ -19,14 +20,16 @@ interface IntroSlideProps {
 
 /** Teaches the two rules with a fixed example. The words move when a slide changes them. */
 export function IntroSlide({ slide, onStep, onSkip, onBack, onReturn }: IntroSlideProps) {
+  const t = useText()
   const current = SLIDES[slide]!
+  const { title, text } = t.intro.slides[slide]!
   return (
     <div className="intro">
       {onReturn && <ReturnButton onClick={onReturn} />}
       <StepBar slide={slide} onSkip={onSkip} />
       <div className="intro-text" aria-live="polite">
-        <h1>{current.title}</h1>
-        <p>{current.text}</p>
+        <h1>{title}</h1>
+        <p>{text}</p>
       </div>
       <div className="intro-words">
         <MovingWords slide={current} />
@@ -42,14 +45,14 @@ export function IntroSlide({ slide, onStep, onSkip, onBack, onReturn }: IntroSli
           onClick={() => onStep(slide + 1)}
           onKeyDown={ignoreHeldKey}
         >
-          {slide === SLIDES.length - 1 ? 'Try three' : 'Next'}
+          {slide === SLIDES.length - 1 ? t.intro.tryThree : t.next}
         </button>
         <button
           type="button"
           className="button text"
           onClick={() => (slide === 0 ? onBack() : onStep(slide - 1))}
         >
-          Back
+          {t.back}
         </button>
       </div>
     </div>
@@ -60,7 +63,7 @@ export function IntroSlide({ slide, onStep, onSkip, onBack, onReturn }: IntroSli
 export function ReturnButton({ onClick }: { onClick: () => void }) {
   return (
     <button type="button" className="button offer return-button" onClick={onClick}>
-      Back to your shared game
+      {useText().intro.backToShared}
     </button>
   )
 }
@@ -75,15 +78,16 @@ interface IntroDoneProps {
 
 /** Leads from the last try-out number to a real game. */
 export function IntroDone({ invitation, onReturn, onPractice, onHome }: IntroDoneProps) {
+  const t = useText()
   return (
     <div className="column intro-done">
-      <h1 className="title center">You’ve got it</h1>
+      <h1 className="title center">{t.intro.done}</h1>
       {invitation ? (
         <div className="card">
           <InvitationDetails invitation={invitation} />
         </div>
       ) : (
-        <p className="lead">Three numbers down. A practice deck is ten, with no time limit.</p>
+        <p className="lead">{t.intro.doneHelp}</p>
       )}
       <button
         type="button"
@@ -93,10 +97,10 @@ export function IntroDone({ invitation, onReturn, onPractice, onHome }: IntroDon
         // The Enter that sent the last answer must not start a game.
         onKeyDown={ignoreHeldKey}
       >
-        {invitation ? 'Back to your shared game' : 'Play Practice'}
+        {invitation ? t.intro.backToShared : t.playPractice}
       </button>
       <button type="button" className="button text" onClick={onHome}>
-        Back to start
+        {t.backToStart}
       </button>
     </div>
   )

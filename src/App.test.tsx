@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 const language = () =>
-  screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
+  screen.getByRole('button', { name: /^(Number language|Sprache der Zahlen)/ }).getAttribute('aria-label')
 const chooseLanguage = (name: RegExp) => {
   fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
   fireEvent.click(screen.getByRole('button', { name }))
@@ -87,7 +87,7 @@ test('quitting and changing language both go back to the start', () => {
   click('Practice')
   click('Quit')
   chooseLanguage(/^Deutsch/)
-  click('Practice')
+  click('Training')
   expect(screen.getByText(words(answers('german')[0]!, 'german')).closest('p')?.lang).toBe('de')
 })
 

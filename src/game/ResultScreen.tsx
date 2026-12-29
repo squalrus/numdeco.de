@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
@@ -5,6 +6,8 @@ import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
+import { playSound } from '../sound/sounds'
+import { decimal, useText, type Text } from '../text/text'
 import { accuracy, type Game } from './game'
 import type { ModeId } from './modes'
 import { gameTitle } from './titles'
@@ -35,41 +38,44 @@ export function ResultScreen({
   onPlayAgain,
   onChangeMode,
 }: ResultScreenProps) {
+  const t = useText()
   const finishedAt = game.finishedAt ?? game.startedAt
   const sharedScore = recorded?.score ?? game.score
   const sharedMarks = recorded ? recorded.details?.marks : game.marks
   const site = window.location.origin
 
+  useEffect(() => playSound('end'), [])
+
   return (
     <div className="result two-columns">
       <div className="outcome">
-        <h1>{recorded ? 'Replay finished' : gameTitle(game.deck, modeId)}</h1>
+        <h1>{recorded ? t.result.replayFinished : gameTitle(t, game.deck, modeId)}</h1>
         <div className="score">
-          <SegmentDisplay digits={String(game.score)} spoken={`Score ${game.score}`} />
+          <SegmentDisplay digits={String(game.score)} spoken={t.game.score(game.score)} />
         </div>
         {recorded ? (
           <div className="replay">
             <p>
-              Your first try counts: <b>{recorded.score}</b>
+              {t.result.firstTryCounts} <b>{recorded.score}</b>
             </p>
-            <p className="quiet">This replay: {game.score}. It isn’t recorded.</p>
+            <p className="quiet">{t.result.notRecorded(game.score)}</p>
           </div>
         ) : (
-          scoreToBeat !== undefined && <p className="compared">{compare(game.score, scoreToBeat)}</p>
+          scoreToBeat !== undefined && <p className="compared">{compare(t, game.score, scoreToBeat)}</p>
         )}
         {!recorded && best !== undefined && (
           <p className={game.score > best ? 'new-best' : 'quiet'}>
-            {game.score > best ? `New personal best! Before: ${best}` : `Personal best: ${best}`}
+            {game.score > best ? t.result.newBest(best) : t.result.best(best)}
           </p>
         )}
         <dl>
           {game.timeLimit === undefined ? (
-            <Fact name="Time" value={`${((finishedAt - game.startedAt) / 1000).toFixed(1)} s`} />
+            <Fact name={t.result.time} value={`${decimal(t, (finishedAt - game.startedAt) / 1000)} s`} />
           ) : (
-            <Fact name="Numbers" value={String(game.round)} />
+            <Fact name={t.result.numbers} value={String(game.round)} />
           )}
-          <Fact name="Accuracy" value={`${accuracy(game)}%`} />
-          {scoreToBeat !== undefined && <Fact name="To beat" value={String(scoreToBeat)} />}
+          <Fact name={t.result.accuracy} value={`${accuracy(game)}%`} />
+          {scoreToBeat !== undefined && <Fact name={t.result.toBeat} value={String(scoreToBeat)} />}
         </dl>
         <RunPattern marks={game.marks} />
         <DeckIdLabel deck={game.deck} modeId={modeId} />
@@ -86,17 +92,17 @@ export function ResultScreen({
             if (event.repeat) event.preventDefault()
           }}
         >
-          Play again
+          {t.result.playAgain}
         </button>
         <ShareButton
           className="button"
           link={deckLink(site, game.deck, modeId, sharedScore)}
-          message={shareText(game.deck, modeId, sharedScore, sharedMarks)}
+          message={shareText(t, game.deck, modeId, sharedScore, sharedMarks)}
         >
-          Share this game
+          {t.result.share}
         </ShareButton>
         <button type="button" className="button text" onClick={onChangeMode}>
-          Change mode
+          {t.result.changeMode}
         </button>
       </div>
     </div>
@@ -112,7 +118,7 @@ function Fact({ name, value }: { name: string; value: string }) {
   )
 }
 
-function compare(score: number, scoreToBeat: number): string {
-  if (score > scoreToBeat) return `You beat ${scoreToBeat}!`
-  return score === scoreToBeat ? `You tied with ${scoreToBeat}` : `${scoreToBeat} still to beat`
+function compare(t: Text, score: number, scoreToBeat: number): string {
+  if (score > scoreToBeat) return t.result.beat(scoreToBeat)
+  return score === scoreToBeat ? t.result.tied(scoreToBeat) : t.result.stillToBeat(scoreToBeat)
 }

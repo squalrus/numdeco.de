@@ -3,6 +3,7 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { factsText, type RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { useText } from '../text/text'
 import { deckLink, type Invitation } from './links'
 import { ShareButton } from './ShareButton'
 import { shareText } from './shareText'
@@ -17,40 +18,46 @@ interface AlreadyPlayedProps {
 
 /** Shown instead of starting a deck that already has a recorded score. */
 export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: AlreadyPlayedProps) {
+  const t = useText()
   const { deck, modeId, scoreToBeat } = invitation
   const { score, details } = recorded
   return (
     <div className="column already">
-      <h1>You’ve played this deck</h1>
+      <h1>{t.share.alreadyPlayed}</h1>
       <div className="card">
-        <p className="label">Your recorded score</p>
+        <p className="label">{t.share.recordedScore}</p>
         <div className="recorded-score">
           <SegmentDisplay digits={String(score)} />
         </div>
         {details && (
           <p className="facts">
-            Played {shortDay(dayOf(new Date(details.at)), true)} · {factsText(modeId, details)}
+            {t.share.played(
+              shortDay(t, dayOf(new Date(details.at)), true),
+              factsText(t, modeId, details),
+            )}
           </p>
         )}
-        {scoreToBeat !== undefined && <p className="facts">Score to beat: {scoreToBeat}</p>}
+        {scoreToBeat !== undefined && <p className="facts">{t.share.toBeat(scoreToBeat)}</p>}
         {details && <RunPattern marks={details.marks} />}
         <DeckIdLabel deck={deck} modeId={modeId} />
       </div>
       <p className="lead">
-        Your recorded score stays <b>{score}</b>. Playing again won’t change it.
+        {t.share.stays[0]}
+        <b>{score}</b>
+        {t.share.stays[1]}
       </p>
       <button type="button" className="button primary" autoFocus onClick={onPlay}>
-        Play again for fun
+        {t.playForFun}
       </button>
       <ShareButton
         className="button share"
         link={deckLink(window.location.origin, deck, modeId, score)}
-        message={shareText(deck, modeId, score, details?.marks)}
+        message={shareText(t, deck, modeId, score, details?.marks)}
       >
-        Share my score
+        {t.share.shareScore}
       </ShareButton>
       <button type="button" className="button text" onClick={onDecline}>
-        Other games
+        {t.otherGames}
       </button>
     </div>
   )

@@ -4,7 +4,8 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { FirstRun } from '../intro/FirstRun'
 import { CheckIcon } from '../shell/icons'
 import { SiteAddress } from '../shell/Logo'
-import { MODE_IDS, MODES, type ModeId } from './modes'
+import { useText } from '../text/text'
+import { MODE_IDS, type ModeId } from './modes'
 import './Start.css'
 
 interface StartScreenProps {
@@ -17,8 +18,8 @@ interface StartScreenProps {
   onPlayDeck: () => void
   onCalendar: () => void
   onHistory: () => void
-  /** Opens the intro at a slide, counted from 0. */
-  onIntro: (slide: number) => void
+  /** Opens the intro at a slide, counted from 0. Left out where there is no intro. */
+  onIntro?: (slide: number) => void
   onSkipIntro: () => void
 }
 
@@ -33,9 +34,10 @@ export function StartScreen({
   onIntro,
   onSkipIntro,
 }: StartScreenProps) {
+  const t = useText()
   const today = useToday()
   const score = dailyScore(today)
-  const date = shortDay(today, true)
+  const date = shortDay(t, today, true)
 
   return (
     <div className={firstVisit ? 'start first-visit two-columns' : 'start two-columns'}>
@@ -44,10 +46,10 @@ export function StartScreen({
         <p className="address">
           <SiteAddress />
         </p>
-        <p className="tagline">Type German-style numbers as fast as you can</p>
+        <p className="tagline">{t.start.tagline}</p>
       </div>
       {firstVisit ? (
-        <FirstRun onNext={() => onIntro(1)} onSkip={onSkipIntro} />
+        <FirstRun onNext={() => onIntro?.(1)} onSkip={onSkipIntro} />
       ) : (
         <div className="emblem">
           <SegmentDisplay digits="23" />
@@ -58,15 +60,15 @@ export function StartScreen({
         <button type="button" className="button daily" onClick={onDaily}>
           {score === undefined ? (
             <>
-              <span>Daily deck</span> <span className="date">{date}</span>
+              <span>{t.dailyDeck}</span> <span className="date">{date}</span>
             </>
           ) : (
             <>
               <span>
-                Daily deck <small>{date}</small>
+                {t.dailyDeck} <small>{date}</small>
               </span>{' '}
               <span className="date">
-                <CheckIcon /> <span className="your-score">Your score:</span> <b>{score}</b>
+                <CheckIcon /> <span className="your-score">{t.start.yourScore}</span> <b>{score}</b>
               </span>
             </>
           )}
@@ -79,7 +81,7 @@ export function StartScreen({
             autoFocus={!firstVisit && id === preferred}
             onClick={() => onStart(id)}
           >
-            {MODES[id].name}
+            {t.modes[id]}
           </button>
         ))}
         <button
@@ -87,19 +89,19 @@ export function StartScreen({
           className={firstVisit ? 'button text' : 'button play-deck'}
           onClick={onPlayDeck}
         >
-          Play a deck
+          {t.start.playDeck}
         </button>
         <div className="more">
-          {!firstVisit && (
+          {!firstVisit && onIntro && (
             <button type="button" className="button text" onClick={() => onIntro(0)}>
-              How it works
+              {t.start.howItWorks}
             </button>
           )}
           <button type="button" className="button text" onClick={onCalendar}>
-            Past days
+            {t.start.pastDays}
           </button>
           <button type="button" className="button text" onClick={onHistory}>
-            History
+            {t.start.history}
           </button>
         </div>
       </div>

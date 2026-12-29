@@ -27,6 +27,8 @@ export interface Game {
   /** Whether the current round already has a wrong answer. */
   missed: boolean
   finishedAt?: number
+  /** Whether the player stopped before the end. */
+  quit?: boolean
   /** timeChange is what the answer did to the time limit, if anything. */
   lastAnswer?: { correct: boolean; points: number; timeChange?: number }
 }
@@ -87,6 +89,12 @@ export function endIfTimeUp(game: Game, now: number): Game {
   const deadline = deadlineOf(game)
   if (game.finishedAt !== undefined || deadline === undefined || now < deadline) return game
   return { ...game, finishedAt: deadline }
+}
+
+/** Stops a game early. One whose time has already run out ends as usual. */
+export function quitGame(current: Game, now: number): Game {
+  const game = endIfTimeUp(current, now)
+  return game.finishedAt === undefined ? { ...game, finishedAt: now, quit: true } : game
 }
 
 /** Judges an answer. A wrong one keeps the same challenge, so the player can try again. */

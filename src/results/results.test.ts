@@ -27,7 +27,7 @@ test('records how each number went, for the first game only', () => {
   recordResult({ ...game, score: 9_999 }, 'practice')
   expect(recordedResult(deckOf(1), 'practice')).toEqual({
     score: game.score,
-    details: { at: expect.any(Number), ms: 23_000, accuracy: 75, marks: ['fast', 'slow', 'retried'] },
+    details: { at: expect.any(Number), ms: 23_000, accuracy: 75, marks: ['fast', 'slow', 'retried'], quit: false },
   })
 })
 

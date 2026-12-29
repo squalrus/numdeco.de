@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useText } from '../text/text'
 import { readSetting, saveSetting } from './storage'
 
 type Theme = 'light' | 'dark'
@@ -13,6 +14,7 @@ function initialTheme(): Theme {
 }
 
 export function ThemeToggle() {
+  const t = useText()
   const [theme, setTheme] = useState(initialTheme)
   const next = theme === 'dark' ? 'light' : 'dark'
 
@@ -26,8 +28,8 @@ export function ThemeToggle() {
     <button
       type="button"
       className="theme-toggle"
-      aria-label={`Switch to ${next} mode`}
-      title={`Switch to ${next} mode`}
+      aria-label={t.theme[next]}
+      title={t.theme[next]}
       onClick={toggle}
       // A mouse click must not take focus, or the next Enter would toggle again instead of submitting.
       onMouseDown={(event) => event.preventDefault()}

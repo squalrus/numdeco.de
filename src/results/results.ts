@@ -4,6 +4,7 @@ import { deckId } from '../decks/ids'
 import { accuracy, type Game, type Mark } from '../game/game'
 import { MODES, type ModeId } from '../game/modes'
 import { readSetting, saveSetting } from '../settings/storage'
+import { decimal, type Text } from '../text/text'
 
 export interface GameDetails {
   /** When the game finished, in milliseconds since 1970. */
@@ -11,6 +12,8 @@ export interface GameDetails {
   ms: number
   accuracy: number
   marks: readonly Mark[]
+  /** Whether the player stopped before the end. */
+  quit?: boolean
 }
 
 /** The first finished game of a deck in one mode. Later games never change it. */
@@ -25,15 +28,17 @@ const RESULTS_KEY = 'results'
 const FORMAT = 1
 const MAX_SAVED = 200
 
-type Saved = [at: number, score: number, ms: number, accuracy: number, marks: string]
+/** The last part is only there for a game the player quit. */
+type Saved = [at: number, score: number, ms: number, accuracy: number, marks: string, quit?: 1]
 
 const MARK_LETTERS: Record<string, Mark> = { f: 'fast', s: 'slow', r: 'retried' }
 
 export function recordedResult(deck: Deck, modeId: ModeId): RecordedResult | undefined {
   const saved = readResults()[keyOf(deck, modeId)]
   if (isSaved(saved)) {
-    const [at, score, ms, accuracy, letters] = saved
-    return { score, details: { at, ms, accuracy, marks: marksFrom(letters) } }
+    const [at, score, ms, accuracy, letters, quit] = saved
+    const details = { at, ms, accuracy, marks: marksFrom(letters), quit: quit === 1 }
+    return { score, details }
   }
   const day = modeId === 'practice' ? dayOfDeck(deck) : undefined
   const score = day === undefined ? undefined : dailyScore(day)
@@ -50,6 +55,7 @@ export function recordResult(game: Game, modeId: ModeId): void {
     accuracy(game),
     lettersOf(game.marks),
   ]
+  if (game.quit) saved.push(1)
   const results = Object.entries({ ...readResults(), [keyOf(game.deck, modeId)]: saved })
   saveSetting(
     RESULTS_KEY,
@@ -61,13 +67,13 @@ export function recordResult(game: Game, modeId: ModeId): void {
   if (day !== undefined) saveDailyScore(day, game.score)
 }
 
-/** For example "41.2 s · 90%", or "12 numbers · 90%" against the clock. */
-export function factsText(modeId: ModeId, { ms, accuracy, marks }: GameDetails): string {
+/** For example "41.2 s · 90%", "12 numbers · 90%" against the clock, or "4 numbers · 90% · Quit". */
+export function factsText(t: Text, modeId: ModeId, { ms, accuracy, marks, quit }: GameDetails): string {
   const amount =
-    'timeLimit' in MODES[modeId].limits
-      ? `${marks.length} ${marks.length === 1 ? 'number' : 'numbers'}`
-      : `${(ms / 1000).toFixed(1)} s`
-  return `${amount} · ${accuracy}%`
+    quit || 'timeLimit' in MODES[modeId].limits
+      ? t.numbers(marks.length)
+      : `${decimal(t, ms / 1000)} s`
+  return `${amount} · ${accuracy}%${quit ? ` · ${t.quitGame}` : ''}`
 }
 
 /** Marks as saved: one letter each. */
@@ -104,7 +110,7 @@ function readResults(): Record<string, unknown> {
 function isSaved(value: unknown): value is Saved {
   return (
     Array.isArray(value) &&
-    value.length === 5 &&
+    (value.length === 5 || (value.length === 6 && value[5] === 1)) &&
     value.slice(0, 4).every((part) => typeof part === 'number') &&
     areMarkLetters(value[4])
   )

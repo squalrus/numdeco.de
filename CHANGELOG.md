@@ -2,6 +2,23 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.14.0] — 2026-12-28
+
+### Added
+
+- **Sounds.** Key presses, right and wrong answers, and the end of a game each have a short sound. A button on the playing screen turns them off, and the browser remembers it. (Ref R9; `src/sound/`, `src/game/PlayScreen.tsx`, `src/entry/DigitEntry.tsx`)
+- **German interface.** Choosing Deutsch now also switches the buttons, messages and screen-reader labels to German. A friend's German deck changes only the numbers. How it works is hidden in German, because it teaches with English words, and the lines on the What's new page stay in English. (Ref R21; `src/text/`, `src/App.tsx`)
+- **Language from the browser.** On a first visit, a browser that prefers German to English starts in German. Everyone else starts with English (German rules). (Ref R34; `src/settings/RulesetPicker.tsx`)
+
+### Changed
+
+- **Less predictable numbers.** Practice, Time Attack and the daily deck now mix lengths and add more zeros as they go on, like Endless. Existing decks, including past daily decks, have new numbers but keep their recorded scores. Personal bests in Practice and Time Attack start again. (Ref R49; `src/decks/deck.ts`, `src/game/modes.ts`, `src/results/stats.ts`)
+- **README and working guidelines.** Cover sounds, the interface language, quitting, and where text for players belongs. (`README.md`, `CLAUDE.md`)
+
+### Fixed
+
+- **Quitting no longer gives a second first try.** Quitting, reloading or closing the page after answering at least once now counts as your try, with the score so far. History shows these games as "Quit", and they never count as personal bests. (Ref R50; `src/App.tsx`, `src/game/game.ts`, `src/results/`)
+
 ## [0.13.0] — 2026-12-28
 
 ### Added

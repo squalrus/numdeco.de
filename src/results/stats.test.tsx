@@ -6,7 +6,6 @@ import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { deckId } from '../decks/ids'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES } from '../game/modes'
-import { addToHistory } from './history'
 import { addToStats, allStats, statsFor } from './stats'
 
 const deckOf = (seed: number) =>
@@ -50,17 +49,17 @@ test('ignores replays, hand-picked decks and unfinished games', () => {
   expect(allStats()).toEqual([])
 })
 
-test('starts from the history, without counting a game twice', () => {
-  addToHistory(finish(deckOf(1), 1_000), 'practice', false)
-  addToHistory(finish(deckOf(1), 500), 'practice', true)
+test('forgets bests from before Practice and Time Attack got harder, but keeps Endless', () => {
+  const old = [3, 900, 100, 9_000, 10]
+  const stats = { 'practice:german': old, 'timeAttack:german': old, 'endless:german': old }
+  localStorage.setItem('stats', JSON.stringify({ format: 1, stats }))
+  expect(allStats().map(({ modeId }) => modeId)).toEqual(['endless'])
+  addToStats(finish(deckOf(1), 1_000), 'practice', false)
   expect(statsFor('practice', 'german')).toMatchObject({ decks: 1, ms: 1_000 })
-  const game = finish(deckOf(2), 2_000)
-  addToStats(game, 'practice', false)
-  addToHistory(game, 'practice', false)
-  expect(statsFor('practice', 'german')).toMatchObject({ decks: 2, ms: 1_000 })
+  expect(statsFor('endless', 'german')).toMatchObject({ decks: 3, score: 900 })
 })
 
-test.each(['nonsense', 'null', '{"format":2,"stats":{}}', '{"format":1,"stats":{"practice:german":[1]}}'])(
+test.each(['nonsense', 'null', '{"format":3,"stats":{}}', '{"format":2,"stats":{"practice:german":[1]}}'])(
   'survives saved stats of %s',
   (saved) => {
     localStorage.setItem('stats', saved)

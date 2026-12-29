@@ -63,6 +63,13 @@ export const StarIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
+export const SoundIcon = ({ size = 20, on }: IconProps & { on: boolean }) => (
+  <Icon size={size}>
+    <path d="M4 9h4l5-4v14l-5-4H4z" />
+    <path d={on ? 'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11' : 'M16 9.5l5 5M21 9.5l-5 5'} />
+  </Icon>
+)
+
 export const ClockIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>
     <circle cx="12" cy="12" r="9" />

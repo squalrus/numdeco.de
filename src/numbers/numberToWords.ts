@@ -1,10 +1,13 @@
 export const MAX_NUMBER = 999_999_999_999
 
+export type Language = 'de' | 'en'
+
 export interface Ruleset {
   name: string
   /** For tight spaces. The second one is for phones. */
   shortNames: readonly [string, string]
-  language: 'de' | 'en'
+  /** Of the words, and of the interface for players who choose this ruleset. */
+  language: Language
   /** Say the ones before the tens: 21 is "einundzwanzig" or "oneandtwenty". */
   flipTensAndOnes: boolean
   /** Put spaces around million and billion. Below a million there are never spaces. */

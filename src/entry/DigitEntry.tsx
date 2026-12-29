@@ -1,14 +1,11 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { playSound } from '../sound/sounds'
+import { useText } from '../text/text'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import './DigitEntry.css'
 
-const KEYS: { key: EntryKey; label: string }[] = [
-  ...(['1', '2', '3', '4', '5', '6', '7', '8', '9'] as const).map((key) => ({ key, label: key })),
-  { key: 'clear', label: 'Clear' },
-  { key: '0', label: '0' },
-  { key: 'submit', label: 'Enter' },
-]
+const KEYS: readonly EntryKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'submit']
 
 interface DigitEntryProps {
   /** Called with the raw digits when the player submits. The entry is then cleared. */
@@ -26,6 +23,7 @@ const VERDICT_MS = 360
 
 /** Shows the digits typed so far and takes input from the keyboard or the on-screen keypad. */
 export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProps) {
+  const t = useText()
   const [entry, setEntry] = useState('')
   const [judged, setJudged] = useState<{ digits: string }>()
   // Keyboard keys being held down, by physical key, to highlight their buttons.
@@ -38,7 +36,10 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
     const result = pressKey(latest.current, key)
     latest.current = result.entry
     setEntry(result.entry)
-    if (result.submitted === undefined) return
+    if (result.submitted === undefined) {
+      if (key !== 'submit') playSound('key')
+      return
+    }
     setJudged({ digits: result.submitted })
     onSubmit(result.submitted)
   }
@@ -88,7 +89,7 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
     <div className="digit-entry" ref={container}>
       <div className="reading">
         {children}
-        <output className="digits" aria-label="Your answer">
+        <output className="digits" aria-label={t.entry.answer}>
           {judged && verdict && entry === '' ? (
             <span className={`judged ${verdict}`}>
               {/* The verdict is announced, so the old digits don't need to be. */}
@@ -100,15 +101,15 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
         </output>
         {hint}
       </div>
-      <div className="keypad" role="group" aria-label="Keypad">
-        {KEYS.map(({ key, label }) => (
+      <div className="keypad" role="group" aria-label={t.entry.keypad}>
+        {KEYS.map((key) => (
           <button
             key={key}
             type="button"
             className={highlighted.has(key) ? 'pressed' : undefined}
             onClick={() => press(key)}
           >
-            {label}
+            {key === 'clear' ? t.entry.clear : key === 'submit' ? t.entry.enter : key}
           </button>
         ))}
       </div>

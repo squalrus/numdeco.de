@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { ModeId } from '../game/modes'
 import { CopyByHand, copyText } from '../share/copy'
 import { CheckIcon, CopyIcon, CrossIcon } from '../shell/icons'
+import { useText } from '../text/text'
 import type { Deck } from './deck'
 import './DeckId.css'
 import { deckId, formatDeckId } from './ids'
@@ -10,6 +11,7 @@ const COPIED_MS = 2_000
 
 /** Shows a deck's ID. Tapping it copies the ID. */
 export function DeckIdLabel({ deck, modeId }: { deck: Deck; modeId: ModeId }) {
+  const t = useText()
   const button = useRef<HTMLButtonElement>(null)
   const [width, setWidth] = useState<number>()
   const [result, setResult] = useState<'copied' | 'failed'>()
@@ -37,24 +39,24 @@ export function DeckIdLabel({ deck, modeId }: { deck: Deck; modeId: ModeId }) {
         type="button"
         className={result ? `deck-id ${result}` : 'deck-id'}
         style={{ minWidth: width }}
-        aria-label={isShown ? `Deck ID ${id}. Copy it` : undefined}
+        aria-label={isShown ? t.deckId.label(id) : undefined}
         onClick={copy}
         // A mouse click must not take focus, or the next Enter would copy again instead of submitting.
         onMouseDown={(event) => event.preventDefault()}
       >
         {result === 'copied' ? <CheckIcon size={14} /> : result ? <CrossIcon size={14} /> : <CopyIcon />}
         {result === 'copied'
-          ? 'Deck ID copied'
+          ? t.deckId.copied
           : result
-            ? 'Couldn’t copy'
+            ? t.deckId.failed
             : isShown
-              ? `Deck ${id}`
-              : 'Copy deck ID'}
+              ? t.deckId.deck(id)
+              : t.deckId.copy}
       </button>
       <span role="status" className="visually-hidden">
-        {result === 'copied' ? 'Deck ID copied' : result && 'Couldn’t copy the deck ID'}
+        {result === 'copied' ? t.deckId.copied : result && t.deckId.failedLong}
       </span>
-      {result === 'failed' && <CopyByHand text={id} label="Copy this deck ID yourself:" />}
+      {result === 'failed' && <CopyByHand text={id} label={t.deckId.byHand} />}
     </>
   )
 }
