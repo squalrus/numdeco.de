@@ -1,0 +1,20 @@
+// The lobby server, which runs on Cloudflare. The site itself is on Netlify: see netlify.toml.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Part of the server's address, <name>.numdecode.workers.dev, so changing it breaks the site.
+  "name": "live",
+  "main": "server/index.ts",
+  "compatibility_date": "2026-12-01",
+  "send_metrics": false,
+  "durable_objects": {
+    "bindings": [{ "name": "LOBBIES", "class_name": "LobbyObject" }]
+  },
+  "exports": {
+    "LobbyObject": { "type": "durable-object", "storage": "sqlite" }
+  },
+  // Per visitor and minute. A whole party can share one internet connection, so allow for many joining at once.
+  "ratelimits": [
+    { "name": "CREATE_LIMIT", "namespace_id": "1", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CONNECT_LIMIT", "namespace_id": "2", "simple": { "limit": 200, "period": 60 } }
+  ]
+}

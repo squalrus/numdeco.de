@@ -108,6 +108,9 @@ Use these words the same way in the code, the interface and the docs.
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
+| **Lobby code** | The 4 characters that let friends join a lobby, such as `K7PQ`. Capitals don't matter. Not a deck ID. |
+| **Host** | The member of a lobby who picks the deck, starts the game and can remove others. If the host leaves, someone else takes over. |
+| **Spectator** | Someone in a lobby who watches instead of playing, for example on a big screen at a party. The host can be one. |
 | **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
@@ -125,15 +128,18 @@ Planned:
 
 ## Development
 
-Built with Vite, React and TypeScript. Needs Node 22.12 or a newer LTS version.
+Built with Vite, React and TypeScript. Needs Node 22.19 or a newer LTS version.
 
 ```sh
 npm install
 npm run dev      # start the local dev server
+npm run server   # start the lobby server locally, at http://localhost:8787
 npm test         # run the tests
 npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
+
+The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc).
 
 ## Deployment
 

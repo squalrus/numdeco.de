@@ -48,7 +48,7 @@ const BITS = { ruleset: 4, digits: 4, mixed: 1, mode: 4, count: 7, generated: 5,
 const CHECKSUM_BITS = 10
 const GENERATED_LENGTH = 8
 /** No i, l, o or u, which are easy to misread. */
-const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
+export const ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz'
 
 /** A deck and the mode to play it in. */
 export interface DeckInMode {
@@ -216,6 +216,6 @@ function maskFor(checksum: number, length: number): bigint {
 }
 
 /** Forgives capitals, spaces, hyphens, and letters that look like digits. */
-function normalize(id: string): string {
+export function normalize(id: string): string {
   return id.toLowerCase().replace(/[\s-]/g, '').replace(/[il]/g, '1').replace(/o/g, '0')
 }
