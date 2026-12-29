@@ -83,7 +83,7 @@ test('the privacy page covers everything the browser saves, and every other site
   expect(keys.sort()).toEqual(
     ['dailyScores', 'history', 'introSeen', 'lobby', 'myDecks', 'playerName', 'plays', 'results', 'sound', 'stars', 'stats', 'theme'],
   )
-  expect(sources.match(/\bfetch\(/g)).toHaveLength(2)
+  expect(sources.match(/\bfetch\(/g)).toHaveLength(3)
   // Live games use a WebSocket, made in one place.
   expect(sources.match(/new \w*WebSocket\(/g)).toHaveLength(1)
 })

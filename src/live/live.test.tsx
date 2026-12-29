@@ -318,6 +318,30 @@ test('quitting a race saves it as quit and keeps you in the lobby', async () => 
   screen.getByText('Waiting for everyone to finish.')
 })
 
+test('the usage counter counts a race once when it starts and once when it ends', async () => {
+  const { happyDOM } = window as unknown as { happyDOM: { setURL: (url: string) => void } }
+  const home = window.location.href
+  const counted: { event: string }[] = []
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    if (url.endsWith('/usage')) counted.push(JSON.parse(init!.body as string))
+    return Promise.reject(new Error('No network in tests'))
+  })
+  happyDOM.setURL('https://numdeco.de/')
+  try {
+    await enterRace()
+    typeDigits(answerTo(0))
+    click('Quit')
+    const kind = { game: 'practice', ruleset: 'englishGermanRules', play: 'race' }
+    expect(counted.filter(({ event }) => event.startsWith('game'))).toEqual([
+      { event: 'gameStarted', ...kind },
+      { event: 'gameQuit', ...kind },
+    ])
+  } finally {
+    cleanup()
+    happyDOM.setURL(home)
+  }
+})
+
 test('leaving the page in the middle of a race counts as quitting', async () => {
   await enterRace()
   typeDigits(answerTo(0))

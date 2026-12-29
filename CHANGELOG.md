@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.18.0] — 2026-12-29
+
+### Added
+
+- **Usage counter.** The live site counts page visits, games started, finished and quit, How it works, and a few actions such as sharing a deck, as hourly totals on our own server. First tries, replays and races are kept apart. It stores nothing about who they came from: no cookies, visitor IDs, IP addresses, deck IDs or scores. (Ref R35; `src/usage/`, `server/UsageObject.ts`, `server/index.ts`, `wrangler.jsonc`, `src/App.tsx`, `src/live/LobbyRoom.tsx`)
+
+### Changed
+
+- **Privacy page.** Explains what is counted, and that every visitor's browser now contacts Cloudflare, not only when playing with friends. (`src/pages/Privacy.tsx`, `src/text/`)
+- **README and CLAUDE.md.** Cover the usage counter and how to read its totals. (`README.md`, `CLAUDE.md`)
+- **Backlog.** Adds space below the keypad, colours for Quit and the deck ID, a page of visual patterns, and votes on decks. (`BACKLOG.md`)
+
 ## [0.17.1] — 2026-12-29
 
 ### Added

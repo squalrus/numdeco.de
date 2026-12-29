@@ -3,6 +3,7 @@ import type { ModeId } from '../game/modes'
 import { CopyByHand, copyText } from '../share/copy'
 import { CheckIcon, CopyIcon, CrossIcon } from '../shell/icons'
 import { useText } from '../text/text'
+import { countUsage } from '../usage/usage'
 import type { Deck } from './deck'
 import './DeckId.css'
 import { deckId, formatDeckId } from './ids'
@@ -29,7 +30,9 @@ export function DeckIdLabel({ deck, modeId }: { deck: Deck; modeId: ModeId }) {
   async function copy() {
     // Keeps its width, so nothing around it moves.
     setWidth(button.current?.offsetWidth)
-    setResult((await copyText(id)) ? 'copied' : 'failed')
+    const isCopied = await copyText(id)
+    if (isCopied) countUsage({ event: 'deckIdCopied' })
+    setResult(isCopied ? 'copied' : 'failed')
   }
 
   return (

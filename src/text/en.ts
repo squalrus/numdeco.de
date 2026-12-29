@@ -425,7 +425,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     summary:
-      'You can play without an account. There are no ads, no cookies and no tracking, and your scores stay in your browser. Netlify, which hosts the site, and GitHub, which supplies the star count, receive your IP address. So does Cloudflare, but only when you play with friends.',
+      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
     who: 'Who is responsible',
     /** Goes before the publisher's name, between it and the email address, and after that. */
     publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
@@ -445,8 +445,13 @@ export const en = {
     lobbies:
       'The server stores the name you enter, whether you play or watch, the deck you choose, whether you’ve played it before, and your scores in races. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
     cloudflarePolicy: 'Cloudflare’s privacy policy',
+    usage: 'Counting visits and games',
+    counted:
+      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay or a race. The server adds one to a total for that hour.',
+    notCounted:
+      'We store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, and your name, deck and scores when you play with friends:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, and whether you’ve played a deck before, for the totals above:',
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
@@ -460,7 +465,7 @@ export const en = {
     emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
     basis: 'Legal basis and data transfers',
     legalBasis:
-      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
     transfer:
       'Netlify, GitHub and Cloudflare process data in the United States. All three state that they follow the EU-U.S. Data Privacy Framework.',
     rights: 'Your rights',

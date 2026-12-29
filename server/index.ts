@@ -7,22 +7,27 @@ import {
   PROTOCOL_VERSION,
   type CreatedLobby,
 } from '../src/live/protocol'
+import { LIVE_HOST, parseUsage } from '../src/usage/events'
 
 export { LobbyObject } from './LobbyObject'
+export { UsageObject } from './UsageObject'
 
 const MAX_BODY_LENGTH = 1_000
 
 /*
- * The lobby server:
+ * The lobby server and usage counter:
  *   POST /lobbies?v=1        creates a lobby and returns its code and the host's key
  *   GET  /lobbies/<code>?v=1 connects to one by WebSocket
+ *   POST /usage              adds one to this hour's total of an event
  *
- * Any site may call it. There are no cookies or accounts, so another site has nothing to misuse.
+ * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
+ * Only the live site's own pages are counted.
  */
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url)
     const [, root, code, ...rest] = url.pathname.split('/')
+    if (root === 'usage' && code === undefined) return count(request, env)
     if (root !== 'lobbies' || rest.length > 0) return answer(404)
     const isCurrent = url.searchParams.get('v') === String(PROTOCOL_VERSION)
     // Only used to count requests, and never stored by us.
@@ -46,14 +51,7 @@ export default {
 } satisfies ExportedHandler<Env>
 
 async function create(request: Request, env: Env): Promise<Response> {
-  const text = await request.text()
-  let body: unknown
-  try {
-    body = text.length > MAX_BODY_LENGTH ? undefined : JSON.parse(text)
-  } catch {
-    return answer(400)
-  }
-  const host = parseIntroduction(body)
+  const host = parseIntroduction(await readBody(request))
   if (!host) return answer(400)
   // Codes are short, so one can already be in use.
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -62,6 +60,29 @@ async function create(request: Request, env: Env): Promise<Response> {
     if (key !== undefined) return answer(201, { code, key })
   }
   return answer(503)
+}
+
+async function count(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return answer(405)
+  // Leaves out previews. A script can still fake this, so the limit matters too.
+  if (request.headers.get('Origin') !== `https://${LIVE_HOST}`) return answer(403)
+  // As above, only used to count requests.
+  const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown'
+  if (!(await env.USAGE_LIMIT.limit({ key: visitor })).success) return answer(429)
+  const event = parseUsage(await readBody(request))
+  if (!event) return answer(400)
+  await env.USAGE.getByName('all').add(event)
+  return answer(204)
+}
+
+/** The JSON in a request, or undefined if it's too long or broken. */
+async function readBody(request: Request): Promise<unknown> {
+  const text = await request.text()
+  try {
+    return text.length > MAX_BODY_LENGTH ? undefined : JSON.parse(text)
+  } catch {
+    return undefined
+  }
 }
 
 function randomCode(): string {

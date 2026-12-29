@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { readSetting, saveSetting } from '../settings/storage'
 import { useText } from '../text/text'
+import { countUsage } from '../usage/usage'
 import type { Membership } from './membership'
 import { CODE_LENGTH, MAX_NAME_LENGTH, parseLobbyCode, parseName, type Role } from './protocol'
 import { createLobby, type CreateProblem } from './server'
@@ -49,7 +50,10 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
     const created = await createLobby({ name, role })
     setIsCreating(false)
     if (typeof created === 'string') setProblem(created)
-    else onEnter({ ...created, name, role })
+    else {
+      countUsage({ event: 'lobbyCreated' })
+      onEnter({ ...created, name, role })
+    }
   }
 
   function submit(event: FormEvent) {

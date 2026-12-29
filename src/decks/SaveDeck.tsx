@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { gameTitle } from '../game/titles'
 import { useText } from '../text/text'
+import { countUsage } from '../usage/usage'
 import { deckId, formatDeckId, type DeckInMode } from './ids'
 import { MAX_NAME, myDecks, newKey, saveMyDeck, type MyDeck } from './myDecks'
 import './MyDecks.css'
@@ -17,6 +18,7 @@ export function SaveDeck({ deck, modeId }: DeckInMode) {
     // Other titles are the same for every deck of their kind, so this tells them apart.
     const name = title === t.modes[modeId] ? `${title} ${formatDeckId(id)}` : title
     saveMyDeck({ key: newKey(myDecks()), name, deck, modeId, built: false })
+    countUsage({ event: 'deckSaved' })
     setMine(find())
   }
 
