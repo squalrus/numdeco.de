@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 12 | R56 | [Lobby and Race](#lobby-and-race) | Platform | L | H | — |
 | 11 | R57 | [One start screen, without the first-visit panel](#one-start-screen-without-the-first-visit-panel) | Interface | S | M | — |
 | 11 | R61 | [Clearer secondary buttons on the playing screen](#clearer-secondary-buttons-on-the-playing-screen) | Interface | S | M | — |
 | 11 | R62 | [Rename "Other games" to say what it means](#rename-other-games-to-say-what-it-means) | Interface | S | M | — |
 | 11 | R66 | [Pattern icons for each number after a game](#pattern-icons-for-each-number-after-a-game) | Interface | S | M | — |
+| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | Platform | L | H | — |
 
 ---
 
@@ -49,8 +49,7 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 12 | R56 | [Lobby and Race](#lobby-and-race) | feature | L | H | — | — |
-| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | R56 | — |
+| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | — | — |
 | 10 | R35 | [Simple usage counter](#simple-usage-counter) | feature | M | M | — | — |
 | 7 | R55 | [Save counts and popular decks](#save-counts-and-popular-decks) | feature | L | M | R35 | — |
 
@@ -170,26 +169,11 @@ No open items.
 
 ### Platform
 
-#### Lobby and Race
-
-**Ref:** R56
-**Type:** feature
-**Depends:** —
-**Why** — Playing against other people is the heart of the game. A race lets any number of friends play the same deck at the same time, and it proves the lobby works before duels need split-second judging.
-**Notes:** Split from R13 in December 2026.
-
-- **Lobby:** invitation only. A host creates it and shares its 4-character code, and friends join with a display name. No matchmaking and no list of open lobbies, because strangers who cheat would spoil it. Two or more players, with no limit in the rules, only an adjustable safety cap of about 50. A player who loses the connection or reloads can rejoin and carry on.
-- **Spectators:** anyone can join to watch instead of playing. A spectator's screen is made for a TV at a party: a large leaderboard with more players and more detail, such as every player's pattern. The host can be a spectator too, so the computer at the TV can run the game.
-- **Race:** the host picks any deck and its game mode. Everyone starts together and plays at their own pace, as they would alone. A live leaderboard shows each player's score, progress and pattern (■ ◧ □); with many players, it shows the top few and your own row. The highest score wins: once everyone finishes in Practice and with hand-picked and daily decks, after the shared 90 seconds in Time Attack, and once everyone's time has run out in Endless.
-- **Fairness:** a new deck is the default, and players who have already played the chosen one are marked. A race counts as the recorded first try, like a solo game.
-- **Server:** a Cloudflare Worker in this repo with one Durable Object per lobby, which players reach by WebSocket. It runs the rules in `src/game/game.ts` itself to check scores. Use WebSocket hibernation, so waiting lobbies cost nothing, and `partysocket` for reconnecting. Its address ends in `.numdecode.workers.dev`; decide before launch whether to use a custom domain instead, which needs `numdeco.de` to be active in Cloudflare. The site stays on Netlify. The two deploy separately, so they need a version check. Netlify Server was considered, but it loses games in memory when it deploys and can't promise that a lobby's players reach the same instance.
-- **Privacy:** no accounts, and names are deleted with the lobby. Add Cloudflare and display names to the privacy page.
-
 #### Invite-only online duels
 
 **Ref:** R13
 **Type:** feature
-**Depends:** R56
+**Depends:** —
 **Why** — Racing friends to each number is the closest match to the TV show.
 **Notes:** A game mode in the lobby from R56, for two or more players. Everyone sees each prompt at the same moment.
 
@@ -204,7 +188,7 @@ No open items.
 **Type:** feature
 **Depends:** —
 **Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
-**Notes:** Our own counter, in the same Cloudflare Worker as the lobbies (R56), with the totals in its built-in SQLite storage. It does not have to wait for R56: whichever ships first sets up the Worker. Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks. Describe it, and Cloudflare, on the privacy page (`/privacy`).
+**Notes:** Our own counter, in the same Cloudflare Worker as the lobbies (R56), with the totals in its built-in SQLite storage. The Worker is in `server/`. Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks. Describe it, and Cloudflare, on the privacy page (`/privacy`).
 
 #### Save counts and popular decks
 

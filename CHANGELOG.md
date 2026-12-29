@@ -2,6 +2,23 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.17.0] — 2026-12-29
+
+### Added
+
+- **Play with friends.** Create a lobby and share its 4-character code, link or QR code. Friends join with a name, and no account. The host picks the deck and can remove people. A lobby holds up to 50 players, and is deleted within a day. (Ref R56; `src/live/`, `server/lobby.ts`)
+- **Races.** Everyone in a lobby starts the same deck together and plays at their own pace, with a live leaderboard of scores, progress and patterns. The highest score wins. A race counts as your first try of its deck, and shows up in History. (Ref R56; `src/live/RaceScreen.tsx`, `src/live/race.ts`, `server/race.ts`)
+- **Spectators.** Join to watch only, with a large leaderboard made for a TV at a party. The host can be a spectator too. (Ref R56; `src/live/Leaderboard.tsx`)
+- **Reconnecting.** After a lost connection or a reload, you get your place back, and a race carries on where you were. (Ref R56; `src/live/connection.ts`, `src/live/racePlayer.ts`)
+- **The lobby server.** A Cloudflare Worker with one Durable Object per lobby. It checks every answer with the same rules as the site. `npm run server` starts it locally, and its tests run with `npm test`. (Ref R56; `server/`, `wrangler.jsonc`, `src/live/protocol.ts`, `vite.config.ts`)
+
+### Changed
+
+- **Privacy page.** Covers Cloudflare, what a lobby stores and for how long, and what the browser remembers about it. (`src/pages/Privacy.tsx`, `src/text/`)
+- **Newer Node.** Development needs Node 22.19 or newer, because of Cloudflare's tools. (`package.json`)
+- **README and CLAUDE.md.** Cover lobbies, races and how the server is deployed. (`README.md`, `CLAUDE.md`)
+- **Backlog.** Duels are now their own item, with rules for more than two players. Adds ideas for the navigation, the playing screen, History and wording. (`BACKLOG.md`)
+
 ## [0.16.0] — 2026-12-29
 
 ### Added

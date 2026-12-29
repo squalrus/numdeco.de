@@ -379,7 +379,7 @@ export const de: Text = {
     built: 'Bis das jemand tut, gibt es hier einen Ort zum Üben.',
     unofficial: 'Num Decode ist inoffiziell und hat nichts mit der Show zu tun.',
     planned: [
-      'Live gegen Freunde spielen',
+      'Duelle: Wer hat jede Zahl zuerst?',
     ],
     formed: 'Wie deutsche Zahlen gebildet werden',
     rules: 'Einer kommen vor Zehnern, verbunden mit „und“. Unter einer Million ist alles ein Wort.',

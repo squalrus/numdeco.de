@@ -416,7 +416,7 @@ export const en = {
     built: 'Until someone changes them, I built a place to practice.',
     unofficial: 'Num Decode is unofficial and not connected to the show.',
     planned: [
-      'Play live against friends',
+      'Duels: be the first to answer each number',
     ],
     formed: 'How German numbers are formed',
     rules: 'Ones come before tens, joined by “und”. Below a million, everything is one word.',

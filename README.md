@@ -50,7 +50,7 @@ On a first visit its slides are open on the start screen, above or beside the ga
 
 In every mode, numbers get longer during the game, but in mixed lengths, so the next one is hard to predict. They also get more zeros, which are harder because the words skip them.
 
-Practice, Time Attack and Endless are playable now; Duel is planned.
+Practice, Time Attack and Endless are playable now, alone or as a race with friends; Duel is planned.
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
@@ -122,9 +122,15 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Save any deck**, such as one a friend sent, and give it a name. **My decks**, on the start screen, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
 
-Planned:
+## Playing With Friends
 
-- **Compete live** in a lobby you join with a friend's code, or **in your own time** by playing the same deck and comparing results.
+**Play with friends** creates a lobby, or joins one by its code, link or QR code. Everyone gives a name, and nobody needs an account. There is no list of open lobbies.
+
+- **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
+- **Race:** the host picks any deck and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
+- **Decks:** every race gets a new deck unless the host picks one. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
+- **Joining late:** someone who arrives during a race watches it and can play in the next one.
+- **Checked scores:** the browser judges answers at once, and the server judges them again with the same code. An answer more than 15 seconds late counts as given later.
 
 ## Development
 
@@ -145,8 +151,10 @@ The lobby server for live games is in [server/](./server/) and runs on Cloudflar
 
 Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml). Merging to `main` runs the tests, builds the site and puts it live. If a test or the build fails, the live site stays as it was. Each pull request gets its own preview link.
 
+Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
+
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable. Single-player runs entirely in the browser, with no backend.
+Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser; only lobbies need the server.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

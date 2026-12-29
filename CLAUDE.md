@@ -3,6 +3,7 @@
 ## Commands
 
 - `npm run dev`: local dev server
+- `npm run server`: local lobby server, which **Play with friends** needs
 - `npm test`: run the tests. Use this rather than `npx vitest`, which finds no tests on Windows when the folder is opened with a lowercase drive letter.
 - `npm run build`: type-check and build to `dist/`
 
@@ -11,6 +12,8 @@ Before shipping, run both `npm test` and `npm run build`.
 ## Deployment
 
 Merging to `main` deploys to Netlify, so treat a merge as a release. Build settings and headers live in `netlify.toml`; change them there, not on the Netlify website. The build runs on Linux, where file names are case-sensitive.
+
+The lobby server in `server/` deploys to Cloudflare, also from `main`, with its settings in `wrangler.jsonc`. It shares code with the site: `src/live/protocol.ts`, `src/live/race.ts` and the game rules. When a change to messages or scoring would confuse an older site or server, raise `PROTOCOL_VERSION`.
 
 ## Working with the backlog
 
