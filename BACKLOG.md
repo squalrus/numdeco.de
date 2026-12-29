@@ -9,8 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 12 | R56 | [Lobby and Race](#lobby-and-race) | Platform | L | H | — |
-| 10 | R35 | [Simple usage counter](#simple-usage-counter) | Platform | M | M | — |
-| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
+| 11 | R57 | [One start screen, without the first-visit panel](#one-start-screen-without-the-first-visit-panel) | Interface | S | M | — |
+| 11 | R61 | [Clearer secondary buttons on the playing screen](#clearer-secondary-buttons-on-the-playing-screen) | Interface | S | M | — |
+| 11 | R62 | [Rename "Other games" to say what it means](#rename-other-games-to-say-what-it-means) | Interface | S | M | — |
+| 11 | R66 | [Pattern icons for each number after a game](#pattern-icons-for-each-number-after-a-game) | Interface | S | M | — |
 
 ---
 
@@ -22,13 +24,26 @@ No open items.
 
 ### Gameplay
 
-No open items.
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | improvement | M | M | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R57 | [One start screen, without the first-visit panel](#one-start-screen-without-the-first-visit-panel) | improvement | S | M | — | — |
+| 11 | R61 | [Clearer secondary buttons on the playing screen](#clearer-secondary-buttons-on-the-playing-screen) | improvement | S | M | — | — |
+| 11 | R62 | [Rename "Other games" to say what it means](#rename-other-games-to-say-what-it-means) | improvement | S | M | — | — |
+| 11 | R66 | [Pattern icons for each number after a game](#pattern-icons-for-each-number-after-a-game) | improvement | S | M | — | — |
+| 10 | R59 | [Keep the site header on the playing screen](#keep-the-site-header-on-the-playing-screen) | improvement | M | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | feature | M | M | — | — |
+| 9 | R58 | [Navigation for My decks and History](#navigation-for-my-decks-and-history) | improvement | M | M | — | — |
+| 9 | R67 | [Find a better word than "deck"](#find-a-better-word-than-deck) | improvement | M | M | — | — |
+| 9 | R68 | [Revisit the SEO text and share text](#revisit-the-seo-text-and-share-text) | improvement | M | M | — | — |
+| 7 | R64 | [Tidy the history rows and show the pattern key once](#tidy-the-history-rows-and-show-the-pattern-key-once) | improvement | S | L | — | — |
+| 7 | R65 | [Gold border for personal best rows](#gold-border-for-personal-best-rows) | improvement | S | L | — | — |
+| 7 | R60 | [Move the sound toggle beside the theme toggle](#move-the-sound-toggle-beside-the-theme-toggle) | improvement | S | L | R59 | — |
 
 ### Platform
 
@@ -47,7 +62,103 @@ No open items.
 
 ### Gameplay
 
+#### A personal best row for Daily decks
+
+**Ref:** R63
+**Type:** improvement
+**Depends:** —
+**Why** — The start screen shows the scores of the last five daily decks, but History's personal bests don't list them. A player who wants to know their best daily result has to look at the calendar.
+**Notes:** Personal bests are kept per mode and ruleset (`stats.ts`, `addToStats`), and a daily deck is played in Practice, so its games already count towards Practice's best. Open question first: should Daily be its own row, or stay inside Practice, which is simpler and matches how it's scored? If it's its own row, the stats key needs a new mode-like key, and existing bests must keep working.
+
 ### Interface
+
+#### One start screen, without the first-visit panel
+
+**Ref:** R57
+**Type:** improvement
+**Depends:** —
+**Why** — On a first visit, the start screen swaps its game buttons for a large How it works panel with slides, and the layout changes until the player skips or finishes it. The How it works button is prominent enough on its own, so the start screen should look the same every time.
+**Notes:** The panel is the teaching state of `src/game/StartScreen.tsx` (`isTeaching`, and the `IntroCard` it renders) and its layout in `src/game/Start.css` (`.start.teaching`, `.teaching`). Remove it, and the button stays a normal button that opens the slides, as it does later. Check what still depends on the first visit: the `firstVisit` highlight on the ready and invitation screens (which makes How it works an `offer` button until it has been seen), and the `introSeen` setting, which the privacy page lists under what the browser saves. Keep the setting only if that highlight stays, and then update the privacy page. The README's How it works section says the slides open on the start screen on a first visit, so change it too. Tests in `src/intro/Intro.test.tsx` and `src/App.test.tsx` may expect the panel.
+
+#### Navigation for My decks and History
+
+**Ref:** R58
+**Type:** improvement
+**Depends:** —
+**Why** — My decks and History can only be reached from the small row of buttons under the start screen's modes. Someone who has built decks or played a lot has no obvious way to get to them from other screens, and on phones the header is already full with the language picker and Play a deck.
+**Notes:** Two options: a sub-navigation row shown on every screen, or a profile dropdown in the header. Choose after trying both on a phone and a desktop. Keep the addresses (`/my-decks`, `/history` and their German versions), which the navigation tests check, so only the way to reach them changes. On phones the header has no room for another button: `src/shell/Shell.css` already shortens names below 23.375rem. The start screen's More row (My decks, How it works, History) changes with this, and How it works must stay easy to find. Check that Back and Forward still behave.
+
+#### Keep the site header on the playing screen
+
+**Ref:** R59
+**Type:** improvement
+**Depends:** —
+**Why** — The playing screen has no header, footer or backdrop, so nothing distracts from the number (see the Look section of the README). The cost is that players lose the site's navigation, the sound and theme controls, and the way back, until they quit. The blank space around the number can stay, but the site's chrome can stay in place with it.
+**Notes:** The game is drawn before the Shell in `content()` in `src/App.tsx`, so it would move inside `Shell` with the number as the only content. Hide during a game what can't change mid-game: the language picker (the ruleset is fixed, see the README), the Play a deck button, and the footer's links. Quit must stay one click, as it is in `.play-top`. The header's links and buttons come before the number in the tab order, so check that Enter still starts the next answer straight away. Update the Look section and the playing-screen rules in the README, and the test that checks the playing screen has no header.
+
+#### Move the sound toggle beside the theme toggle
+
+**Ref:** R60
+**Type:** improvement
+**Depends:** R59
+**Why** — The sound button is in the playing screen's top bar, away from the theme button. The two controls that change how the site looks and sounds should be together, in the same style.
+**Notes:** Once R59 keeps the header on the playing screen, move `SoundToggle` (`src/sound/SoundToggle.tsx`, used only in `PlayScreen.tsx`) into the header next to `ThemeToggle` in `src/shell/Shell.tsx`, using the same button style. The README says a button on the playing screen turns the sounds off, so update that sentence. The sound setting itself is already on the privacy page, so it doesn't change.
+
+#### Clearer secondary buttons on the playing screen
+
+**Ref:** R61
+**Type:** improvement
+**Depends:** —
+**Why** — On the playing screen, Quit, the deck ID and the sound button are small, quiet controls with no clear order, so they're easy to miss and hard to tell apart from the number. They're the buttons players use most after Enter.
+**Notes:** See `.play-top` and `.play-tools` in `src/game/Play.css`, and `DeckIdLabel`. Quit is a `button text`, so it's the quietest of them. Make the tap targets at least 44px, keep them clear of the number and its speed bonus bar, and check portrait and landscape on a phone. If R59 and R60 ship first, this item applies to the header instead, so do it after them.
+
+#### Rename "Other games" to say what it means
+
+**Ref:** R62
+**Type:** improvement
+**Depends:** —
+**Why** — "Other games" is the button under the ready screen and the invitation screen that goes back to the start. The start has the other modes, but it also has the daily deck, My decks and History, so the label doesn't say where it goes.
+**Notes:** The text is `otherGames` in `src/text/en.ts` and `de.ts` (used by `ReadyScreen` and `InvitationScreen`). Options: "Other modes", or "Back to start", which is accurate and what it does. The German text needs the same choice.
+
+#### Tidy the history rows and show the pattern key once
+
+**Ref:** R64
+**Type:** improvement
+**Depends:** —
+**Why** — In History, the "Replay" tag sits after the title, so rows with a replay are taller than rows without one, and the list looks uneven. The fast, slow and retried key is shown per row, which takes space that could go to the rows.
+**Notes:** The tag is `replay-tag` in `GameRow` in `src/results/HistoryScreen.tsx`, and the pattern is `RunPattern` in `src/results/RunPattern.tsx`. Give the tag a fixed place, such as its own column or a line that's always there, so every row is the same height. Show the key once above the list, using `t.marksLabel` and `t.marks`. Check narrow phones, where the title and the tag share a line.
+
+#### Gold border for personal best rows
+
+**Ref:** R65
+**Type:** improvement
+**Depends:** —
+**Why** — Personal bests are listed with the games, and they look like any other row. A gold border would show at a glance which rows are bests.
+**Notes:** The personal best rows are built in `HistoryScreen` with the key `best:` and the games below them use the same `GameRow`. Add a class for them in `src/results/HistoryScreen.css`. Gold must stay readable on the light and dark backgrounds, so pick the colours in `src/index.css` and check contrast in both. Don't rely on the colour alone: the row should also say "Personal best", which it may already do.
+
+#### Pattern icons for each number after a game
+
+**Ref:** R66
+**Type:** improvement
+**Depends:** —
+**Why** — After a game, the result screen shows one pattern for all numbers, and the "Add numbers to a deck" list shows the numbers without it. Seeing which numbers were fast, slow or retried next to each number would help the player decide which to practise.
+**Notes:** The marks are in `game.marks`, one for each round in the order played, and `playedChallenges(game)` in `src/game/game.ts` gives the numbers in the same order. The list is `AddNumbers` in `src/decks/AddNumbers.tsx`, and the symbols are in `src/results/pattern.ts` (■ ◧ □). Use the same symbols and labels as the pattern, so the key stays the same. A replay's marks are in its shuffled order, so check that the numbers and marks still match.
+
+#### Find a better word than "deck"
+
+**Ref:** R67
+**Type:** improvement
+**Depends:** —
+**Why** — "Deck" is a collection of numbers that a player builds, saves, shares and plays. It's not obvious to everyone, and the terminology table in the README says we chose it over "set".
+**Notes:** Candidates to compare on the start screen, the share text and the German text: "list", "round", "pack", "set" (already rejected), "run", "drill". The README terminology table must change first, as CLAUDE.md requires, before any code or text uses a new word. The code is full of `deck` (`GeneratedDeck`, `deckId`, `myDecks`), so renaming the words players see is M, and renaming the code too is L. The deck ID and its link (`/d/`) may be kept as they are, since they're shared links.
+
+#### Revisit the SEO text and share text
+
+**Ref:** R68
+**Type:** improvement
+**Depends:** —
+**Why** — The page titles, descriptions and share messages were written before the lobby, the history and the new start screen existed. Some still describe the game without the newer features, and some share text may not say what the link does.
+**Notes:** The titles and descriptions are `pages` in `src/text/en.ts` and `de.ts`. The share messages are in `src/share/shareText.ts` and the lobby invitation in `t.lobby.invitation`. Titles must stay within 60 characters and descriptions within 160 (a test checks this). Check the German text, which was written separately, and the link previews on `scripts/pageHtml.ts`. Do this after R67, so the new word is used everywhere at once.
 
 #### Decide on a German Impressum (legal notice)
 
