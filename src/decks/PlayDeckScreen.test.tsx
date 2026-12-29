@@ -24,6 +24,7 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   localStorage.clear()
+  window.history.replaceState(null, '', '/')
 })
 
 const enter = (text: string) =>
@@ -31,21 +32,20 @@ const enter = (text: string) =>
 const play = () => fireEvent.click(screen.getByRole('button', { name: 'Play' }))
 const isReady = () =>
   screen.getByRole('button', { name: 'Play' }).getAttribute('aria-disabled') === 'false'
-const language = () =>
-  screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
 
 test.each([
   ['an ID', ID],
   ['a link', deckLink('https://example.com', DECK, 'timeAttack', 5)],
-])('%s brings its own mode and language', (_, text) => {
+])('%s brings its own mode, and a German deck moves to the German address', (_, text) => {
   enter(text)
   screen.getByText(/^Time Attack · 90 seconds/)
   play()
   screen.getByText(numberToWords(challengeAt(DECK, 0)!.value, RULESETS.german))
-  screen.getByRole('button', { name: `Deck ID ${ID}. Copy it` })
+  expect(window.location.pathname).toBe('/de/')
+  screen.getByRole('button', { name: `Deck-ID ${ID}. Kopieren` })
   screen.getByRole('timer')
-  fireEvent.click(screen.getByRole('button', { name: 'Quit' }))
-  expect(language()).toContain('English · German rules')
+  fireEvent.click(screen.getByRole('button', { name: 'Beenden' }))
+  screen.getByRole('button', { name: 'Sprache der Zahlen: Deutsch' })
 })
 
 test('only complains once the ID is complete or submitted', () => {

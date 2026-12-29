@@ -1,13 +1,13 @@
 // @vitest-environment happy-dom
-import { cleanup, render } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import netlify from '../../netlify.toml?raw'
 import sitemap from '../../public/sitemap.xml?raw'
-import { fillPage } from '../../scripts/pageHtml'
+import { fillPage, PAGE_FILES } from '../../scripts/pageHtml'
 import { App } from '../App'
 import { TEXTS } from '../text/text'
-import { PAGE_PATHS, type PageId } from './pageInfo'
+import { LANGUAGES, LISTED_PAGES, pageAddress, pageLanguages } from './address'
 
 afterEach(() => {
   cleanup()
@@ -15,38 +15,52 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
-const pages = Object.entries(PAGE_PATHS) as [keyof typeof PAGE_PATHS, string][]
+const pages = LANGUAGES.flatMap((language) =>
+  LISTED_PAGES.filter((page) => pageLanguages(page).includes(language)).map((page) => ({
+    page,
+    language,
+    address: pageAddress(page, language),
+  })),
+)
 
-test.each(pages)('%s has its own title, in the HTML and in the app', (page, path) => {
-  const { title } = TEXTS.en.pages[page]
-  const html = fillPage(indexHtml, page)
+test.each(pages)('$address has its own title and language, in the HTML and in the app', ({ page, language, address }) => {
+  const { title } = TEXTS[language].pages[page]
+  const html = fillPage(indexHtml, page, language)
+  expect(html).toContain(`<html lang="${language}">`)
   expect(html).toContain(`<title>${title}</title>`)
-  expect(html).toContain(`<link rel="canonical" href="https://numdeco.de${path}" />`)
+  expect(html).toContain(`<link rel="canonical" href="https://numdeco.de${address}" />`)
   expect(html).not.toContain('__PAGE')
-  window.history.replaceState(null, '', path)
+  window.history.replaceState(null, '', address)
   render(<App />)
   expect(document.title).toBe(title)
+  expect(document.documentElement.lang).toBe(language)
 })
 
-test('the title follows the language', () => {
-  localStorage.setItem('ruleset', 'german')
-  render(<App />)
-  expect(document.title).toBe(TEXTS.de.pages.start.title)
+test('each page names its other languages, and itself', () => {
+  for (const language of LANGUAGES) {
+    const html = fillPage(indexHtml, 'about', language)
+    expect(html).toContain('hreflang="en" href="https://numdeco.de/about"')
+    expect(html).toContain('hreflang="de" href="https://numdeco.de/de/about"')
+    expect(html).toContain('hreflang="x-default" href="https://numdeco.de/about"')
+  }
+  expect(fillPage(indexHtml, 'changelog', 'en')).not.toContain('hreflang')
 })
 
 test('shared decks stay out of search results', () => {
-  const html = fillPage(indexHtml, 'deck')
-  expect(html).toContain('noindex')
-  expect(html).not.toContain('canonical')
-  expect(html).not.toContain('og:url')
+  for (const language of LANGUAGES) {
+    const html = fillPage(indexHtml, 'deck', language)
+    expect(html).toContain('noindex')
+    expect(html).not.toContain('canonical')
+    expect(html).not.toContain('og:url')
+  }
 })
 
 test('every page is in netlify.toml, and in the sitemap if it should be found', () => {
-  for (const page of Object.keys(TEXTS.en.pages) as PageId[]) {
-    if (page !== 'start') expect(netlify).toContain(`to = "/${page}.html"`)
+  for (const { file, page } of PAGE_FILES) {
+    if (page !== 'start') expect(netlify).toContain(`to = "/${file}"`)
   }
   const listed = [...sitemap.matchAll(/<loc>https:\/\/numdeco\.de(.+?)<\/loc>/g)].map(([, path]) => path)
-  expect(listed).toEqual(Object.values(PAGE_PATHS))
+  expect(listed).toEqual(pages.map(({ address }) => address))
 })
 
 test('titles and descriptions fit in search results', () => {
@@ -56,4 +70,23 @@ test('titles and descriptions fit in search results', () => {
       expect(description.length).toBeLessThanOrEqual(160)
     }
   }
+})
+
+// If this fails, the privacy page may no longer be true. Update it along with this list.
+test('the privacy page covers everything the browser saves, and every other site it asks', () => {
+  const sources = Object.values(
+    import.meta.glob<string>(['../**/*.{ts,tsx}', '!../**/*.test.*'], { query: '?raw', import: 'default', eager: true }),
+  ).join('\n')
+  const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
+  expect(keys.sort()).toEqual(
+    ['dailyScores', 'history', 'introSeen', 'results', 'ruleset', 'sound', 'stars', 'stats', 'theme'],
+  )
+  expect(sources.match(/\bfetch\(/g)).toHaveLength(1)
+})
+
+test('the privacy page says who to contact', () => {
+  window.history.replaceState(null, '', '/privacy')
+  render(<App />)
+  screen.getByText('Squalrus Games')
+  expect(screen.getAllByRole('link', { name: 'games@squalr.us' })[0]!.getAttribute('href')).toBe('mailto:games@squalr.us')
 })

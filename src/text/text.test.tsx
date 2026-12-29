@@ -1,12 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test } from 'vitest'
 import { App } from '../App'
 import { formatDay, shortDay } from '../daily/daily'
 import { generateDeck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { SLIDES } from '../intro/slides'
-import { prefersGerman } from '../settings/RulesetPicker'
 import { deckLink } from '../share/links'
 import { decimal, TEXTS } from './text'
 
@@ -14,67 +13,92 @@ beforeEach(() => localStorage.setItem('introSeen', '1'))
 
 afterEach(() => {
   cleanup()
-  vi.unstubAllGlobals()
   localStorage.clear()
   window.history.replaceState(null, '', '/')
 })
 
-const browserPrefers = (...languages: string[]) =>
-  vi.stubGlobal('navigator', Object.create(navigator, { languages: { value: languages } }))
+const open = (address: string) => {
+  cleanup()
+  window.history.replaceState(null, '', address)
+  render(<App />)
+}
+const language = () => document.documentElement.lang
+const linkTo = (name: RegExp) => screen.getByRole('link', { name }).getAttribute('href')
+const GERMAN_DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 
+test('the address alone decides the language', () => {
+  localStorage.setItem('ruleset', 'german')
+  open('/')
+  screen.getByRole('button', { name: 'Practice' })
+  screen.getByRole('button', { name: 'Number language: English · German rules' })
+  expect(language()).toBe('en')
+
+  localStorage.setItem('ruleset', 'englishStandard')
+  for (const address of ['/de/', '/de']) {
+    open(address)
+    screen.getByRole('button', { name: 'Training' })
+    screen.getByRole('button', { name: 'Sprache der Zahlen: Deutsch' })
+    expect(language()).toBe('de')
+  }
+})
+
 test.each([
-  [['de'], true],
-  [['de-AT', 'en'], true],
-  [['fr', 'DE', 'en'], true],
-  [['en-US', 'de'], false],
-  [['fr'], false],
-  [[], false],
-])('a browser asking for %j prefers German: %s', (languages, expected) => {
-  expect(prefersGerman(languages)).toBe(expected)
-})
-
-test('a first visit follows the browser, until the player chooses', () => {
-  browserPrefers('de-DE', 'en')
-  render(<App />)
-  screen.getByRole('button', { name: 'Training' })
-  expect(document.documentElement.lang).toBe('de')
+  ['/', '/de/'],
+  ['/about', '/de/about'],
+  ['/privacy', '/de/privacy'],
+])('the picker links %s and %s to each other', (english, german) => {
+  open(english)
+  click(/^Number language/)
+  expect(linkTo(/^Deutsch/)).toBe(german)
+  open(german)
   click(/^Sprache der Zahlen/)
-  click(/^English \(German rules\)/)
-  screen.getByRole('button', { name: 'Practice' })
-  expect(document.documentElement.lang).toBe('en')
-  cleanup()
-  render(<App />)
-  screen.getByRole('button', { name: 'Practice' })
+  expect(linkTo(/^English \(German rules\)/)).toBe(english)
 })
 
-test("a friend's German deck keeps English buttons, unless the player chooses German", () => {
-  const deck = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
-  window.history.replaceState(null, '', deckLink('', deck, 'practice', 5))
-  render(<App />)
-  screen.getByText('You’ve been challenged')
-  click(/^Number language: Deutsch/)
-  click(/^Deutsch/)
-  // The deck is German already, so it stays open.
-  screen.getByText('Du wurdest herausgefordert')
+test('the picker remembers English rules chosen on a German page', () => {
+  open('/de/')
+  click(/^Sprache der Zahlen/)
+  fireEvent.click(screen.getByRole('link', { name: /^English \(Standard\)/ }))
+  open('/')
+  screen.getByRole('button', { name: 'Number language: English · Standard' })
 })
 
-test('How it works is hidden in German, and still new after switching to English', () => {
+test('links on German pages stay German, except to the changelog', () => {
+  open('/de/about')
+  expect(linkTo(/^Num Decode/)).toBe('/de/')
+  expect(linkTo(/^Über$/)).toBe('/de/about')
+  expect(linkTo(/^Datenschutz$/)).toBe('/de/privacy')
+  expect(linkTo(/^v\d/)).toBe('/changelog')
+})
+
+test('a missing German page is in German, and leads to the German start', () => {
+  open('/de/nowhere')
+  screen.getByRole('heading', { name: 'vierhundertvier' })
+  click('Zum Start')
+  expect(window.location.pathname).toBe('/de/')
+})
+
+test('a shared German deck is in German, and corrects an address that says otherwise', () => {
+  const link = deckLink('', GERMAN_DECK, 'practice', 5)
+  expect(link).toMatch(/^\/de\/d\//)
+  for (const address of [link, link.replace('/de/', '/')]) {
+    open(address)
+    screen.getByText('Du wurdest herausgefordert')
+    expect(window.location.pathname + window.location.search).toBe(link)
+  }
+  click('Andere Spiele')
+  expect(window.location.pathname).toBe('/de/')
+})
+
+test('How it works is hidden in German', () => {
   localStorage.clear()
-  localStorage.setItem('ruleset', 'german')
-  render(<App />)
+  open('/de/')
   expect(screen.queryByRole('button', { name: 'So geht’s' })).toBeNull()
-  click(/^Sprache der Zahlen/)
-  click(/^English \(German rules\)/)
-  expect(screen.getByRole('button', { name: 'How it works' }).className).toContain('primary')
-
-  cleanup()
-  localStorage.setItem('ruleset', 'german')
-  const deck = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
-  window.history.replaceState(null, '', deckLink('', deck, 'practice', 5))
-  render(<App />)
-  screen.getByText('Du wurdest herausgefordert')
+  open(deckLink('', GERMAN_DECK, 'practice', 5))
   expect(screen.queryByRole('button', { name: /So geht’s/ })).toBeNull()
+  open('/')
+  expect(screen.getByRole('button', { name: 'How it works' }).className).toContain('primary')
 })
 
 test('dates and decimals follow the language', () => {

@@ -39,6 +39,12 @@ export const de: Text = {
       description:
         'Wie deutsche Zahlwörter gebildet werden, mit Beispielen, und wie du sie in einem kostenlosen Spiel üben kannst.',
     },
+    privacy: {
+      title: 'Datenschutz – Num Decode',
+      description:
+        'Was mit deinen Daten passiert, wenn du Num Decode spielst: wer die Seite hostet, was im Browser bleibt und wen du fragen kannst.',
+    },
+    // Not used yet: the changelog is only at its English address.
     changelog: {
       title: 'Neuigkeiten – Num Decode',
       description: 'Alle Versionen von Num Decode, dem Spiel mit langen Zahlwörtern, in je einer Zeile.',
@@ -52,6 +58,7 @@ export const de: Text = {
   shell: {
     home: 'Num Decode, Start',
     about: 'Über',
+    privacy: 'Datenschutz',
     whatsNew: 'Neuigkeiten',
     stars: 'Sterne auf GitHub',
   },
@@ -210,5 +217,46 @@ export const de: Text = {
     formed: 'Wie deutsche Zahlen gebildet werden',
     rules: 'Einer kommen vor Zehnern, verbunden mit „und“. Unter einer Million ist alles ein Wort.',
     millions: ['Millionen sind die Ausnahme: ', ' steht für sich, mit Leerzeichen.'],
+  },
+
+  privacy: {
+    title: 'Datenschutz',
+    summary:
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung, keine Cookies und kein Tracking, und deine Punkte bleiben in deinem Browser. Zwei Unternehmen erhalten deine IP-Adresse: Netlify, das die Seite hostet, und GitHub, von dem die Zahl der Sterne kommt.',
+    who: 'Wer verantwortlich ist',
+    publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
+    hosting: 'Hosting: Netlify',
+    netlify:
+      'Netlify, Inc. in den USA liefert die Seite aus. Wie jeder Webserver erhält Netlify dabei deine IP-Adresse, die Adresse der geöffneten Seite, die Uhrzeit und die Angaben deines Browsers über sich selbst. Ohne sie könnte Netlify dir die Seite nicht schicken und sie nicht vor Angriffen schützen.',
+    links:
+      'Die Adresse eines geteilten Decks enthält die Deck-ID und meist die Punktzahl des Absenders, aber keinen Namen.',
+    netlifyPolicy: 'Datenschutzerklärung von Netlify (Englisch)',
+    stars: 'Zahl der Sterne: GitHub',
+    github:
+      'Unten auf der Seite steht, wie viele Sterne das Projekt auf GitHub hat. Dafür fragt dein Browser direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
+    githubPolicy: 'Datenschutzerklärung von GitHub (Englisch)',
+    browser: 'Was dein Browser speichert',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer einer Punktzahl, die du selbst per Link teilst:',
+    savedItems: [
+      'deine Einstellungen: helles oder dunkles Design, Ton und die gewählten englischen Regeln',
+      'ob du die Anleitung „How it works“ schon gesehen hast',
+      'deine Punkte, Bestleistungen und deinen Verlauf',
+      'die Zahl der Sterne auf GitHub',
+    ],
+    clear:
+      'Das alles bleibt, bis du die Daten dieser Seite in den Einstellungen deines Browsers löschst. Dann sind auch deine Punkte weg.',
+    emails: 'Wenn du uns schreibst',
+    emailUse:
+      'Wir nutzen deine E-Mail-Adresse und Nachricht nur, um dir zu antworten, und löschen sie, wenn wir sie nicht mehr brauchen.',
+    basis: 'Rechtsgrundlage und Datenübermittlung',
+    legalBasis:
+      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite zu betreiben, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
+    transfer:
+      'Netlify und GitHub verarbeiten Daten in den USA. Beide geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
+    rights: 'Deine Rechte',
+    rightsList:
+      'Wenn die DSGVO für dich gilt, kannst du Auskunft über deine Daten verlangen und sie berichtigen, löschen oder ihre Verarbeitung einschränken lassen. Du kannst der Nutzung widersprechen und dich bei der Datenschutzbehörde an deinem Wohnort beschweren.',
+    useRights: ['Schreib dafür an ', '. Was in deinem Browser gespeichert ist, sehen wir nicht. Das kannst nur du löschen.'],
+    updated: (day) => `Zuletzt geändert: ${day}`,
   },
 }

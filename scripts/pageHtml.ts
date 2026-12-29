@@ -1,41 +1,81 @@
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
-import { PAGE_PATHS, type PageId } from '../src/pages/pageInfo'
-import { en } from '../src/text/en'
+import type { Language } from '../src/numbers/numberToWords'
+import {
+  LANGUAGES,
+  LISTED_PAGES,
+  pageAddress,
+  pageAt,
+  pageLanguages,
+  readAddress,
+  type ListedPage,
+} from '../src/pages/address'
+import type { PageId } from '../src/pages/pageInfo'
+import { TEXTS } from '../src/text/text'
 
 const SITE = 'https://numdeco.de'
 
 const escape = (text: string) =>
   text.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
 
-/** Fills in the title, description and address that index.html leaves open. */
-export function fillPage(html: string, page: PageId): string {
-  const { title, description } = en.pages[page]
-  const address =
-    page === 'deck'
-      ? '<meta name="robots" content="noindex" />'
-      : `<link rel="canonical" href="${SITE}${PAGE_PATHS[page]}" />
-    <meta property="og:url" content="${SITE}${PAGE_PATHS[page]}" />`
+/** Every HTML file the build writes, with the page and language in it. */
+export const PAGE_FILES: readonly { file: string; page: PageId; language: Language }[] = LANGUAGES.flatMap(
+  (language) => {
+    const folder = language === 'en' ? '' : `${language}/`
+    const listed = LISTED_PAGES.filter((page) => pageLanguages(page).includes(language))
+    return [...listed, 'deck' as const].map((page) => ({
+      file: `${folder}${page === 'start' ? 'index' : page}.html`,
+      page,
+      language,
+    }))
+  },
+)
+
+/** Fills in the language, title, description and addresses that index.html leaves open. */
+export function fillPage(html: string, page: PageId, language: Language): string {
+  const { title, description } = TEXTS[language].pages[page]
+  const address = page === 'deck' ? ['<meta name="robots" content="noindex" />'] : addressTags(page, language)
   return html
+    .replaceAll('__PAGE_LANGUAGE__', language)
     .replaceAll('__PAGE_TITLE__', () => escape(title))
     .replaceAll('__PAGE_DESCRIPTION__', () => escape(description))
-    .replace('<!-- page address -->', () => address)
+    .replace('<!-- page address -->', () => address.join('\n    '))
+}
+
+/** The page's own address, and where to find it in other languages. */
+function addressTags(page: ListedPage, language: Language): string[] {
+  const url = (language: Language) => SITE + pageAddress(page, language)
+  const languages = pageLanguages(page)
+  const alternate = (name: string, href: string) => `<link rel="alternate" hreflang="${name}" href="${href}" />`
+  return [
+    `<link rel="canonical" href="${url(language)}" />`,
+    `<meta property="og:url" content="${url(language)}" />`,
+    ...(languages.length > 1
+      ? [...languages.map((other) => alternate(other, url(other))), alternate('x-default', url('en'))]
+      : []),
+  ]
 }
 
 /**
- * Writes one HTML file per page, because link previews and some search engines read the HTML
- * without running the app. netlify.toml sends each address to its file.
+ * Writes one HTML file per page and language, because link previews and some search engines read
+ * the HTML without running the app. netlify.toml sends each address to its file.
  */
 export function pageHtml(): Plugin {
   return {
     name: 'page-html',
-    transformIndexHtml: (html, { server }) => (server ? fillPage(html, 'start') : html),
+    transformIndexHtml: (html, { server, originalUrl = '/' }) => {
+      if (!server) return html
+      const address = originalUrl.replace(/[?#].*/, '')
+      return fillPage(html, pageAt(address) ?? 'start', readAddress(address).language)
+    },
     writeBundle({ dir }) {
       if (!dir) return
       const html = readFileSync(join(dir, 'index.html'), 'utf8')
-      for (const page of Object.keys(en.pages) as PageId[]) {
-        writeFileSync(join(dir, page === 'start' ? 'index.html' : `${page}.html`), fillPage(html, page))
+      for (const { file, page, language } of PAGE_FILES) {
+        const path = join(dir, file)
+        mkdirSync(dirname(path), { recursive: true })
+        writeFileSync(path, fillPage(html, page, language))
       }
     },
   }

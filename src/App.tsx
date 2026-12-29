@@ -14,22 +14,24 @@ import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
+import { addressIn, pageAddress, pageAt, readAddress } from './pages/address'
 import { usePageInfo } from './pages/pageInfo'
+import { Privacy } from './pages/Privacy'
 import { addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
-import { initialRuleset, RulesetPicker } from './settings/RulesetPicker'
+import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
 import { readSetting, saveSetting } from './settings/storage'
 import { AlreadyPlayed } from './share/AlreadyPlayed'
 import { BrokenLink } from './share/BrokenLink'
 import { InvitationScreen } from './share/InvitationScreen'
-import { readLink, type Invitation } from './share/links'
-import { RULESETS, type RulesetId } from './numbers/numberToWords'
+import { deckLanguage, readLink, type Invitation } from './share/links'
+import type { Language } from './numbers/numberToWords'
 import { Shell } from './shell/Shell'
 import { TextContext, TEXTS } from './text/text'
 
-type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'changelog' | 'notFound' | 'brokenLink'
+type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'privacy' | 'changelog' | 'notFound' | 'brokenLink'
 
 /** A deck waiting to be played: a friend's, or one of your own that you have played before. */
 interface WaitingDeck extends Invitation {
@@ -51,27 +53,33 @@ interface Session {
 const INTRO_KEY = 'introSeen'
 
 export function App() {
-  const [savedRuleset, setSavedRuleset] = useState(initialRuleset)
-  // Follows the player's own choice. A friend's deck changes only the numbers.
-  const { language } = RULESETS[savedRuleset]
+  // The address and the language always match: English at the bare domain, German under /de/.
+  const [language, setLanguage] = useState(initialLanguage)
 
   useEffect(() => {
     document.documentElement.lang = language
+    // Opening a deck in the other language moves to that language's address.
+    const { pathname, search } = window.location
+    const address = readAddress(pathname)
+    if (address.language !== language) {
+      window.history.replaceState(null, '', addressIn(language, address.path) + search)
+    }
   }, [language])
 
   return (
     <TextContext value={TEXTS[language]}>
-      <Screens savedRuleset={savedRuleset} onRuleset={setSavedRuleset} />
+      <Screens language={language} onLanguage={setLanguage} />
     </TextContext>
   )
 }
 
 interface ScreensProps {
-  savedRuleset: RulesetId
-  onRuleset: (id: RulesetId) => void
+  language: Language
+  onLanguage: (language: Language) => void
 }
 
-function Screens({ savedRuleset, onRuleset }: ScreensProps) {
+function Screens({ language, onLanguage }: ScreensProps) {
+  const [englishRuleset, setEnglishRuleset] = useState(() => rulesetFor('en'))
   const [view, setView] = useState(initialView)
   const [waiting, setWaiting] = useState(sharedDeck)
   const [session, setSession] = useState<Session>()
@@ -80,11 +88,11 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
   const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
   const [lastMode, setLastMode] = useState<ModeId>('practice')
 
-  // A deck brings its own language, without changing the player's saved choice.
+  // A deck brings its own ruleset, without changing the player's saved choice.
   const deck = session?.game.deck ?? waiting?.deck
-  const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? savedRuleset
+  const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? (language === 'en' ? englishRuleset : rulesetFor(language))
 
-  const ownPage = view === 'about' || view === 'changelog'
+  const ownPage = view === 'about' || view === 'privacy' || view === 'changelog'
   usePageInfo(waiting?.shared ? 'deck' : ownPage ? view : 'start')
 
   useEffect(() => {
@@ -140,6 +148,7 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
 
   /** Plays a deck the player picked, or shows its score first if it has one. */
   function open({ deck, modeId, scoreToBeat }: Invitation) {
+    onLanguage(deckLanguage(deck))
     if (recordedResult(deck, modeId)) setWaiting({ deck, modeId, scoreToBeat, shared: false })
     else play(deck, modeId, true, scoreToBeat)
   }
@@ -154,8 +163,9 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
   function leavePage() {
     setWaiting(undefined)
     setView('start')
-    if (window.location.pathname !== '/' || window.location.search !== '') {
-      window.history.replaceState(null, '', '/')
+    const start = pageAddress('start', language)
+    if (window.location.pathname !== start || window.location.search !== '') {
+      window.history.replaceState(null, '', start)
     }
   }
 
@@ -211,7 +221,7 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
     )
   }
   // It teaches with English words, so it's no help to someone playing in German.
-  const hasIntro = RULESETS[savedRuleset].language === 'en'
+  const hasIntro = language === 'en'
   const returnToShared = waiting?.shared ? closeIntro : undefined
   if (!session && introStep === TRY_OUT_STEP) {
     return (
@@ -287,6 +297,8 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
     switch (view) {
       case 'about':
         return <About />
+      case 'privacy':
+        return <Privacy />
       case 'changelog':
         return <Changelog onBack={goToStart} />
       case 'notFound':
@@ -328,8 +340,11 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
         onIntro ? undefined : (
           <RulesetPicker
             value={rulesetId}
+            addressFor={(other) =>
+              pageAddress(!session && !waiting && (view === 'about' || view === 'privacy') ? view : 'start', other)
+            }
             onChange={(id) => {
-              onRuleset(id)
+              setEnglishRuleset(id)
               // A game keeps one ruleset, so changing it goes back to the start.
               if (id !== rulesetId && (session || waiting)) goToStart()
             }}
@@ -342,12 +357,18 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
   )
 }
 
+/** From the address. If a shared link was edited so the two disagree, the deck's language wins. */
+function initialLanguage(): Language {
+  const deck = sharedDeck()?.deck
+  return deck ? deckLanguage(deck) : readAddress(window.location.pathname).language
+}
+
 function initialView(): View {
-  if (window.location.pathname === '/about') return 'about'
-  if (window.location.pathname === '/changelog') return 'changelog'
+  const page = pageAt(window.location.pathname)
+  if (page) return page
   const link = readLink(window.location.pathname, window.location.search)
   if (link === 'broken') return 'brokenLink'
-  return link || window.location.pathname === '/' ? 'start' : 'notFound'
+  return link ? 'start' : 'notFound'
 }
 
 function sharedDeck(): WaitingDeck | undefined {

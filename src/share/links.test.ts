@@ -17,9 +17,11 @@ const read = (link: string) => {
 
 test('a deck link is short and brings back the deck, mode and score', () => {
   const link = deckLink(SITE, DECK, 'timeAttack', 950)
-  expect(link).toBe(`${SITE}/d/${ID}?beat=950`)
+  expect(link).toBe(`${SITE}/de/d/${ID}?beat=950`)
   expect(read(link)).toEqual({ ...GAME, scoreToBeat: 950 })
-  expect(deckLink(SITE, DECK, 'timeAttack', 0)).toBe(`${SITE}/d/${ID}`)
+  expect(deckLink(SITE, DECK, 'timeAttack', 0)).toBe(`${SITE}/de/d/${ID}`)
+  const english = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishStandard' }, 5)
+  expect(deckLink(SITE, english, 'practice', 0)).toBe(`${SITE}/d/${deckId(english, 'practice')}`)
 })
 
 test('allows a slash at the end and unrelated parameters', () => {

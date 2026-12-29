@@ -4,13 +4,14 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { MODES } from '../game/modes'
+import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { deckId, formatDeckId } from '../decks/ids'
 import { deckLink } from './links'
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
-const DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
-const PICKED: Deck = { kind: 'picked', challenges: [{ value: 654_321, rulesetId: 'german' }] }
-const TIMED = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, 5)
+const DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishStandard' }, 5)
+const PICKED: Deck = { kind: 'picked', challenges: [{ value: 654_321, rulesetId: 'englishStandard' }] }
+const TIMED = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'englishStandard' }, 5)
 
 beforeEach(() => {
   localStorage.setItem('introSeen', '1')
@@ -46,7 +47,7 @@ const copiedLink = () => copied().split('\n').at(-1)!
 test('a shared game can be played, compared and passed on', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 1))
   screen.getByText('Score to beat')
-  expect(language()).toContain('Deutsch')
+  expect(language()).toContain('English · Standard')
   await click('Play')
   playAll(DECK)
   screen.getByText('You beat 1!')
@@ -64,13 +65,13 @@ test('a shared game can be played, compared and passed on', async () => {
 test('a hand-picked deck can be played and shared on', async () => {
   open(deckLink('https://example.com', PICKED, 'practice', 0))
   await click('Play')
-  screen.getByText('sechshundertvierundfünfzigtausenddreihunderteinundzwanzig')
+  screen.getByText(numberToWords(654_321, RULESETS.englishStandard))
   type(654_321)
   await click('Share this game')
   expect(new URL(copiedLink()).pathname).toBe(`/d/${deckId(PICKED, 'practice')}`)
 })
 
-test('leaving a shared game clears the link and restores the saved language', async () => {
+test('leaving a shared game clears the link and restores the saved ruleset', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 5))
   await click('Other games')
   screen.getByRole('button', { name: 'Time Attack' })

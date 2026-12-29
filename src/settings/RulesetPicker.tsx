@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { numberToWords, RULESETS, type RulesetId } from '../numbers/numberToWords'
+import { useRef, useState, type ReactNode } from 'react'
+import { numberToWords, RULESETS, type Language, type RulesetId } from '../numbers/numberToWords'
 import { CheckIcon, DownIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { readSetting, saveSetting } from './storage'
@@ -13,25 +13,25 @@ const EXAMPLE = 21
 const OFFERED: readonly RulesetId[] = ['englishGermanRules', 'german', 'englishStandard']
 const PLANNED = ['Dansk', 'Français']
 
-/** The player's saved choice, or the best guess until they make one. */
-export function initialRuleset(): RulesetId {
-  const saved = readSetting(RULESET_KEY)
-  if (saved !== null && Object.hasOwn(RULESETS, saved)) return saved as RulesetId
-  return prefersGerman(navigator.languages) ? 'german' : DEFAULT_RULESET
-}
-
-/** Whether German comes before English in the languages a browser asks for. */
-export function prefersGerman(languages: readonly string[]): boolean {
-  return languages.map((tag) => tag.toLowerCase().split('-')[0]).find((tag) => tag === 'de' || tag === 'en') === 'de'
+/**
+ * The ruleset for new games on a page in this language. The address alone decides the language;
+ * the saved choice only picks between the two English rulesets.
+ */
+export function rulesetFor(language: Language): RulesetId {
+  if (language === 'de') return 'german'
+  return readSetting(RULESET_KEY) === 'englishStandard' ? 'englishStandard' : DEFAULT_RULESET
 }
 
 interface RulesetPickerProps {
   value: RulesetId
+  /** Called for a ruleset in the page's own language. Any other one is a link to its address. */
   onChange: (id: RulesetId) => void
+  /** Where this page is in another language. */
+  addressFor: (language: Language) => string
 }
 
 /** Chooses the language of the numbers, and of the interface with it, in a dialog, which has room for many more. */
-export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
+export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProps) {
   const t = useText()
   const dialog = useRef<HTMLDialogElement>(null)
   const [filter, setFilter] = useState('')
@@ -40,10 +40,34 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
   const planned = PLANNED.filter(matches)
   const [long, short] = RULESETS[value].shortNames
 
-  function choose(id: RulesetId) {
-    dialog.current?.close()
-    saveSetting(RULESET_KEY, id)
-    onChange(id)
+  function save(id: RulesetId) {
+    // German has only one ruleset, so choosing it keeps the English choice for later.
+    if (RULESETS[id].language === 'en') saveSetting(RULESET_KEY, id)
+  }
+
+  function option(id: RulesetId, content: ReactNode) {
+    const { language } = RULESETS[id]
+    if (language !== t.locale) {
+      return (
+        <a href={addressFor(language)} hrefLang={language} onClick={() => save(id)}>
+          {content}
+        </a>
+      )
+    }
+    return (
+      <button
+        type="button"
+        aria-current={id === value}
+        onClick={() => {
+          dialog.current?.close()
+          save(id)
+          onChange(id)
+        }}
+      >
+        {content}
+        {id === value && <CheckIcon />}
+      </button>
+    )
   }
 
   return (
@@ -87,14 +111,14 @@ export function RulesetPicker({ value, onChange }: RulesetPickerProps) {
           <ul>
             {offered.map((id) => (
               <li key={id}>
-                <button type="button" aria-current={id === value} onClick={() => choose(id)}>
+                {option(
+                  id,
                   <span>
                     <b>{RULESETS[id].name}</b>{' '}
                     <span lang={RULESETS[id].language}>{numberToWords(EXAMPLE, RULESETS[id])}</span> ={' '}
                     {EXAMPLE}
-                  </span>
-                  {id === value && <CheckIcon />}
-                </button>
+                  </span>,
+                )}
               </li>
             ))}
             {planned.map((name) => (

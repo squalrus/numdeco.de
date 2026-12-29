@@ -87,7 +87,7 @@
   color: var(--quiet);
 }
 
-.ruleset-content li button {
+.ruleset-content li :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -96,16 +96,18 @@
   padding: 0.25rem 0.75rem;
   border: 0;
   text-align: left;
+  text-decoration: none;
+  color: inherit;
   background: none;
   cursor: pointer;
 }
 
-.ruleset-content li button:is(:hover, [aria-current='true']) {
+.ruleset-content li :is(a, button):is(:hover, [aria-current='true']) {
   background: var(--key);
 }
 
 /* Inside the list, an outer outline would be cut off. */
-.ruleset-content li button:focus-visible {
+.ruleset-content li :is(a, button):focus-visible {
   outline-offset: -3px;
 }
 
@@ -114,7 +116,7 @@
   font-size: 1.0625rem;
 }
 
-.ruleset-content li button b {
+.ruleset-content li :is(a, button) b {
   color: var(--ink);
 }
 

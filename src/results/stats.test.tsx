@@ -6,10 +6,11 @@ import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { deckId } from '../decks/ids'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES } from '../game/modes'
+import type { RulesetId } from '../numbers/numberToWords'
 import { addToStats, allStats, statsFor } from './stats'
 
-const deckOf = (seed: number) =>
-  generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, seed)
+const deckOf = (seed: number, rulesetId: RulesetId = 'german') =>
+  generateDeck({ ...MODES.practice.settings, rulesetId }, seed)
 
 function finish(deck: Deck, ms: number, mistakes = 0): Game {
   let game = startGame(deck, { rounds: 1 }, 0)
@@ -69,8 +70,9 @@ test.each(['nonsense', 'null', '{"format":3,"stats":{}}', '{"format":2,"stats":{
 
 test('the result compares with the best so far, and History shows it', () => {
   const play = (seed: number, mistakes: number) => {
+    const deck = deckOf(seed, 'englishGermanRules')
     cleanup()
-    window.history.replaceState(null, '', `/d/${deckId(deckOf(seed), 'practice')}`)
+    window.history.replaceState(null, '', `/d/${deckId(deck, 'practice')}`)
     render(<App />)
     fireEvent.click(screen.getByRole('button', { name: 'Play' }))
     const type = (value: number) => {
@@ -78,7 +80,7 @@ test('the result compares with the best so far, and History shows it', () => {
     }
     for (let i = 0; i < 10; i++) {
       for (let j = 0; j < mistakes; j++) type(1)
-      type(challengeAt(deckOf(seed), i)!.value)
+      type(challengeAt(deck, i)!.value)
     }
   }
   play(1, 1)
@@ -91,5 +93,5 @@ test('the result compares with the best so far, and History shows it', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
   fireEvent.click(screen.getByRole('button', { name: 'History' }))
   screen.getByRole('heading', { name: 'Personal bests' })
-  screen.getByText(/^Deutsch · 3 decks · .* s · 100%$/)
+  screen.getByText(/^English \(German rules\) · 3 decks · .* s · 100%$/)
 })

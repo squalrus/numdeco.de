@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { pageAddress } from '../pages/address'
 import { ThemeToggle } from '../settings/ThemeToggle'
 import { useText } from '../text/text'
 import { Backdrop } from './Backdrop'
@@ -27,7 +28,7 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
       <header className={language ? 'header' : 'header roomy'}>
         <a
           className="logo"
-          href="/"
+          href={pageAddress('start', t.locale)}
           aria-label={t.shell.home}
           onClick={(event) => {
             // Opening the start screen in a new tab should still work.
@@ -59,8 +60,9 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
             </span>
           )}
         </a>
-        <a href="/about">{t.shell.about}</a>
-        <a className="version" href="/changelog" title={t.shell.whatsNew}>
+        <a href={pageAddress('about', t.locale)}>{t.shell.about}</a>
+        <a href={pageAddress('privacy', t.locale)}>{t.shell.privacy}</a>
+        <a className="version" href={pageAddress('changelog', t.locale)} title={t.shell.whatsNew}>
           v{VERSION}
         </a>
       </footer>

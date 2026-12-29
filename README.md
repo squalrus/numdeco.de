@@ -19,9 +19,9 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 - **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading. Whether to keep it is under review.
 - **Later:** Other languages, such as the French and Danish base-20 (vigesimal) counting systems.
 
-A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers both choices.
+A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers light or dark mode, and which of the two English rulesets was chosen.
 
-The interface follows the chosen ruleset: German with Deutsch, and English otherwise. A friend's deck brings its own ruleset but doesn't change the interface. On a first visit, a browser that prefers German to English starts with Deutsch; everyone else starts with English (German rules).
+The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from History also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
 Key presses, right and wrong answers, and the end of a game have short sounds. A button on the playing screen turns them off, and the browser remembers that too.
 
@@ -70,7 +70,11 @@ The design uses the Barlow typeface, one accent colour and alarm-clock digits. A
 
 ## Search & Link Previews
 
-The site targets people looking for German numbers practice. Titles and descriptions are under `pages` in [src/text/en.ts](./src/text/en.ts), and the build writes them into one HTML file per page. A new page also needs its address in `netlify.toml` and `public/sitemap.xml`. Shared decks have their own link preview and stay out of search results.
+The site targets people looking for German numbers practice. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. Shared decks have their own link preview and stay out of search results.
+
+## Privacy
+
+The page at `/privacy` and `/de/privacy` says what happens to visitors' data. Update it, and its date in [src/pages/Privacy.tsx](./src/pages/Privacy.tsx), before the site saves something new in the browser or contacts another service. A test fails when either changes.
 
 ## Terminology
 
