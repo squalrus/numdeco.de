@@ -388,7 +388,7 @@ export const de: Text = {
   privacy: {
     title: 'Datenschutz',
     summary:
-      'Du kannst ohne Konto spielen. Es gibt keine Werbung, keine Cookies und kein Tracking, und deine Punkte bleiben in deinem Browser. Deine IP-Adresse erhalten Netlify, das die Seite hostet, und GitHub, von dem die Zahl der Sterne kommt. Cloudflare erhält sie auch, aber nur, wenn du mit Freunden spielst.',
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
     who: 'Wer verantwortlich ist',
     publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
     hosting: 'Hosting: Netlify',
@@ -407,8 +407,13 @@ export const de: Text = {
     lobbies:
       'Der Server speichert den Namen, den du eingibst, ob du spielst oder zuschaust, das Deck, das du auswählst, ob du es schon kennst, und deine Punkte in Rennen. Alle in der Lobby sehen das, also nimm gern einen Spitznamen. Es wird mit der Lobby gelöscht, spätestens 24 Stunden nachdem sie erstellt wurde.',
     cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
+    usage: 'Besuche und Spiele zählen',
+    counted:
+      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest oder abbrichst, „How it works“ öffnest oder abschließt, ein Deck teilst oder speicherst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung oder ein Rennen ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
+    notCounted:
+      'Wir speichern nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, und deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, und für die Summen oben, ob du ein Deck schon gespielt hast:',
     savedItems: [
       'deine Einstellungen: helles oder dunkles Design und Ton',
       'ob du die Anleitung „How it works“ schon gesehen hast',
@@ -424,7 +429,7 @@ export const de: Text = {
       'Wir nutzen deine E-Mail-Adresse und Nachricht nur, um dir zu antworten, und löschen sie, wenn wir sie nicht mehr brauchen.',
     basis: 'Rechtsgrundlage und Datenübermittlung',
     legalBasis:
-      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
+      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, zu wissen, welche Teile davon genutzt werden, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
     transfer:
       'Netlify, GitHub und Cloudflare verarbeiten Daten in den USA. Alle drei geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
     rights: 'Deine Rechte',

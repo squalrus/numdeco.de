@@ -12,6 +12,7 @@ import { ShareButton } from '../share/ShareButton'
 import { CrossIcon } from '../shell/icons'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
+import { countGame } from '../usage/usage'
 import { DeckPicker } from './DeckPicker'
 import type { Membership } from './membership'
 import type { PublicMember, Role } from './protocol'
@@ -62,6 +63,17 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
   useEffect(() => {
     if (needsDeck) pickNewDeck()
   }, [needsDeck])
+
+  // Not once it has an answer, so reloading in the middle of a race doesn't count it again.
+  const isFresh = ownGame?.finishedAt === undefined && ownGame?.round === 0 && ownGame.wrongAnswers === 0
+  const freshRace = isFresh ? race?.number : undefined
+  const countStart = useEffectEvent(() => {
+    const started = race && parseDeckId(race.deckId)
+    if (started) countGame('gameStarted', started.deck, started.modeId, 'race')
+  })
+  useEffect(() => {
+    if (freshRace !== undefined) countStart()
+  }, [freshRace])
 
   const recorded = useRef<number>(undefined)
   /** Saves a finished game once. */
@@ -141,7 +153,7 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
           <QrCode text={link} label={t.lobby.qrCode} />
         </div>
         <p className="quiet">{t.lobby.howToJoin(window.location.host + lobbyAddress('', t.locale))}</p>
-        <ShareButton link={link} message={t.lobby.invitation} className="button">
+        <ShareButton link={link} message={t.lobby.invitation} className="button" counts="lobbyShared">
           {t.lobby.invite}
         </ShareButton>
       </section>

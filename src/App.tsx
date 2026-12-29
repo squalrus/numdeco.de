@@ -41,6 +41,8 @@ import { deckLanguage, deckLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 import type { Language } from './numbers/numberToWords'
 import { TextContext, TEXTS } from './text/text'
+import type { Play } from './usage/events'
+import { countGame, countUsage } from './usage/usage'
 
 interface Session {
   game: Game
@@ -57,6 +59,12 @@ interface Session {
 }
 
 const INTRO_KEY = 'introSeen'
+
+const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
+
+function countEnd(game: Game, modeId: ModeId, play: Play) {
+  countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
+}
 
 export function App() {
   const [session, setSession] = useState<Session>()
@@ -98,8 +106,16 @@ export function App() {
   })
 
   useEffect(() => {
-    if (session) record(session)
+    if (!session) return
+    record(session)
+    if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session))
   }, [session])
+
+  // Opening one's own deck, or playing a mode's new one, isn't a visit: the game itself is counted.
+  const visited = route.page === 'deck' && opened ? undefined : route.page
+  useEffect(() => {
+    if (visited) countUsage({ event: 'visit', page: visited, language })
+  }, [visited, language])
 
   // Leaving the page counts as quitting, or a reload would give a second first try.
   const onLeave = useEffectEvent(() => {
@@ -123,6 +139,7 @@ export function App() {
   /** Saves a race like any other game: the first try of a deck is the one that counts. */
   function recordRace(game: Game, modeId: ModeId) {
     record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
+    countEnd(game, modeId, 'race')
   }
 
   /**
@@ -132,9 +149,11 @@ export function App() {
   function stop() {
     if (!session) return
     const { game } = session
-    if (game.finishedAt === undefined && game.round + game.wrongAnswers > 0) {
+    if (game.finishedAt === undefined) {
       // Not left to the effect, which never runs when the page is closing.
-      record({ ...session, game: quitGame(game, performance.now()) })
+      const ended = quitGame(game, performance.now())
+      if (game.round + game.wrongAnswers > 0) record({ ...session, game: ended })
+      countEnd(ended, session.modeId, playOf(session))
     }
     setSession(undefined)
   }
@@ -149,6 +168,7 @@ export function App() {
   function play({ deck, modeId, scoreToBeat }: Invitation, repeats: boolean, added = session?.added ?? false) {
     const recorded = recordedResult(deck, modeId)
     setLastMode(modeId)
+    countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
     setSession({
       // The first try has the same order for everyone, so recorded scores stay comparable.
       game: startGame(deck, MODES[modeId].limits, performance.now(), recorded && Math.floor(Math.random() * 2 ** 32)),
@@ -220,7 +240,10 @@ export function App() {
 
   // It covers the page it was opened from, and has the same address.
   const setIntroStep = (step: number) => replace(addressOf(entry), { ...entry.state, introStep: step })
-  const openIntro = () => go(addressOf(entry), { opened, introStep: 0 })
+  const openIntro = () => {
+    countUsage({ event: 'introOpened' })
+    go(addressOf(entry), { opened, introStep: 0 })
+  }
   // It teaches with English words, so it's no help to someone playing in German.
   const hasIntro = language === 'en'
 
@@ -286,6 +309,7 @@ export function App() {
         <TryOut
           onDone={() => {
             markIntroSeen()
+            countUsage({ event: 'introFinished' })
             setIntroStep(DONE_STEP)
           }}
         />,

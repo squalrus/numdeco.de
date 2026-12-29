@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R73 | [More space below the keypad](#more-space-below-the-keypad) | Interface | S | M | — |
 | 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | Platform | L | H | — |
-| 10 | R35 | [Simple usage counter](#simple-usage-counter) | Platform | M | M | — |
+| 10 | R75 | [A hidden page of visual patterns](#a-hidden-page-of-visual-patterns) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | Interface | M | M | — |
-| 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | Gameplay | M | M | — |
 
 ---
 
@@ -33,10 +33,13 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R73 | [More space below the keypad](#more-space-below-the-keypad) | improvement | S | M | — | — |
+| 10 | R75 | [A hidden page of visual patterns](#a-hidden-page-of-visual-patterns) | feature | M | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | feature | M | M | — | — |
 | 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | improvement | M | M | — | — |
 | 9 | R67 | [Find a better word than "deck"](#find-a-better-word-than-deck) | improvement | M | M | — | — |
 | 9 | R68 | [Revisit the SEO text and share text](#revisit-the-seo-text-and-share-text) | improvement | M | M | — | — |
+| 7 | R74 | [Colour for Quit and the deck ID](#colour-for-quit-and-the-deck-id) | improvement | S | L | R75 | — |
 | 5 | R69 | [Iconography in buttons where it makes sense](#iconography-in-buttons-where-it-makes-sense) | improvement | M | L | — | — |
 
 ### Platform
@@ -44,8 +47,7 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | — | — |
-| 10 | R35 | [Simple usage counter](#simple-usage-counter) | feature | M | M | — | — |
-| 7 | R55 | [Save counts and popular decks](#save-counts-and-popular-decks) | feature | L | M | R35 | — |
+| 7 | R55 | [Save counts and popular decks](#save-counts-and-popular-decks) | feature | L | M | — | — |
 
 ---
 
@@ -143,6 +145,30 @@ The start page's description and the friend's link preview explain the game but 
 **Notes:** Start with the buttons that have a clear, common symbol: Replay ("Play again for fun" in History, and "Play again" on the result screen), Share, Save deck, Quit, and Back. Use the icon set in `src/shell/icons.tsx`, which already has check, copy, cross, down and help icons, and follow its size and stroke. Only add an icon where the word stays: an icon alone needs an accessible label, and the German text must work too. Leave out icons where none is obvious, such as Play. Check that the icon doesn't shift the text on narrow phones.
 
 
+#### More space below the keypad
+
+**Ref:** R73
+**Type:** improvement
+**Depends:** —
+**Why** — On the playing screen the keypad sits close to the bottom edge of the window, so it feels cramped, and the bottom of the page is hard to tell from the keypad's own edge.
+**Notes:** The keypad is the last part of `.digit-entry` in `src/entry/DigitEntry.css`, inside `.play` in `src/game/Play.css`, which fills the height with `max-height: 53rem` and has only 0.5rem of bottom padding on phones and 1rem on wide screens. Add space below the keypad, and take it from the number's area so the number stays in place. Check short phones in portrait and landscape (`max-height: 43.75rem`), and desktop windows: it was reported at 1919 × 906, where the keypad ends about 16px above the bottom.
+
+#### Colour for Quit and the deck ID
+
+**Ref:** R74
+**Type:** improvement
+**Depends:** R75
+**Why** — Quit and the deck ID are now plain outlined buttons in the header during a game. A subtle colour would tell them apart from the sound and theme buttons, and show what they do: red for leaving, blue for the deck.
+**Notes:** Red is already the colour of a wrong answer (`--warn`), so Quit in red could read as an error, and blue is the accent that the Enter key and the primary buttons use. Use a tint of each, in the border or text only, and check contrast in light and dark mode, and that focus and the copied and failed states still stand out. Decide the colours on the patterns page from R75 first, so the choice is made with all the other colours in view.
+
+#### A hidden page of visual patterns
+
+**Ref:** R75
+**Type:** feature
+**Depends:** —
+**Why** — The site's buttons, colours, icons, spacing and text sizes are spread over many CSS files, so it's hard to see where a pattern is used, what it means, and where the same thing is styled differently. One page with every pattern, and its purpose, would show the inconsistencies and where styles could be shared.
+**Notes:** Use a page at an address nobody links to, such as `/style` (with `/de/style` if needed), added as a hidden page like `playDeck` in `UNLISTED` in `src/pages/address.ts`, with `noindex` and no entry in `public/sitemap.xml`. It shows each shared class (`.button`, `.button.primary`, `.button.text`, `.button.offer`, `.small-button`, `.icon`, `.quiet`), each colour from `src/index.css` in both themes, each icon from `src/shell/icons.tsx`, and the type sizes. For each, write what it's for, and where it's used (search for the class in `src/`). Anyone with the link can see it, so decide whether it ships in the production build or only in development. The page is for designers, so its text can stay in English, but say that it does. Use it to find duplicates, such as buttons styled in more than one place, and record the findings as new backlog items.
+
 ### Platform
 
 #### Invite-only online duels
@@ -158,21 +184,13 @@ The start page's description and the friend's link preview explain the game but 
 - **Length:** the host sets "First to N points" before the start. With two players, first to 4 is a best-of-7 and first to 6 a best-of-11.
 - **Fair timing:** the server decides who was first, allowing for each player's network delay. Send each number only when its round starts, so nobody can look ahead.
 
-#### Simple usage counter
-
-**Ref:** R35
-**Type:** feature
-**Depends:** —
-**Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
-**Notes:** Our own counter, in the same Cloudflare Worker as the lobbies (R56), with the totals in its built-in SQLite storage. The Worker is in `server/`. Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks. Describe it, and Cloudflare, on the privacy page (`/privacy`).
-
 #### Save counts and popular decks
 
 **Ref:** R55
 **Type:** feature
-**Depends:** R35
+**Depends:** —
 **Why** — Someone who builds a deck would like to know that others saved and finished it, and players would like to find good decks to play.
-**Notes:** Builds on saving decks in the browser (R19) and the Cloudflare Worker and storage from R35. Suggested order: first count per deck and show the counts on it, then a list of popular decks. The server keeps three totals per deck ID: first tries started, first tries completed, and saves. Saves and completions decide which decks are popular. It stores no individual runs, scores or player IDs, so no accounts are needed. The ID already contains all the deck's numbers. The browser knows whether a try is the first and whether the deck is saved, so it reports each only once, and removing a saved deck takes its save back. For now, the popular list is opt-in: it shows only decks their maker chose to publish, since a deck sent to one friend isn't meant for everyone. Chad is still thinking about this, so confirm it first. Open question: should decks that aren't published be counted at all? Counts can be faked, so limit repeats, and don't rank players or scores: the global leaderboard was dropped in December 2026 because cheaters would spoil it. Keep names out of public lists, or they need moderating. The privacy page now says decks and scores stay in the browser, so update it.
+**Notes:** Builds on saving decks in the browser (R19) and the Cloudflare Worker and storage from R35. Suggested order: first count per deck and show the counts on it, then a list of popular decks. The server keeps three totals per deck ID: first tries started, first tries completed, and saves. Saves and completions decide which decks are popular. It stores no individual runs, scores or player IDs, so no accounts are needed. The ID already contains all the deck's numbers. The browser knows whether a try is the first and whether the deck is saved, so it reports each only once, and removing a saved deck takes its save back. For now, the popular list is opt-in: it shows only decks their maker chose to publish, since a deck sent to one friend isn't meant for everyone. Chad is still thinking about this, so confirm it first. Open question: should decks that aren't published be counted at all? Counts can be faked, so limit repeats, and don't rank players or scores: the global leaderboard was dropped in December 2026 because cheaters would spoil it. Keep names out of public lists, or they need moderating. The privacy page now says decks and scores stay in the browser, so update it. Keep these totals in their own table, apart from R35's private ones, because they're public and tied to a deck ID. Idea from Chad: thumbs up and down on a deck, stored and shown the same way, on a public page of deck stats.
 
 ---
 

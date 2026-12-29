@@ -84,6 +84,20 @@ The site targets people looking for German numbers practice. Play a deck, My dec
 
 The page at `/privacy` and `/de/privacy` says what happens to visitors' data. Update it, and its date in [src/pages/Privacy.tsx](./src/pages/Privacy.tsx), before the site saves something new in the browser or contacts another service. A test fails when either changes.
 
+## Usage Counter
+
+The live site tells our server when someone opens a page, starts, finishes or quits a game, opens or finishes How it works, shares or saves a deck, copies a deck ID, or invites to or creates a lobby. The server adds one to that hour's total and stores nothing else: no visitor IDs, IP addresses, deck IDs, numbers or scores. Every possible event is listed in [src/usage/events.ts](./src/usage/events.ts), and the server refuses anything else. Previews and local copies aren't counted. Blockers and lost connections make the totals a little low.
+
+To read them, open the `UsageObject` namespace in Cloudflare's dashboard under Durable Objects, choose Data Studio, and open the object named `all`. Hours are in UTC. For example, games per hour in the last day, shown in UTC-8:
+
+```sql
+SELECT datetime(hour, '-8 hours') AS local_hour, game, play, SUM(count) AS started
+FROM usage
+WHERE event = 'gameStarted' AND hour >= datetime('now', '-1 day')
+GROUP BY hour, game, play
+ORDER BY hour DESC;
+```
+
 ## Terminology
 
 Use these words the same way in the code, the interface and the docs.
@@ -112,6 +126,8 @@ Use these words the same way in the code, the interface and the docs.
 | **Host** | The member of a lobby who picks the deck, starts the game and can remove others. If the host leaves, someone else takes over. |
 | **Spectator** | Someone in a lobby who watches instead of playing, for example on a big screen at a party. The host can be one. |
 | **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
+| **Usage counter** | Our own hourly totals of page visits, games and a few actions, without anything about who they came from. |
+| **Visit** | One opening of a page, including moving to it within the site. Not a person: reloading counts again. |
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
 
@@ -155,6 +171,6 @@ Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys i
 
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser; only lobbies need the server.
+Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser. Only lobbies need the server, which also keeps the usage counter.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.
