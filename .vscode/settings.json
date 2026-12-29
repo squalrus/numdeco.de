@@ -1,0 +1,13 @@
+{
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#1e4bc8",
+    "titleBar.activeForeground": "#ffffff",
+    "titleBar.inactiveBackground": "#15358c",
+    "titleBar.inactiveForeground": "#cccccc",
+    "activityBar.background": "#15358c",
+    "activityBar.foreground": "#93b1ff",
+    "statusBar.background": "#1e4bc8",
+    "statusBar.foreground": "#ffffff"
+  },
+  "window.title": "🔢 Num Decode — ${activeEditorShort}"
+}

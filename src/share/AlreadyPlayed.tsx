@@ -1,6 +1,6 @@
 import { dayOf, shortDay } from '../daily/daily'
 import { SegmentDisplay } from '../display/SegmentDisplay'
-import type { RecordedResult } from '../results/results'
+import { factsText, type RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { deckLink, type Invitation } from './links'
@@ -29,11 +29,7 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
         </div>
         {details && (
           <p className="facts">
-            Played {shortDay(dayOf(new Date(details.at)), true)} ·{' '}
-            {modeId === 'timeAttack'
-              ? `${details.marks.length} ${details.marks.length === 1 ? 'number' : 'numbers'}`
-              : `${(details.ms / 1000).toFixed(1)} s`}{' '}
-            · {details.accuracy}%
+            Played {shortDay(dayOf(new Date(details.at)), true)} · {factsText(modeId, details)}
           </p>
         )}
         {scoreToBeat !== undefined && <p className="facts">Score to beat: {scoreToBeat}</p>}

@@ -2,6 +2,19 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.12.0] — 2026-12-28
+
+### Added
+
+- **History.** Lists every game you finish in this browser, replays included, grouped by day and newest first. Choose one to open its deck again, to share your score or play for fun. The last 200 games are kept, and "No results yet" offers a game until you finish one. Replays never change a recorded score. (Ref R26; `src/results/HistoryScreen.tsx`, `src/results/history.ts`, `src/game/StartScreen.tsx`)
+
+### Changed
+
+- **About page.** Game history is no longer listed as coming soon. (`src/pages/About.tsx`)
+- **Editor window.** The project's VS Code window has its own colours and a title with the project name. This is local to each editor, not part of the game. (`.vscode/settings.json`)
+- **README.** Explains History and its limit of 200 games, and adds the term to the terminology table. (`README.md`)
+- **Backlog.** Explains how single-number links relate to decks, for when they're removed. (`BACKLOG.md`)
+
 ## [0.11.1] — 2026-12-28
 
 ### Changed

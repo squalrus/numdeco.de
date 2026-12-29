@@ -13,6 +13,8 @@ import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
+import { addToHistory } from './results/history'
+import { HistoryScreen } from './results/HistoryScreen'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { initialRuleset, RulesetPicker } from './settings/RulesetPicker'
 import { readSetting, saveSetting } from './settings/storage'
@@ -22,7 +24,7 @@ import { InvitationScreen } from './share/InvitationScreen'
 import { readLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 
-type View = 'start' | 'playDeck' | 'calendar' | 'about' | 'notFound' | 'brokenLink'
+type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'notFound' | 'brokenLink'
 
 /** A deck waiting to be played: a friend's, or one of your own that you have played before. */
 interface WaitingDeck extends Invitation {
@@ -56,7 +58,9 @@ export function App() {
   const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? savedRuleset
 
   useEffect(() => {
-    if (session) recordResult(session.game, session.modeId)
+    if (!session) return
+    recordResult(session.game, session.modeId)
+    addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }, [session])
 
   function play(deck: Deck, modeId: ModeId, repeats: boolean, scoreToBeat?: number) {
@@ -230,6 +234,10 @@ export function App() {
         return <PlayDeckScreen onPlay={open} onBack={goToStart} />
       case 'calendar':
         return <Calendar onOpen={openDay} onBack={goToStart} />
+      case 'history':
+        return (
+          <HistoryScreen onOpen={open} onPractice={() => start('practice')} onBack={goToStart} />
+        )
       case 'start':
         return (
           <StartScreen
@@ -239,6 +247,7 @@ export function App() {
             onDaily={() => openDay(dayOf(new Date()))}
             onPlayDeck={() => setView('playDeck')}
             onCalendar={() => setView('calendar')}
+            onHistory={() => setView('history')}
             onIntro={setIntroStep}
             onSkipIntro={skipIntro}
           />

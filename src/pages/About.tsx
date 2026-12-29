@@ -8,7 +8,7 @@ const PLANNED = [
   'Play live against friends',
   'Daily leaderboard',
   'Build and share your own decks',
-  'Game history and personal bests',
+  'Personal bests',
   'Endless mode',
   'Audio-only mode',
 ]
