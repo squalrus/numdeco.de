@@ -93,5 +93,19 @@ test('the result compares with the best so far, and History shows it', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
   fireEvent.click(screen.getByRole('button', { name: 'History' }))
   screen.getByRole('heading', { name: 'Personal bests' })
-  screen.getByText(/^English \(German rules\) · 3 decks · .* s · 100%$/)
+  screen.getByText(/^3 decks · .* s · 100%$/)
+  // The best game was the one without mistakes. It opens, and only one row is open at a time.
+  const best = screen.getByRole('button', { name: /^Practice English .* 3 decks/ })
+  fireEvent.click(best)
+  screen.getByText(/^Played .* · 100%$/)
+  expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
+  fireEvent.click(screen.getAllByRole('button', { name: /^Practice/ }).at(-1)!)
+  expect(best.getAttribute('aria-expanded')).toBe('false')
+
+  // Without its game, the best still shows, with nothing to open.
+  localStorage.removeItem('history')
+  cleanup()
+  render(<App />)
+  screen.getByText(/^3 decks/)
+  expect(screen.queryByRole('button', { name: /^Practice/ })).toBeNull()
 })

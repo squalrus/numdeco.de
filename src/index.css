@@ -80,6 +80,11 @@ a {
   outline-offset: 3px;
 }
 
+/* Until a key is pressed, a ring on the button that Enter would press looks like a mistake. */
+:root:not([data-keys]) .button:focus-visible {
+  outline: none;
+}
+
 .icon {
   flex: none;
 }
@@ -170,12 +175,6 @@ a {
   border-radius: 4px;
   font-weight: 600;
   color: var(--quiet);
-}
-
-.later small {
-  font-size: 0.875rem;
-  font-weight: 400;
-  white-space: nowrap;
 }
 
 @media (hover: hover) {

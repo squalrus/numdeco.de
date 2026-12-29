@@ -1,4 +1,4 @@
-import { en, type Text } from './en'
+import { en, type Text } from './en.ts'
 
 export const de: Text = {
   locale: 'de',
@@ -6,7 +6,6 @@ export const de: Text = {
   back: 'Zurück',
   backToStart: 'Zum Start',
   next: 'Weiter',
-  skip: 'Überspringen',
   close: 'Schließen',
   play: 'Spielen',
   playPractice: 'Training spielen',
@@ -25,6 +24,8 @@ export const de: Text = {
   secondsToStart: (count) => `${count} Sekunden zum Start`,
   numbers: (count) => (count === 1 ? '1 Zahl' : `${count} Zahlen`),
   decks: (count) => (count === 1 ? '1 Deck' : `${count} Decks`),
+  duration: (hours, minutes) => (hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`),
+  games: (count) => (count === 1 ? '1 Spiel' : `${count} Spiele`),
   points: (count) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
   shortDate: (day, month) => `${day}. ${month}`,
 
@@ -33,6 +34,46 @@ export const de: Text = {
       title: 'Zahlen schreiben als Spiel – Num Decode',
       description:
         'Ein kostenloses Tippspiel mit langen Zahlwörtern: Lies die Zahl, tippe die Ziffern und fordere Freunde heraus.',
+    },
+    daily: {
+      title: 'Tagesdeck: jeden Tag zehn Zahlen – Num Decode',
+      description:
+        'Jeden Tag zehn neue Zahlwörter, für alle dieselben. Tippe sie in Ziffern und vergleiche deine Punkte mit Freunden.',
+    },
+    practice: {
+      title: 'Zahlen schreiben ohne Zeitlimit – Num Decode',
+      description:
+        'Lies zehn lange Zahlwörter und tippe sie in Ziffern, in deinem Tempo. Kostenlos und ohne Konto.',
+    },
+    timeAttack: {
+      title: 'Gegen die Zeit: 90 Sekunden Zahlen – Num Decode',
+      description:
+        'Wie viele lange Zahlwörter schaffst du in 90 Sekunden? Ein kostenloses Tippspiel.',
+    },
+    endless: {
+      title: 'Endlos: Halte die Uhr am Laufen – Num Decode',
+      description:
+        'Du startest mit 30 Sekunden. Jede richtige Zahl bringt Zeit, jeder Fehler kostet welche.',
+    },
+    pastDays: {
+      title: 'Frühere Tagesdecks – Num Decode',
+      description:
+        'Einen Tag verpasst? Spiel jedes frühere Tagesdeck mit zehn Zahlwörtern.',
+    },
+    playDeck: {
+      title: 'Deck spielen – Num Decode',
+      description:
+        'Spiel ein beliebiges Zahlendeck mit seiner ID oder seinem Link.',
+    },
+    myDecks: {
+      title: 'Meine Decks – Num Decode',
+      description:
+        'Baue dein eigenes Zahlendeck oder speichere eins, um es wieder zu spielen.',
+    },
+    history: {
+      title: 'Verlauf – Num Decode',
+      description:
+        'Deine Spiele und Bestleistungen in diesem Browser.',
     },
     about: {
       title: 'So funktionieren deutsche Zahlen – Num Decode',
@@ -74,9 +115,16 @@ export const de: Text = {
   start: {
     tagline: 'Lies lange Zahlwörter, tippe die Ziffern',
     yourScore: 'Deine Punkte:',
+    notPlayed: 'Noch nicht gespielt',
+    seeResult: 'Heutiges Ergebnis ansehen',
+    recentDays: 'Letzte Tagesdecks',
+    allPastDays: 'Alle früheren Tage',
+    modes: 'Spielmodi',
+    noEnd: 'Ohne Ende',
+    more: 'Mehr',
     playDeck: 'Deck spielen',
+    playDeckShort: 'Deck',
     howItWorks: 'So geht’s',
-    pastDays: 'Archiv',
     history: 'Verlauf',
   },
 
@@ -125,7 +173,37 @@ export const de: Text = {
     field: 'Deck-ID oder Link',
     wrong: 'Kein Deck hat diese ID. Prüfe sie auf Tippfehler.',
     opensOn: (day) => `Dieses Tagesdeck öffnet am ${day}`,
-    help: 'Eine Deck-ID hat 8 Buchstaben und Ziffern. Du kannst auch einen Link einfügen.',
+    help: 'Tippe eine Deck-ID wie wrb1-w7v9 ein, oder füge eine längere ID oder einen Link ein.',
+  },
+
+  myDecks: {
+    title: 'Meine Decks',
+    none: 'Baue ein Deck aus beliebigen Zahlen oder speichere eins, das du geschickt bekommst.',
+    add: 'Zahlen in ein Deck legen',
+    addTo: 'Hinzufügen zu',
+    newDeck: 'Neues Deck',
+    newName: (count) => `Mein Deck ${count}`,
+    addOne: 'Hinzufügen',
+    added: 'Hinzugefügt',
+    addNumber: (value) => `${value} hinzufügen`,
+    full: (most) => `Dieses Deck ist voll. Ein Deck fasst bis zu ${most} Zahlen.`,
+    open: (name) => `„${name}“ öffnen`,
+    typeNumber: 'Zahl hinzufügen',
+    typeHelp: (digits) => `Tippe sie in Ziffern, zum Beispiel 100010. Höchstens ${digits} Ziffern.`,
+    double: 'Diese Zahl ist schon im Deck.',
+    hidden: 'Seine Zahlen stehen hier, sobald du es gespielt hast.',
+    save: 'Deck speichern',
+    saved: 'Gespeichert',
+    savedAs: 'Gespeichert in Meine Decks als',
+    unsave: 'Aus Meine Decks entfernen',
+    name: 'Name',
+    nameHelp: 'Den Namen siehst nur du. Er steht nicht im Link.',
+    moveUp: (value) => `${value} nach oben`,
+    moveDown: (value) => `${value} nach unten`,
+    remove: (value) => `${value} entfernen`,
+    share: 'Deck teilen',
+    delete: 'Deck löschen',
+    reallyDelete: 'Wirklich? Noch mal drücken',
   },
 
   share: {
@@ -133,6 +211,7 @@ export const de: Text = {
     copiedLong: 'Kopiert. Füge es in eine Nachricht ein.',
     byHand: 'Kopiere diesen Link selbst:',
     challenged: 'Du wurdest herausgefordert',
+    madeForYou: 'Ein Deck für dich',
     sharedDeck: 'Geteiltes Deck',
     scoreToBeat: 'Zu schlagen',
     newHere: 'Neu hier? So geht’s',
@@ -157,7 +236,6 @@ export const de: Text = {
     future: 'Kommt noch',
     playToday: 'Heute spielen',
     seeToday: 'Heutige Punktzahl ansehen',
-    leaderboard: 'Tägliche Bestenliste',
     notOpen: ', noch nicht offen',
     day: (date, isToday, state) => `${date}., ${isToday ? 'heute, ' : ''}${state}`,
     dayScore: (score) => `${score} Punkte`,
@@ -167,6 +245,18 @@ export const de: Text = {
 
   history: {
     title: 'Verlauf',
+    lastGames: (count) => `Deine letzten ${count} Spiele`,
+    storedGames: (count) => (count === 1 ? 'Dein erstes Spiel' : `Alle deine ${count} Spiele`),
+    stored: (most) => `Die letzten ${most} Spiele sind in diesem Browser gespeichert.`,
+    numbersSolved: 'Gelöste Zahlen',
+    firstTime: 'Sofort richtig',
+    perNumber: 'Zeit pro Zahl',
+    timePlayed: 'Spielzeit',
+    gamesPerDay: 'Spiele pro Tag',
+    in30Days: 'in den letzten 30 Tagen',
+    bestPerDay: 'Beste Punktzahl pro Tag',
+    bestIn30Days: 'Bestwert',
+    noScore: 'Keine Punktzahl',
     bests: 'Bestleistungen',
     empty: 'Noch keine Ergebnisse',
     emptyHelp: 'Hier erscheint jedes Spiel, das du spielst.',
@@ -192,7 +282,7 @@ export const de: Text = {
       'Drücke Enter. Ist sie falsch, versuchst du dieselbe Zahl noch mal.',
     ],
     languages:
-      'Oben kannst du die Sprache der Zahlen wechseln, zum Beispiel zu English (German rules): englische Wörter in deutscher Reihenfolge, also „oneandtwenty“ für 21.',
+      'Oben kannst du die Sprache der Zahlen wechseln, zum Beispiel zu English: englische Wörter in deutscher Reihenfolge, also „oneandtwenty“ für 21.',
     modes: 'Spielmodi',
     dailyDeck: 'Jeden Tag zehn neue Zahlen, für alle dieselben.',
     modeHelp: {
@@ -210,9 +300,6 @@ export const de: Text = {
     unofficial: 'Num Decode ist inoffiziell und hat nichts mit der Show zu tun.',
     planned: [
       'Live gegen Freunde spielen',
-      'Tägliche Bestenliste',
-      'Eigene Decks bauen und teilen',
-      'Modus nur zum Hören',
     ],
     formed: 'Wie deutsche Zahlen gebildet werden',
     rules: 'Einer kommen vor Zehnern, verbunden mit „und“. Unter einer Million ist alles ein Wort.',
@@ -236,11 +323,12 @@ export const de: Text = {
       'Unten auf der Seite steht, wie viele Sterne das Projekt auf GitHub hat. Dafür fragt dein Browser direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
     githubPolicy: 'Datenschutzerklärung von GitHub (Englisch)',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer einer Punktzahl, die du selbst per Link teilst:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du selbst per Link teilst:',
     savedItems: [
-      'deine Einstellungen: helles oder dunkles Design, Ton und die gewählten englischen Regeln',
+      'deine Einstellungen: helles oder dunkles Design und Ton',
       'ob du die Anleitung „How it works“ schon gesehen hast',
-      'deine Punkte, Bestleistungen und deinen Verlauf',
+      'deine Punkte, Bestleistungen, deinen Verlauf und wie viele Spiele du pro Tag spielst',
+      'die Decks, die du baust oder speicherst, mit ihren Namen',
       'die Zahl der Sterne auf GitHub',
     ],
     clear:

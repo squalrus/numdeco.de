@@ -1,119 +1,179 @@
 .start {
   display: flex;
   flex-direction: column;
-  gap: 1.125rem;
+  gap: 0.875rem;
   width: 100%;
   max-width: 27.5rem;
   margin: 0 auto;
 }
 
+.start.teaching {
+  gap: 0.625rem;
+}
+
 .start h1 {
-  font-size: 3rem;
+  font-size: 2.75rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .start .address {
-  margin-top: 0.125rem;
-  font-size: 1.0625rem;
   font-weight: 500;
   color: var(--quiet);
 }
 
 .start .tagline {
-  margin-top: 0.75rem;
+  margin-top: 0.375rem;
   font-weight: 500;
   white-space: nowrap;
 }
 
+/* Phones have no room for it. */
 .emblem {
-  display: grid;
+  display: none;
   gap: 0.5rem;
   color: var(--quiet);
 }
 
 .emblem .segments {
   justify-content: flex-start;
-  font-size: 3.5rem;
+  font-size: 7.5rem;
   color: var(--ink);
+}
+
+.choices {
+  display: grid;
+  gap: 0.625rem;
+}
+
+.teaching .choices {
+  gap: 0.5rem;
+}
+
+.daily-row {
+  justify-content: space-between;
+  min-height: 3rem;
+  padding: 0.25rem 0.875rem;
+  border-color: var(--accent);
+  font-size: 1.0625rem;
+}
+
+.daily-row .date {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 400;
 }
 
 .modes {
   display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
-/* Low enough for every button to fit on a phone without scrolling. */
-.modes .mode,
-.modes .daily {
-  min-height: 3.25rem;
+.modes .button {
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+  min-height: 7rem;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--line);
+  border-bottom: 5px solid var(--accent);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
-.modes .mode {
-  font-size: 1.375rem;
+.teaching .modes .button {
+  min-height: 4.25rem;
 }
 
-.modes .daily {
-  justify-content: space-between;
-  padding-inline: 1rem;
-  text-align: left;
-}
-
-.daily small {
-  display: block;
-  font-size: 0.875rem;
+.modes small {
+  font-size: 0.8125rem;
   font-weight: 400;
+  line-height: 1.2;
   color: var(--quiet);
 }
 
-.daily .date {
+.mode-sign {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 400;
-}
-
-.modes .play-deck {
-  min-height: 3rem;
-  font-size: 1.125rem;
+  height: 2.125rem;
+  font-size: 2rem;
 }
 
 .more {
-  display: flex;
-  gap: 0.75rem;
-  justify-content: space-between;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--key);
 }
 
 .more .button {
-  padding-inline: 0;
-  font-weight: 400;
-  color: var(--ink);
+  flex-direction: column;
+  gap: 0.1875rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.375rem 0.125rem;
+  border: 0;
+  border-radius: 0;
+  font-size: 0.9375rem;
+  line-height: 1.15;
+  background: none;
+}
+
+.more .button + .button {
+  border-left: 1px solid var(--line);
+}
+
+.more .button[aria-expanded='true'] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* The bar's round corners would cut off an outer outline. */
+.more .button:focus-visible {
+  outline-offset: -3px;
+}
+
+.more .button[aria-expanded='true']:focus-visible {
+  outline-color: var(--on-accent);
+  outline-offset: -5px;
 }
 
 @media (max-width: 22.4375rem) {
   .start h1 {
-    font-size: 2.5rem;
+    font-size: 2.25rem;
   }
 
   .start .tagline {
     font-size: 0.84375rem;
   }
 
-  .your-score {
-    display: none;
+  .modes .button {
+    font-size: 0.9375rem;
+  }
+
+  .more .button {
+    font-size: 0.8125rem;
   }
 }
 
 @media (min-width: 56.25rem) {
-  .start {
+  /* The outer rows centre the left column beside the right one. */
+  .start,
+  .start.teaching {
     display: grid;
-    grid-template-rows: auto auto;
-    gap: 2rem 6rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: 0 6rem;
     max-width: none;
   }
 
   .start-name {
-    align-self: end;
+    grid-row: 2;
   }
 
   .start h1 {
@@ -125,25 +185,35 @@
   }
 
   .start .tagline {
+    margin-top: 0.625rem;
     font-size: 1.5rem;
   }
 
   .emblem {
-    grid-row: 2;
-    align-self: start;
+    display: grid;
+    grid-row: 3;
+    margin-top: 2rem;
   }
 
-  .emblem .segments {
-    font-size: 7.5rem;
-  }
-
-  .start .modes {
-    grid-row: 1 / 3;
+  .choices,
+  .teaching .intro-card {
+    grid-row: 1 / 5;
     grid-column: 2;
+    align-self: center;
+  }
+
+  .choices {
     gap: 0.75rem;
   }
 
-  .start .modes :is(.mode, .daily) {
-    min-height: 3.75rem;
+  .modes .button {
+    min-height: 8rem;
+  }
+
+  .teaching .choices {
+    grid-row: 3;
+    grid-column: 1;
+    width: 100%;
+    margin-top: 1.5rem;
   }
 }

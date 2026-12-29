@@ -4,20 +4,17 @@ import { Verdict } from '../game/Verdict'
 import { Prompt } from '../numbers/Prompt'
 import { playSound } from '../sound/sounds'
 import { useText } from '../text/text'
-import { ReturnButton } from './Intro'
 import { TRY_OUT } from './slides'
 import '../game/Play.css'
 
 interface TryOutProps {
   onDone: () => void
-  onBack: () => void
-  onSkip: () => void
-  /** Set when a shared game is waiting. */
-  onReturn?: () => void
+  /** Closes the intro and counts it as seen. */
+  onClose: () => void
 }
 
 /** A few numbers to solve, with no score or clock. */
-export function TryOut({ onDone, onBack, onSkip, onReturn }: TryOutProps) {
+export function TryOut({ onDone, onClose }: TryOutProps) {
   const t = useText()
   const [solved, setSolved] = useState(0)
   const [wrongAnswers, setWrongAnswers] = useState(0)
@@ -39,13 +36,9 @@ export function TryOut({ onDone, onBack, onSkip, onReturn }: TryOutProps) {
 
   return (
     <main className="play">
-      {onReturn && <ReturnButton onClick={onReturn} />}
       <div className="play-top">
-        <button type="button" className="button text" onClick={onBack}>
-          {t.back}
-        </button>
-        <button type="button" className="button text skip" onClick={onSkip}>
-          {t.skip}
+        <button type="button" className="button text" onClick={onClose}>
+          {t.intro.gotIt}
         </button>
       </div>
       <div className="progress">

@@ -7,7 +7,6 @@ export const en = {
   back: 'Back',
   backToStart: 'Back to start',
   next: 'Next',
-  skip: 'Skip',
   close: 'Close',
   play: 'Play',
   playPractice: 'Play Practice',
@@ -26,6 +25,8 @@ export const en = {
   secondsToStart: (count: number) => `${count} seconds to start`,
   numbers: (count: number) => (count === 1 ? '1 number' : `${count} numbers`),
   decks: (count: number) => (count === 1 ? '1 deck' : `${count} decks`),
+  duration: (hours: number, minutes: number) => (hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`),
+  games: (count: number) => (count === 1 ? '1 game' : `${count} games`),
   points: (count: number) => (count === 1 ? '1 point' : `${count} points`),
   /** For example "28 Dec". */
   shortDate: (day: number, month: string) => `${day} ${month}`,
@@ -36,6 +37,46 @@ export const en = {
       title: 'German Numbers Practice Game – Num Decode',
       description:
         'Practice German numbers with a free typing game. Read the long spelled-out number, type the digits, and challenge a friend to beat your score.',
+    },
+    daily: {
+      title: 'Daily Deck: Ten New Numbers Every Day – Num Decode',
+      description:
+        'Ten new spelled-out numbers each day, the same for everyone. Type them in digits and compare your score with friends.',
+    },
+    practice: {
+      title: 'Practice German Numbers, No Time Limit – Num Decode',
+      description:
+        'Read ten spelled-out numbers and type them in digits, at your own pace. Free, with no account.',
+    },
+    timeAttack: {
+      title: 'Time Attack: 90 Seconds of Numbers – Num Decode',
+      description:
+        'How many long spelled-out numbers can you type in digits in 90 seconds? A free German numbers game.',
+    },
+    endless: {
+      title: 'Endless: Keep the Clock Running – Num Decode',
+      description:
+        'Start with 30 seconds. Every number you read and type right adds time, and mistakes take it away.',
+    },
+    pastDays: {
+      title: 'Past Daily Decks – Num Decode',
+      description:
+        'Missed a day? Play any earlier daily deck of ten spelled-out numbers.',
+    },
+    playDeck: {
+      title: 'Play a Deck – Num Decode',
+      description:
+        'Play any deck of numbers by its ID or link.',
+    },
+    myDecks: {
+      title: 'My Decks – Num Decode',
+      description:
+        'Build your own deck of numbers, or save one to play again.',
+    },
+    history: {
+      title: 'History – Num Decode',
+      description:
+        'Your games and personal bests in this browser.',
     },
     about: {
       title: 'How German Numbers Work – Num Decode',
@@ -76,9 +117,18 @@ export const en = {
   start: {
     tagline: 'Read German-style numbers, type the digits',
     yourScore: 'Your score:',
+    notPlayed: 'Not played yet',
+    seeResult: 'See today’s result',
+    recentDays: 'Recent daily decks',
+    allPastDays: 'All past days',
+    modes: 'Game modes',
+    noEnd: 'No end',
+    /** The names of the buttons below the modes, for screen readers. */
+    more: 'More',
     playDeck: 'Play a deck',
+    /** For narrow phones. */
+    playDeckShort: 'Deck',
     howItWorks: 'How it works',
-    pastDays: 'Past days',
     history: 'History',
   },
 
@@ -128,7 +178,37 @@ export const en = {
     field: 'Deck ID or link',
     wrong: 'No deck has this ID. Check it for typos.',
     opensOn: (day: string) => `This daily deck opens on ${day}`,
-    help: 'A deck ID has 8 letters and digits. You can also paste a link.',
+    help: 'Type a deck ID, such as wrb1-w7v9, or paste a longer ID or a link.',
+  },
+
+  myDecks: {
+    title: 'My decks',
+    none: 'Build a deck from any numbers you like, or save one a friend sends you.',
+    add: 'Add numbers to a deck',
+    addTo: 'Add to',
+    newDeck: 'New deck',
+    newName: (count: number) => `My deck ${count}`,
+    addOne: 'Add',
+    added: 'Added',
+    addNumber: (value: number) => `Add ${value}`,
+    full: (most: number) => `This deck is full. A deck holds up to ${most} numbers.`,
+    open: (name: string) => `Open “${name}”`,
+    typeNumber: 'Add a number',
+    typeHelp: (digits: number) => `Type it in digits, such as 100010. It can have up to ${digits}.`,
+    double: 'This number is already in the deck.',
+    hidden: 'Its numbers show here once you’ve played it.',
+    save: 'Save deck',
+    saved: 'Saved',
+    savedAs: 'Saved in My decks as',
+    unsave: 'Remove from My decks',
+    name: 'Name',
+    nameHelp: 'Only you see the name. It isn’t part of the link.',
+    moveUp: (value: number) => `Move ${value} up`,
+    moveDown: (value: number) => `Move ${value} down`,
+    remove: (value: number) => `Remove ${value}`,
+    share: 'Share this deck',
+    delete: 'Delete deck',
+    reallyDelete: 'Really? Press again',
   },
 
   share: {
@@ -136,6 +216,7 @@ export const en = {
     copiedLong: 'Copied. Paste it into a message.',
     byHand: 'Copy this link yourself:',
     challenged: 'You’ve been challenged',
+    madeForYou: 'A deck made for you',
     sharedDeck: 'Shared deck',
     scoreToBeat: 'Score to beat',
     newHere: 'New here? See how it works',
@@ -161,7 +242,6 @@ export const en = {
     future: 'Future',
     playToday: 'Play today',
     seeToday: 'See today’s score',
-    leaderboard: 'Daily leaderboard',
     /** Read out after a day's number. */
     notOpen: ', not open yet',
     day: (date: number, isToday: boolean, state: string) =>
@@ -173,6 +253,21 @@ export const en = {
 
   history: {
     title: 'History',
+    lastGames: (count: number) => `Your last ${count} games`,
+    /** Used until there are more games than fit. */
+    storedGames: (count: number) => (count === 1 ? 'Your first game' : `All your ${count} games`),
+    stored: (most: number) => `The last ${most} games are stored in this browser.`,
+    numbersSolved: 'Numbers solved',
+    firstTime: 'Right first time',
+    perNumber: 'Time per number',
+    timePlayed: 'Time played',
+    gamesPerDay: 'Games per day',
+    /** Follows the number of games. */
+    in30Days: 'in the last 30 days',
+    bestPerDay: 'Best score per day',
+    /** Follows the day of the best score. */
+    bestIn30Days: 'best in 30 days',
+    noScore: 'No score',
     bests: 'Personal bests',
     empty: 'No results yet',
     emptyHelp: 'Every game you play shows up here.',
@@ -193,6 +288,8 @@ export const en = {
       { title: 'Rule 2: Swap tens and ones', text: 'Ones first, joined by “and”.' },
     ],
     tryThree: 'Try three',
+    gotIt: 'Got it',
+    skip: 'Skip',
     hint: 'Tens and ones are swapped: oneandtwenty is 21.',
     backToShared: 'Back to your shared game',
     done: 'You’ve got it',
@@ -215,7 +312,7 @@ export const en = {
       'Press Enter. If it’s wrong, try the same number again.',
     ],
     languages:
-      'New to German? Start with English (German rules): English words in German order, so 21 is “oneandtwenty”. For real German numbers, choose Deutsch at the top.',
+      'New to German? Start with English, which uses English words in German order, so 21 is “oneandtwenty”. For real German numbers, choose Deutsch at the top.',
     modes: 'Game modes',
     dailyDeck: 'Ten new numbers each day, the same for everyone.',
     modeHelp: {
@@ -237,9 +334,6 @@ export const en = {
     unofficial: 'Num Decode is unofficial and not connected to the show.',
     planned: [
       'Play live against friends',
-      'Daily leaderboard',
-      'Build and share your own decks',
-      'Audio-only mode',
     ],
     formed: 'How German numbers are formed',
     rules: 'Ones come before tens, joined by “und”. Below a million, everything is one word.',
@@ -265,11 +359,12 @@ export const en = {
       'The footer shows how many stars the project has on GitHub. To get that number, your browser asks GitHub, Inc. in the United States directly, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
     githubPolicy: 'GitHub’s privacy statement',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score you choose to share in a link:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you choose to share in a link:',
     savedItems: [
-      'your settings: light or dark mode, sound, and which English rules you chose',
+      'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
-      'your scores, personal bests and history',
+      'your scores, personal bests, history and how many games you play each day',
+      'the decks you build or save, with their names',
       'the GitHub star count',
     ],
     clear: 'They stay until you delete this site’s data in your browser’s settings. That deletes your scores too.',

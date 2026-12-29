@@ -6,6 +6,7 @@ import { dailyDeck } from '../daily/daily'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES } from '../game/modes'
+import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { addToHistory, pastGames } from './history'
 import { recordResult } from './results'
 
@@ -28,18 +29,24 @@ afterEach(() => {
   cleanup()
   vi.useRealTimers()
   localStorage.clear()
+  window.history.replaceState(null, '', '/')
 })
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+/** Reads each number from the screen, because a replay is shuffled. */
 const playDaily = () => {
+  const values = Array.from({ length: 10 }, (_, i) => challengeAt(DAILY, i)!.value)
   for (let i = 0; i < 10; i++) {
-    for (const key of [...String(challengeAt(DAILY, i)!.value), 'Enter']) {
+    const words = document.querySelector('.prompt')!.textContent
+    const value = values.find((value) => numberToWords(value, RULESETS.englishGermanRules) === words)
+    for (const key of [...String(value), 'Enter']) {
       fireEvent.keyDown(document.body, { key })
     }
   }
 }
 const openHistory = () => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   render(<App />)
   click('History')
 }
@@ -85,12 +92,14 @@ test('an empty history offers a game', () => {
   openHistory()
   screen.getByText('No results yet')
   click('Play Practice')
+  click('Play')
   screen.getByText('1 / 10')
 })
 
-test('a finished game and its replay are listed once each, and open the deck again', () => {
+test('a finished game and its replay are listed once each, with details and a way to play again', () => {
   render(<App />)
-  click(/^Daily deck/)
+  click(/^(Play today|Daily deck .*)$/)
+  click('Play')
   playDaily()
   act(() => vi.advanceTimersByTime(1_000))
   click('Play again')
@@ -100,7 +109,14 @@ test('a finished game and its replay are listed once each, and open the deck aga
   screen.getByRole('heading', { name: 'Today' })
   expect(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec/ })).toHaveLength(2)
   click(/^Daily deck · 28 Dec Replay/)
-  screen.getByText('You’ve played this deck')
+  expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
+  // Only the first try counts, so only that one can be shared.
+  expect(screen.queryByRole('button', { name: 'Share my score' })).toBeNull()
+  click(/^Daily deck · 28 Dec (?!Replay)/)
+  screen.getByRole('button', { name: 'Share my score' })
+  screen.getByRole('button', { name: /^Deck ID/ })
+  click('Save deck')
+  screen.getByLabelText('Saved in My decks as')
   click('Play again for fun')
   screen.getByText('1 / 10')
 })
@@ -116,5 +132,5 @@ test('groups games by day, with the year when it is not this one', () => {
   vi.setSystemTime(new Date(2027, 0, 3, 12))
   openHistory()
   const days = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-  expect(days).toEqual(['January 2', 'December 28, 2026'])
+  expect(days).toEqual(['All your 2 games', 'Games per day', 'Best score per day', 'January 2', 'December 28, 2026'])
 })

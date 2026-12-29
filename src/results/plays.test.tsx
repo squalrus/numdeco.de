@@ -1,0 +1,142 @@
+// @vitest-environment happy-dom
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { App } from '../App'
+import { dailyDeck } from '../daily/daily'
+import { challengeAt, generateDeck, type Deck } from '../decks/deck'
+import { startGame, submitAnswer, type Game } from '../game/game'
+import { MODES, type ModeId } from '../game/modes'
+import { addToHistory, pastGames } from './history'
+import { topOf } from './DayGraph'
+import { bestScores, overviewOf } from './overview'
+import { addPlay, recentPlays, totalOf } from './plays'
+
+const TODAY = '2026-12-28'
+const PICKED: Deck = { kind: 'picked', challenges: [{ value: 21, rulesetId: 'german' }] }
+const deckFor = (modeId: ModeId) => generateDeck({ ...MODES[modeId].settings, rulesetId: 'german' }, 5)
+
+function finish(deck: Deck): Game {
+  return submitAnswer(startGame(deck, { rounds: 1 }, 0), String(challengeAt(deck, 0)!.value), 1_000)
+}
+const at = (month: number, date: number) => vi.setSystemTime(new Date(2026, month - 1, date, 12))
+const today = () => recentPlays(TODAY).at(-1)!.counts
+
+beforeEach(() => {
+  localStorage.setItem('introSeen', '1')
+  vi.useFakeTimers({ toFake: ['Date'] })
+  at(12, 28)
+})
+
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
+
+test('counts finished games by day and type', () => {
+  at(12, 27)
+  addPlay(finish(deckFor('practice')), 'practice')
+  at(12, 28)
+  addPlay(finish(dailyDeck(TODAY, 'german')), 'practice')
+  addPlay(finish(deckFor('timeAttack')), 'timeAttack')
+  addPlay(finish(deckFor('endless')), 'endless')
+  addPlay(finish(PICKED), 'practice')
+  addPlay(finish(PICKED), 'practice')
+  addPlay(startGame(PICKED, { rounds: 1 }, 0), 'practice')
+  const days = recentPlays(TODAY)
+  expect(days).toHaveLength(30)
+  expect(days[0]!.day).toBe('2026-11-29')
+  expect(days.at(-2)).toEqual({ day: '2026-12-27', counts: [0, 1, 0, 0, 0] })
+  expect(days.at(-1)).toEqual({ day: TODAY, counts: [1, 0, 1, 1, 2] })
+})
+
+test('starts from the games already in the history, and counts more than it holds', () => {
+  addToHistory(finish(PICKED), 'practice', false)
+  expect(totalOf(today())).toBe(1)
+  for (let i = 0; i < 205; i++) {
+    addPlay(finish(PICKED), 'practice')
+    addToHistory(finish(PICKED), 'practice', true)
+  }
+  expect(totalOf(today())).toBe(206)
+})
+
+test('forgets days more than 30 days ago', () => {
+  at(11, 28)
+  addPlay(finish(PICKED), 'practice')
+  at(12, 28)
+  addPlay(finish(PICKED), 'practice')
+  expect(Object.keys((JSON.parse(localStorage.getItem('plays')!) as { days: object }).days)).toEqual([TODAY])
+})
+
+test.each(['nonsense', 'null', '{"format":2,"days":{}}', `{"format":1,"days":{"${TODAY}":[1,"x"]}}`])(
+  'survives saved counts of %s',
+  (saved) => {
+    localStorage.setItem('plays', saved)
+    expect(totalOf(today())).toBe(0)
+  },
+)
+
+test('the top of the graph is a round number with a whole half', () => {
+  expect([1, 2, 3, 5, 7, 11, 41, 100, 101].map(topOf)).toEqual([2, 2, 4, 6, 10, 20, 60, 100, 200])
+})
+
+test('adds up the history, and finds the best first try of each day', () => {
+  expect(overviewOf([])).toBeUndefined()
+  const daily = dailyDeck(TODAY, 'german')
+  const save = (deck: Deck, score: number, replay = false, quit = false) =>
+    addToHistory({ ...finish(deck), score, quit, marks: ['fast', 'retried'] }, 'practice', replay)
+  save(deckFor('practice'), 300)
+  save(deckFor('practice'), 500)
+  save(deckFor('practice'), 900, true)
+  save(deckFor('practice'), 800, false, true)
+  save(daily, 700)
+  save(PICKED, 999)
+  const games = pastGames()
+  expect(overviewOf(games)).toEqual({ games: 6, numbers: 12, firstTime: 50, ms: 6_000 })
+  expect(bestScores(games, 'practice', TODAY).slice(-2)).toEqual([{ day: '2026-12-27', score: undefined }, { day: TODAY, score: 500 }])
+  expect(bestScores(games, 'daily', TODAY).at(-1)!.score).toBe(700)
+})
+
+test('History shows cards, and the best scores of one type of game at a time', () => {
+  addToHistory({ ...finish(deckFor('practice')), score: 612 }, 'practice', false)
+  at(12, 27)
+  addToHistory({ ...finish(deckFor('endless')), score: 4_120 }, 'endless', false)
+  at(12, 28)
+  window.history.replaceState(null, '', '/history')
+  render(<App />)
+  screen.getByRole('heading', { name: 'All your 2 games' })
+  screen.getByText('The last 200 games are stored in this browser.')
+  expect(screen.getByText('Right first time').nextSibling?.textContent).toBe('100%')
+  screen.getByText('612 points')
+  expect(screen.getByRole('slider', { name: 'Best score per day, Practice' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: 612 points')
+  fireEvent.click(screen.getByRole('button', { name: 'Endless' }))
+  screen.getByText('4120 points')
+  expect(screen.getByRole('slider', { name: 'Best score per day, Endless' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: No score')
+})
+
+test('History shows the graph, and the arrow keys read out each day', () => {
+  window.history.replaceState(null, '', '/history')
+  render(<App />)
+  expect(screen.queryByRole('slider')).toBeNull()
+  cleanup()
+
+  at(12, 27)
+  addPlay(finish(deckFor('practice')), 'practice')
+  at(12, 28)
+  addPlay(finish(PICKED), 'practice')
+  addPlay(finish(PICKED), 'practice')
+  render(<App />)
+  screen.getByRole('heading', { name: 'Games per day' })
+  screen.getByText('3 games')
+  const graph = screen.getByRole('slider', { name: 'Games per day' })
+  const spoken = () => graph.getAttribute('aria-valuetext')
+  expect(spoken()).toBe('Mon 28 Dec: 2 games, Hand-picked deck 2')
+  fireEvent.keyDown(graph, { key: 'ArrowLeft' })
+  expect(spoken()).toBe('Sun 27 Dec: 1 game, Practice 1')
+  screen.getByText('1 game')
+  fireEvent.keyDown(graph, { key: 'Home' })
+  expect(spoken()).toBe('Sun 29 Nov: 0 games')
+  fireEvent.keyDown(graph, { key: 'Escape' })
+  screen.getByText('3 games')
+})

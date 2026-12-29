@@ -5,25 +5,40 @@ const PREFIXES: Record<Language, string> = { en: '', de: '/de' }
 
 export const LANGUAGES = Object.keys(PREFIXES) as Language[]
 
-/** The pages search engines should list. Shared decks aren't here, because there is no end of them. */
-export const PAGE_PATHS = {
+/** Every page with a fixed address. Shared decks aren't here, because there is no end of them. */
+const PAGE_PATHS = {
   start: '/',
+  daily: '/daily',
+  practice: '/practice',
+  timeAttack: '/time-attack',
+  endless: '/endless',
+  pastDays: '/past-days',
+  playDeck: '/play-deck',
+  myDecks: '/my-decks',
+  history: '/history',
   about: '/about',
   privacy: '/privacy',
   changelog: '/changelog',
 } as const
 
-export type ListedPage = keyof typeof PAGE_PATHS
+export type Page = keyof typeof PAGE_PATHS
 
-export const LISTED_PAGES = Object.keys(PAGE_PATHS) as ListedPage[]
+export const PAGES = Object.keys(PAGE_PATHS) as Page[]
+
+/** Search engines shouldn't list these: they're empty until someone has played, or only hold a form. */
+const UNLISTED: readonly Page[] = ['playDeck', 'myDecks', 'history']
+
+export function isListed(page: Page): boolean {
+  return !UNLISTED.includes(page)
+}
 
 /** The languages a page exists in. The changelog's entries are only in English. */
-export function pageLanguages(page: ListedPage): readonly Language[] {
+export function pageLanguages(page: Page): readonly Language[] {
   return page === 'changelog' ? ['en'] : LANGUAGES
 }
 
 /** Where a page is in a language, such as "/de/about", or in English if it has no other. */
-export function pageAddress(page: ListedPage, language: Language): string {
+export function pageAddress(page: Page, language: Language): string {
   return addressIn(pageLanguages(page).includes(language) ? language : 'en', PAGE_PATHS[page])
 }
 
@@ -42,8 +57,9 @@ export function addressIn(language: Language, path: string): string {
   return PREFIXES[language] + path
 }
 
-/** The page at an address, if it's one of the listed ones and exists in that language. */
-export function pageAt(address: string): ListedPage | undefined {
+/** The page at an address, if it has a fixed one and exists in that language. A slash at the end is fine. */
+export function pageAt(address: string): Page | undefined {
   const { language, path } = readAddress(address)
-  return LISTED_PAGES.find((page) => PAGE_PATHS[page] === path && pageLanguages(page).includes(language))
+  const plain = path.replace(/(.)\/$/, '$1')
+  return PAGES.find((page) => PAGE_PATHS[page] === plain && pageLanguages(page).includes(language))
 }

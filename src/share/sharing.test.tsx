@@ -38,6 +38,14 @@ const type = (value: number) => {
 const playAll = (deck: Deck) => {
   for (let i = 0; i < 10; i++) type(challengeAt(deck, i)!.value)
 }
+/** A replay is shuffled, so this reads each number from the screen. */
+const playReplay = (deck: Deck) => {
+  for (let i = 0; i < 10; i++) {
+    const words = document.querySelector('.prompt')!.textContent
+    const challenges = Array.from({ length: 10 }, (_, j) => challengeAt(deck, j)!)
+    type(challenges.find(({ value, rulesetId }) => numberToWords(value, RULESETS[rulesetId]) === words)!.value)
+  }
+}
 const language = () =>
   screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
 /** The last copied text, which ends with the link. */
@@ -47,7 +55,7 @@ const copiedLink = () => copied().split('\n').at(-1)!
 test('a shared game can be played, compared and passed on', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 1))
   screen.getByText('Score to beat')
-  expect(language()).toContain('English · Standard')
+  expect(language()).toContain('English (Standard)')
   await click('Play')
   playAll(DECK)
   screen.getByText('You beat 1!')
@@ -76,15 +84,15 @@ test('leaving a shared game clears the link and restores the saved ruleset', asy
   await click('Other games')
   screen.getByRole('button', { name: 'Time Attack' })
   expect(window.location.pathname + window.location.search).toBe('/')
-  expect(language()).toContain('English · German rules')
+  expect(language()).toBe('Number language: English')
 })
 
 test('a broken link says so and still offers a game', async () => {
   open('https://example.com/d/nope')
   screen.getByText('That link doesn’t work')
   await click('Play a new game')
-  screen.getByText('1 / 10')
-  expect(window.location.pathname).toBe('/')
+  screen.getByRole('heading', { name: 'Practice' })
+  expect(window.location.pathname).toBe('/practice')
 })
 
 test('shows the link when copying is refused', async () => {
@@ -109,7 +117,7 @@ test('a deck played before shows its recorded score, and replays never change it
   screen.getByText('You’ve played this deck')
   screen.getByText(score, { selector: '.visually-hidden' })
   await click('Play again for fun')
-  playAll(DECK)
+  playReplay(DECK)
   screen.getByText('Replay finished')
   // Sharing passes on the score that counts.
   await click('Share this game')

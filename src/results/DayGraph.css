@@ -1,0 +1,211 @@
+/* Colours that stay apart for colour-blind players too, in this order. */
+.graph {
+  --daily: light-dark(#257de0, #338ced);
+  --practice: light-dark(#f47230, #e76624);
+  --time-attack: light-dark(#00b894, #00a888);
+  --endless: light-dark(#f2a600, #d28e05);
+  --picked: light-dark(#ee7fac, #e24d8b);
+}
+
+.graph .daily {
+  background: var(--daily);
+}
+
+.graph .practice {
+  background: var(--practice);
+}
+
+.graph .timeAttack {
+  background: var(--time-attack);
+}
+
+.graph .endless {
+  background: var(--endless);
+}
+
+.graph .picked {
+  background: var(--picked);
+}
+
+.graph-card {
+  margin-top: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.history .graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.875rem;
+  margin-top: 0.25rem;
+  font-size: 0.875rem;
+  color: var(--quiet);
+}
+
+.graph-legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  white-space: nowrap;
+}
+
+.graph-legend b {
+  min-width: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.graph-key {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 2px;
+}
+
+.graph-plot {
+  position: relative;
+  margin-top: 0.75rem;
+  border-radius: 2px;
+}
+
+.graph-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  height: 0;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--quiet);
+}
+
+.graph-line::after {
+  flex: 1;
+  border-top: 1px solid var(--line);
+  content: '';
+}
+
+.graph-line.top {
+  top: 1rem;
+}
+
+.graph-line.middle {
+  top: 5rem;
+}
+
+/* The bars are 8rem high at most, with room for a label above them. */
+.graph-days {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  height: 9rem;
+  padding-top: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+
+.graph-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 0;
+}
+
+.graph-day.chosen {
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+
+.graph-bar {
+  flex: none;
+  width: calc(100% - 2px);
+  max-width: 1.25rem;
+  min-height: 1px;
+  margin-top: 2px;
+}
+
+/* The end of the whole bar. */
+.graph-bar:first-child,
+.graph-label + .graph-bar {
+  border-radius: 2px 2px 0 0;
+}
+
+/* Too narrow for these on a phone, where a tap shows the number above. */
+.graph-label {
+  display: none;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.graph-dates {
+  display: grid;
+  grid-template-columns: repeat(30, minmax(0, 1fr));
+  height: 1.25rem;
+  font-size: 0.75rem;
+  color: var(--quiet);
+}
+
+.graph-dates > span {
+  display: flex;
+  justify-content: center;
+  white-space: nowrap;
+}
+
+.graph-dates > :last-child {
+  justify-content: flex-end;
+}
+
+@media (min-width: 56.25rem) {
+  .graph-label {
+    display: block;
+  }
+
+  .graph-bar:first-child,
+  .graph-label + .graph-bar {
+    border-radius: 4px 4px 0 0;
+  }
+}
+
+/* The best of all days is worth its space on phones too. */
+.few-labels .graph-label {
+  display: block;
+}
+
+.graph-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+}
+
+.graph-types button {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 0.875rem;
+  color: var(--quiet);
+  background: none;
+  cursor: pointer;
+}
+
+.graph-types button[aria-pressed='true'] {
+  border-color: var(--ink);
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--key);
+}
+
+@media (hover: hover) {
+  .graph-types button:hover {
+    border-color: var(--ink);
+  }
+}

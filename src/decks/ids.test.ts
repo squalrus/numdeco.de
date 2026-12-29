@@ -20,7 +20,10 @@ const PICKED: Deck = {
 
 // If this fails, links people have already shared will break.
 test('IDs never change', () => {
-  expect(deckId(PICKED, 'timeAttack')).toMatchInlineSnapshot(`"pap5r873mqdeffgbbb49f5h"`)
+  expect(deckId(PICKED, 'timeAttack')).toMatchInlineSnapshot(`"pn5w6gz88cjy44"`)
+  // Decks usually have one ruleset, which is stored only once.
+  const typical = [345, 70_804, 654_321, 7_440_390].map((value): Challenge => ({ value, rulesetId: 'german' }))
+  expect(deckId({ kind: 'picked', challenges: typical }, 'practice')).toMatchInlineSnapshot(`"pn0kq3c6e41byewbfj0r45bc"`)
   const ids = MODE_IDS.flatMap((modeId) =>
     rulesetIds.map((rulesetId) => {
       const { minDigits, maxDigits, growEvery } = MODES[modeId].settings
@@ -61,10 +64,18 @@ test('decks survive a round trip with their mode, and generated ones have 8 char
 })
 
 test('hand-picked numbers of every size survive a round trip', () => {
-  for (const value of [0, 1, 21, 999_999, 1_000_000, 2 ** 32, MAX_NUMBER]) {
+  const edges = Array.from({ length: 12 }, (_, i) => [10 ** i, 10 ** (i + 1) - 1]).flat()
+  for (const value of [...edges, 0, 21, 999_999, 1_000_000, 2 ** 32, MAX_NUMBER]) {
     const deck: Deck = { kind: 'picked', challenges: [{ value, rulesetId: 'german' }] }
     expect(parseDeckId(deckId(deck, 'practice'))).toEqual({ deck, modeId: 'practice' })
   }
+})
+
+test('a hand-picked ID stays short, even when full of the longest numbers', () => {
+  const lengthOf = (values: number[]) =>
+    deckId({ kind: 'picked', challenges: values.map((value) => ({ value, rulesetId: 'german' })) }, 'practice').length
+  expect(lengthOf([701, 838, 62_907, 57_817, 2_903, 70_804, 60_010, 3_730, 7_440_390, 700_080])).toBeLessThan(50)
+  expect(lengthOf(Array(MAX_PICKED).fill(MAX_NUMBER))).toBeLessThan(1_000)
 })
 
 test('IDs of single challenges no longer work', () => {

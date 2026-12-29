@@ -8,10 +8,11 @@ export type PageId = keyof Text['pages']
  * Keeps the browser's title and description right while the player moves around. The first ones
  * are already in the HTML: see scripts/pageHtml.ts.
  */
-export function usePageInfo(page: PageId): void {
+export function PageInfo({ page }: { page: PageId }) {
   const { title, description } = useText().pages[page]
   useEffect(() => {
     document.title = title
     document.querySelector('meta[name="description"]')?.setAttribute('content', description)
   }, [title, description])
+  return null
 }

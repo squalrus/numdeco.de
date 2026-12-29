@@ -1,4 +1,5 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { ignoreHeldKey } from '../entry/entryKeys'
 import { InvitationDetails } from '../share/InvitationScreen'
 import type { Invitation } from '../share/links'
 import { useText } from '../text/text'
@@ -11,22 +12,18 @@ interface IntroSlideProps {
   /** Which slide, counted from 0. */
   slide: number
   onStep: (step: number) => void
-  onSkip: () => void
-  /** Leaves without counting as seen. */
-  onBack: () => void
-  /** Set when a shared game is waiting. */
-  onReturn?: () => void
+  /** Closes the intro and counts it as seen. */
+  onClose: () => void
 }
 
 /** Teaches the two rules with a fixed example. The words move when a slide changes them. */
-export function IntroSlide({ slide, onStep, onSkip, onBack, onReturn }: IntroSlideProps) {
+export function IntroSlide({ slide, onStep, onClose }: IntroSlideProps) {
   const t = useText()
   const current = SLIDES[slide]!
   const { title, text } = t.intro.slides[slide]!
   return (
     <div className="intro">
-      {onReturn && <ReturnButton onClick={onReturn} />}
-      <StepBar slide={slide} onSkip={onSkip} />
+      <StepBar slide={slide} />
       <div className="intro-text" aria-live="polite">
         <h1>{title}</h1>
         <p>{text}</p>
@@ -47,24 +44,11 @@ export function IntroSlide({ slide, onStep, onSkip, onBack, onReturn }: IntroSli
         >
           {slide === SLIDES.length - 1 ? t.intro.tryThree : t.next}
         </button>
-        <button
-          type="button"
-          className="button text"
-          onClick={() => (slide === 0 ? onBack() : onStep(slide - 1))}
-        >
-          {t.back}
+        <button type="button" className="button" onClick={onClose}>
+          {t.intro.gotIt}
         </button>
       </div>
     </div>
-  )
-}
-
-/** Goes back to the game a friend shared. */
-export function ReturnButton({ onClick }: { onClick: () => void }) {
-  return (
-    <button type="button" className="button offer return-button" onClick={onClick}>
-      {useText().intro.backToShared}
-    </button>
   )
 }
 
@@ -104,9 +88,4 @@ export function IntroDone({ invitation, onReturn, onPractice, onHome }: IntroDon
       </button>
     </div>
   )
-}
-
-/** Holding Enter must not race through the steps. */
-function ignoreHeldKey(event: React.KeyboardEvent) {
-  if (event.repeat) event.preventDefault()
 }

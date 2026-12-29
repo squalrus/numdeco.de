@@ -3,6 +3,7 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { factsText, type RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { SaveDeck } from '../decks/SaveDeck'
 import { useText } from '../text/text'
 import { deckLink, type Invitation } from './links'
 import { ShareButton } from './ShareButton'
@@ -56,6 +57,7 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
       >
         {t.share.shareScore}
       </ShareButton>
+      <SaveDeck deck={deck} modeId={modeId} />
       <button type="button" className="button text" onClick={onDecline}>
         {t.otherGames}
       </button>

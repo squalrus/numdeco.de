@@ -2,24 +2,16 @@ import { useRef, useState, type ReactNode } from 'react'
 import { numberToWords, RULESETS, type Language, type RulesetId } from '../numbers/numberToWords'
 import { CheckIcon, DownIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { readSetting, saveSetting } from './storage'
 import './RulesetPicker.css'
 
-const RULESET_KEY = 'ruleset'
-const DEFAULT_RULESET: RulesetId = 'englishGermanRules'
 const EXAMPLE = 21
 
-/** In the order they are offered. */
-const OFFERED: readonly RulesetId[] = ['englishGermanRules', 'german', 'englishStandard']
-const PLANNED = ['Dansk', 'Français']
+/** In the order they are offered. English (Standard) isn't, but old links and results still use it. */
+const OFFERED: readonly RulesetId[] = ['englishGermanRules', 'german']
 
-/**
- * The ruleset for new games on a page in this language. The address alone decides the language;
- * the saved choice only picks between the two English rulesets.
- */
+/** The ruleset for new games on a page in this language. */
 export function rulesetFor(language: Language): RulesetId {
-  if (language === 'de') return 'german'
-  return readSetting(RULESET_KEY) === 'englishStandard' ? 'englishStandard' : DEFAULT_RULESET
+  return language === 'de' ? 'german' : 'englishGermanRules'
 }
 
 interface RulesetPickerProps {
@@ -37,19 +29,13 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
   const [filter, setFilter] = useState('')
   const matches = (name: string) => name.toLowerCase().includes(filter.trim().toLowerCase())
   const offered = OFFERED.filter((id) => matches(RULESETS[id].name))
-  const planned = PLANNED.filter(matches)
-  const [long, short] = RULESETS[value].shortNames
-
-  function save(id: RulesetId) {
-    // German has only one ruleset, so choosing it keeps the English choice for later.
-    if (RULESETS[id].language === 'en') saveSetting(RULESET_KEY, id)
-  }
+  const { name } = RULESETS[value]
 
   function option(id: RulesetId, content: ReactNode) {
     const { language } = RULESETS[id]
     if (language !== t.locale) {
       return (
-        <a href={addressFor(language)} hrefLang={language} onClick={() => save(id)}>
+        <a href={addressFor(language)} hrefLang={language}>
           {content}
         </a>
       )
@@ -60,7 +46,6 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
         aria-current={id === value}
         onClick={() => {
           dialog.current?.close()
-          save(id)
           onChange(id)
         }}
       >
@@ -76,14 +61,13 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
         type="button"
         className="ruleset-button"
         aria-haspopup="dialog"
-        aria-label={t.picker.button(long)}
+        aria-label={t.picker.button(name)}
         onClick={() => {
           setFilter('')
           dialog.current?.showModal()
         }}
       >
-        <span className="long-name">{long}</span>
-        <span className="short-name">{short}</span>
+        {name}
         <DownIcon />
       </button>
       <dialog
@@ -121,14 +105,7 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
                 )}
               </li>
             ))}
-            {planned.map((name) => (
-              <li key={name} className="planned-language">
-                <b>{name}</b> {t.comingSoon}
-              </li>
-            ))}
-            {offered.length + planned.length === 0 && (
-              <li className="planned-language">{t.picker.none}</li>
-            )}
+            {offered.length === 0 && <li className="no-language">{t.picker.none}</li>}
           </ul>
         </div>
       </dialog>

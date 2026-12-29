@@ -50,10 +50,30 @@ export function formatDay(t: Text, day: Day, today: Day): string {
 
 /** For example "28 Dec", or "Mon 28 Dec" with the weekday. */
 export function shortDay(t: Text, day: Day, weekday = false): string {
-  const date = toDate(day)
-  const month = date.toLocaleDateString(t.locale, { month: 'short' })
-  const name = weekday ? `${date.toLocaleDateString(t.locale, { weekday: 'short' })} ` : ''
-  return `${name}${t.shortDate(date.getDate(), month)}`
+  const name = weekday ? `${shortWeekday(t, day)} ` : ''
+  return `${name}${t.shortDate(toDate(day).getDate(), shortMonth(t, day))}`
+}
+
+export function shortWeekday(t: Text, day: Day): string {
+  return toDate(day).toLocaleDateString(t.locale, { weekday: 'short' })
+}
+
+export function shortMonth(t: Text, day: Day): string {
+  return toDate(day).toLocaleDateString(t.locale, { month: 'short' })
+}
+
+/** How a day went, in words for a screen reader. */
+export function dayState(t: Text, score: number | undefined, isToday: boolean): string {
+  if (score !== undefined) return t.calendar.dayScore(score)
+  return isToday ? t.calendar.dayNotPlayed : t.calendar.dayMissed
+}
+
+/** This many days, ending with today. */
+export function lastDays(today: Day, count: number): Day[] {
+  const end = toDate(today)
+  return Array.from({ length: count }, (_, i) =>
+    dayOf(new Date(end.getFullYear(), end.getMonth(), end.getDate() - count + 1 + i)),
+  )
 }
 
 /** The first score of each day, saved on this device. */

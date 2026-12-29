@@ -2,6 +2,36 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.16.0] — 2026-12-29
+
+### Added
+
+- **Build your own deck.** Add numbers from a finished game or type any number, such as 100010, then name, reorder and share the deck. (Ref R19; `src/decks/MyDeckScreen.tsx`, `src/decks/AddNumbers.tsx`, `src/decks/TypeNumber.tsx`)
+- **My decks.** Save any deck, including one a friend sent, under a name only you see. The list has every deck you built or saved, and a saved deck shows its numbers once you've played it. (Ref R19; `src/decks/myDecks.ts`, `src/decks/MyDecksScreen.tsx`, `src/decks/SaveDeck.tsx`)
+- **An address for every screen.** Modes, past days, decks and History can be bookmarked and shared, and the browser's Back and Forward buttons work. A deck's address is always its link, so copying it during or after a game shares the same numbers. (`src/pages/navigation.ts`, `src/pages/route.ts`, `src/App.tsx`, `netlify.toml`)
+- **A Play button before each game.** The clock only starts when you're ready. (`src/game/ReadyScreen.tsx`)
+- **Statistics in History.** Cards sum up your stored games. One graph shows the games of each type you played on each of the last 30 days, and another each day's best score. The browser saves a count of games per day for this, which the privacy page now lists. (`src/results/StatCards.tsx`, `src/results/PlaysGraph.tsx`, `src/results/ScoresGraph.tsx`, `src/results/plays.ts`, `src/text/`)
+
+### Changed
+
+- **New start screen.** Today's deck has a panel with your scores of the last five days, the modes are tiles, and Play a deck is in the header. How it works is open on a first visit and folds away after that. (`src/game/StartScreen.tsx`, `src/daily/DailyPanel.tsx`, `src/intro/IntroCard.tsx`, `src/shell/Shell.tsx`)
+- **Replays are shuffled.** Numbers of the same length trade places, so you can't learn the order by heart. The first try keeps the same order for everyone. (Ref R47; `src/decks/replay.ts`, `src/game/game.ts`)
+- **History shows more at a glance.** On wide screens, each game and personal best shows how every number went. Choosing one opens the details, with buttons to replay, share or save its deck. (`src/results/HistoryScreen.tsx`, `src/results/RunPattern.tsx`)
+- **Shorter IDs for hand-picked decks.** Each number takes only the space it needs, so the links of decks you build stay short. No earlier version could make such a deck, and links to all other decks still work. (`src/decks/ids.ts`)
+- **"English" for short.** English (German rules) is now just called English. (Ref R33; `src/numbers/numberToWords.ts`, `src/settings/RulesetPicker.tsx`)
+- **Simpler How it works.** Where it covers the page, one Got it button replaces Skip and Back. (`src/intro/`)
+- **README.** Covers addresses, building decks, the start screen and History. (`README.md`)
+- **Backlog.** Duels are by invitation only, with no matchmaking or leaderboard. Adds save counts and popular decks, and drops items no longer planned. (`BACKLOG.md`)
+
+### Removed
+
+- **English (Standard) for new games.** It had no swapped tens and ones to decode. Old links, history and personal bests that use it still work. (Ref R33; `src/settings/RulesetPicker.tsx`)
+
+### Fixed
+
+- **No focus ring on load.** A button no longer looks highlighted before you press a key. (`src/main.tsx`, `src/index.css`)
+- **Vite's config warning.** The config now loads with Vite's native loader. (`vite.config.ts`, `scripts/pageHtml.ts`, `tsconfig.json`)
+
 ## [0.15.0] — 2026-12-28
 
 ### Added

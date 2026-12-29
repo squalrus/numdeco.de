@@ -1,6 +1,7 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { gameRules, gameTitle } from '../game/titles'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { SaveDeck } from '../decks/SaveDeck'
 import { useText } from '../text/text'
 import type { Invitation } from './links'
 import './Share.css'
@@ -24,12 +25,15 @@ export function InvitationScreen({
   onDecline,
 }: InvitationScreenProps) {
   const t = useText()
+  const { deck, modeId, scoreToBeat } = invitation
+  // Without a score there is nothing to beat, so it's a gift rather than a challenge.
+  const isGift = deck.kind === 'picked' && scoreToBeat === undefined
   return (
     <div className="column">
       <div className="card">
-        <h1>{t.share.challenged}</h1>
+        <h1>{isGift ? t.share.madeForYou : t.share.challenged}</h1>
         <InvitationDetails invitation={invitation} />
-        <DeckIdLabel deck={invitation.deck} modeId={invitation.modeId} />
+        <DeckIdLabel deck={deck} modeId={modeId} />
       </div>
       <button type="button" className="button primary play-button" autoFocus onClick={onPlay}>
         {t.play}
@@ -43,6 +47,7 @@ export function InvitationScreen({
           {t.share.newHere}
         </button>
       )}
+      <SaveDeck deck={deck} modeId={modeId} />
       <button type="button" className="button text" onClick={onDecline}>
         {t.otherGames}
       </button>

@@ -8,11 +8,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
-| 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | Gameplay | M | M | — |
-| 9 | R54 | [German Impressum (legal notice)](#german-impressum-legal-notice) | Interface | M | M | — |
-| 7 | R33 | [Decide whether to keep English (Standard)](#decide-whether-to-keep-english-standard) | Number engine | S | L | — |
-| 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | Gameplay | S | L | — |
+| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | Platform | L | H | — |
+| 10 | R35 | [Simple usage counter](#simple-usage-counter) | Platform | M | M | — |
+| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 
 ---
 
@@ -20,35 +18,25 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Number engine
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 7 | R33 | [Decide whether to keep English (Standard)](#decide-whether-to-keep-english-standard) | cleanup | S | L | — | — |
-| 7 | R37 | [Plugin-style languages for contributors](#plugin-style-languages-for-contributors) | feature | L | M | — | — |
-| 5 | R12 | [French and Danish hardcore rulesets](#french-and-danish-hardcore-rulesets) | feature | M | L | — | — |
+No open items.
 
 ### Gameplay
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | feature | M | M | — | — |
-| 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | improvement | S | L | — | — |
-| 5 | R5 | [Duel against a bot](#duel-against-a-bot) | feature | M | L | — | — |
-| 5 | R15 | [Audio-only mode with text-to-speech](#audio-only-mode-with-text-to-speech) | feature | M | L | — | — |
+No open items.
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R54 | [German Impressum (legal notice)](#german-impressum-legal-notice) | feature | M | M | — | — |
+| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | feature | M | M | — | — |
 
 ### Platform
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | H | — | — |
-| 13 | R16 | [Synced online duels](#synced-online-duels) | feature | M | H | R13 | — |
-| 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | — | — |
-| 5 | R35 | [Simple usage counter](#simple-usage-counter) | feature | M | L | R13 | — |
+| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | — | — |
+| 10 | R35 | [Simple usage counter](#simple-usage-counter) | feature | M | M | — | — |
+| 7 | R55 | [Save counts and popular decks](#save-counts-and-popular-decks) | feature | L | M | R35 | — |
 
 ---
 
@@ -56,107 +44,43 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Number engine
 
-#### French and Danish hardcore rulesets
-
-**Ref:** R12
-**Type:** feature
-**Depends:** —
-**Why** — Base-20 counting gives experienced players a harder test.
-**Notes:** Comes after English and German are in good shape. Example: `quatre-vingt-dix-neuf` = 99. The spec's `language` flag lists only `de`, `en` and `fr`, so Danish needs adding. Danish also flips tens and ones.
-
-#### Decide whether to keep English (Standard)
-
-**Ref:** R33
-**Type:** cleanup
-**Depends:** —
-**Why** — Standard English has no swapped tens and ones, so it skips the twist the game is built on. Dropping it would leave one English choice and a simpler language picker.
-**Notes:** Under review; it stays available until Chad decides. If it goes, remove it from the picker and the README, and move players who saved it to English (German Rules). Its code in `src/decks/ids.ts` must never be reused for another ruleset. Links that use it can simply stop working if the site hasn't been shared yet; otherwise keep the ruleset readable but hidden from the picker. The intro doesn't use this ruleset, but one of its tests does (`src/intro/Intro.test.tsx`).
-
-#### Plugin-style languages for contributors
-
-**Ref:** R37
-**Type:** feature
-**Depends:** —
-**Why** — Each language's words and rules are now written into the number code, so a new language means changing the core game. If each language were a self-contained file, other people could add or correct one without touching the rest.
-**Notes:** Today the vocabulary lives in `VOCABULARY` and the rules in `RULESETS` in `src/numbers/numberToWords.ts`. Idea: one file per language, holding its words, its rules, its examples and its tests, registered in one place. Contributors add a folder and a test runs for it. Open questions: where a language's display name and help text live (interface text is in `src/text/`, one file per language), how a test checks a new language (for example, every example in its file must match the number engine), and how to review a contribution from someone who doesn't read code. English (German Rules) and German stay the two main languages, maintained in the project; contributed languages are listed after them. The current `RulesetId` codes in `src/decks/ids.ts` must never change. A new language gets a new code. Links that use an existing language keep working.
-
 ### Gameplay
-
-#### Build a deck while playing
-
-**Ref:** R19
-**Type:** feature
-**Depends:** —
-**Why** — Players can collect the best numbers they come across and turn them into a deck for others.
-**Notes:** Add a challenge to a deck after answering it, then name, reorder, remove and share. Store decks in `localStorage`. Open questions: can a deck mix rulesets, how large can it get before its link is too long, and can players type in their own numbers?
-
-#### Duel against a bot
-
-**Ref:** R5
-**Type:** feature
-**Depends:** —
-**Why** — Lets someone play a duel when nobody else is around. Low priority: playing against other people matters more.
-**Notes:** Uses the duel rules from R16. The bot needs tunable speed and error rate. Open question: does 1v1 also mean two players on one device before online play exists?
-
-#### Audio-only mode with text-to-speech
-
-**Ref:** R15
-**Type:** feature
-**Depends:** —
-**Why** — Hearing the number instead of reading it tests a different skill.
-**Notes:** The browser Speech Synthesis API avoids a backend, but voices vary by device. It may mispronounce the flipped English words, so test that first.
-
-#### Shuffle the numbers in replays
-
-**Ref:** R47
-**Type:** improvement
-**Depends:** —
-**Why** — Replaying a deck in the same order lets players remember what comes next, so it stops being practice.
-**Notes:** Only replays are shuffled. The first try keeps the same order for everyone, so recorded scores stay comparable. Shuffle numbers of the same length among themselves, so they still get longer during the game. Time Attack never runs out of numbers, so shuffle within each group of the same length. Open question: always shuffle, or offer it as a choice?
 
 ### Interface
 
-#### German Impressum (legal notice)
+#### Decide on a German Impressum (legal notice)
 
 **Ref:** R54
 **Type:** feature
 **Depends:** —
 **Why** — German law requires many business websites to have a legal notice (Impressum) with a postal address and a quick way to reach the publisher. The pages under `/de/` are clearly aimed at Germany, so the site may need one, and a missing one can lead to a formal legal warning.
-**Notes:** Open question first: does the site need one, given that the publisher is a US company? If yes, it's a page at `/de/impressum`, linked from the footer on German pages, with its title and description under `pages` in `src/text/de.ts` and its address in `src/pages/address.ts`, `netlify.toml` and `public/sitemap.xml`. The postal address must be one where legal mail arrives, so a PO box isn't enough, and it must not be published without asking Chad. Check the privacy page's wording on the contact address at the same time.
+**Notes:** A decision before it is a feature: does the site need one, given that the publisher is a US company? That needs legal advice, and an address Chad is willing to publish. If yes, it's a page at `/de/impressum`, linked from the footer on German pages, with its title and description under `pages` in `src/text/de.ts` and its address in `src/pages/address.ts`, `netlify.toml` and `public/sitemap.xml`. The postal address must be one where legal mail arrives, so a PO box isn't enough, and it must not be published without asking Chad. Check the privacy page's wording on the contact address at the same time.
 
 ### Platform
 
-#### Multiplayer server with lobbies
+#### Invite-only online duels
 
 **Ref:** R13
 **Type:** feature
 **Depends:** —
-**Why** — Players need a way to find each other before they can race online.
-**Notes:** First half of real-time multiplayer; synced duels (R16) are the second. A WebSocket server where a player creates a lobby, shares its link, and picks a deck by ID. This is the project's first backend, so it also needs hosting. Handle players leaving and reconnecting.
-
-#### Synced online duels
-
-**Ref:** R16
-**Type:** feature
-**Depends:** R13
-**Why** — Playing against other people is the heart of the game, and racing a real person is the closest match to the TV show.
-**Notes:** Second half of real-time multiplayer. Both players get the same deck and see each prompt at the same moment. The server decides who answered first, allowing for network delay. Duel rules, matching Schlag den Star: best-of-7 or best-of-11; the first correct submission wins the point, and a wrong one gives it to the opponent.
-
-#### Global leaderboard for the daily deck
-
-**Ref:** R14
-**Type:** feature
-**Depends:** —
-**Why** — Players want to see how they did against everyone, not only the people they share with.
-**Notes:** Needs a backend, a way to name players, and protection against faked scores, for example by checking the submitted run against the deck.
+**Why** — Playing against other people is the heart of the game, and racing a friend is the closest match to the TV show.
+**Notes:** Invitation only: a host creates a lobby and gets a code to share, and friends join with it. No matchmaking and no list of open lobbies, because strangers who cheat would spoil it. Lobbies and duels ship together, since a lobby without a game is no use (this includes the former R16). A WebSocket server, which needs hosting, handles joining, leaving and reconnecting. The host picks the deck. Both players get the same deck and see each prompt at the same moment, and the server decides who answered first, allowing for network delay. Duel rules, matching Schlag den Star: best-of-7 or best-of-11; the first correct submission wins the point, and a wrong one gives it to the opponent.
 
 #### Simple usage counter
 
 **Ref:** R35
 **Type:** feature
-**Depends:** R13
+**Depends:** —
 **Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
-**Notes:** Our own counter, added once the project has a backend (R13). Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks if this has to come before the backend. Describe it on the privacy page (`/privacy`).
+**Notes:** Our own counter, in a small Netlify function, so it does not wait for the multiplayer server. It can show whether enough people play to make R13 worthwhile. Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks. Describe it on the privacy page (`/privacy`).
+
+#### Save counts and popular decks
+
+**Ref:** R55
+**Type:** feature
+**Depends:** R35
+**Why** — Someone who builds a deck would like to know that others saved and finished it, and players would like to find good decks to play.
+**Notes:** Builds on saving decks in the browser (R19) and the small backend from R35. Suggested order: first count per deck and show the counts on it, then a list of popular decks. The server keeps three totals per deck ID: first tries started, first tries completed, and saves. Saves and completions decide which decks are popular. It stores no individual runs, scores or player IDs, so no accounts are needed. The ID already contains all the deck's numbers. The browser knows whether a try is the first and whether the deck is saved, so it reports each only once, and removing a saved deck takes its save back. For now, the popular list is opt-in: it shows only decks their maker chose to publish, since a deck sent to one friend isn't meant for everyone. Chad is still thinking about this, so confirm it first. Open question: should decks that aren't published be counted at all? Counts can be faked, so limit repeats, and don't rank players or scores: the global leaderboard was dropped in December 2026 because cheaters would spoil it. Keep names out of public lists, or they need moderating. The privacy page now says decks and scores stay in the browser, so update it.
 
 ---
 

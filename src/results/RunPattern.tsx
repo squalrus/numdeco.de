@@ -11,33 +11,66 @@ export function RunPattern({ marks }: { marks: readonly Mark[] }) {
   if (marks.length === 0) return null
   return (
     <div className="run">
-      <div className="run-pattern" aria-hidden="true">
-        {inRows(marks).map((groups, row) => (
-          <div key={row}>
-            {groups.map((group, i) => (
-              <span key={i}>
-                {group.map((mark, j) => (
-                  <MarkIcon key={j} mark={mark} />
-                ))}
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
+      <Squares marks={marks} />
       <ul className="run-legend" aria-label={t.marksLabel}>
-        {MARKS.map((mark) => {
-          const count = marks.filter((other) => other === mark).length
-          return (
-            count > 0 && (
-              <li key={mark}>
-                <MarkIcon mark={mark} />
-                {count} {t.marks[mark]}
-              </li>
-            )
-          )
-        })}
+        {countsOf(marks).map(([mark, count]) => (
+          <li key={mark}>
+            <MarkIcon mark={mark} />
+            {count} {t.marks[mark]}
+          </li>
+        ))}
       </ul>
     </div>
+  )
+}
+
+/** A longer game's squares would make its row too tall. */
+const MOST_IN_ROW = 30
+
+export function fitsInRow(marks: readonly Mark[]): boolean {
+  return marks.length <= MOST_IN_ROW
+}
+
+/** The same in one line of a wide list: the squares, then how many of each. */
+export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
+  const t = useText()
+  return (
+    <>
+      <span className="run row-squares">{fitsInRow(marks) && <Squares marks={marks} />}</span>
+      <span className="run row-counts">
+        {countsOf(marks).map(([mark, count]) => (
+          <span key={mark}>
+            <MarkIcon mark={mark} />
+            {count} {t.marks[mark]}{' '}
+          </span>
+        ))}
+      </span>
+    </>
+  )
+}
+
+function Squares({ marks }: { marks: readonly Mark[] }) {
+  return (
+    <span className="run-pattern" aria-hidden="true">
+      {inRows(marks).map((groups, row) => (
+        <span key={row}>
+          {groups.map((group, i) => (
+            <span key={i}>
+              {group.map((mark, j) => (
+                <MarkIcon key={j} mark={mark} />
+              ))}
+            </span>
+          ))}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/** How many of each mark there are, leaving out those there are none of. */
+function countsOf(marks: readonly Mark[]): [Mark, number][] {
+  return MARKS.map((mark): [Mark, number] => [mark, marks.filter((other) => other === mark).length]).filter(
+    ([, count]) => count > 0,
   )
 }
 

@@ -3,16 +3,17 @@ import { dirname, join } from 'node:path'
 import type { Plugin } from 'vite'
 import type { Language } from '../src/numbers/numberToWords'
 import {
+  isListed,
   LANGUAGES,
-  LISTED_PAGES,
+  PAGES,
   pageAddress,
   pageAt,
   pageLanguages,
   readAddress,
-  type ListedPage,
-} from '../src/pages/address'
+  type Page,
+} from '../src/pages/address.ts'
 import type { PageId } from '../src/pages/pageInfo'
-import { TEXTS } from '../src/text/text'
+import { TEXTS } from '../src/text/text.ts'
 
 const SITE = 'https://numdeco.de'
 
@@ -23,19 +24,25 @@ const escape = (text: string) =>
 export const PAGE_FILES: readonly { file: string; page: PageId; language: Language }[] = LANGUAGES.flatMap(
   (language) => {
     const folder = language === 'en' ? '' : `${language}/`
-    const listed = LISTED_PAGES.filter((page) => pageLanguages(page).includes(language))
-    return [...listed, 'deck' as const].map((page) => ({
-      file: `${folder}${page === 'start' ? 'index' : page}.html`,
+    const pages = PAGES.filter((page) => pageLanguages(page).includes(language))
+    return [...pages, 'deck' as const].map((page) => ({
+      file: `${folder}${fileName(page)}.html`,
       page,
       language,
     }))
   },
 )
 
+/** The same as the page's English address, such as "time-attack". */
+function fileName(page: PageId): string {
+  if (page === 'deck') return page
+  return page === 'start' ? 'index' : pageAddress(page, 'en').slice(1)
+}
+
 /** Fills in the language, title, description and addresses that index.html leaves open. */
 export function fillPage(html: string, page: PageId, language: Language): string {
   const { title, description } = TEXTS[language].pages[page]
-  const address = page === 'deck' ? ['<meta name="robots" content="noindex" />'] : addressTags(page, language)
+  const address = page === 'deck' || !isListed(page) ? ['<meta name="robots" content="noindex" />'] : addressTags(page, language)
   return html
     .replaceAll('__PAGE_LANGUAGE__', language)
     .replaceAll('__PAGE_TITLE__', () => escape(title))
@@ -44,7 +51,7 @@ export function fillPage(html: string, page: PageId, language: Language): string
 }
 
 /** The page's own address, and where to find it in other languages. */
-function addressTags(page: ListedPage, language: Language): string[] {
+function addressTags(page: Page, language: Language): string[] {
   const url = (language: Language) => SITE + pageAddress(page, language)
   const languages = pageLanguages(page)
   const alternate = (name: string, href: string) => `<link rel="alternate" hreflang="${name}" href="${href}" />`

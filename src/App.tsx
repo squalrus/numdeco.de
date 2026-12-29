@@ -1,24 +1,34 @@
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
-import { dailyDeck, dayOf, type Day } from './daily/daily'
-import { challengeAt, generateDeck, type Deck } from './decks/deck'
+import { dailyDeck, type Day } from './daily/daily'
+import { useToday } from './daily/useToday'
+import { challengeAt, generateDeck } from './decks/deck'
+import type { DeckInMode } from './decks/ids'
+import { MyDeckScreen } from './decks/MyDeckScreen'
+import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
+import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen } from './game/PlayScreen'
+import { ReadyScreen } from './game/ReadyScreen'
 import { ResultScreen } from './game/ResultScreen'
 import { StartScreen } from './game/StartScreen'
+import { gameRules, gameTitle } from './game/titles'
 import { IntroDone, IntroSlide } from './intro/Intro'
 import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
-import { addressIn, pageAddress, pageAt, readAddress } from './pages/address'
-import { usePageInfo } from './pages/pageInfo'
+import { addressIn, pageAddress, pageLanguages, readAddress } from './pages/address'
+import { addressOf, useNavigation } from './pages/navigation'
+import { PageInfo, type PageId } from './pages/pageInfo'
 import { Privacy } from './pages/Privacy'
+import { readRoute } from './pages/route'
 import { addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
+import { addPlay } from './results/plays'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
@@ -26,17 +36,10 @@ import { readSetting, saveSetting } from './settings/storage'
 import { AlreadyPlayed } from './share/AlreadyPlayed'
 import { BrokenLink } from './share/BrokenLink'
 import { InvitationScreen } from './share/InvitationScreen'
-import { deckLanguage, readLink, type Invitation } from './share/links'
-import type { Language } from './numbers/numberToWords'
+import { deckLanguage, deckLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
+import type { Language } from './numbers/numberToWords'
 import { TextContext, TEXTS } from './text/text'
-
-type View = 'start' | 'playDeck' | 'calendar' | 'history' | 'about' | 'privacy' | 'changelog' | 'notFound' | 'brokenLink'
-
-/** A deck waiting to be played: a friend's, or one of your own that you have played before. */
-interface WaitingDeck extends Invitation {
-  shared: boolean
-}
 
 interface Session {
   game: Game
@@ -46,6 +49,8 @@ interface Session {
   recorded?: RecordedResult
   /** The best score in this mode and ruleset from before this game. */
   best?: number
+  /** Whether starting it added an entry to the browser's history, so quitting goes back. */
+  added: boolean
   /** Whether "Play again" repeats the same deck instead of making a new one. */
   repeats: boolean
 }
@@ -53,54 +58,53 @@ interface Session {
 const INTRO_KEY = 'introSeen'
 
 export function App() {
+  const [session, setSession] = useState<Session>()
+  const { entry, go, replace, leaveTo } = useNavigation(stop)
+  const { path, search } = entry
+  const { introStep, opened, mine } = entry.state
+  const route = useMemo(() => readRoute(path, search), [path, search])
+  const today = useToday()
+  const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
+  const [lastMode, setLastMode] = useState<ModeId>()
+
   // The address and the language always match: English at the bare domain, German under /de/.
-  const [language, setLanguage] = useState(initialLanguage)
+  // If a shared link was edited so the two disagree, the deck's language wins.
+  const address = readAddress(path)
+  const language = route.page === 'deck' ? deckLanguage(route.invitation.deck) : address.language
+  const t = TEXTS[language]
+  const start = pageAddress('start', language)
+  const newDeckAddress = `${pageAddress('myDecks', language)}/new`
+
+  /** A deck waiting to be played: a friend's, today's, or one of your own. */
+  const waiting: Invitation | undefined =
+    route.page === 'deck'
+      ? route.invitation
+      : route.page === 'daily'
+        ? { deck: dailyDeck(today, rulesetFor(language)), modeId: 'practice' }
+        : undefined
+  // A deck brings its own ruleset, which may be one that new games no longer use.
+  const deck = session?.game.deck ?? waiting?.deck
+  const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? rulesetFor(language)
+  /** Set where the address is one of the player's own decks, or a new one. */
+  const myDeckKey = useMemo(() => {
+    if (route.page === 'deck') return findMyDeck(route.invitation, mine)?.key
+    return route.page === 'newDeck' ? (mine ?? newKey(myDecks())) : undefined
+  }, [route, mine])
 
   useEffect(() => {
     document.documentElement.lang = language
-    // Opening a deck in the other language moves to that language's address.
-    const { pathname, search } = window.location
-    const address = readAddress(pathname)
-    if (address.language !== language) {
-      window.history.replaceState(null, '', addressIn(language, address.path) + search)
-    }
-  }, [language])
-
-  return (
-    <TextContext value={TEXTS[language]}>
-      <Screens language={language} onLanguage={setLanguage} />
-    </TextContext>
-  )
-}
-
-interface ScreensProps {
-  language: Language
-  onLanguage: (language: Language) => void
-}
-
-function Screens({ language, onLanguage }: ScreensProps) {
-  const [englishRuleset, setEnglishRuleset] = useState(() => rulesetFor('en'))
-  const [view, setView] = useState(initialView)
-  const [waiting, setWaiting] = useState(sharedDeck)
-  const [session, setSession] = useState<Session>()
-  // Slides, then the try-out, then the end. Undefined while the intro is closed.
-  const [introStep, setIntroStep] = useState<number>()
-  const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
-  const [lastMode, setLastMode] = useState<ModeId>('practice')
-
-  // A deck brings its own ruleset, without changing the player's saved choice.
-  const deck = session?.game.deck ?? waiting?.deck
-  const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? (language === 'en' ? englishRuleset : rulesetFor(language))
-
-  const ownPage = view === 'about' || view === 'privacy' || view === 'changelog'
-  usePageInfo(waiting?.shared ? 'deck' : ownPage ? view : 'start')
+    if (address.language !== language) replace(addressIn(language, address.path) + search)
+  })
 
   useEffect(() => {
     if (session) record(session)
   }, [session])
 
   // Leaving the page counts as quitting, or a reload would give a second first try.
-  const onLeave = useEffectEvent(() => quit())
+  const onLeave = useEffectEvent(() => {
+    // A result stays, in case the browser brings this page back as it was.
+    if (session?.game.finishedAt === undefined) stop()
+  })
   useEffect(() => {
     const leave = () => onLeave()
     window.addEventListener('pagehide', leave)
@@ -111,81 +115,112 @@ function Screens({ language, onLanguage }: ScreensProps) {
   function record(session: Session) {
     recordResult(session.game, session.modeId)
     addToStats(session.game, session.modeId, session.recorded !== undefined)
+    addPlay(session.game, session.modeId)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }
 
   /**
-   * Stops the current game. It counts once a number has been answered, so nobody can look at a
-   * deck's numbers first and then play it for a score.
+   * Ends the current game, finished or not. It counts once a number has been answered, so nobody
+   * can look at a deck's numbers first and then play it for a score.
    */
-  function quit() {
-    if (!session || session.game.finishedAt !== undefined) return
+  function stop() {
+    if (!session) return
     const { game } = session
-    if (game.round + game.wrongAnswers > 0) {
+    if (game.finishedAt === undefined && game.round + game.wrongAnswers > 0) {
       // Not left to the effect, which never runs when the page is closing.
       record({ ...session, game: quitGame(game, performance.now()) })
     }
     setSession(undefined)
   }
 
-  function play(deck: Deck, modeId: ModeId, repeats: boolean, scoreToBeat?: number) {
+  /** Back to where the game was started. */
+  function quit() {
+    // Going back also stops the game.
+    if (session?.added) window.history.back()
+    else stop()
+  }
+
+  function play({ deck, modeId, scoreToBeat }: Invitation, repeats: boolean, added = session?.added ?? false) {
+    const recorded = recordedResult(deck, modeId)
     setLastMode(modeId)
-    setIntroStep(undefined)
     setSession({
-      game: startGame(deck, MODES[modeId].limits, performance.now()),
+      // The first try has the same order for everyone, so recorded scores stay comparable.
+      game: startGame(deck, MODES[modeId].limits, performance.now(), recorded && Math.floor(Math.random() * 2 ** 32)),
       modeId,
       scoreToBeat,
-      recorded: recordedResult(deck, modeId),
+      recorded,
       best: deck.kind === 'generated' ? statsFor(modeId, deck.rulesetId)?.score : undefined,
+      added,
       repeats,
     })
   }
 
-  function start(modeId: ModeId) {
-    leavePage()
-    play(generateDeck({ ...MODES[modeId].settings, rulesetId }), modeId, false)
+  /** Starts a new game in a mode. It moves to its deck's address, so copying that shares the same numbers. */
+  function playMode(modeId: ModeId) {
+    const deck = generateDeck({ ...MODES[modeId].settings, rulesetId: rulesetFor(language) })
+    // Playing again takes the last game's place, so Back still leads to the mode.
+    if (session) replace(deckLink('', deck, modeId, 0))
+    else openDeck({ deck, modeId })
+    play({ deck, modeId }, false, true)
   }
 
-  /** Plays a deck the player picked, or shows its score first if it has one. */
-  function open({ deck, modeId, scoreToBeat }: Invitation) {
-    onLanguage(deckLanguage(deck))
-    if (recordedResult(deck, modeId)) setWaiting({ deck, modeId, scoreToBeat, shared: false })
-    else play(deck, modeId, true, scoreToBeat)
+  /** Starts the deck the page shows. */
+  function playWaiting(waiting: Invitation) {
+    const isMoving = route.page !== 'deck'
+    if (isMoving) openDeck(waiting)
+    play(waiting, true, isMoving)
   }
 
-  const openDay = (day: Day) => open({ deck: dailyDeck(day, rulesetId), modeId: 'practice' })
-
-  function playWaiting() {
-    if (waiting) play(waiting.deck, waiting.modeId, true, waiting.scoreToBeat)
+  /** Shows a mode's own page, where the player starts when ready. */
+  function openMode(modeId: ModeId) {
+    const target = pageAddress(modeId, language)
+    // It takes the intro's place, so Back doesn't lead into that again.
+    if (introStep === undefined) go(target)
+    else if (entry.state.from === target) closeIntro()
+    else replace(target, { from: entry.state.from })
   }
 
-  /** Drops a shared link, and the address of any other page. */
-  function leavePage() {
-    setWaiting(undefined)
-    setView('start')
-    const start = pageAddress('start', language)
-    if (window.location.pathname !== start || window.location.search !== '') {
-      window.history.replaceState(null, '', start)
-    }
+  const openDeck = ({ deck, modeId, scoreToBeat }: Invitation) =>
+    go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
+
+  function replay(game: DeckInMode) {
+    openDeck(game)
+    play(game, true, true)
   }
 
-  function goToStart() {
-    leavePage()
-    setIntroStep(undefined)
-    setSession(undefined)
+  function openDay(day: Day) {
+    if (day === today) go(pageAddress('daily', language))
+    else openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
   }
+
+  function openMyDeck(mine?: MyDeck) {
+    if (mine) go(deckLink('', mine.deck, mine.modeId, 0), { opened: true, mine: mine.key })
+    else go(newDeckAddress)
+  }
+
+  /** Follows a deck's ID as it changes. A link sent earlier keeps the numbers it had. */
+  function followMyDeck({ key, deck, modeId }: MyDeck) {
+    const isEmpty = deck.kind === 'picked' && deck.challenges.length === 0
+    replace(isEmpty ? newDeckAddress : deckLink('', deck, modeId, 0), { ...entry.state, opened: true, mine: key })
+  }
+
+  const goToStart = () => leaveTo(start)
+  const goToMyDecks = () => leaveTo(pageAddress('myDecks', language))
 
   function markIntroSeen() {
     saveSetting(INTRO_KEY, '1')
     setIntroSeen(true)
   }
 
-  // Back to the shared game or the start screen, whichever is underneath.
-  const closeIntro = () => setIntroStep(undefined)
+  // It covers the page it was opened from, and has the same address.
+  const setIntroStep = (step: number) => replace(addressOf(entry), { ...entry.state, introStep: step })
+  const openIntro = (step = 0) => go(addressOf(entry), { opened, introStep: step })
+  // It teaches with English words, so it's no help to someone playing in German.
+  const hasIntro = language === 'en'
 
-  function skipIntro() {
+  function closeIntro() {
     markIntroSeen()
-    closeIntro()
+    window.history.back()
   }
 
   function updateGame(change: (game: Game) => Game) {
@@ -206,35 +241,93 @@ function Screens({ language, onLanguage }: ScreensProps) {
     updateGame((game) => endIfTimeUp(game, now))
   }
 
-  // Playing has no header or footer, so nothing distracts from the number.
-  if (session && session.game.finishedAt === undefined) {
+  return (
+    <TextContext value={t}>
+      <PageInfo page={infoPage()} />
+      {content()}
+    </TextContext>
+  )
+
+  function infoPage(): PageId {
+    switch (route.page) {
+      case 'deck':
+        if (myDeckKey !== undefined) return 'myDecks'
+        // The title for a friend's link says you've been challenged.
+        return opened ? 'start' : 'deck'
+      case 'newDeck':
+        return 'myDecks'
+      case 'brokenLink':
+      case 'notFound':
+        return 'start'
+      default:
+        return route.page
+    }
+  }
+
+  function content() {
+    // Playing has no header or footer, so nothing distracts from the number.
+    if (session && session.game.finishedAt === undefined) {
+      return (
+        <PlayScreen
+          // A new game starts with a fresh screen.
+          key={session.game.startedAt}
+          game={session.game}
+          modeId={session.modeId}
+          onSubmit={submit}
+          onTimeUp={checkTime}
+          onQuit={quit}
+        />
+      )
+    }
+    if (!session && introStep === TRY_OUT_STEP) {
+      return (
+        <TryOut
+          onDone={() => {
+            markIntroSeen()
+            setIntroStep(DONE_STEP)
+          }}
+          onClose={closeIntro}
+        />
+      )
+    }
+    const onIntro = !session && introStep !== undefined
+    const onStart = !session && !onIntro && route.page === 'start'
     return (
-      <PlayScreen
-        // A new game starts with a fresh screen.
-        key={session.game.startedAt}
-        game={session.game}
-        modeId={session.modeId}
-        onSubmit={submit}
-        onTimeUp={checkTime}
-        onQuit={quit}
-      />
+      <Shell
+        showName={!onStart}
+        onPlayDeck={onStart ? () => go(pageAddress('playDeck', language)) : undefined}
+        onHome={goToStart}
+        language={
+          // The intro always uses English words.
+          onIntro ? undefined : (
+            <RulesetPicker
+              value={rulesetId}
+              addressFor={addressFor}
+              onChange={(id) => {
+                // A game keeps one ruleset, so changing it goes back to the start.
+                if (id !== rulesetId && (session || waiting)) goToStart()
+              }}
+            />
+          )
+        }
+      >
+        {screen()}
+      </Shell>
     )
   }
-  // It teaches with English words, so it's no help to someone playing in German.
-  const hasIntro = language === 'en'
-  const returnToShared = waiting?.shared ? closeIntro : undefined
-  if (!session && introStep === TRY_OUT_STEP) {
-    return (
-      <TryOut
-        onDone={() => {
-          markIntroSeen()
-          setIntroStep(DONE_STEP)
-        }}
-        onBack={() => setIntroStep(TRY_OUT_STEP - 1)}
-        onSkip={skipIntro}
-        onReturn={returnToShared}
-      />
-    )
+
+  /** This page in another language, or the start for one that has none, such as a deck. */
+  function addressFor(other: Language): string {
+    if (myDeckKey !== undefined) return pageAddress('myDecks', other)
+    switch (route.page) {
+      case 'newDeck':
+      case 'deck':
+      case 'brokenLink':
+      case 'notFound':
+        return pageAddress('start', other)
+      default:
+        return pageAddress(pageLanguages(route.page).includes(other) ? route.page : 'start', other)
+    }
   }
 
   function screen() {
@@ -247,9 +340,8 @@ function Screens({ language, onLanguage }: ScreensProps) {
           scoreToBeat={scoreToBeat}
           recorded={recorded}
           best={best}
-          onPlayAgain={() =>
-            repeats ? play(game.deck, modeId, true, scoreToBeat) : start(modeId)
-          }
+          onPlayAgain={() => (repeats ? play({ deck: game.deck, modeId, scoreToBeat }, true) : playMode(modeId))}
+          onOpenDeck={openMyDeck}
           onChangeMode={goToStart}
         />
       )
@@ -257,9 +349,9 @@ function Screens({ language, onLanguage }: ScreensProps) {
     if (introStep === DONE_STEP) {
       return (
         <IntroDone
-          invitation={waiting?.shared ? waiting : undefined}
+          invitation={route.page === 'deck' ? waiting : undefined}
           onReturn={closeIntro}
-          onPractice={() => start('practice')}
+          onPractice={() => openMode('practice')}
           onHome={goToStart}
         />
       )
@@ -269,32 +361,30 @@ function Screens({ language, onLanguage }: ScreensProps) {
         <IntroSlide
           slide={introStep}
           onStep={setIntroStep}
-          onSkip={skipIntro}
-          onBack={closeIntro}
-          onReturn={returnToShared}
+          onClose={closeIntro}
         />
       )
     }
-    if (waiting) {
-      const recorded = recordedResult(waiting.deck, waiting.modeId)
-      return recorded ? (
-        <AlreadyPlayed
-          invitation={waiting}
-          recorded={recorded}
-          onPlay={playWaiting}
-          onDecline={goToStart}
-        />
-      ) : (
-        <InvitationScreen
-          invitation={waiting}
-          firstVisit={!introSeen}
-          onPlay={playWaiting}
-          onIntro={hasIntro ? () => setIntroStep(0) : undefined}
-          onDecline={goToStart}
+    if (myDeckKey !== undefined) {
+      return (
+        <MyDeckScreen
+          key={myDeckKey}
+          deckKey={myDeckKey}
+          rulesetId={rulesetFor(language)}
+          onChange={followMyDeck}
+          onPlay={(game) => play(game, true)}
+          onBack={goToMyDecks}
         />
       )
     }
-    switch (view) {
+    if (waiting) return waitingScreen(waiting)
+    switch (route.page) {
+      case 'practice':
+      case 'timeAttack':
+      case 'endless': {
+        const modeId = route.page
+        return readyScreen(t.modes[modeId], t.about.modeHelp[modeId], () => playMode(modeId))
+      }
       case 'about':
         return <About />
       case 'privacy':
@@ -302,76 +392,67 @@ function Screens({ language, onLanguage }: ScreensProps) {
       case 'changelog':
         return <Changelog onBack={goToStart} />
       case 'notFound':
-        return <NotFound onHome={goToStart} onPractice={() => start('practice')} />
+        return <NotFound onHome={goToStart} onPractice={() => openMode('practice')} />
       case 'brokenLink':
-        return <BrokenLink onPlay={() => start('practice')} onDecline={goToStart} />
+        return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
       case 'playDeck':
-        return <PlayDeckScreen onPlay={open} onBack={goToStart} />
-      case 'calendar':
+        return <PlayDeckScreen onPlay={openDeck} onBack={goToStart} />
+      case 'myDecks':
+        return <MyDecksScreen onOpenDeck={openMyDeck} onBack={goToStart} />
+      case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':
-        return (
-          <HistoryScreen onOpen={open} onPractice={() => start('practice')} onBack={goToStart} />
-        )
-      case 'start':
+        return <HistoryScreen onReplay={replay} onPractice={() => openMode('practice')} onBack={goToStart} />
+      default:
         return (
           <StartScreen
             introSeen={introSeen}
             preferred={lastMode}
-            onStart={start}
-            onDaily={() => openDay(dayOf(new Date()))}
-            onPlayDeck={() => setView('playDeck')}
-            onCalendar={() => setView('calendar')}
-            onHistory={() => setView('history')}
-            onIntro={hasIntro ? () => setIntroStep(0) : undefined}
+            onStart={openMode}
+            onOpenDay={openDay}
+            onOpen={(page) => go(pageAddress(page, language))}
+            onIntroSeen={markIntroSeen}
+            onTryOut={hasIntro ? () => openIntro(TRY_OUT_STEP) : undefined}
           />
         )
     }
   }
 
-  const onIntro = !session && introStep !== undefined
-  const onStart = !session && !waiting && !onIntro && view === 'start'
-  return (
-    <Shell
-      showName={!onStart}
-      onHome={goToStart}
-      language={
-        // The intro always uses English words.
-        onIntro ? undefined : (
-          <RulesetPicker
-            value={rulesetId}
-            addressFor={(other) =>
-              pageAddress(!session && !waiting && (view === 'about' || view === 'privacy') ? view : 'start', other)
-            }
-            onChange={(id) => {
-              setEnglishRuleset(id)
-              // A game keeps one ruleset, so changing it goes back to the start.
-              if (id !== rulesetId && (session || waiting)) goToStart()
-            }}
-          />
-        )
-      }
-    >
-      {screen()}
-    </Shell>
-  )
-}
+  function waitingScreen(waiting: Invitation) {
+    const { deck, modeId } = waiting
+    const key = deckLink('', deck, modeId, 0)
+    const recorded = recordedResult(deck, modeId)
+    const onPlay = () => playWaiting(waiting)
+    if (recorded) {
+      return (
+        <AlreadyPlayed key={key} invitation={waiting} recorded={recorded} onPlay={onPlay} onDecline={goToStart} />
+      )
+    }
+    if (route.page === 'daily') return readyScreen(gameTitle(t, deck, modeId, true), t.about.dailyDeck, onPlay)
+    // Nobody sent it, so it's no challenge.
+    if (opened) return readyScreen(gameTitle(t, deck, modeId, true), gameRules(t, deck, modeId), onPlay)
+    return (
+      <InvitationScreen
+        key={key}
+        invitation={waiting}
+        firstVisit={!introSeen}
+        onPlay={onPlay}
+        onIntro={hasIntro ? () => openIntro() : undefined}
+        onDecline={goToStart}
+      />
+    )
+  }
 
-/** From the address. If a shared link was edited so the two disagree, the deck's language wins. */
-function initialLanguage(): Language {
-  const deck = sharedDeck()?.deck
-  return deck ? deckLanguage(deck) : readAddress(window.location.pathname).language
-}
-
-function initialView(): View {
-  const page = pageAt(window.location.pathname)
-  if (page) return page
-  const link = readLink(window.location.pathname, window.location.search)
-  if (link === 'broken') return 'brokenLink'
-  return link ? 'start' : 'notFound'
-}
-
-function sharedDeck(): WaitingDeck | undefined {
-  const link = readLink(window.location.pathname, window.location.search)
-  return link && link !== 'broken' ? { ...link, shared: true } : undefined
+  function readyScreen(title: string, text: string, onPlay: () => void) {
+    return (
+      <ReadyScreen
+        title={title}
+        text={text}
+        firstVisit={!introSeen}
+        onPlay={onPlay}
+        onIntro={hasIntro ? () => openIntro() : undefined}
+        onDecline={goToStart}
+      />
+    )
+  }
 }

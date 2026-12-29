@@ -1,6 +1,6 @@
 import { MODES, type ModeId } from '../game/modes'
 import type { RulesetId } from '../numbers/numberToWords'
-import { generateDeck, isValidDeck, mix32, type Challenge, type Deck } from './deck'
+import { generateDeck, isValidDeck, MAX_DIGITS, mix32, type Challenge, type Deck } from './deck'
 
 /*
  * An ID holds everything needed to play the same game, including its mode and ruleset, so
@@ -11,7 +11,8 @@ import { generateDeck, isValidDeck, mix32, type Challenge, type Deck } from './d
  * anyone with this code can decode an ID.
  *
  * A generated deck's ID always has 8 characters. A hand-picked deck's is longer and starts with
- * "p". IDs starting with "c" were single challenges until 0.12.0, so don't use that letter again.
+ * "p". Each of its numbers takes only the bits its length needs, about 5 characters for 5 digits.
+ * Its ruleset is stored once, unless the numbers have different ones. IDs starting with "c" were single challenges until 0.12.0, so don't use that letter again.
  *
  * Shared links depend on this format. Never change what an existing code or field width means;
  * add a new code instead.
@@ -43,7 +44,7 @@ const GENERATED: readonly (readonly [ModeId, RulesetId])[] = [
 type Kind = 'g' | 'p' // generated deck, picked deck
 type Field = readonly [value: number, bits: number]
 
-const BITS = { ruleset: 4, value: 40, mode: 4, count: 7, generated: 5, seed: 25 }
+const BITS = { ruleset: 4, digits: 4, mixed: 1, mode: 4, count: 7, generated: 5, seed: 25 }
 const CHECKSUM_BITS = 10
 const GENERATED_LENGTH = 8
 /** No i, l, o or u, which are easy to misread. */
@@ -58,10 +59,14 @@ export interface DeckInMode {
 export function deckId(deck: Deck, modeId: ModeId): string {
   if (!isValidDeck(deck)) throw new RangeError('Invalid deck')
   if (deck.kind === 'picked') {
+    const { rulesetId } = deck.challenges[0]!
+    const isMixed = deck.challenges.some((challenge) => challenge.rulesetId !== rulesetId)
     return (
       'p' +
       encode('p', [
-        ...deck.challenges.flatMap(challengeFields),
+        ...deck.challenges.flatMap((challenge) => challengeFields(challenge, isMixed)),
+        ...(isMixed ? [] : [rulesetField(rulesetId)]),
+        [isMixed ? 1 : 0, BITS.mixed],
         [MODE_CODES[modeId], BITS.mode],
         [deck.challenges.length, BITS.count],
       ])
@@ -110,28 +115,40 @@ function parsePicked(text: string): DeckInMode | undefined {
   const count = take(BITS.count)
   const modeId = keyWith(MODE_CODES, take(BITS.mode))
   if (!modeId) return undefined
+  const isMixed = take(BITS.mixed) === 1
+  const shared = isMixed ? undefined : takeRuleset(take)
   const challenges: Challenge[] = []
   for (let left = count; left > 0; left--) {
-    const challenge = takeChallenge(take)
-    if (!challenge) return undefined
+    const rulesetId = isMixed ? takeRuleset(take) : shared
+    const digits = take(BITS.digits) + 1
+    if (!rulesetId || digits > MAX_DIGITS) return undefined
     // Fields come out last to first.
-    challenges.unshift(challenge)
+    challenges.unshift({ value: take(valueBits(digits)), rulesetId })
   }
   const deck: Deck = { kind: 'picked', challenges }
   return isValidDeck(deck) && deckId(deck, modeId) === text ? { deck, modeId } : undefined
 }
 
-function challengeFields({ value, rulesetId }: Challenge): Field[] {
+function challengeFields({ value, rulesetId }: Challenge, isMixed: boolean): Field[] {
+  const digits = String(value).length
   return [
-    [value, BITS.value],
-    [RULESET_CODES[rulesetId], BITS.ruleset],
+    [value, valueBits(digits)],
+    [digits - 1, BITS.digits],
+    ...(isMixed ? [rulesetField(rulesetId)] : []),
   ]
 }
 
-function takeChallenge(take: (bits: number) => number): Challenge | undefined {
-  const rulesetId = keyWith(RULESET_CODES, take(BITS.ruleset))
-  const value = take(BITS.value)
-  return rulesetId && { value, rulesetId }
+/** Enough for any number with this many digits. */
+function valueBits(digits: number): number {
+  return (10 ** digits - 1).toString(2).length
+}
+
+function rulesetField(rulesetId: RulesetId): Field {
+  return [RULESET_CODES[rulesetId], BITS.ruleset]
+}
+
+function takeRuleset(take: (bits: number) => number): RulesetId | undefined {
+  return keyWith(RULESET_CODES, take(BITS.ruleset))
 }
 
 function keyWith<Key extends string>(codes: Record<Key, number>, code: number): Key | undefined {
@@ -145,7 +162,8 @@ function encode(kind: Kind, fields: readonly Field[]): string {
     payload = (payload << BigInt(width)) | BigInt(value)
     bits += width
   }
-  const length = Math.ceil(bits / 5)
+  // With its "p", even the shortest hand-picked ID is then longer than a generated one, which tells them apart.
+  const length = Math.max(GENERATED_LENGTH, Math.ceil(bits / 5))
   const checksum = checksumOf(kind, payload)
   let packed = ((payload ^ maskFor(checksum, length)) << BigInt(CHECKSUM_BITS)) | BigInt(checksum)
 

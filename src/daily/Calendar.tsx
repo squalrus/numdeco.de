@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { LeftIcon, RightIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { dailyScore, dayOf, type Day } from './daily'
+import { dailyScore, dayOf, dayState, type Day } from './daily'
 import { useToday } from './useToday'
 import './Calendar.css'
 
@@ -84,9 +84,6 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
       <button type="button" className="button text" onClick={onBack}>
         {t.back}
       </button>
-      <p className="later">
-        {t.calendar.leaderboard} <small>{t.comingSoon}</small>
-      </p>
     </div>
   )
 }
@@ -112,12 +109,7 @@ function CalendarDay({ day, today, column, onOpen }: CalendarDayProps) {
     )
   }
   const score = dailyScore(day)
-  const state =
-    score !== undefined
-      ? t.calendar.dayScore(score)
-      : day === today
-        ? t.calendar.dayNotPlayed
-        : t.calendar.dayMissed
+  const state = dayState(t, score, day === today)
   const kind = day === today ? 'today' : score === undefined ? 'missed' : 'completed'
   return (
     <button

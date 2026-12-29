@@ -28,11 +28,12 @@ afterEach(() => {
 
 const language = () =>
   screen.getByRole('button', { name: /^(Number language|Sprache der Zahlen)/ }).getAttribute('aria-label')
-const chooseLanguage = (name: RegExp) => {
-  fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
-  fireEvent.click(screen.getByRole('button', { name }))
-}
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+/** Each mode waits on its own page until the player is ready. */
+const start = (mode: string, play = 'Play') => {
+  click(mode)
+  click(play)
+}
 const answers = (rulesetId: RulesetId, mode: ModeId = 'practice') => {
   const deck = generateDeck({ ...MODES[mode].settings, rulesetId }, SEED)
   return Array.from({ length: 10 }, (_, i) => challengeAt(deck, i)!.value)
@@ -47,7 +48,7 @@ const answer = (digits: string | number) => {
 
 test('plays a whole game in English, then another', () => {
   render(<App />)
-  click('Practice')
+  start('Practice')
   for (const value of answers('englishGermanRules')) {
     screen.getByText(words(value, 'englishGermanRules'))
     answer(value)
@@ -61,7 +62,7 @@ test('plays a whole game in English, then another', () => {
 
 test('a wrong answer keeps the same number', () => {
   render(<App />)
-  click('Practice')
+  start('Practice')
   const first = answers('englishGermanRules')[0]!
   answer(1)
   screen.getByText('Try again')
@@ -73,7 +74,7 @@ test('a wrong answer keeps the same number', () => {
 
 test('holding Enter does not skip the result', () => {
   render(<App />)
-  click('Practice')
+  start('Practice')
   for (const value of answers('englishGermanRules')) answer(value)
   const button = screen.getByRole('button', { name: 'Play again' })
   expect(document.activeElement).toBe(button)
@@ -81,33 +82,28 @@ test('holding Enter does not skip the result', () => {
   expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
 })
 
-test('quitting goes back to the start, and /de/ plays in German', () => {
+test('quitting goes back to the page of the mode, and /de/ plays in German', () => {
   render(<App />)
-  click('Practice')
+  start('Practice')
   click('Quit')
-  click('Practice')
+  screen.getByRole('heading', { name: 'Practice' })
+  click('Play')
   click('Quit')
+  click('Other games')
   cleanup()
   window.history.replaceState(null, '', '/de/')
   render(<App />)
-  click('Training')
+  start('Training', 'Spielen')
   expect(screen.getByText(words(answers('german')[0]!, 'german')).closest('p')?.lang).toBe('de')
 })
 
-test('remembers which English rules were chosen', () => {
+test('no longer offers English (Standard), even to someone who had chosen it', () => {
+  localStorage.setItem('ruleset', 'englishStandard')
   render(<App />)
-  expect(language()).toContain('English · German rules')
-  chooseLanguage(/^English \(Standard\)/)
-  expect(language()).toContain('English · Standard')
-  cleanup()
-  render(<App />)
-  expect(language()).toContain('English · Standard')
-})
-
-test('falls back to English when the saved language is unknown', () => {
-  localStorage.setItem('ruleset', 'toString')
-  render(<App />)
-  expect(language()).toContain('English · German rules')
+  expect(language()).toBe('Number language: English')
+  fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
+  screen.getByRole('button', { name: /^English/ })
+  expect(screen.queryByText('English (Standard)')).toBeNull()
 })
 
 test('switches theme and remembers it', () => {
@@ -122,7 +118,7 @@ test('switches theme and remembers it', () => {
 
 test('typing with a button focused still goes to the answer', () => {
   render(<App />)
-  click('Practice')
+  start('Practice')
   screen.getByRole('button', { name: 'Quit' }).focus()
   answer(answers('englishGermanRules')[0]!)
   screen.getByText('2 / 10')
@@ -130,7 +126,7 @@ test('typing with a button focused still goes to the answer', () => {
 
 test('Time Attack counts down and stops when time is up', () => {
   render(<App />)
-  click('Time Attack')
+  start('Time Attack')
   expect(screen.getByRole('timer').textContent).toBe('90 s')
   for (const value of answers('englishGermanRules', 'timeAttack').slice(0, 3)) answer(value)
   wait(30_000)
@@ -142,7 +138,7 @@ test('Time Attack counts down and stops when time is up', () => {
 
 test('Endless adds time for right answers and takes it for wrong ones', () => {
   render(<App />)
-  click('Endless')
+  start('Endless')
   expect(screen.getByRole('timer').textContent).toBe('30 s')
   const first = answers('englishGermanRules', 'endless')[0]!
   const gain = String(first).length
@@ -163,7 +159,7 @@ test('Endless adds time for right answers and takes it for wrong ones', () => {
 
 test('an Enter pressed just as time runs out does not skip the result', () => {
   render(<App />)
-  click('Time Attack')
+  start('Time Attack')
   wait(90_000)
   click('Play again')
   screen.getByText('Accuracy')
@@ -174,7 +170,7 @@ test('an Enter pressed just as time runs out does not skip the result', () => {
 
 test('changing mode returns to the start with the last mode ready', () => {
   render(<App />)
-  click('Time Attack')
+  start('Time Attack')
   wait(90_000)
   click('Change mode')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Time Attack' }))
@@ -182,7 +178,7 @@ test('changing mode returns to the start with the last mode ready', () => {
 
 test('shows the streak and speed bonus until a wrong answer', () => {
   const { container } = render(<App />)
-  click('Practice')
+  start('Practice')
   const [first, second] = answers('englishGermanRules')
   answer(first!)
   answer(second!)
@@ -198,12 +194,12 @@ test('finds a language by typing part of its name', () => {
   fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
   fireEvent.change(screen.getByLabelText('Find a language'), { target: { value: 'deu' } })
   screen.getByRole('link', { name: /^Deutsch/ })
-  expect(screen.queryByRole('button', { name: /^English \(/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^English/ })).toBeNull()
 })
 
 test('warns when the last 10 seconds start', () => {
   render(<App />)
-  click('Time Attack')
+  start('Time Attack')
   wait(79_000)
   expect(screen.queryByText('Last 10 s')).toBeNull()
   wait(1_000)
@@ -213,7 +209,7 @@ test('warns when the last 10 seconds start', () => {
 test('playing has no header, and other screens do', () => {
   render(<App />)
   screen.getByRole('link', { name: 'GitHub' })
-  click('Practice')
+  start('Practice')
   expect(screen.queryByRole('link')).toBeNull()
 })
 
