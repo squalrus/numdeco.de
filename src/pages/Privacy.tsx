@@ -8,6 +8,7 @@ const EMAIL = 'games@squalr.us'
 const UPDATED = '2026-12-29'
 const POLICIES = {
   netlify: 'https://www.netlify.com/privacy/',
+  cloudflare: 'https://www.cloudflare.com/privacypolicy/',
   github: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',
 }
 
@@ -47,6 +48,16 @@ export function Privacy() {
         <p>
           <a href={POLICIES.github} hrefLang="en">
             {privacy.githubPolicy}
+          </a>
+        </p>
+      </section>
+      <section>
+        <h2>{privacy.live}</h2>
+        <p>{privacy.cloudflare}</p>
+        <p>{privacy.lobbies}</p>
+        <p>
+          <a href={POLICIES.cloudflare} hrefLang="en">
+            {privacy.cloudflarePolicy}
           </a>
         </p>
       </section>

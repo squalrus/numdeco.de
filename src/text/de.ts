@@ -75,6 +75,10 @@ export const de: Text = {
       description:
         'Deine Spiele und Bestleistungen in diesem Browser.',
     },
+    lobby: {
+      title: 'Mit Freunden spielen – Num Decode',
+      description: 'Erstelle eine Lobby oder tritt mit einem Code bei und spiel gleichzeitig dieselben Zahlen wie deine Freunde.',
+    },
     about: {
       title: 'So funktionieren deutsche Zahlen – Num Decode',
       description:
@@ -206,6 +210,82 @@ export const de: Text = {
     reallyDelete: 'Wirklich? Noch mal drücken',
   },
 
+  lobby: {
+    title: 'Mit Freunden spielen',
+    join: (code) => `Lobby ${code} beitreten`,
+    name: 'Dein Name',
+    watchOnly: 'Nur zuschauen',
+    watchHelp: 'Zum Beispiel für einen großen Bildschirm auf einer Party.',
+    create: 'Lobby erstellen',
+    creating: 'Wird erstellt …',
+    haveCode: 'Hast du einen Code?',
+    joinButton: 'Beitreten',
+    problems: {
+      name: 'Gib einen Namen ein, damit andere dich erkennen.',
+      code: 'Ein Lobby-Code hat 4 Zeichen. Prüfe ihn auf Tippfehler.',
+      outdated: 'Es gibt eine neue Version. Lade die Seite neu und versuch es noch mal.',
+      tooMany: 'Du hast viele Lobbys erstellt. Warte eine Minute und versuch es noch mal.',
+      failed: 'Der Spielserver ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch mal.',
+    },
+    connecting: (code) => `Beitritt zu ${code} …`,
+    noConnection: 'Der Spielserver ist nicht erreichbar. Wir versuchen es weiter.',
+    lost: 'Verbindung verloren. Wird wiederhergestellt …',
+    code: 'Lobby-Code',
+    howToJoin: (address) => `Beitreten auf ${address}`,
+    invite: 'Freunde einladen',
+    invitation: 'Spiel Num Decode mit mir!',
+    players: (count) => `Spieler (${count})`,
+    spectators: (count) => `Zuschauer (${count})`,
+    you: 'Du',
+    host: 'Host',
+    away: 'Abwesend',
+    played: 'Kennt dieses Deck schon',
+    qrCode: 'QR-Code mit dem Link zu dieser Lobby',
+    remove: (name) => `${name} entfernen`,
+    justWatch: 'Nur zuschauen',
+    playToo: 'Mitspielen',
+    roleFull: {
+      player: 'Für weitere Spieler ist kein Platz.',
+      spectator: 'Für weitere Zuschauer ist kein Platz.',
+    },
+    deck: 'Deck',
+    noDeck: 'Der Host wählt gerade ein Deck.',
+    chooseDeck: 'Deck wählen',
+    otherDeck: 'Anderes Deck',
+    useDeck: 'Nehmen',
+    start: 'Rennen starten',
+    waitingFor: (host) => `${host} startet das Rennen`,
+    needsPlayer: 'Mindestens eine Person muss mitspielen.',
+    leave: 'Lobby verlassen',
+    another: 'Lobby erstellen oder beitreten',
+    reload: 'Neu laden',
+    useHere: 'Hier weiterspielen',
+    endings: {
+      notFound: { title: 'Keine Lobby hat diesen Code', help: 'Vielleicht ist sie schon beendet. Prüfe den Code oder lass dir einen neuen schicken.' },
+      full: { title: 'Diese Lobby ist voll', help: 'Versuch es wieder, wenn jemand gegangen ist.' },
+      removed: { title: 'Du bist nicht mehr in dieser Lobby', help: 'Der Host hat dich entfernt.' },
+      replaced: { title: 'Woanders geöffnet', help: 'Du bist in einem anderen Tab oder Fenster in dieser Lobby.' },
+      ended: { title: 'Diese Lobby ist beendet', help: 'Erstelle eine neue, um weiterzuspielen.' },
+      outdated: { title: 'Es gibt eine neue Version', help: 'Lade die Seite neu, um in die Lobby zurückzukehren.' },
+    },
+  },
+
+  race: {
+    getReady: 'Mach dich bereit',
+    leaderboard: 'Rangliste',
+    finished: 'Geschafft',
+    running: 'Das Rennen läuft',
+    waiting: 'Warten, bis alle fertig sind.',
+    playNext: 'Beim nächsten Rennen kannst du mitspielen.',
+    over: 'Rennen beendet',
+    youWin: 'Du hast gewonnen!',
+    wins: (name) => `${name} gewinnt!`,
+    tie: 'Unentschieden!',
+    again: 'Noch ein Rennen',
+    toLobby: 'Zurück zur Lobby',
+    end: 'Rennen für alle beenden',
+  },
+
   share: {
     copied: 'Kopiert',
     copiedLong: 'Kopiert. Füge es in eine Nachricht ein.',
@@ -299,7 +379,7 @@ export const de: Text = {
     built: 'Bis das jemand tut, gibt es hier einen Ort zum Üben.',
     unofficial: 'Num Decode ist inoffiziell und hat nichts mit der Show zu tun.',
     planned: [
-      'Live gegen Freunde spielen',
+      'Duelle: Wer hat jede Zahl zuerst?',
     ],
     formed: 'Wie deutsche Zahlen gebildet werden',
     rules: 'Einer kommen vor Zehnern, verbunden mit „und“. Unter einer Million ist alles ein Wort.',
@@ -309,7 +389,7 @@ export const de: Text = {
   privacy: {
     title: 'Datenschutz',
     summary:
-      'Du kannst ohne Konto spielen. Es gibt keine Werbung, keine Cookies und kein Tracking, und deine Punkte bleiben in deinem Browser. Zwei Unternehmen erhalten deine IP-Adresse: Netlify, das die Seite hostet, und GitHub, von dem die Zahl der Sterne kommt.',
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung, keine Cookies und kein Tracking, und deine Punkte bleiben in deinem Browser. Deine IP-Adresse erhalten Netlify, das die Seite hostet, und GitHub, von dem die Zahl der Sterne kommt. Cloudflare erhält sie auch, aber nur, wenn du mit Freunden spielst.',
     who: 'Wer verantwortlich ist',
     publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
     hosting: 'Hosting: Netlify',
@@ -322,13 +402,20 @@ export const de: Text = {
     github:
       'Unten auf der Seite steht, wie viele Sterne das Projekt auf GitHub hat. Dafür fragt dein Browser direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
     githubPolicy: 'Datenschutzerklärung von GitHub (Englisch)',
+    live: 'Mit Freunden spielen: Cloudflare',
+    cloudflare:
+      'Wenn du eine Lobby erstellst oder ihr beitrittst, verbindet sich dein Browser mit unserem Spielserver, den Cloudflare, Inc. in den USA für uns hostet. Cloudflare erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Lobbys jemand erstellen oder ausprobieren kann.',
+    lobbies:
+      'Der Server speichert den Namen, den du eingibst, ob du spielst oder zuschaust, das Deck, das du auswählst, ob du es schon kennst, und deine Punkte in Rennen. Alle in der Lobby sehen das, also nimm gern einen Spitznamen. Es wird mit der Lobby gelöscht, spätestens 24 Stunden nachdem sie erstellt wurde.',
+    cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du selbst per Link teilst:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, und deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst:',
     savedItems: [
       'deine Einstellungen: helles oder dunkles Design und Ton',
       'ob du die Anleitung „How it works“ schon gesehen hast',
       'deine Punkte, Bestleistungen, deinen Verlauf und wie viele Spiele du pro Tag spielst',
       'die Decks, die du baust oder speicherst, mit ihren Namen',
+      'den Namen, den du zuletzt in einer Lobby benutzt hast, und deinen Platz darin, bis du den Tab schließt',
       'die Zahl der Sterne auf GitHub',
     ],
     clear:
@@ -338,9 +425,9 @@ export const de: Text = {
       'Wir nutzen deine E-Mail-Adresse und Nachricht nur, um dir zu antworten, und löschen sie, wenn wir sie nicht mehr brauchen.',
     basis: 'Rechtsgrundlage und Datenübermittlung',
     legalBasis:
-      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite zu betreiben, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
+      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
     transfer:
-      'Netlify und GitHub verarbeiten Daten in den USA. Beide geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
+      'Netlify, GitHub und Cloudflare verarbeiten Daten in den USA. Alle drei geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
     rights: 'Deine Rechte',
     rightsList:
       'Wenn die DSGVO für dich gilt, kannst du Auskunft über deine Daten verlangen und sie berichtigen, löschen oder ihre Verarbeitung einschränken lassen. Du kannst der Nutzung widersprechen und dich bei der Datenschutzbehörde an deinem Wohnort beschweren.',

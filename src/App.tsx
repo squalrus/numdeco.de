@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, type Day } from './daily/daily'
@@ -19,9 +19,10 @@ import { gameRules, gameTitle } from './game/titles'
 import { IntroDone, IntroSlide } from './intro/Intro'
 import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
+import { LobbyScreen } from './live/LobbyScreen'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
-import { addressIn, pageAddress, pageLanguages, readAddress } from './pages/address'
+import { addressIn, lobbyAddress, pageAddress, pageLanguages, readAddress } from './pages/address'
 import { addressOf, useNavigation } from './pages/navigation'
 import { PageInfo, type PageId } from './pages/pageInfo'
 import { Privacy } from './pages/Privacy'
@@ -117,6 +118,11 @@ export function App() {
     addToStats(session.game, session.modeId, session.recorded !== undefined)
     addPlay(session.game, session.modeId)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
+  }
+
+  /** Saves a race like any other game: the first try of a deck is the one that counts. */
+  function recordRace(game: Game, modeId: ModeId) {
+    record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
   }
 
   /**
@@ -256,6 +262,8 @@ export function App() {
         return opened ? 'start' : 'deck'
       case 'newDeck':
         return 'myDecks'
+      case 'lobbyRoom':
+        return 'lobby'
       case 'brokenLink':
       case 'notFound':
         return 'start'
@@ -290,6 +298,26 @@ export function App() {
         />
       )
     }
+    if (!session && (route.page === 'lobby' || route.page === 'lobbyRoom')) {
+      const code = route.page === 'lobbyRoom' ? route.code : undefined
+      return (
+        <LobbyScreen
+          key={code}
+          code={code}
+          // A race fills the page, so the lobby decides when to show the header and footer.
+          frame={framed}
+          onRecord={recordRace}
+          onOpen={(code) => go(lobbyAddress(code, language))}
+          onNew={() => go(pageAddress('lobby', language))}
+          onHome={goToStart}
+        />
+      )
+    }
+    return framed(screen())
+  }
+
+  /** Puts the header and footer around a screen. */
+  function framed(content: ReactNode) {
     const onIntro = !session && introStep !== undefined
     const onStart = !session && !onIntro && route.page === 'start'
     return (
@@ -311,7 +339,7 @@ export function App() {
           )
         }
       >
-        {screen()}
+        {content}
       </Shell>
     )
   }
@@ -320,6 +348,8 @@ export function App() {
   function addressFor(other: Language): string {
     if (myDeckKey !== undefined) return pageAddress('myDecks', other)
     switch (route.page) {
+      case 'lobbyRoom':
+        return lobbyAddress(route.code, other)
       case 'newDeck':
       case 'deck':
       case 'brokenLink':

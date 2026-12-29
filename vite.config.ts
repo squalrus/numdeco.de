@@ -11,5 +11,10 @@ if (!version) throw new Error('CHANGELOG.md has no version heading')
 export default defineConfig({
   plugins: [react(), pageHtml()],
   define: { __VERSION__: JSON.stringify(version) },
-  test: { setupFiles: ['scripts/testSetup.ts'] },
+  test: {
+    projects: [
+      { extends: true, test: { name: 'site', include: ['src/**/*.test.{ts,tsx}'], setupFiles: ['scripts/testSetup.ts'] } },
+      './server/vitest.config.ts',
+    ],
+  },
 })

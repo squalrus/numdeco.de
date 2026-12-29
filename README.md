@@ -27,7 +27,7 @@ Key presses, right and wrong answers, and the end of a game have short sounds. A
 
 ## Addresses
 
-Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks` and `/history`, each also under `/de/`. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks`, `/history` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
@@ -38,7 +38,7 @@ A game waits for a press of Play, because its clock starts at once. Quitting ret
 - **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
 - **All-or-Nothing Clear:** You can't delete a single digit. `Clear`, `Escape` and `Backspace` all wipe the entire entry.
 - **Submit:** `Enter` submits. A wrong answer wipes the entry and you try the same number again, except in Duel.
-- **Sudden Death:** In Duel, one wrong answer loses the round.
+- **Sudden Death:** In Duel, a wrong answer puts you out for that number. The last player left wins the point.
 
 ## How It Works Intro
 
@@ -50,7 +50,7 @@ On a first visit its slides are open on the start screen, above or beside the ga
 
 In every mode, numbers get longer during the game, but in mixed lengths, so the next one is hard to predict. They also get more zeros, which are harder because the words skip them.
 
-Practice, Time Attack and Endless are playable now; Duel is planned.
+Practice, Time Attack and Endless are playable now, alone or as a race with friends; Duel is planned.
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
@@ -59,7 +59,7 @@ For every deck, your first try is the recorded score, saved in your browser. You
 **History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
-- **Duel (1v1):** Best-of-7 or Best-of-11 head-to-head race.
+- **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers go from 3 up to 7 digits.
 - **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers go from 4 up to 12 digits.
 
@@ -108,6 +108,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
+| **Lobby code** | The 4 characters that let friends join a lobby, such as `K7PQ`. Capitals don't matter. Not a deck ID. |
+| **Host** | The member of a lobby who picks the deck, starts the game and can remove others. If the host leaves, someone else takes over. |
+| **Spectator** | Someone in a lobby who watches instead of playing, for example on a big screen at a party. The host can be one. |
+| **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
 
@@ -118,28 +122,39 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Save any deck**, such as one a friend sent, and give it a name. **My decks**, on the start screen, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
 
-Planned:
+## Playing With Friends
 
-- **Compete live** in a lobby you join with a friend's code, or **in your own time** by playing the same deck and comparing results.
+**Play with friends** creates a lobby, or joins one by its code, link or QR code. Everyone gives a name, and nobody needs an account. There is no list of open lobbies.
+
+- **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
+- **Race:** the host picks any deck and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
+- **Decks:** every race gets a new deck unless the host picks one. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
+- **Joining late:** someone who arrives during a race watches it and can play in the next one.
+- **Checked scores:** the browser judges answers at once, and the server judges them again with the same code. An answer more than 15 seconds late counts as given later.
 
 ## Development
 
-Built with Vite, React and TypeScript. Needs Node 22.12 or a newer LTS version.
+Built with Vite, React and TypeScript. Needs Node 22.19 or a newer LTS version.
 
 ```sh
 npm install
 npm run dev      # start the local dev server
+npm run server   # start the lobby server locally, at http://localhost:8787, for "Play with friends"
 npm test         # run the tests
 npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
+The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+
 ## Deployment
 
 Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml). Merging to `main` runs the tests, builds the site and puts it live. If a test or the build fails, the live site stays as it was. Each pull request gets its own preview link.
 
+Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
+
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable. Single-player runs entirely in the browser, with no backend.
+Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser; only lobbies need the server.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
@@ -17,9 +17,11 @@ interface PlayScreenProps {
   onSubmit: (digits: string) => void
   onTimeUp: () => void
   onQuit: () => void
+  /** Goes above the number, such as the leaders of a race. */
+  children?: ReactNode
 }
 
-export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScreenProps) {
+export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit, children }: PlayScreenProps) {
   const t = useText()
   const [ending, setEnding] = useState(false)
   const answers = game.round + game.wrongAnswers
@@ -80,6 +82,7 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit }: PlayScr
           <span aria-label={t.game.score(game.score)}>{game.score}</span>
         </span>
       </div>
+      {children}
       <DigitEntry onSubmit={onSubmit} verdict={last && (last.correct ? 'right' : 'wrong')}>
         <Prompt challenge={challenge} />
         <div className="speed-bonus" aria-hidden="true">

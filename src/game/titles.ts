@@ -11,6 +11,12 @@ export function gameTitle(t: Text, deck: Deck, modeId: ModeId, weekday = false):
   return day === undefined ? t.modes[modeId] : `${t.dailyDeck} · ${shortDay(t, day, weekday)}`
 }
 
+/** The game's title, unless it only repeats the mode, which gameRules already says. */
+export function ownTitle(t: Text, deck: Deck, modeId: ModeId): string | undefined {
+  const title = gameTitle(t, deck, modeId, true)
+  return title === t.modes[modeId] ? undefined : title
+}
+
 /** For example "Practice · 10 numbers · English". */
 export function gameRules(t: Text, deck: Deck, modeId: ModeId): string {
   const { limits } = MODES[modeId]

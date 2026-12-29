@@ -16,6 +16,7 @@ const PAGE_PATHS = {
   playDeck: '/play-deck',
   myDecks: '/my-decks',
   history: '/history',
+  lobby: '/lobby',
   about: '/about',
   privacy: '/privacy',
   changelog: '/changelog',
@@ -26,7 +27,7 @@ export type Page = keyof typeof PAGE_PATHS
 export const PAGES = Object.keys(PAGE_PATHS) as Page[]
 
 /** Search engines shouldn't list these: they're empty until someone has played, or only hold a form. */
-const UNLISTED: readonly Page[] = ['playDeck', 'myDecks', 'history']
+const UNLISTED: readonly Page[] = ['playDeck', 'myDecks', 'history', 'lobby']
 
 export function isListed(page: Page): boolean {
   return !UNLISTED.includes(page)
@@ -55,6 +56,11 @@ export function readAddress(address: string): { language: Language; path: string
 
 export function addressIn(language: Language, path: string): string {
   return PREFIXES[language] + path
+}
+
+/** Where a lobby is, which is also the link that invites others. */
+export function lobbyAddress(code: string, language: Language): string {
+  return `${pageAddress('lobby', language)}${code && `/${code}`}`
 }
 
 /** The page at an address, if it has a fixed one and exists in that language. A slash at the end is fine. */

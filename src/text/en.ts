@@ -78,6 +78,10 @@ export const en = {
       description:
         'Your games and personal bests in this browser.',
     },
+    lobby: {
+      title: 'Play with Friends – Num Decode',
+      description: 'Create a lobby or join one with a code, and play the same numbers as your friends at the same time.',
+    },
     about: {
       title: 'How German Numbers Work – Num Decode',
       description:
@@ -211,6 +215,85 @@ export const en = {
     reallyDelete: 'Really? Press again',
   },
 
+  lobby: {
+    title: 'Play with friends',
+    join: (code: string) => `Join lobby ${code}`,
+    name: 'Your name',
+    watchOnly: 'Only watch',
+    watchHelp: 'For a big screen at a party, for example.',
+    create: 'Create a lobby',
+    creating: 'Creating…',
+    haveCode: 'Have a code?',
+    joinButton: 'Join',
+    problems: {
+      name: 'Enter a name so others know who you are.',
+      code: 'A lobby code has 4 characters. Check it for typos.',
+      outdated: 'There’s a new version. Reload the page and try again.',
+      tooMany: 'You’ve created a lot of lobbies. Wait a minute and try again.',
+      failed: 'Couldn’t reach the game server. Check your connection and try again.',
+    },
+    connecting: (code: string) => `Joining ${code}…`,
+    noConnection: 'Can’t reach the game server. Still trying.',
+    lost: 'Connection lost. Reconnecting…',
+    code: 'Lobby code',
+    /** Below the code, with the address where to type it in. */
+    howToJoin: (address: string) => `Join at ${address}`,
+    invite: 'Invite friends',
+    invitation: 'Play Num Decode with me!',
+    players: (count: number) => `Players (${count})`,
+    spectators: (count: number) => `Watching (${count})`,
+    you: 'You',
+    host: 'Host',
+    away: 'Away',
+    /** Marks someone who may know the chosen deck's numbers. */
+    played: 'Played this deck before',
+    qrCode: 'QR code with the link to this lobby',
+    remove: (name: string) => `Remove ${name}`,
+    justWatch: 'Just watch',
+    playToo: 'Play too',
+    roleFull: {
+      player: 'There’s no room for another player.',
+      spectator: 'There’s no room for another spectator.',
+    },
+    deck: 'Deck',
+    noDeck: 'The host is choosing a deck.',
+    chooseDeck: 'Choose a deck',
+    otherDeck: 'Another deck',
+    useDeck: 'Use',
+    start: 'Start the race',
+    waitingFor: (host: string) => `${host} starts the race`,
+    needsPlayer: 'At least one person has to play.',
+    leave: 'Leave lobby',
+    another: 'Join or create a lobby',
+    reload: 'Reload',
+    useHere: 'Play here instead',
+    /** Why someone is no longer in a lobby. */
+    endings: {
+      notFound: { title: 'No lobby has this code', help: 'It may have ended. Check the code, or ask your friend for a new one.' },
+      full: { title: 'This lobby is full', help: 'Try again when someone has left.' },
+      removed: { title: 'You’re no longer in this lobby', help: 'The host removed you.' },
+      replaced: { title: 'Open somewhere else', help: 'You’re in this lobby in another tab or window.' },
+      ended: { title: 'This lobby has ended', help: 'Create a new one to keep playing.' },
+      outdated: { title: 'There’s a new version', help: 'Reload the page to get back to the lobby.' },
+    },
+  },
+
+  race: {
+    getReady: 'Get ready',
+    leaderboard: 'Leaderboard',
+    finished: 'You’re done',
+    running: 'Race in progress',
+    waiting: 'Waiting for everyone to finish.',
+    playNext: 'You can play in the next race.',
+    over: 'Race over',
+    youWin: 'You win!',
+    wins: (name: string) => `${name} wins!`,
+    tie: 'It’s a tie!',
+    again: 'Race again',
+    toLobby: 'Back to the lobby',
+    end: 'End the race for everyone',
+  },
+
   share: {
     copied: 'Copied',
     copiedLong: 'Copied. Paste it into a message.',
@@ -333,7 +416,7 @@ export const en = {
     built: 'Until someone changes them, I built a place to practice.',
     unofficial: 'Num Decode is unofficial and not connected to the show.',
     planned: [
-      'Play live against friends',
+      'Duels: be the first to answer each number',
     ],
     formed: 'How German numbers are formed',
     rules: 'Ones come before tens, joined by “und”. Below a million, everything is one word.',
@@ -344,7 +427,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     summary:
-      'You can play without an account. There are no ads, no cookies and no tracking, and your scores stay in your browser. Two companies receive your IP address: Netlify, which hosts the site, and GitHub, which supplies the star count.',
+      'You can play without an account. There are no ads, no cookies and no tracking, and your scores stay in your browser. Netlify, which hosts the site, and GitHub, which supplies the star count, receive your IP address. So does Cloudflare, but only when you play with friends.',
     who: 'Who is responsible',
     /** Goes before the publisher's name, between it and the email address, and after that. */
     publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
@@ -358,13 +441,20 @@ export const en = {
     github:
       'The footer shows how many stars the project has on GitHub. To get that number, your browser asks GitHub, Inc. in the United States directly, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
     githubPolicy: 'GitHub’s privacy statement',
+    live: 'Playing with friends: Cloudflare',
+    cloudflare:
+      'When you create or join a lobby, your browser connects to our game server, which Cloudflare, Inc. in the United States hosts for us. Cloudflare receives your IP address and what your browser says about itself. The server uses the IP address briefly to limit how many lobbies someone can create or try to join.',
+    lobbies:
+      'The server stores the name you enter, whether you play or watch, the deck you choose, whether you’ve played it before, and your scores in races. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
+    cloudflarePolicy: 'Cloudflare’s privacy policy',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you choose to share in a link:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, and your name, deck and scores when you play with friends:',
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
       'your scores, personal bests, history and how many games you play each day',
       'the decks you build or save, with their names',
+      'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
     ],
     clear: 'They stay until you delete this site’s data in your browser’s settings. That deletes your scores too.',
@@ -372,9 +462,9 @@ export const en = {
     emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
     basis: 'Legal basis and data transfers',
     legalBasis:
-      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
     transfer:
-      'Netlify and GitHub process data in the United States. Both state that they follow the EU-U.S. Data Privacy Framework.',
+      'Netlify, GitHub and Cloudflare process data in the United States. All three state that they follow the EU-U.S. Data Privacy Framework.',
     rights: 'Your rights',
     rightsList:
       'If the GDPR applies to you, you can ask for a copy of your data, and have it corrected, deleted or restricted. You can object to its use, and complain to the data protection authority where you live.',
