@@ -74,12 +74,6 @@
   color: var(--quiet);
 }
 
-.planned {
-  display: grid;
-  gap: 0.5rem;
-  font-size: 1rem;
-}
-
 .not-found {
   display: flex;
   flex-direction: column;

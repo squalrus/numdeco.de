@@ -1,6 +1,7 @@
 import { deckId, parseDeckId, type DeckInMode } from '../decks/ids'
 import { accuracy, type Game } from '../game/game'
 import type { ModeId } from '../game/modes'
+import { isDuelSettings, type DuelSettings, type PublicDuel } from '../live/duel'
 import { readSetting, saveSetting } from '../settings/storage'
 import { areMarkLetters, lettersOf, marksFrom, type GameDetails } from './results'
 
@@ -9,6 +10,18 @@ export interface PastGame extends DeckInMode, GameDetails {
   score: number
   /** Whether the deck already had a recorded score. */
   replay: boolean
+}
+
+/** A duel this player took part in. It has no deck, so it can't be played again. */
+export interface PastDuel extends DuelSettings {
+  at: number
+  points: number
+  /** The most points anyone else had. */
+  best: number
+  /** How many took part. The others' names aren't saved. */
+  players: number
+  won: boolean
+  quit: boolean
 }
 
 const HISTORY_KEY = 'history'
@@ -29,6 +42,21 @@ type Saved = [
   quit?: 1,
 ]
 
+/** Kept among the other games. No deck's ID is this short. */
+const DUEL = 'duel'
+
+type SavedDuel = [
+  kind: typeof DUEL,
+  at: number,
+  points: number,
+  best: number,
+  target: number,
+  players: number,
+  won: 0 | 1,
+  quit: 0 | 1,
+  rulesetId: string,
+]
+
 /** Adds a finished game. Unlike a recorded result, every replay is kept too. */
 export function addToHistory(game: Game, modeId: ModeId, replay: boolean): void {
   if (game.finishedAt === undefined) return
@@ -42,11 +70,33 @@ export function addToHistory(game: Game, modeId: ModeId, replay: boolean): void 
     replay ? 1 : 0,
   ]
   if (game.quit) saved.push(1)
+  add(saved)
+}
+
+/** Adds a duel that has ended for this player: won, lost or quit. */
+export function addDuelToHistory({ standings, winnerId, target, rulesetId }: PublicDuel, youId: string): void {
+  const own = standings.find(({ id }) => id === youId)
+  if (!own) return
+  const saved: SavedDuel = [
+    DUEL,
+    Date.now(),
+    own.points,
+    Math.max(0, ...standings.filter(({ id }) => id !== youId).map(({ points }) => points)),
+    target,
+    standings.length,
+    winnerId === youId ? 1 : 0,
+    own.quit ? 1 : 0,
+    rulesetId,
+  ]
+  add(saved)
+}
+
+function add(saved: Saved | SavedDuel): void {
   const games = [...readSaved(), saved].slice(-MAX_SAVED)
   saveSetting(HISTORY_KEY, JSON.stringify({ format: FORMAT, games }))
 }
 
-/** Every saved game, newest first. */
+/** Every saved game except duels, newest first. */
 export function pastGames(): PastGame[] {
   return readSaved()
     .flatMap((saved) => {
@@ -71,6 +121,23 @@ export function pastGames(): PastGame[] {
     .reverse()
 }
 
+/** Every saved duel, newest first. */
+export function pastDuels(): PastDuel[] {
+  return readSaved()
+    .filter(isSavedDuel)
+    .map(([, at, points, best, target, players, won, quit, rulesetId]) => ({
+      at,
+      points,
+      best,
+      target,
+      players,
+      won: won === 1,
+      quit: quit === 1,
+      rulesetId: rulesetId as PastDuel['rulesetId'],
+    }))
+    .reverse()
+}
+
 function readSaved(): unknown[] {
   try {
     const saved: unknown = JSON.parse(readSetting(HISTORY_KEY) ?? 'null')
@@ -90,5 +157,15 @@ function isSaved(value: unknown): value is Saved {
     value.slice(1, 5).every((part) => typeof part === 'number') &&
     areMarkLetters(value[5]) &&
     (value[6] === 0 || value[6] === 1)
+  )
+}
+
+function isSavedDuel(value: unknown): value is SavedDuel {
+  return (
+    Array.isArray(value) &&
+    value.length === 9 &&
+    value[0] === DUEL &&
+    value.slice(1, 8).every((part) => typeof part === 'number') &&
+    isDuelSettings(value[4], value[8])
   )
 }

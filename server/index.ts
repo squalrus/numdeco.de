@@ -25,8 +25,8 @@ const MAX_BODY_LENGTH = 1_000
 
 /*
  * The lobby server, usage counter and published decks:
- *   POST /lobbies?v=1        creates a lobby and returns its code and the host's key
- *   GET  /lobbies/<code>?v=1 connects to one by WebSocket
+ *   POST /lobbies?v=2        creates a lobby and returns its code and the host's key
+ *   GET  /lobbies/<code>?v=2 connects to one by WebSocket
  *   POST /usage              adds one to this hour's total of an event
  *   GET  /decks?language=en  lists the popular decks in a language
  *   GET  /decks/<id>         returns a published deck's counts

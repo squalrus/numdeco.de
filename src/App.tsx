@@ -21,6 +21,7 @@ import { gameRules, gameTitle } from './game/titles'
 import { IntroDone, IntroSlide } from './intro/Intro'
 import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
+import type { PublicDuel } from './live/duel'
 import { LobbyScreen } from './live/LobbyScreen'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
@@ -29,9 +30,9 @@ import { addressOf, useNavigation } from './pages/navigation'
 import { PageInfo, type PageId } from './pages/pageInfo'
 import { Privacy } from './pages/Privacy'
 import { readRoute } from './pages/route'
-import { addToHistory } from './results/history'
+import { addDuelToHistory, addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
-import { addPlay } from './results/plays'
+import { addPlay, countPlay } from './results/plays'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
@@ -153,6 +154,17 @@ export function App() {
   function recordRace(game: Game, modeId: ModeId) {
     record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
     countEnd(game, modeId, 'race')
+  }
+
+  /** Saves a duel as won, lost or quit. One that ended without a winner was none of these. */
+  function recordDuel(duel: PublicDuel, youId: string) {
+    const hasQuit = duel.standings.some(({ id, quit }) => id === youId && quit)
+    const isDecided = duel.winnerId !== undefined
+    const event = hasQuit || !isDecided ? 'gameQuit' : 'gameFinished'
+    countUsage({ event, game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
+    if (!hasQuit && !isDecided) return
+    countPlay('duel')
+    addDuelToHistory(duel, youId)
   }
 
   /**
@@ -345,6 +357,7 @@ export function App() {
           // The lobby knows when a race is being played.
           frame={framed}
           onRecord={recordRace}
+          onRecordDuel={recordDuel}
           onOpen={(code) => go(lobbyAddress(code, language))}
           onNew={() => go(pageAddress('lobby', language))}
           onHome={goToStart}

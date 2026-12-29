@@ -2,6 +2,25 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.20.0] — 2026-12-29
+
+### Added
+
+- **Duels.** A new game for two or more players in a lobby. Everyone sees each number at the same moment, and the first right answer wins the point. A wrong answer puts you out for that number, and the last player left gets the point. The host picks whether 3, 4, 6 or 10 points win. (Ref R13; `server/duel.ts`, `src/live/duel.ts`, `src/live/DuelScreen.tsx`, `src/live/DeckPicker.tsx`, `src/live/LobbyRoom.tsx`, `src/live/useLobby.ts`)
+- **Secret numbers and fair timing.** The server makes each number only when its round starts, so nobody can look ahead. The time counts from when the number reaches you, so a slow connection is no disadvantage, up to half a second. (Ref R13; `server/duel.ts`, `server/LobbyObject.ts`)
+- **Duels in History.** Shows whether you won, lost or quit, and the points. The graph of games per day counts duels too. Opponents' names aren't saved. (Ref R13; `src/results/`)
+
+### Changed
+
+- **Players in a lobby have to reload once.** The site and the lobby server now use version 2 of their messages. (`src/live/protocol.ts`)
+- **Usage counter.** Also counts duels started, finished and quit. (`src/usage/events.ts`)
+- **Privacy page.** Covers what the server stores during a duel, that duels are counted, and that History keeps their results, in both languages. (`src/text/`)
+- **README and CLAUDE.md.** Cover duels, and define "Duel" and "Point". (`README.md`, `CLAUDE.md`)
+
+### Removed
+
+- **"Coming soon" on the About page.** Duels were the only thing left in it, and are now listed with the game modes. (`src/pages/About.tsx`, `src/index.css`)
+
 ## [0.19.0] — 2026-12-29
 
 ### Added

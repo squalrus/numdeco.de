@@ -34,6 +34,14 @@ test('reads valid messages and refuses everything else', () => {
   expect(parse({ type: 'join', name: 'Anna', role: 'host' })).toBeUndefined()
   expect(parse({ type: 'join', name: 'Anna', role: 'player', key: 1 })).toBeUndefined()
   expect(parse({ type: 'deck', deckId: 'nonsense' })).toBeUndefined()
+  const duel = { type: 'duel', target: 4, rulesetId: 'german' }
+  expect(parse(duel)).toEqual(duel)
+  expect(parse({ ...duel, target: 1 })).toBeUndefined()
+  expect(parse({ ...duel, rulesetId: 'toString' })).toBeUndefined()
+  const guess = { type: 'guess', number: 1, round: 0, digits: '21', ms: 900 }
+  expect(parse(guess)).toEqual(guess)
+  expect(parse({ ...guess, digits: 'x' })).toBeUndefined()
+  expect(parse({ ...guess, ms: -1 })).toBeUndefined()
   expect(parse({ type: 'other' })).toBeUndefined()
   expect(parse(null)).toBeUndefined()
   expect(parseClientMessage('{')).toBeUndefined()

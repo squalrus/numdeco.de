@@ -212,6 +212,38 @@ test('limits how many lobbies one visitor can create', async () => {
   expect(statuses).toContain(429)
 })
 
+test('a duel: numbers come one at a time, and the first right answer gets the point', async () => {
+  const { code, key } = await createLobby()
+  const host = await joinLobby(code, 'Host', key)
+  const anna = await joinLobby(code, 'Anna')
+  const tv = await joinLobby(code, 'TV', undefined, 'spectator')
+  const newest = (client: Client) =>
+    client.messages.filter((message): message is ServerMessage & { type: 'duel' } => message.type === 'duel').at(-1)?.duel
+  anna.send({ type: 'duel', target: 3, rulesetId: 'german' })
+  host.send({ type: 'duel', target: 4, rulesetId: 'german' })
+  await vi.waitFor(() => expect(anna.lobby!.duel).toEqual({ target: 4, rulesetId: 'german' }))
+  host.send({ type: 'start' })
+  await vi.waitFor(() => expect(newest(tv)).toMatchObject({ round: 0, isOver: false }))
+  expect(newest(tv)!.value).toBeUndefined()
+
+  // Skips the countdown.
+  await runInDurableObject(lobbyObject(code), (_, state) => {
+    const lobby = state.storage.kv.get<{ duel: object }>('lobby')!
+    state.storage.kv.put('lobby', { ...lobby, duel: { ...lobby.duel, nextAt: Date.now() } })
+  })
+  await evictDurableObject(lobbyObject(code), { webSockets: 'hibernate' })
+  await runDurableObjectAlarm(lobbyObject(code))
+  await vi.waitFor(() => expect(newest(anna)?.value).toBeDefined())
+  const { value } = newest(anna)!
+  for (const client of [host, anna]) client.send({ type: 'seen', number: 1, round: 0 })
+  anna.send({ type: 'guess', number: 1, round: 0, digits: String(value), ms: 1 })
+  await vi.waitFor(() => expect(newest(tv)?.last).toMatchObject({ value, winnerId: anna.id }))
+  expect(newest(tv)!.standings.map(({ points }) => points)).toEqual([0, 1])
+
+  host.send({ type: 'leave' })
+  await vi.waitFor(() => expect(newest(tv)).toMatchObject({ isOver: true, winnerId: anna.id }))
+})
+
 test('a race: everyone gets the same start, scores and result', async () => {
   const { code, key } = await createLobby()
   const host = await joinLobby(code, 'Host', key)

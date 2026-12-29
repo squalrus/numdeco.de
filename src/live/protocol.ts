@@ -1,4 +1,5 @@
 import { ALPHABET, normalize, parseDeckId } from '../decks/ids'
+import { isDuelSettings, type DuelSettings, type PublicDuel } from './duel'
 import type { Progress, PublicRace, Standing } from './race'
 
 /*
@@ -6,7 +7,7 @@ import type { Progress, PublicRace, Standing } from './race'
  * separately, so for a moment one can be newer than the other. Raise the version whenever an older
  * site or server would misunderstand a message.
  */
-export const PROTOCOL_VERSION = 1
+export const PROTOCOL_VERSION = 2
 
 export const CODE_LENGTH = 4
 export const MAX_NAME_LENGTH = 20
@@ -36,8 +37,10 @@ export interface PublicMember {
 export interface PublicLobby {
   code: string
   hostId: string
-  /** The deck and game mode the host chose. */
+  /** The deck and game mode the host chose for a race. */
   deckId?: string
+  /** Set if the host chose a duel, which has no deck. */
+  duel?: DuelSettings
   /** In the order they joined. */
   members: PublicMember[]
 }
@@ -65,13 +68,19 @@ export type ClientMessage =
    * when one is missing or came twice. The time is on the race's clock.
    */
   | { type: 'answer'; number: number; count: number; digits: string; at: number }
+  /** Says that a duel's number has arrived. */
+  | { type: 'seen'; number: number; round: number }
+  /** An answer in a duel, with the milliseconds since this player saw the number. */
+  | { type: 'guess'; number: number; round: number; digits: string; ms: number }
   /** Stops this player's own game. */
   | { type: 'quit' }
   /** The rest is only for the host. */
   | { type: 'deck'; deckId: string }
+  /** Chooses a duel instead of a deck. */
+  | ({ type: 'duel' } & DuelSettings)
   | { type: 'remove'; id: string }
   | { type: 'start' }
-  /** Stops the race for everyone still playing. */
+  /** Stops the race or duel for everyone still playing. */
   | { type: 'end' }
 
 export type ServerMessage =
@@ -84,6 +93,8 @@ export type ServerMessage =
   | { type: 'yourGame'; number: number; progress: Progress }
   /** One racer's new place in the current race. */
   | { type: 'standing'; number: number; standing: Standing }
+  /** A duel after anything in it changed, or the last one when this member connected. */
+  | { type: 'duel'; duel: PublicDuel }
   /** Too many people already have the role that was asked for. */
   | { type: 'roleFull'; role: Role }
 
@@ -156,8 +167,20 @@ export function parseClientMessage(text: string): ClientMessage | undefined {
     case 'answer': {
       const { number, count, digits, at } = message
       if (typeof number !== 'number' || typeof count !== 'number' || typeof at !== 'number') return undefined
-      if (typeof digits !== 'string' || !/^\d{1,20}$/.test(digits)) return undefined
-      return { type: 'answer', number, count, digits, at }
+      return isDigits(digits) ? { type: 'answer', number, count, digits, at } : undefined
+    }
+    case 'duel': {
+      const { target, rulesetId } = message
+      return isDuelSettings(target, rulesetId) ? ({ type: 'duel', target, rulesetId } as ClientMessage) : undefined
+    }
+    case 'seen': {
+      const { number, round } = message
+      return typeof number === 'number' && typeof round === 'number' ? { type: 'seen', number, round } : undefined
+    }
+    case 'guess': {
+      const { number, round, digits, ms } = message
+      if (typeof number !== 'number' || typeof round !== 'number' || typeof ms !== 'number' || ms < 0) return undefined
+      return isDigits(digits) ? { type: 'guess', number, round, digits, ms } : undefined
     }
     case 'remove':
       return typeof message.id === 'string' ? { type: 'remove', id: message.id } : undefined
@@ -168,6 +191,10 @@ export function parseClientMessage(text: string): ClientMessage | undefined {
 
 function isRole(value: unknown): value is Role {
   return value === 'player' || value === 'spectator'
+}
+
+function isDigits(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{1,20}$/.test(value)
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

@@ -3,6 +3,7 @@ import type { Game } from '../game/game'
 import type { ModeId } from '../game/modes'
 import type { Frame } from '../shell/Shell'
 import { useText, type Text } from '../text/text'
+import type { PublicDuel } from './duel'
 import { LobbyForm } from './LobbyForm'
 import { LobbyRoom } from './LobbyRoom'
 import { forgetMembership, readMembership, saveMembership, type Membership } from './membership'
@@ -14,6 +15,7 @@ interface LobbyScreenProps {
   /** The site's header and footer. */
   frame: Frame
   onRecord: (game: Game, modeId: ModeId) => void
+  onRecordDuel: (duel: PublicDuel, youId: string) => void
   onOpen: (code: string) => void
   /** Goes to the page for creating or joining a lobby. */
   onNew: () => void
@@ -21,7 +23,7 @@ interface LobbyScreenProps {
 }
 
 /** Everything about a lobby: joining it, being in it, and why it ended. */
-export function LobbyScreen({ code, frame, onRecord, onOpen, onNew, onHome }: LobbyScreenProps) {
+export function LobbyScreen({ code, frame, onRecord, onRecordDuel, onOpen, onNew, onHome }: LobbyScreenProps) {
   const t = useText()
   const [membership, setMembership] = useState(() => (code === undefined ? undefined : readMembership(code)))
   const [closed, setClosed] = useState<number>()
@@ -62,7 +64,9 @@ export function LobbyScreen({ code, frame, onRecord, onOpen, onNew, onHome }: Lo
     )
   }
   if (!membership) return frame(<LobbyForm code={code} onEnter={enter} onBack={onHome} />)
-  return <LobbyRoom membership={membership} frame={frame} onRecord={onRecord} onClosed={end} />
+  return (
+    <LobbyRoom membership={membership} frame={frame} onRecord={onRecord} onRecordDuel={onRecordDuel} onClosed={end} />
+  )
 }
 
 /** The server still has a place for someone who was disconnected for one of these reasons. */

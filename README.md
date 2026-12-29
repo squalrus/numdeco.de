@@ -50,13 +50,13 @@ The **How it works** button is on the start screen and on the screens before a g
 
 In every mode, numbers get longer during the game, but in mixed lengths, so the next one is hard to predict. They also get more zeros, which are harder because the words skip them.
 
-Practice, Time Attack and Endless are playable now, alone or as a race with friends; Duel is planned.
+Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
+**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
 - **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
@@ -74,7 +74,7 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number.
 
 ## Search & Link Previews
 
@@ -140,6 +140,8 @@ Use these words the same way in the code, the interface and the docs.
 | **Host** | The member of a lobby who picks the deck, starts the game and can remove others. If the host leaves, someone else takes over. |
 | **Spectator** | Someone in a lobby who watches instead of playing, for example on a big screen at a party. The host can be one. |
 | **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
+| **Duel** | A live game in which everyone gets the same number at the same moment, and the first right answer wins the point. It's a game mode of its own, without a deck: the server picks the numbers. |
+| **Point** | In a duel, what a player wins for one number. In any other game, what a score is made of. |
 | **Usage counter** | Our own hourly totals of page visits, games and a few actions, without anything about who they came from. |
 | **Visit** | One opening of a page, including moving to it within the site. Not a person: reloading counts again. |
 
@@ -160,7 +162,10 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
 - **Race:** the host picks any deck and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
 - **Decks:** every race gets a new deck unless the host picks one. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
-- **Joining late:** someone who arrives during a race watches it and can play in the next one.
+- **Duel:** the host picks how many points win: 3, 4, 6 or 10. With two players, 4 is a best of 7 and 6 a best of 11. Everyone gets 5 seconds plus 3 per digit for each number. If time runs out, nobody gets the point, and after five such numbers in a row the duel ends without a winner. If all others quit, the last player wins.
+- **Secret numbers:** a duel's numbers are always new. The server makes each one when its round starts, so nobody can look ahead, not even the host.
+- **Fair timing:** the time counts from when a number reaches each player. The server measures everyone's delay, allows up to half a second for it, and waits that long for a faster answer before giving the point.
+- **Joining late:** someone who arrives during a race or duel watches it and can play in the next one.
 - **Checked scores:** the browser judges answers at once, and the server judges them again with the same code. An answer more than 15 seconds late counts as given later.
 
 ## Development
@@ -176,7 +181,7 @@ npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
-The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, [server/duel.ts](./server/duel.ts) those of a duel, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
 
 ## Deployment
 
@@ -186,6 +191,6 @@ Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys i
 
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser. Only lobbies and published decks need the server, which also keeps the usage counter.
+Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. Only lobbies and published decks need the server, which also keeps the usage counter.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

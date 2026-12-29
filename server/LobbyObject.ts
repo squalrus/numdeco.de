@@ -8,6 +8,7 @@ import {
   type Introduction,
   type ServerMessage,
 } from '../src/live/protocol'
+import { advanceDuel, answerInDuel, looksSame, publicDuel, quitDuel, seenInDuel, startDuel } from './duel'
 import {
   changeRole,
   createLobby,
@@ -128,7 +129,7 @@ export class LobbyObject extends DurableObject<Env> {
     attach(socket, { ...connectionOf(socket), memberId: id })
     send(socket, { type: 'welcome', id, key: joined.member.key })
     this.#update(joined.lobby)
-    this.#sendRace(socket, id)
+    this.#sendGame(socket, id)
   }
 
   #act(
@@ -156,17 +157,28 @@ export class LobbyObject extends DurableObject<Env> {
         this.#update(answerInRace(lobby, memberId, message, Date.now()))
         return
       case 'quit':
-        this.#update(quitRace(lobby, Date.now(), memberId))
+        this.#update(quitDuel(quitRace(lobby, Date.now(), memberId), memberId))
+        return
+      case 'seen':
+        this.#update(seenInDuel(lobby, memberId, message, Date.now()))
+        return
+      case 'guess':
+        this.#update(answerInDuel(lobby, memberId, message, Date.now()))
         return
       // The host may have changed while a message was on its way, so ignoring one isn't an error.
       case 'deck':
-        if (isHost) this.#update({ ...lobby, deckId: message.deckId })
+        if (isHost) this.#update({ ...lobby, deckId: message.deckId, duelSettings: undefined })
         return
+      case 'duel': {
+        const { target, rulesetId } = message
+        if (isHost) this.#update({ ...lobby, duelSettings: { target, rulesetId } })
+        return
+      }
       case 'start':
-        if (isHost) this.#update(startRace(lobby, Date.now()))
+        if (isHost) this.#update((lobby.duelSettings ? startDuel : startRace)(lobby, Date.now()))
         return
       case 'end':
-        if (isHost) this.#update(quitRace(lobby, Date.now()))
+        if (isHost) this.#update(quitDuel(quitRace(lobby, Date.now())))
         return
       case 'remove':
         if (!isHost || message.id === memberId) return
@@ -184,7 +196,7 @@ export class LobbyObject extends DurableObject<Env> {
 
   /** Saves the lobby and tells everyone what changed, or ends it if there is none anymore. */
   #update(changed: Lobby | undefined): void {
-    const lobby = changed && advanceRace(changed, Date.now())
+    const lobby = changed && advanceDuel(advanceRace(changed, Date.now()), Date.now())
     const before = this.#lobby
     if (!lobby) {
       this.#lobby = undefined
@@ -198,14 +210,20 @@ export class LobbyObject extends DurableObject<Env> {
       return
     }
     this.#save(lobby)
-    const { members, hostId, deckId, race } = lobby
-    if (members !== before?.members || hostId !== before.hostId || deckId !== before.deckId) {
+    const { members, hostId, deckId, duelSettings, race, duel } = lobby
+    if (
+      members !== before?.members ||
+      hostId !== before.hostId ||
+      deckId !== before.deckId ||
+      duelSettings !== before.duelSettings
+    ) {
       this.#broadcast({ type: 'lobby', lobby: publicLobby(lobby) })
     }
+    if (duel && !looksSame(before?.duel, duel)) this.#broadcast({ type: 'duel', duel: publicDuel(duel, Date.now()) })
     if (!race || race === before?.race) return
     const last = before?.race
     if (race.number !== last?.number) {
-      for (const socket of this.#connections()) this.#sendRace(socket, connectionOf(socket).memberId)
+      for (const socket of this.#connections()) this.#sendGame(socket, connectionOf(socket).memberId)
     } else if (isOver(race)) {
       this.#broadcast({ type: 'race', race: publicRace(race, Date.now()) })
     } else {
@@ -224,10 +242,12 @@ export class LobbyObject extends DurableObject<Env> {
     }
   }
 
-  /** The whole race, with the member's own game if they're in it. */
-  #sendRace(socket: WebSocket, memberId: string | undefined): void {
-    const race = this.#lobby?.race
-    if (!race || memberId === undefined) return
+  /** The whole duel or race, with the member's own game if they're in a race. */
+  #sendGame(socket: WebSocket, memberId: string | undefined): void {
+    if (!this.#lobby || memberId === undefined) return
+    const { race, duel } = this.#lobby
+    if (duel) send(socket, { type: 'duel', duel: publicDuel(duel, Date.now()) })
+    if (!race) return
     send(socket, { type: 'race', race: publicRace(race, Date.now()) })
     const own = race.racers.find(({ id }) => id === memberId)
     if (own) send(socket, { type: 'yourGame', number: race.number, progress: own.progress })
