@@ -30,7 +30,7 @@ export const en = {
   /** For example "28 Dec". */
   shortDate: (day: number, month: string) => `${day} ${month}`,
 
-  /** For the browser's title, search results and link previews. The site's HTML uses the English ones. */
+  /** For the browser's title, search results and link previews. The build writes them into the site's HTML. */
   pages: {
     start: {
       title: 'German Numbers Practice Game – Num Decode',
@@ -41,6 +41,11 @@ export const en = {
       title: 'How German Numbers Work – Num Decode',
       description:
         'Why is 21 “einundzwanzig”? See how German numbers are formed, with examples, and how to practice reading them in a free game.',
+    },
+    privacy: {
+      title: 'Privacy – Num Decode',
+      description:
+        'What happens to your data when you play Num Decode: who hosts the site, what stays in your browser, and who to contact.',
     },
     changelog: {
       title: 'What’s New – Num Decode',
@@ -55,6 +60,7 @@ export const en = {
   shell: {
     home: 'Num Decode, start',
     about: 'About',
+    privacy: 'Privacy',
     whatsNew: 'What’s new',
     stars: 'Stars on GitHub',
   },
@@ -239,6 +245,47 @@ export const en = {
     rules: 'Ones come before tens, joined by “und”. Below a million, everything is one word.',
     /** Goes before and after the word "Million". */
     millions: ['Millions are the exception: ', ' stands apart, with spaces.'],
+  },
+
+  privacy: {
+    title: 'Privacy',
+    summary:
+      'You can play without an account. There are no ads, no cookies and no tracking, and your scores stay in your browser. Two companies receive your IP address: Netlify, which hosts the site, and GitHub, which supplies the star count.',
+    who: 'Who is responsible',
+    /** Goes before the publisher's name, between it and the email address, and after that. */
+    publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
+    hosting: 'Hosting: Netlify',
+    netlify:
+      'Netlify, Inc. in the United States delivers the site. Like any web server, it receives your IP address, the address of the page you open, the time, and what your browser says about itself. Without that, it couldn’t send you the page or protect the site from attacks.',
+    links:
+      'The address of a shared deck contains the deck’s ID and usually the sender’s score, but no name.',
+    netlifyPolicy: 'Netlify’s privacy policy',
+    stars: 'Star count: GitHub',
+    github:
+      'The footer shows how many stars the project has on GitHub. To get that number, your browser asks GitHub, Inc. in the United States directly, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
+    githubPolicy: 'GitHub’s privacy statement',
+    browser: 'What your browser saves',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score you choose to share in a link:',
+    savedItems: [
+      'your settings: light or dark mode, sound, and which English rules you chose',
+      'whether you’ve seen How it works',
+      'your scores, personal bests and history',
+      'the GitHub star count',
+    ],
+    clear: 'They stay until you delete this site’s data in your browser’s settings. That deletes your scores too.',
+    emails: 'If you write to us',
+    emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
+    basis: 'Legal basis and data transfers',
+    legalBasis:
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+    transfer:
+      'Netlify and GitHub process data in the United States. Both state that they follow the EU-U.S. Data Privacy Framework.',
+    rights: 'Your rights',
+    rightsList:
+      'If the GDPR applies to you, you can ask for a copy of your data, and have it corrected, deleted or restricted. You can object to its use, and complain to the data protection authority where you live.',
+    /** Goes before and after the email address. */
+    useRights: ['To use these rights, write to ', '. We can’t see what’s saved in your browser, so only you can delete that.'],
+    updated: (day: string) => `Last updated: ${day}`,
   },
 }
 

@@ -2,6 +2,24 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.15.0] — 2026-12-28
+
+### Added
+
+- **An address for each language.** The game is in German at `/de/`, with its own start, About and Privacy pages for search engines to list. Each page links to its counterpart in the other language, and the sitemap lists them all. (Ref R53; `src/pages/address.ts`, `scripts/pageHtml.ts`, `netlify.toml`, `public/sitemap.xml`)
+- **Privacy page.** Says who publishes the game, what Netlify and GitHub receive, what the browser saves, and what rights visitors have. It's in English and German, linked from the footer. A test fails when the site saves something new or contacts another service, so the page stays true. (Ref R52; `src/pages/Privacy.tsx`, `src/text/`)
+
+### Changed
+
+- **The address decides the language.** The bare domain is always English and `/de/` always German, for the numbers and the interface together. Choosing a language in the picker goes to its address. The choice between the two English rulesets is still remembered. (Ref R53; `src/App.tsx`, `src/settings/RulesetPicker.tsx`)
+- **German decks are shared under `/de/d/`.** Opening one, by link, by ID or from History, now shows the interface in German too. (Ref R53; `src/share/links.ts`, `src/App.tsx`)
+- **README.** Covers language addresses and when to update the privacy page. (`README.md`)
+- **Backlog.** Adds a German Impressum (legal notice). (`BACKLOG.md`)
+
+### Removed
+
+- **Language from the browser.** A first visit no longer starts in German because of the browser's language. (Ref R53; `src/settings/RulesetPicker.tsx`)
+
 ## [0.14.2] — 2026-12-28
 
 ### Changed

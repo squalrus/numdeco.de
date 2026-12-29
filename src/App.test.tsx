@@ -23,6 +23,7 @@ afterEach(() => {
   vi.useRealTimers()
   localStorage.clear()
   delete document.documentElement.dataset.theme
+  window.history.replaceState(null, '', '/')
 })
 
 const language = () =>
@@ -80,24 +81,27 @@ test('holding Enter does not skip the result', () => {
   expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
 })
 
-test('quitting and changing language both go back to the start', () => {
+test('quitting goes back to the start, and /de/ plays in German', () => {
   render(<App />)
   click('Practice')
   click('Quit')
   click('Practice')
   click('Quit')
-  chooseLanguage(/^Deutsch/)
+  cleanup()
+  window.history.replaceState(null, '', '/de/')
+  render(<App />)
   click('Training')
   expect(screen.getByText(words(answers('german')[0]!, 'german')).closest('p')?.lang).toBe('de')
 })
 
-test('remembers the language', () => {
+test('remembers which English rules were chosen', () => {
   render(<App />)
   expect(language()).toContain('English · German rules')
-  chooseLanguage(/^Deutsch/)
+  chooseLanguage(/^English \(Standard\)/)
+  expect(language()).toContain('English · Standard')
   cleanup()
   render(<App />)
-  expect(language()).toContain('Deutsch')
+  expect(language()).toContain('English · Standard')
 })
 
 test('falls back to English when the saved language is unknown', () => {
@@ -193,7 +197,7 @@ test('finds a language by typing part of its name', () => {
   render(<App />)
   fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
   fireEvent.change(screen.getByLabelText('Find a language'), { target: { value: 'deu' } })
-  screen.getByRole('button', { name: /^Deutsch/ })
+  screen.getByRole('link', { name: /^Deutsch/ })
   expect(screen.queryByRole('button', { name: /^English \(/ })).toBeNull()
 })
 

@@ -156,7 +156,7 @@ test("a friend's daily link counts, but not in another mode", () => {
     window.history.replaceState(null, '', link)
     render(<App />)
   }
-  const timed = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'german' }, DECK.seed)
+  const timed = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'englishGermanRules' }, DECK.seed)
   open(deckLink('', timed, 'timeAttack', 5))
   screen.getByText(/^Time Attack · 90 seconds/)
   open(deckLink('', DECK, 'practice', 5))

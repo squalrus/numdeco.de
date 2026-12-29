@@ -6,7 +6,7 @@ export interface Ruleset {
   name: string
   /** For tight spaces. The second one is for phones. */
   shortNames: readonly [string, string]
-  /** Of the words, and of the interface for players who choose this ruleset. */
+  /** Of the words, and of the interface around them. */
   language: Language
   /** Say the ones before the tens: 21 is "einundzwanzig" or "oneandtwenty". */
   flipTensAndOnes: boolean
