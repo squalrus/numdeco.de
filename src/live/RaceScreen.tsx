@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react'
 import { parseDeckId } from '../decks/ids'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { Countdown } from '../game/Countdown'
@@ -12,6 +11,7 @@ import { Leaderboard, Leaders } from './Leaderboard'
 import type { PublicLobby, PublicMember } from './protocol'
 import { ranked } from './race'
 import type { LobbyActions, RaceState } from './useLobby'
+import { useSecondsTo } from './useSecondsTo'
 
 interface RaceScreenProps extends LobbyActions {
   lobby: PublicLobby
@@ -114,19 +114,4 @@ export function RaceScreen(props: RaceScreenProps) {
     if (winners.some(({ id }) => id === you.id)) return winners.length > 1 ? t.race.tie : t.race.youWin
     return winners.length > 1 ? t.race.tie : t.race.wins(winners[0]!.name)
   }
-}
-
-/** Whole seconds until a moment on the performance.now() clock, or 0 once it has passed. */
-function useSecondsTo(moment: number): number {
-  const secondsLeft = () => Math.max(0, Math.ceil((moment - performance.now()) / 1000))
-  const [seconds, setSeconds] = useState(secondsLeft)
-  useEffect(() => {
-    const timer = setInterval(() => {
-      const left = Math.max(0, Math.ceil((moment - performance.now()) / 1000))
-      setSeconds(left)
-      if (left === 0) clearInterval(timer)
-    }, 30)
-    return () => clearInterval(timer)
-  }, [moment])
-  return seconds
 }

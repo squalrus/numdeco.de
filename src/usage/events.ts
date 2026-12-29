@@ -12,8 +12,8 @@ export const LIVE_HOST = 'numdeco.de'
 
 const VISITED = [...PAGES, 'newDeck', 'deck', 'lobbyRoom', 'brokenLink', 'notFound'] as const
 const GAME_EVENTS = ['gameStarted', 'gameFinished', 'gameQuit'] as const
-const GAMES = ['daily', 'practice', 'timeAttack', 'endless', 'picked'] as const
-const PLAYS = ['first', 'replay', 'race'] as const
+const GAMES = ['daily', 'practice', 'timeAttack', 'endless', 'picked', 'duel'] as const
+const PLAYS = ['first', 'replay', 'race', 'duel'] as const
 const ACTIONS = [
   'introOpened',
   'introFinished',
@@ -27,7 +27,7 @@ const ACTIONS = [
 /** 'deck' is a link someone followed. Opening one's own deck isn't a visit. */
 export type VisitedPage = (typeof VISITED)[number]
 export type GameEvent = (typeof GAME_EVENTS)[number]
-/** A game alone is a first try or a replay. In a race, either is just a race. */
+/** A game alone is a first try or a replay. In a race, either is just a race. A duel is only ever a duel. */
 export type Play = (typeof PLAYS)[number]
 export type Action = (typeof ACTIONS)[number]
 

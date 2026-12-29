@@ -36,17 +36,9 @@ export function About() {
                   <dd>{t.about.modeHelp[id]}</dd>
                 </Fragment>
               ))}
+              <dt>{t.modes.duel}</dt>
+              <dd>{t.about.modeHelp.duel}</dd>
             </dl>
-          </section>
-          <section>
-            <h2>{t.comingSoon}</h2>
-            <ul className="planned">
-              {t.about.planned.map((feature) => (
-                <li key={feature} className="later">
-                  {feature}
-                </li>
-              ))}
-            </ul>
           </section>
         </div>
         <div>

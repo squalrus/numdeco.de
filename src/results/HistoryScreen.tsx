@@ -12,7 +12,7 @@ import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
 import { DownIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { pastGames, type PastGame } from './history'
+import { pastDuels, pastGames, type PastDuel, type PastGame } from './history'
 import './HistoryScreen.css'
 import { PlaysGraph } from './PlaysGraph'
 import { factsText } from './results'
@@ -36,10 +36,11 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
   const t = useText()
   const today = useToday()
   const [games] = useState(pastGames)
+  const [duels] = useState(pastDuels)
   const [bests] = useState(allStats)
   /** The key of the row that shows more. */
   const [expanded, setExpanded] = useState<string>()
-  const days = byDay(games)
+  const days = byDay([...games, ...duels].sort((a, b) => b.at - a.at))
 
   function row(key: string, content: Omit<GameRowProps, 'isExpanded' | 'onToggle' | 'onReplay'>) {
     const isExpanded = key === expanded
@@ -57,7 +58,7 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
   return (
     <div className="column history">
       <h1 className="title">{t.history.title}</h1>
-      <StatCards games={games} />
+      <StatCards games={games} duels={duels.length} />
       <PlaysGraph key={today} today={today} />
       <ScoresGraph games={games} today={today} />
       {games.length > 0 && <PatternKey />}
@@ -96,13 +97,17 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
             <h2>{day === today ? t.today : formatDay(t, day, today)}</h2>
             <ul>
               {games.map((game, i) =>
-                row(`${day}:${i}`, {
-                  title: gameTitle(t, game.deck, game.modeId),
-                  ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
-                  facts: factsText(t, game.modeId, game),
-                  score: game.score,
-                  game,
-                }),
+                'target' in game ? (
+                  <DuelRow key={`${day}:${i}`} duel={game} />
+                ) : (
+                  row(`${day}:${i}`, {
+                    title: gameTitle(t, game.deck, game.modeId),
+                    ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
+                    facts: factsText(t, game.modeId, game),
+                    score: game.score,
+                    game,
+                  })
+                ),
               )}
             </ul>
           </section>
@@ -112,6 +117,28 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
         {t.back}
       </button>
     </div>
+  )
+}
+
+/** A duel has nothing more to show or play again. */
+function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId } }: { duel: PastDuel }) {
+  const t = useText()
+  const outcome = quit ? t.quitGame : won ? t.duel.won : t.duel.lost
+  return (
+    <li className="past-game fixed">
+      <span>
+        <b>{t.modes.duel}</b>
+        <small className="wide-only">{RULESETS[rulesetId].name}</small>
+      </span>{' '}
+      <RunPatternRow marks={[]} />
+      <small className="past-facts">
+        {outcome} · {t.duel.firstTo(target)} · {t.duel.players(players)}
+      </small>{' '}
+      <span className="past-score">
+        {points} : {best}
+        <span className="visually-hidden"> {t.pointsUnit}</span>
+      </span>
+    </li>
   )
 }
 
@@ -211,8 +238,8 @@ function bestGame(games: readonly PastGame[], { modeId, rulesetId, score }: Stat
 }
 
 /** Groups games by the day they finished, keeping their order. */
-function byDay(games: readonly PastGame[]): [Day, PastGame[]][] {
-  const days = new Map<Day, PastGame[]>()
+function byDay<Entry extends { at: number }>(games: readonly Entry[]): [Day, Entry[]][] {
+  const days = new Map<Day, Entry[]>()
   for (const game of games) {
     const day = dayOf(new Date(game.at))
     days.set(day, [...(days.get(day) ?? []), game])

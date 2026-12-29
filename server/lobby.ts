@@ -5,6 +5,8 @@ import {
   type PublicLobby,
   type Role,
 } from '../src/live/protocol'
+import type { DuelSettings } from '../src/live/duel'
+import { nextDuelChangeAt, type Duel } from './duel'
 import { nextRaceChangeAt, type Race } from './race'
 
 /*
@@ -29,8 +31,11 @@ export interface Lobby {
   deckId?: string
   /** In the order they joined. Never empty. */
   members: readonly Member[]
-  /** The current race, or the last one. */
+  /** Set while the host has chosen a duel instead of a deck. */
+  duelSettings?: DuelSettings
+  /** The current game, or the last one. Never both. */
   race?: Race
+  duel?: Duel
 }
 
 const MINUTE = 60_000
@@ -97,9 +102,9 @@ export function settle(lobby: Lobby, now: number): Lobby | undefined {
   return staying.length === lobby.members.length ? lobby : withMembers(lobby, staying)
 }
 
-/** When settle or the race next has something to do. */
+/** When settle or the current game next has something to do. */
 export function nextChangeAt(lobby: Lobby): number {
-  const next = Math.min(endsAt(lobby), nextRaceChangeAt(lobby.race))
+  const next = Math.min(endsAt(lobby), nextRaceChangeAt(lobby.race), nextDuelChangeAt(lobby))
   if (!lobby.members.some(isConnected)) return next
   return Math.min(
     next,
@@ -108,11 +113,12 @@ export function nextChangeAt(lobby: Lobby): number {
 }
 
 /** What everyone in the lobby may see. */
-export function publicLobby({ code, hostId, deckId, members }: Lobby): PublicLobby {
+export function publicLobby({ code, hostId, deckId, duelSettings, members }: Lobby): PublicLobby {
   return {
     code,
     hostId,
     deckId,
+    duel: duelSettings,
     members: members.map(({ id, name, role, awaySince, playedDeckId }) => ({
       id,
       name,

@@ -8,14 +8,18 @@ import { MODE_IDS, MODES, type ModeId } from '../game/modes'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { readPasted } from '../share/links'
 import { useText } from '../text/text'
+import { DEFAULT_TARGET, TARGETS, type DuelSettings } from './duel'
 
 interface DeckPickerProps {
+  /** The chosen deck. Missing while a duel is chosen. */
   current?: DeckInMode
+  duel?: DuelSettings
   onPick: (game: DeckInMode) => void
+  onPickDuel: (duel: DuelSettings) => void
 }
 
-/** Lets the host choose what everyone plays: a new deck in any mode, today's, one of their own, or any by ID. */
-export function DeckPicker({ current, onPick }: DeckPickerProps) {
+/** Lets the host choose what everyone plays: a new deck in any mode, today's, one of their own, any by ID, or a duel. */
+export function DeckPicker({ current, duel, onPick, onPickDuel }: DeckPickerProps) {
   const t = useText()
   const today = useToday()
   const [text, setText] = useState('')
@@ -60,7 +64,31 @@ export function DeckPicker({ current, onPick }: DeckPickerProps) {
         >
           {t.dailyDeck}
         </button>
+        <button
+          type="button"
+          className="small-button"
+          aria-pressed={duel !== undefined}
+          onClick={() => onPickDuel(duel ?? { target: DEFAULT_TARGET, rulesetId })}
+        >
+          {t.modes.duel}
+        </button>
       </div>
+      {duel && (
+        <div className="deck-choices duel-targets" role="group" aria-label={t.duel.pointsToWin}>
+          <span aria-hidden="true">{t.duel.pointsToWin}</span>
+          {TARGETS.map((target) => (
+            <button
+              key={target}
+              type="button"
+              className="small-button"
+              aria-pressed={duel.target === target}
+              onClick={() => onPickDuel({ ...duel, target })}
+            >
+              {target}
+            </button>
+          ))}
+        </div>
+      )}
       <details>
         <summary>{t.lobby.otherDeck}</summary>
         {mine.length > 0 && (

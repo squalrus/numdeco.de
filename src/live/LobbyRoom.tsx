@@ -12,8 +12,10 @@ import { ShareButton } from '../share/ShareButton'
 import { CrossIcon } from '../shell/icons'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
-import { countGame } from '../usage/usage'
+import { countGame, countUsage } from '../usage/usage'
 import { DeckPicker } from './DeckPicker'
+import { isDueling, MIN_DUELISTS, type PublicDuel } from './duel'
+import { DuelScreen, duelRules, playerCount } from './DuelScreen'
 import type { Membership } from './membership'
 import type { PublicMember, Role } from './protocol'
 import { QrCode } from './QrCode'
@@ -27,17 +29,19 @@ interface LobbyRoomProps {
   frame: Frame
   /** Saves this player's finished game, like any other. */
   onRecord: (game: Game, modeId: ModeId) => void
+  /** Saves how a duel went for this player. */
+  onRecordDuel: (duel: PublicDuel, youId: string) => void
   /** With one of the CLOSED codes. */
   onClosed: (reason: number) => void
 }
 
-/** Where everyone waits for the game: who is here, which deck they'll play, and how to invite others. */
-export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomProps) {
+/** Where everyone waits for the game: who is here, what they'll play, and how to invite others. */
+export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed }: LobbyRoomProps) {
   const t = useText()
-  const { lobby, you, race, game: ownGame, finished, isLost, fullRole, closed, ...actions } = useLobby(membership)
+  const { lobby, you, race, duel, game: ownGame, finished, finishedDuel, isLost, fullRole, closed, ...actions } = useLobby(membership)
   const { send } = actions
   const isHost = you !== undefined && lobby?.hostId === you.id
-  /** The number of the race whose result the player has closed. */
+  /** The number of the race or duel whose result the player has closed. */
   const [doneWith, setDoneWith] = useState<number>()
 
   const close = useEffectEvent(onClosed)
@@ -59,7 +63,8 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
     if (canRenew) pickDeck({ deck: generateDeck({ ...MODES[modeId].settings, rulesetId: deck.rulesetId }), modeId })
   })
   // So the host can start right away, without choosing anything, with numbers nobody has seen.
-  const needsDeck = isHost && (lobby.deckId === undefined ? 'first' : race?.isOver && race.wasSeen && race.number)
+  const needsDeck =
+    isHost && !lobby.duel && (lobby.deckId === undefined ? 'first' : race?.isOver && race.wasSeen && race.number)
   useEffect(() => {
     if (needsDeck) pickNewDeck()
   }, [needsDeck])
@@ -86,6 +91,24 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
   useEffect(() => {
     if (finished) record(finished.number, finished.game)
   }, [finished])
+  const youId = you?.id
+  /** Only as it starts, so reloading in the middle doesn't count it again. */
+  const freshDuel = duel?.round === 0 && duel.value === undefined && isDueling(duel, youId) ? duel.number : undefined
+  const countDuelStart = useEffectEvent(() => {
+    if (duel) countUsage({ event: 'gameStarted', game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
+  })
+  useEffect(() => {
+    if (freshDuel !== undefined) countDuelStart()
+  }, [freshDuel])
+  const recordDuel = useEffectEvent((duel: PublicDuel) => {
+    if (recorded.current === duel.number || youId === undefined) return
+    recorded.current = duel.number
+    onRecordDuel(duel, youId)
+  })
+  useEffect(() => {
+    if (finishedDuel) recordDuel(finishedDuel)
+  }, [finishedDuel])
+
   const deckInLobby = lobby?.deckId
   const hasPlayed = you?.played
   const tellPlayed = useEffectEvent((id: string) => {
@@ -97,10 +120,15 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
     if (deckInLobby !== undefined && hasPlayed === false) tellPlayed(deckInLobby)
   }, [deckInLobby, hasPlayed, finished])
 
-  // Leaving in the middle of a race counts as quitting, as it does alone.
+  // Leaving in the middle of a race or duel counts as quitting, as it does alone.
   const latest = useRef<() => void>(undefined)
   useEffect(() => {
     latest.current = () => {
+      if (duel && youId !== undefined && isDueling(duel, youId) && recorded.current !== duel.number) {
+        recorded.current = duel.number
+        const standings = duel.standings.map((one) => (one.id === youId ? { ...one, quit: true } : one))
+        onRecordDuel({ ...duel, standings }, youId)
+      }
       if (!race || !ownGame || ownGame.finishedAt !== undefined || ownGame.round + ownGame.wrongAnswers === 0) return
       const modeId = parseDeckId(race.deckId)?.modeId
       if (recorded.current === race.number || !modeId) return
@@ -135,11 +163,29 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
     )
   }
 
-  const game = lobby.deckId === undefined ? undefined : parseDeckId(lobby.deckId)
+  if (duel?.wasSeen && duel.number !== doneWith) {
+    return (
+      <DuelScreen
+        key={duel.number}
+        lobby={lobby}
+        you={you}
+        duel={duel}
+        isLost={isLost}
+        frame={frame}
+        onDone={() => setDoneWith(duel.number)}
+        {...actions}
+      />
+    )
+  }
+
+  const chosenDuel = lobby.duel
+  const game = chosenDuel || lobby.deckId === undefined ? undefined : parseDeckId(lobby.deckId)
   const host = lobby.members.find(({ id }) => id === lobby.hostId)
   const link = window.location.origin + lobbyAddress(membership.code, t.locale)
   const otherRole: Role = you.role === 'player' ? 'spectator' : 'player'
-  const canStart = lobby.deckId !== undefined && lobby.members.some(({ role, away }) => role === 'player' && !away)
+  const canStart = chosenDuel
+    ? playerCount(lobby) >= MIN_DUELISTS
+    : lobby.deckId !== undefined && playerCount(lobby) > 0
 
   return frame(
     <div className="lobby">
@@ -166,9 +212,15 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
         {fullRole && <p className="lobby-problem" role="alert">{t.lobby.roleFull[fullRole]}</p>}
       </section>
       <section className="lobby-game">
-        <h2>{t.lobby.deck}</h2>
+        <h2>{chosenDuel ? t.lobby.game : t.lobby.deck}</h2>
         <p className="lobby-deck" role="status">
-          {game ? (
+          {chosenDuel ? (
+            <>
+              <b>{t.modes.duel}</b>
+              <small>{duelRules(t, chosenDuel).split(' · ').slice(1).join(' · ')}</small>
+              <small>{t.duel.help}</small>
+            </>
+          ) : game ? (
             <>
               <b>{ownTitle(t, game.deck, game.modeId) ?? t.deckId.deck(formatDeckId(deckId(game.deck, game.modeId)))}</b>
               <small>{gameRules(t, game.deck, game.modeId)}</small>
@@ -177,7 +229,14 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
             t.lobby.noDeck
           )}
         </p>
-        {isHost && <DeckPicker current={game} onPick={pickDeck} />}
+        {isHost && (
+          <DeckPicker
+            current={game}
+            duel={chosenDuel}
+            onPick={pickDeck}
+            onPickDuel={(duel) => send({ type: 'duel', ...duel })}
+          />
+        )}
         {isHost ? (
           <button
             type="button"
@@ -185,12 +244,12 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
             aria-disabled={!canStart}
             onClick={() => canStart && send({ type: 'start' })}
           >
-            {t.lobby.start}
+            {chosenDuel ? t.duel.start : t.lobby.start}
           </button>
         ) : (
-          <p className="quiet center">{t.lobby.waitingFor(host?.name ?? '')}</p>
+          <p className="quiet center">{(chosenDuel ? t.duel.waitingFor : t.lobby.waitingFor)(host?.name ?? '')}</p>
         )}
-        {!canStart && isHost && <p className="quiet center">{t.lobby.needsPlayer}</p>}
+        {!canStart && isHost && <p className="quiet center">{chosenDuel ? t.duel.needsPlayers : t.lobby.needsPlayer}</p>}
         <button type="button" className="button text" onClick={() => send({ type: 'leave' })}>
           {t.lobby.leave}
         </button>
@@ -214,7 +273,7 @@ export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomPr
     const facts = [
       id === you!.id && t.lobby.you,
       id === lobby!.hostId && t.lobby.host,
-      role === 'player' && played && t.lobby.played,
+      role === 'player' && played && !lobby!.duel && t.lobby.played,
       away && t.lobby.away,
     ].filter((fact) => fact !== false)
     return (

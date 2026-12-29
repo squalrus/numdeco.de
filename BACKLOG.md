@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 11 | R73 | [More space below the keypad](#more-space-below-the-keypad) | Interface | S | M | — |
-| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | Platform | L | H | — |
 | 10 | R75 | [A hidden page of visual patterns](#a-hidden-page-of-visual-patterns) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | Interface | M | M | — |
+| 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | Gameplay | M | M | — |
 
 ---
 
@@ -44,9 +44,7 @@ No open items.
 
 ### Platform
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | — | — |
+No open items.
 
 ---
 
@@ -169,19 +167,6 @@ The start page's description and the friend's link preview explain the game but 
 **Notes:** Use a page at an address nobody links to, such as `/style` (with `/de/style` if needed), added as a hidden page like `playDeck` in `UNLISTED` in `src/pages/address.ts`, with `noindex` and no entry in `public/sitemap.xml`. It shows each shared class (`.button`, `.button.primary`, `.button.text`, `.button.offer`, `.small-button`, `.icon`, `.quiet`), each colour from `src/index.css` in both themes, each icon from `src/shell/icons.tsx`, and the type sizes. For each, write what it's for, and where it's used (search for the class in `src/`). Anyone with the link can see it, so decide whether it ships in the production build or only in development. The page is for designers, so its text can stay in English, but say that it does. Use it to find duplicates, such as buttons styled in more than one place, and record the findings as new backlog items.
 
 ### Platform
-
-#### Invite-only online duels
-
-**Ref:** R13
-**Type:** feature
-**Depends:** —
-**Why** — Racing friends to each number is the closest match to the TV show.
-**Notes:** A game mode in the lobby from R56, for two or more players. Everyone sees each prompt at the same moment.
-
-- **Points:** the first right answer wins the point. A wrong answer puts that player out for that number, and if only one player is left, they get the point. With two players, that is exactly the rule in Schlag den Star. If nobody answers in time, nobody scores.
-- **Between numbers:** a short pause shows who won the point and how fast, then the next number starts by itself.
-- **Length:** the host sets "First to N points" before the start. With two players, first to 4 is a best-of-7 and first to 6 a best-of-11.
-- **Fair timing:** the server decides who was first, allowing for each player's network delay. Send each number only when its round starts, so nobody can look ahead.
 
 ---
 

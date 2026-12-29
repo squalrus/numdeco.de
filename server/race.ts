@@ -36,16 +36,17 @@ export const GRACE_MS = 2_000
 /** An answer can be this old, for example after a lost connection. Older ones count as given later. */
 export const MAX_DELAY_MS = 15_000
 
-/** Starts a race for every connected player. Does nothing without a deck or players, or during a race. */
+/** Starts a race for every connected player. Does nothing without a deck or players, or during a game. */
 export function startRace(lobby: Lobby, now: number): Lobby {
-  const { deckId, race } = lobby
+  const { deckId, race, duel } = lobby
   const players = lobby.members.filter(({ role, awaySince }) => role === 'player' && awaySince === undefined)
-  if (deckId === undefined || players.length === 0 || (race && !isOver(race))) return lobby
+  if (deckId === undefined || players.length === 0 || (race && !isOver(race)) || (duel && !duel.isOver)) return lobby
   const progress = progressOf(raceGame(deckId))
   return {
     ...lobby,
+    duel: undefined,
     race: {
-      number: (race?.number ?? 0) + 1,
+      number: (race?.number ?? duel?.number ?? 0) + 1,
       deckId,
       startsAt: now + COUNTDOWN_MS,
       racers: players.map(({ id, name }) => ({ id, name, progress })),

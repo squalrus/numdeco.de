@@ -12,12 +12,11 @@ export const en = {
   play: 'Play',
   playPractice: 'Play Practice',
   playForFun: 'Play again for fun',
-  comingSoon: 'Coming soon',
   tryAgain: 'Try again',
   today: 'Today',
   pointsUnit: 'points',
 
-  modes: { practice: 'Practice', timeAttack: 'Time Attack', endless: 'Endless' },
+  modes: { practice: 'Practice', timeAttack: 'Time Attack', endless: 'Endless', duel: 'Duel' },
   dailyDeck: 'Daily deck',
   oneNumber: 'One number',
   handPicked: 'Hand-picked deck',
@@ -287,6 +286,7 @@ export const en = {
       spectator: 'There’s no room for another spectator.',
     },
     deck: 'Deck',
+    game: 'Game',
     noDeck: 'The host is choosing a deck.',
     chooseDeck: 'Choose a deck',
     otherDeck: 'Another deck',
@@ -323,6 +323,33 @@ export const en = {
     again: 'Race again',
     toLobby: 'Back to the lobby',
     end: 'End the race for everyone',
+  },
+
+  /** Texts for a duel that a race doesn't share. */
+  duel: {
+    start: 'Start the duel',
+    waitingFor: (host: string) => `${host} starts the duel`,
+    needsPlayers: 'A duel needs at least two players.',
+    help: 'The first right answer gets the point. A wrong one puts you out for that number.',
+    pointsToWin: 'Points to win',
+    firstTo: (points: number) => `First to ${points}`,
+    players: (count: number) => `${count} players`,
+    standings: 'Points',
+    out: 'You’re out for this number',
+    outShort: 'Out',
+    yourPoint: 'Your point!',
+    point: (name: string) => `${name} gets the point`,
+    nobody: 'Nobody got it',
+    /** Instead of a time, for a point won because everyone else was wrong. */
+    lastLeft: 'Everyone else was out',
+    nextIn: (seconds: number) => `Next number in ${seconds}`,
+    watching: 'You’re watching.',
+    playNext: 'You can play in the next duel.',
+    over: 'Duel over',
+    won: 'Won',
+    lost: 'Lost',
+    again: 'Duel again',
+    end: 'End the duel for everyone',
   },
 
   share: {
@@ -381,6 +408,8 @@ export const en = {
     bestPerDay: 'Best score per day',
     /** Follows the day of the best score. */
     bestIn30Days: 'best in 30 days',
+    /** Follows the line above, if there are duels. */
+    withoutDuels: 'These numbers leave out duels.',
     noScore: 'No score',
     bests: 'Personal bests',
     empty: 'No results yet',
@@ -432,6 +461,7 @@ export const en = {
       practice: 'Ten numbers with no time limit.',
       timeAttack: 'As many numbers as you can in 90 seconds.',
       endless: 'Start with 30 seconds. Right answers add time, and wrong ones take it away.',
+      duel: 'With friends: the first right answer gets the point, and a wrong one puts you out for that number.',
     },
     story: 'The story',
     /** Goes before and after the name of the show. */
@@ -445,9 +475,6 @@ export const en = {
       'And you say the ones before the tens, so you can’t even type it in the order you read it. If numbers are this complicated, why not just change the rules for how they’re written? I still don’t understand.',
     built: 'Until someone changes them, I built a place to practice.',
     unofficial: 'Num Decode is unofficial and not connected to the show.',
-    planned: [
-      'Duels: be the first to answer each number',
-    ],
     formed: 'How German numbers are formed',
     rules: 'Ones come before tens, joined by “und”. Below a million, everything is one word.',
     /** Goes before and after the word "Million". */
@@ -475,11 +502,11 @@ export const en = {
     cloudflare:
       'When you create or join a lobby, your browser connects to our game server, which Cloudflare, Inc. in the United States hosts for us. Cloudflare receives your IP address and what your browser says about itself. The server uses the IP address briefly to limit how many lobbies someone can create or try to join.',
     lobbies:
-      'The server stores the name you enter, whether you play or watch, the deck you choose, whether you’ve played it before, and your scores in races. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
+      'The server stores the name you enter, whether you play or watch, the deck you choose, whether you’ve played it before, whether the host chose a duel and how many points win it, your scores in races and duels, how quickly and correctly you answered, and in a duel how slow your connection is. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
     cloudflarePolicy: 'Cloudflare’s privacy policy',
     usage: 'Counting visits and games',
     counted:
-      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay or a race. The server adds one to a total for that hour.',
+      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     published: 'Published decks',
@@ -492,7 +519,7 @@ export const en = {
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
-      'your scores, personal bests, history and how many games you play each day',
+      'your scores, personal bests, history, including how your duels ended, and how many games you play each day',
       'the decks you build or save, with their names',
       'which published decks you’ve come across, whether you’ve started, finished, saved or liked them, and the keys to your own',
       'the name you last used in a lobby and, until you close the tab, your place in it',

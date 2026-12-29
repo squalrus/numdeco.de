@@ -6,10 +6,10 @@ import { dailyDeck } from '../daily/daily'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES, type ModeId } from '../game/modes'
-import { addToHistory, pastGames } from './history'
+import { addDuelToHistory, addToHistory, pastDuels, pastGames } from './history'
 import { topOf } from './DayGraph'
 import { bestScores, overviewOf } from './overview'
-import { addPlay, recentPlays, totalOf } from './plays'
+import { addPlay, countPlay, recentPlays, totalOf } from './plays'
 
 const TODAY = '2026-12-28'
 const PICKED: Deck = { kind: 'picked', challenges: [{ value: 21, rulesetId: 'german' }] }
@@ -47,8 +47,8 @@ test('counts finished games by day and type', () => {
   const days = recentPlays(TODAY)
   expect(days).toHaveLength(30)
   expect(days[0]!.day).toBe('2026-11-29')
-  expect(days.at(-2)).toEqual({ day: '2026-12-27', counts: [0, 1, 0, 0, 0] })
-  expect(days.at(-1)).toEqual({ day: TODAY, counts: [1, 0, 1, 1, 2] })
+  expect(days.at(-2)).toEqual({ day: '2026-12-27', counts: [0, 1, 0, 0, 0, 0] })
+  expect(days.at(-1)).toEqual({ day: TODAY, counts: [1, 0, 1, 1, 2, 0] })
 })
 
 test('starts from the games already in the history, and counts more than it holds', () => {
@@ -59,6 +59,29 @@ test('starts from the games already in the history, and counts more than it hold
     addToHistory(finish(PICKED), 'practice', true)
   }
   expect(totalOf(today())).toBe(206)
+})
+
+test('keeps counts saved before there were duels', () => {
+  localStorage.setItem('plays', `{"format":1,"days":{"${TODAY}":[1,2,0,0,0]}}`)
+  countPlay('duel')
+  expect(today()).toEqual([1, 2, 0, 0, 0, 1])
+})
+
+test('History lists duels among the other games, and leaves them out of its numbers', () => {
+  addToHistory(finish(deckFor('practice')), 'practice', false)
+  const standings = [{ id: 'a', name: 'Anna', points: 2 }, { id: 'b', name: 'Ben', points: 4 }]
+  const duel = { number: 1, round: 6, elapsed: 0, target: 4, rulesetId: 'german' as const, standings, isOver: true, winnerId: 'b' }
+  addDuelToHistory(duel, 'a')
+  expect(pastGames()).toHaveLength(1)
+  expect(pastDuels()).toHaveLength(1)
+  expect(localStorage.getItem('history')).not.toContain('Ben')
+  expect(today()).toEqual([0, 1, 0, 0, 0, 1])
+  window.history.replaceState(null, '', '/history')
+  render(<App />)
+  screen.getByRole('heading', { name: 'All your 2 games' })
+  screen.getByText(/These numbers leave out duels/)
+  screen.getByText('Lost · First to 4 · 2 players')
+  screen.getByText(/^2 : 4/)
 })
 
 test('forgets days more than 30 days ago', () => {
