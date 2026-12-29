@@ -106,7 +106,9 @@ export function ResultScreen({
         >
           {t.result.share}
         </ShareButton>
-        {game.round > 0 && <AddNumbers challenges={playedChallenges(game)} onOpenDeck={onOpenDeck} />}
+        {game.round > 0 && (
+          <AddNumbers challenges={playedChallenges(game)} marks={game.marks} onOpenDeck={onOpenDeck} />
+        )}
         <SaveDeck deck={game.deck} modeId={modeId} />
         <button type="button" className="button text" onClick={onChangeMode}>
           {t.result.changeMode}

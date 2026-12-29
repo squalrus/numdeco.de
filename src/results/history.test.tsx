@@ -105,14 +105,19 @@ test('a finished game and its replay are listed once each, with details and a wa
   click('Play again')
   playDaily()
 
+  // Each number shows how it went.
+  const added = [...document.querySelectorAll('.add-numbers li')].map((item) => item.textContent)
+  expect(added).toHaveLength(10)
+  for (const text of added) expect(text).toMatch(/^fast\d/)
+
   openHistory()
   screen.getByRole('heading', { name: 'Today' })
   expect(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec/ })).toHaveLength(2)
-  click(/^Daily deck · 28 Dec Replay/)
+  click(/^Daily deck · 28 Dec.* Replay/)
   expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
   // Only the first try counts, so only that one can be shared.
   expect(screen.queryByRole('button', { name: 'Share my score' })).toBeNull()
-  click(/^Daily deck · 28 Dec (?!Replay)/)
+  click(/^Daily deck · 28 Dec(?!.*Replay)/)
   screen.getByRole('button', { name: 'Share my score' })
   screen.getByRole('button', { name: /^Deck ID/ })
   click('Save deck')

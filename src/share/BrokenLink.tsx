@@ -23,7 +23,7 @@ export function BrokenLink({ onPlay, onDecline }: BrokenLinkProps) {
         {t.share.newGame}
       </button>
       <button type="button" className="button text" onClick={onDecline}>
-        {t.otherGames}
+        {t.backToStart}
       </button>
     </div>
   )

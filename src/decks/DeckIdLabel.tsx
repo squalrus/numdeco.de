@@ -39,19 +39,21 @@ export function DeckIdLabel({ deck, modeId }: { deck: Deck; modeId: ModeId }) {
         type="button"
         className={result ? `deck-id ${result}` : 'deck-id'}
         style={{ minWidth: width }}
-        aria-label={isShown ? t.deckId.label(id) : undefined}
+        aria-label={isShown ? t.deckId.label(id) : t.deckId.copy}
         onClick={copy}
         // A mouse click must not take focus, or the next Enter would copy again instead of submitting.
         onMouseDown={(event) => event.preventDefault()}
       >
         {result === 'copied' ? <CheckIcon size={14} /> : result ? <CrossIcon size={14} /> : <CopyIcon />}
-        {result === 'copied'
-          ? t.deckId.copied
-          : result
-            ? t.deckId.failed
-            : isShown
-              ? t.deckId.deck(id)
-              : t.deckId.copy}
+        <span className="deck-id-text">
+          {result === 'copied'
+            ? t.deckId.copied
+            : result
+              ? t.deckId.failed
+              : isShown
+                ? t.deckId.deck(id)
+                : t.deckId.copy}
+        </span>
       </button>
       <span role="status" className="visually-hidden">
         {result === 'copied' ? t.deckId.copied : result && t.deckId.failedLong}

@@ -27,6 +27,12 @@
   cursor: pointer;
 }
 
+/* The heading says what they are, so the colour isn't needed. */
+.history .bests li {
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--gold);
+}
+
 /* No button, so it doesn't look like one. */
 .history .past-game.fixed {
   border-color: var(--line);
@@ -40,6 +46,10 @@
   }
 }
 
+.history .bests :is(.past-game, .past-details) {
+  border-color: var(--gold);
+}
+
 .history b {
   font-weight: 600;
 }
@@ -51,7 +61,7 @@
 }
 
 .replay-tag {
-  font-size: 0.875rem;
+  white-space: nowrap;
   color: var(--accent);
 }
 
@@ -113,6 +123,7 @@
 
 .past-game .row-squares,
 .past-game .row-counts,
+.history .pattern-key,
 .history .wide-only {
   display: none;
 }
@@ -137,7 +148,7 @@
   }
 
   .history .past-game {
-    grid-template-columns: minmax(0, 1fr) 12.5rem 13rem 11rem 5.5rem;
+    grid-template-columns: minmax(0, 1fr) 12.5rem 9rem 12rem 5.5rem;
     column-gap: 1rem;
   }
 
@@ -163,7 +174,17 @@
     color: var(--quiet);
   }
 
+  .history .pattern-key {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 0.875rem;
+    font-size: 0.875rem;
+    color: var(--quiet);
+  }
+
+  .pattern-key > span,
   .row-counts > span {
+    position: relative;
     display: flex;
     align-items: center;
     gap: 0.3125rem;
@@ -175,6 +196,7 @@
     height: 0.9375rem;
   }
 
+  .pattern-key svg,
   .row-counts svg {
     width: 0.8125rem;
     height: 0.8125rem;

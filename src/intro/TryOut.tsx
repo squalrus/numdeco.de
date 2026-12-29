@@ -9,12 +9,10 @@ import '../game/Play.css'
 
 interface TryOutProps {
   onDone: () => void
-  /** Closes the intro and counts it as seen. */
-  onClose: () => void
 }
 
 /** A few numbers to solve, with no score or clock. */
-export function TryOut({ onDone, onClose }: TryOutProps) {
+export function TryOut({ onDone }: TryOutProps) {
   const t = useText()
   const [solved, setSolved] = useState(0)
   const [wrongAnswers, setWrongAnswers] = useState(0)
@@ -35,12 +33,7 @@ export function TryOut({ onDone, onClose }: TryOutProps) {
   }
 
   return (
-    <main className="play">
-      <div className="play-top">
-        <button type="button" className="button text" onClick={onClose}>
-          {t.intro.gotIt}
-        </button>
-      </div>
+    <>
       <div className="progress">
         <span aria-label={t.game.round(solved + 1, TRY_OUT.length)}>
           {solved + 1} / {TRY_OUT.length}
@@ -66,6 +59,6 @@ export function TryOut({ onDone, onClose }: TryOutProps) {
       >
         <Prompt challenge={challenge} />
       </DigitEntry>
-    </main>
+    </>
   )
 }

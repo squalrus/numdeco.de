@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
-import { SoundToggle } from '../sound/SoundToggle'
+import type { Deck } from '../decks/deck'
 import { playSound } from '../sound/sounds'
 import { decimal, useText } from '../text/text'
 import { Countdown, ENDING_SECONDS } from './Countdown'
@@ -13,15 +13,33 @@ import './Play.css'
 
 interface PlayScreenProps {
   game: Game
-  modeId: ModeId
   onSubmit: (digits: string) => void
   onTimeUp: () => void
-  onQuit: () => void
   /** Goes above the number, such as the leaders of a race. */
   children?: ReactNode
 }
 
-export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit, children }: PlayScreenProps) {
+interface PlayToolsProps {
+  deck: Deck
+  modeId: ModeId
+  onQuit: () => void
+}
+
+/** The game's buttons in the header. */
+export function PlayTools({ deck, modeId, onQuit }: PlayToolsProps) {
+  const t = useText()
+  return (
+    <>
+      <DeckIdLabel deck={deck} modeId={modeId} />
+      <button type="button" className="play-tool" onClick={onQuit}>
+        {t.game.quit}
+      </button>
+    </>
+  )
+}
+
+/** The number, the answer and the keypad. The header around them has the PlayTools. */
+export function PlayScreen({ game, onSubmit, onTimeUp, children }: PlayScreenProps) {
   const t = useText()
   const [ending, setEnding] = useState(false)
   const answers = game.round + game.wrongAnswers
@@ -38,16 +56,7 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit, children 
   const bonusMs = speedBonusMs(String(challenge.value).length)
 
   return (
-    <main className="play">
-      <div className="play-top">
-        <button type="button" className="button text" onClick={onQuit}>
-          {t.game.quit}
-        </button>
-        <span className="play-tools">
-          <DeckIdLabel deck={game.deck} modeId={modeId} />
-          <SoundToggle />
-        </span>
-      </div>
+    <>
       <div className="progress">
         {deadline === undefined ? (
           <span aria-label={t.game.round(game.round + 1, game.rounds)}>
@@ -90,7 +99,7 @@ export function PlayScreen({ game, modeId, onSubmit, onTimeUp, onQuit, children 
           {!game.missed && <div key={game.round} style={{ animationDuration: `${bonusMs}ms` }} />}
         </div>
       </DigitEntry>
-    </main>
+    </>
   )
 }
 

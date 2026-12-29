@@ -12,7 +12,7 @@ export function SoundToggle() {
   return (
     <button
       type="button"
-      className="button text sound-toggle"
+      className="sound-toggle"
       aria-label={label}
       title={label}
       onClick={() => {

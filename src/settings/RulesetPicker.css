@@ -1,4 +1,5 @@
 .ruleset-button,
+.sound-toggle,
 .theme-toggle {
   display: flex;
   align-items: center;
@@ -19,6 +20,7 @@
   white-space: nowrap;
 }
 
+.sound-toggle,
 .theme-toggle {
   flex: none;
   width: 2.75rem;
@@ -26,7 +28,7 @@
 }
 
 @media (hover: hover) {
-  :is(.ruleset-button, .theme-toggle):hover {
+  :is(.ruleset-button, .sound-toggle, .theme-toggle):hover {
     border-color: var(--ink);
   }
 }

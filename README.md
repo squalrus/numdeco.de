@@ -19,11 +19,11 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 **English (Standard)**, without the swap, is no longer offered for new games. Old links, history and personal bests that use it still work.
 
-A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers light or dark mode.
+A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it.
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from History also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, right and wrong answers, and the end of a game have short sounds. A button on the playing screen turns them off, and the browser remembers that too.
+Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too. On phones, the start screen has no room for it.
 
 ## Addresses
 
@@ -31,7 +31,7 @@ Every screen has its own address, so it can be shared or bookmarked, and the bro
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
-A game waits for a press of Play, because its clock starts at once. Quitting returns to where it was started, and going back during a game counts as quitting.
+A game waits for a press of Play, because its clock starts at once. Quitting returns to where it was started, and going back or following the logo during a game counts as quitting.
 
 ## Keypad & Input Rules
 
@@ -44,7 +44,7 @@ A game waits for a press of Play, because its clock starts at once. Quitting ret
 
 **How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-On a first visit its slides are open on the start screen, above or beside the games. **Skip** closes them, and the browser remembers that. After that, the **How it works** button opens and closes them. Elsewhere it covers the page, and **Got it** closes it at any step. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
+The **How it works** button is on the start screen and on the screens before a game, where it stands out until the browser remembers that it has been seen. Its slides cover the page, and **Got it** closes them at any step. The start screen looks the same on every visit. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
 
@@ -74,7 +74,7 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen has no header, footer or background, so nothing distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
 
 ## Search & Link Previews
 

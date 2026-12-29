@@ -25,10 +25,27 @@ export function RunPattern({ marks }: { marks: readonly Mark[] }) {
 }
 
 /** A longer game's squares would make its row too tall. */
-const MOST_IN_ROW = 30
+const MOST_IN_ROW = 20
 
 export function fitsInRow(marks: readonly Mark[]): boolean {
   return marks.length <= MOST_IN_ROW
+}
+
+/** Explains the symbols once, for a list whose rows show them without names. */
+export function PatternKey() {
+  const t = useText()
+  return (
+    // Screen readers get the names in each row instead.
+    <p className="run pattern-key" aria-hidden="true">
+      {t.marksLabel}:
+      {MARKS.map((mark) => (
+        <span key={mark}>
+          <MarkIcon mark={mark} />
+          {t.marks[mark]}
+        </span>
+      ))}
+    </p>
+  )
 }
 
 /** The same in one line of a wide list: the squares, then how many of each. */
@@ -41,7 +58,7 @@ export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
         {countsOf(marks).map(([mark, count]) => (
           <span key={mark}>
             <MarkIcon mark={mark} />
-            {count} {t.marks[mark]}{' '}
+            {count} <span className="visually-hidden">{t.marks[mark]} </span>
           </span>
         ))}
       </span>
@@ -74,7 +91,7 @@ function countsOf(marks: readonly Mark[]): [Mark, number][] {
   )
 }
 
-function MarkIcon({ mark }: { mark: Mark }) {
+export function MarkIcon({ mark }: { mark: Mark }) {
   return (
     <svg className={mark} viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true">
       {mark === 'fast' ? (

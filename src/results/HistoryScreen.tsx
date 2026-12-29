@@ -16,7 +16,7 @@ import { pastGames, type PastGame } from './history'
 import './HistoryScreen.css'
 import { PlaysGraph } from './PlaysGraph'
 import { factsText } from './results'
-import { fitsInRow, RunPattern, RunPatternRow } from './RunPattern'
+import { fitsInRow, PatternKey, RunPattern, RunPatternRow } from './RunPattern'
 import { ScoresGraph } from './ScoresGraph'
 import { StatCards } from './StatCards'
 import { allStats, statsText, type StatsInMode } from './stats'
@@ -60,8 +60,9 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
       <StatCards games={games} />
       <PlaysGraph key={today} today={today} />
       <ScoresGraph games={games} today={today} />
+      {games.length > 0 && <PatternKey />}
       {bests.length > 0 && (
-        <section>
+        <section className="bests">
           <h2>{t.history.bests}</h2>
           <ul>
             {bests.map((stats) => {
@@ -134,11 +135,19 @@ function GameRow({ title, ruleset, facts, score, game, note, isExpanded, onToggl
     <>
       <span>
         <b>{title}</b>
-        {game?.replay && <span className="replay-tag"> {t.history.replay}</span>}
         <small className="wide-only">{ruleset}</small>
       </span>{' '}
       <RunPatternRow marks={game?.marks ?? []} />
-      <small className="past-facts">{facts}</small>{' '}
+      <small className="past-facts">
+        {facts}
+        {/* On a line every row has, so rows with it are no taller. */}
+        {game?.replay && (
+          <>
+            {' · '}
+            <span className="replay-tag">{t.history.replay}</span>
+          </>
+        )}
+      </small>{' '}
       <span className="past-score">
         {score}
         <span className="visually-hidden"> {t.pointsUnit}</span>

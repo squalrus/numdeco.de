@@ -10,7 +10,6 @@ export const de: Text = {
   play: 'Spielen',
   playPractice: 'Training spielen',
   playForFun: 'Zum Spaß noch mal spielen',
-  otherGames: 'Andere Spiele',
   comingSoon: 'Kommt bald',
   tryAgain: 'Noch mal',
   today: 'Heute',
