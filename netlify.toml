@@ -22,19 +22,20 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 # The app draws these pages itself, including shared decks at /d/. Files that exist are always served first.
+# Each page has its own HTML file with its title and link preview: see scripts/pageHtml.ts.
 [[redirects]]
   from = "/about"
-  to = "/index.html"
+  to = "/about.html"
   status = 200
 
 [[redirects]]
   from = "/changelog"
-  to = "/index.html"
+  to = "/changelog.html"
   status = 200
 
 [[redirects]]
   from = "/d/*"
-  to = "/index.html"
+  to = "/deck.html"
   status = 200
 
 # Any other address gets the app's "no page here" screen.

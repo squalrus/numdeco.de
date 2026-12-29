@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '0.14.1', date: '2026-12-28', summary: 'A fuller About page, and better link previews' },
   { version: '0.14.0', date: '2026-12-28', summary: 'Sounds, a German interface and less predictable numbers' },
   { version: '0.13.0', date: '2026-12-28', summary: 'Endless mode, personal bests and this page' },
   { version: '0.12.0', date: '2026-12-28', summary: 'History lists every game you finish' },

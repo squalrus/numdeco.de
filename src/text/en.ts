@@ -30,6 +30,28 @@ export const en = {
   /** For example "28 Dec". */
   shortDate: (day: number, month: string) => `${day} ${month}`,
 
+  /** For the browser's title, search results and link previews. The site's HTML uses the English ones. */
+  pages: {
+    start: {
+      title: 'German Numbers Practice Game – Num Decode',
+      description:
+        'Practice German numbers with a free typing game. Read the long spelled-out number, type the digits, and challenge a friend to beat your score.',
+    },
+    about: {
+      title: 'How German Numbers Work – Num Decode',
+      description:
+        'Why is 21 “einundzwanzig”? See how German numbers are formed, with examples, and how to practice reading them in a free game.',
+    },
+    changelog: {
+      title: 'What’s New – Num Decode',
+      description: 'Every release of Num Decode, the German numbers practice game, one line each.',
+    },
+    deck: {
+      title: 'You’ve Been Challenged – Num Decode',
+      description: 'Play the same German-style numbers as your friend: read the words, type the digits, beat the score.',
+    },
+  },
+
   shell: {
     home: 'Num Decode, start',
     about: 'About',
@@ -46,7 +68,7 @@ export const en = {
   },
 
   start: {
-    tagline: 'Type German-style numbers as fast as you can',
+    tagline: 'Read German-style numbers, type the digits',
     yourScore: 'Your score:',
     playDeck: 'Play a deck',
     howItWorks: 'How it works',
@@ -147,7 +169,7 @@ export const en = {
     title: 'History',
     bests: 'Personal bests',
     empty: 'No results yet',
-    emptyHelp: 'Every game you finish shows up here.',
+    emptyHelp: 'Every game you play shows up here.',
     replay: 'Replay',
   },
 
@@ -178,6 +200,23 @@ export const en = {
 
   about: {
     title: 'About Num Decode',
+    intro:
+      'Num Decode is a free game for practicing German numbers. You read a long spelled-out number and type it in digits, as fast as you can.',
+    howToPlay: 'How to play',
+    steps: [
+      'Read the number on the screen.',
+      'Type it in digits, without commas or spaces.',
+      'Press Enter. If it’s wrong, try the same number again.',
+    ],
+    languages:
+      'New to German? Start with English (German rules): English words in German order, so 21 is “oneandtwenty”. For real German numbers, choose Deutsch at the top.',
+    modes: 'Game modes',
+    dailyDeck: 'Ten new numbers each day, the same for everyone.',
+    modeHelp: {
+      practice: 'Ten numbers with no time limit.',
+      timeAttack: 'As many numbers as you can in 90 seconds.',
+      endless: 'Start with 30 seconds. Right answers add time, and wrong ones take it away.',
+    },
     story: 'The story',
     /** Goes before and after the name of the show. */
     show: [

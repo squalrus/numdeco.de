@@ -28,6 +28,27 @@ export const de: Text = {
   points: (count) => (count === 1 ? '1 Punkt' : `${count} Punkte`),
   shortDate: (day, month) => `${day}. ${month}`,
 
+  pages: {
+    start: {
+      title: 'Zahlen schreiben als Spiel – Num Decode',
+      description:
+        'Ein kostenloses Tippspiel mit langen Zahlwörtern: Lies die Zahl, tippe die Ziffern und fordere Freunde heraus.',
+    },
+    about: {
+      title: 'So funktionieren deutsche Zahlen – Num Decode',
+      description:
+        'Wie deutsche Zahlwörter gebildet werden, mit Beispielen, und wie du sie in einem kostenlosen Spiel üben kannst.',
+    },
+    changelog: {
+      title: 'Neuigkeiten – Num Decode',
+      description: 'Alle Versionen von Num Decode, dem Spiel mit langen Zahlwörtern, in je einer Zeile.',
+    },
+    deck: {
+      title: 'Du wurdest herausgefordert – Num Decode',
+      description: 'Spiel dieselben Zahlen wie dein Freund: Lies die Wörter, tippe die Ziffern, schlag die Punktzahl.',
+    },
+  },
+
   shell: {
     home: 'Num Decode, Start',
     about: 'Über',
@@ -44,7 +65,7 @@ export const de: Text = {
   },
 
   start: {
-    tagline: 'Tippe lange Zahlwörter, so schnell du kannst',
+    tagline: 'Lies lange Zahlwörter, tippe die Ziffern',
     yourScore: 'Deine Punkte:',
     playDeck: 'Deck spielen',
     howItWorks: 'So geht’s',
@@ -141,7 +162,7 @@ export const de: Text = {
     title: 'Verlauf',
     bests: 'Bestleistungen',
     empty: 'Noch keine Ergebnisse',
-    emptyHelp: 'Hier erscheint jedes Spiel, das du beendest.',
+    emptyHelp: 'Hier erscheint jedes Spiel, das du spielst.',
     replay: 'Wiederholung',
   },
 
@@ -155,6 +176,23 @@ export const de: Text = {
 
   about: {
     title: 'Über Num Decode',
+    intro:
+      'Num Decode ist ein kostenloses Spiel mit deutschen Zahlen. Du liest ein langes Zahlwort und tippst es in Ziffern, so schnell du kannst.',
+    howToPlay: 'So wird gespielt',
+    steps: [
+      'Lies die Zahl auf dem Bildschirm.',
+      'Tippe sie in Ziffern, ohne Punkte oder Leerzeichen.',
+      'Drücke Enter. Ist sie falsch, versuchst du dieselbe Zahl noch mal.',
+    ],
+    languages:
+      'Oben kannst du die Sprache der Zahlen wechseln, zum Beispiel zu English (German rules): englische Wörter in deutscher Reihenfolge, also „oneandtwenty“ für 21.',
+    modes: 'Spielmodi',
+    dailyDeck: 'Jeden Tag zehn neue Zahlen, für alle dieselben.',
+    modeHelp: {
+      practice: 'Zehn Zahlen ohne Zeitlimit.',
+      timeAttack: 'So viele Zahlen wie möglich in 90 Sekunden.',
+      endless: 'Du startest mit 30 Sekunden. Richtige Antworten bringen Zeit, falsche kosten welche.',
+    },
     story: 'Die Geschichte',
     show: ['Ich habe „Zahlen schreiben“ in der deutschen Show ', ' gesehen und war völlig verwirrt.'],
     long: (number, letters) =>

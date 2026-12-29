@@ -2,6 +2,20 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.14.1] — 2026-12-28
+
+### Added
+
+- **Titles and link previews for each page.** The start, About and What's new pages each have their own title and description for search results and link previews, aimed at people looking for German numbers practice. In the browser, they follow the interface language. A shared deck's link now previews as a challenge, and shared decks stay out of search results. (Ref R28; `scripts/pageHtml.ts`, `src/pages/pageInfo.ts`, `index.html`, `netlify.toml`)
+- **Sitemap and `robots.txt`.** They tell search engines which pages to list. (Ref R28; `public/`)
+
+### Changed
+
+- **About page.** Now explains how to play, the number languages and each game mode, before the story behind the game. (Ref R28; `src/pages/About.tsx`, `src/text/`)
+- **Clearer wording.** The start screen says what you do: "Read German-style numbers, type the digits". The empty History screen no longer says that only finished games show up. (Ref R28; `src/text/`)
+- **README.** Covers page titles, link previews and what a new page needs. (`README.md`)
+- **Backlog.** Replaces Google Analytics with a simple usage counter of our own, which waits for the multiplayer server. Adds a home page without the How it works card, and a privacy page. (`BACKLOG.md`)
+
 ## [0.14.0] — 2026-12-28
 
 ### Added
