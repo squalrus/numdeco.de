@@ -245,6 +245,9 @@ export const en = {
     you: 'You',
     host: 'Host',
     away: 'Away',
+    /** Marks someone who may know the chosen deck's numbers. */
+    played: 'Played this deck before',
+    qrCode: 'QR code with the link to this lobby',
     remove: (name: string) => `Remove ${name}`,
     justWatch: 'Just watch',
     playToo: 'Play too',
@@ -259,6 +262,7 @@ export const en = {
     useDeck: 'Use',
     start: 'Start the race',
     waitingFor: (host: string) => `${host} starts the race`,
+    needsPlayer: 'At least one person has to play.',
     leave: 'Leave lobby',
     another: 'Join or create a lobby',
     reload: 'Reload',
@@ -272,6 +276,22 @@ export const en = {
       ended: { title: 'This lobby has ended', help: 'Create a new one to keep playing.' },
       outdated: { title: 'There’s a new version', help: 'Reload the page to get back to the lobby.' },
     },
+  },
+
+  race: {
+    getReady: 'Get ready',
+    leaderboard: 'Leaderboard',
+    finished: 'You’re done',
+    running: 'Race in progress',
+    waiting: 'Waiting for everyone to finish.',
+    playNext: 'You can play in the next race.',
+    over: 'Race over',
+    youWin: 'You win!',
+    wins: (name: string) => `${name} wins!`,
+    tie: 'It’s a tie!',
+    again: 'Race again',
+    toLobby: 'Back to the lobby',
+    end: 'End the race for everyone',
   },
 
   share: {
@@ -425,10 +445,10 @@ export const en = {
     cloudflare:
       'When you create or join a lobby, your browser connects to our game server, which Cloudflare, Inc. in the United States hosts for us. Cloudflare receives your IP address and what your browser says about itself. The server uses the IP address briefly to limit how many lobbies someone can create or try to join.',
     lobbies:
-      'The server stores the name you enter, whether you play or watch, and the deck you choose. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
+      'The server stores the name you enter, whether you play or watch, the deck you choose, whether you’ve played it before, and your scores in races. Everyone in the lobby sees them, so use a nickname if you like. They’re deleted with the lobby, 24 hours after it was created at the latest.',
     cloudflarePolicy: 'Cloudflare’s privacy policy',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, and your name and deck when you play with friends:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, and your name, deck and scores when you play with friends:',
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',

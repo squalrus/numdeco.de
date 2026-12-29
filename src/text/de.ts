@@ -239,6 +239,8 @@ export const de: Text = {
     you: 'Du',
     host: 'Host',
     away: 'Abwesend',
+    played: 'Kennt dieses Deck schon',
+    qrCode: 'QR-Code mit dem Link zu dieser Lobby',
     remove: (name) => `${name} entfernen`,
     justWatch: 'Nur zuschauen',
     playToo: 'Mitspielen',
@@ -253,6 +255,7 @@ export const de: Text = {
     useDeck: 'Nehmen',
     start: 'Rennen starten',
     waitingFor: (host) => `${host} startet das Rennen`,
+    needsPlayer: 'Mindestens eine Person muss mitspielen.',
     leave: 'Lobby verlassen',
     another: 'Lobby erstellen oder beitreten',
     reload: 'Neu laden',
@@ -265,6 +268,22 @@ export const de: Text = {
       ended: { title: 'Diese Lobby ist beendet', help: 'Erstelle eine neue, um weiterzuspielen.' },
       outdated: { title: 'Es gibt eine neue Version', help: 'Lade die Seite neu, um in die Lobby zurückzukehren.' },
     },
+  },
+
+  race: {
+    getReady: 'Mach dich bereit',
+    leaderboard: 'Rangliste',
+    finished: 'Geschafft',
+    running: 'Das Rennen läuft',
+    waiting: 'Warten, bis alle fertig sind.',
+    playNext: 'Beim nächsten Rennen kannst du mitspielen.',
+    over: 'Rennen beendet',
+    youWin: 'Du hast gewonnen!',
+    wins: (name) => `${name} gewinnt!`,
+    tie: 'Unentschieden!',
+    again: 'Noch ein Rennen',
+    toLobby: 'Zurück zur Lobby',
+    end: 'Rennen für alle beenden',
   },
 
   share: {
@@ -387,10 +406,10 @@ export const de: Text = {
     cloudflare:
       'Wenn du eine Lobby erstellst oder ihr beitrittst, verbindet sich dein Browser mit unserem Spielserver, den Cloudflare, Inc. in den USA für uns hostet. Cloudflare erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Lobbys jemand erstellen oder ausprobieren kann.',
     lobbies:
-      'Der Server speichert den Namen, den du eingibst, ob du spielst oder zuschaust, und das Deck, das du auswählst. Alle in der Lobby sehen das, also nimm gern einen Spitznamen. Es wird mit der Lobby gelöscht, spätestens 24 Stunden nachdem sie erstellt wurde.',
+      'Der Server speichert den Namen, den du eingibst, ob du spielst oder zuschaust, das Deck, das du auswählst, ob du es schon kennst, und deine Punkte in Rennen. Alle in der Lobby sehen das, also nimm gern einen Spitznamen. Es wird mit der Lobby gelöscht, spätestens 24 Stunden nachdem sie erstellt wurde.',
     cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, und deinem Namen und Deck, wenn du mit Freunden spielst:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, und deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst:',
     savedItems: [
       'deine Einstellungen: helles oder dunkles Design und Ton',
       'ob du die Anleitung „How it works“ schon gesehen hast',

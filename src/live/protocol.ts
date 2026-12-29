@@ -1,4 +1,5 @@
 import { ALPHABET, normalize, parseDeckId } from '../decks/ids'
+import type { Progress, PublicRace, Standing } from './race'
 
 /*
  * What the site and the lobby server send each other. Both use this file, but they're deployed
@@ -28,6 +29,8 @@ export interface PublicMember {
   role: Role
   /** Whether the connection is lost. They keep their place for a while. */
   away: boolean
+  /** Whether they have played the chosen deck before, so they may know its numbers. */
+  played: boolean
 }
 
 export interface PublicLobby {
@@ -55,14 +58,32 @@ export type ClientMessage =
   | ({ type: 'join'; key?: string } & Introduction)
   | { type: 'role'; role: Role }
   | { type: 'leave' }
+  /** Says that this member already has a result for a deck. */
+  | { type: 'played'; deckId: string }
+  /**
+   * An answer in a race. The count is how many this player gave before it, so the server can tell
+   * when one is missing or came twice. The time is on the race's clock.
+   */
+  | { type: 'answer'; number: number; count: number; digits: string; at: number }
+  /** Stops this player's own game. */
+  | { type: 'quit' }
   /** The rest is only for the host. */
   | { type: 'deck'; deckId: string }
   | { type: 'remove'; id: string }
+  | { type: 'start' }
+  /** Stops the race for everyone still playing. */
+  | { type: 'end' }
 
 export type ServerMessage =
   /** Only for the member who joined. */
   | { type: 'welcome'; id: string; key: string }
   | { type: 'lobby'; lobby: PublicLobby }
+  /** A race that starts, ends, or was already there when this member connected. */
+  | { type: 'race'; race: PublicRace }
+  /** Follows a race for someone taking part, so they can start or carry on where they were. */
+  | { type: 'yourGame'; number: number; progress: Progress }
+  /** One racer's new place in the current race. */
+  | { type: 'standing'; number: number; standing: Standing }
   /** Too many people already have the role that was asked for. */
   | { type: 'roleFull'; role: Role }
 
@@ -123,10 +144,20 @@ export function parseClientMessage(text: string): ClientMessage | undefined {
     case 'role':
       return isRole(message.role) ? { type: 'role', role: message.role } : undefined
     case 'leave':
-      return { type: 'leave' }
-    case 'deck': {
-      const { deckId } = message
-      return typeof deckId === 'string' && parseDeckId(deckId) ? { type: 'deck', deckId } : undefined
+    case 'quit':
+    case 'start':
+    case 'end':
+      return { type: message.type }
+    case 'deck':
+    case 'played': {
+      const { type, deckId } = message
+      return typeof deckId === 'string' && parseDeckId(deckId) ? { type, deckId } : undefined
+    }
+    case 'answer': {
+      const { number, count, digits, at } = message
+      if (typeof number !== 'number' || typeof count !== 'number' || typeof at !== 'number') return undefined
+      if (typeof digits !== 'string' || !/^\d{1,20}$/.test(digits)) return undefined
+      return { type: 'answer', number, count, digits, at }
     }
     case 'remove':
       return typeof message.id === 'string' ? { type: 'remove', id: message.id } : undefined

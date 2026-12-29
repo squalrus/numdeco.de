@@ -1,6 +1,8 @@
 import { evictDurableObject, runDurableObjectAlarm, runInDurableObject } from 'cloudflare:test'
 import { env, exports } from 'cloudflare:workers'
 import { expect, test, vi } from 'vitest'
+import { challengeAt } from '../src/decks/deck'
+import { parseDeckId } from '../src/decks/ids'
 import {
   CLOSED,
   PROTOCOL_VERSION,
@@ -208,4 +210,41 @@ test('limits how many lobbies one visitor can create', async () => {
   for (let i = 0; i < 21; i++) statuses.push((await post({ name: 'Anna', role: 'player' }, 'busy')).status)
   expect(statuses.at(0)).toBe(201)
   expect(statuses).toContain(429)
+})
+
+test('a race: everyone gets the same start, scores and result', async () => {
+  const { code, key } = await createLobby()
+  const host = await joinLobby(code, 'Host', key)
+  const anna = await joinLobby(code, 'Anna')
+  const tv = await joinLobby(code, 'TV', undefined, 'spectator')
+  host.send({ type: 'deck', deckId: 'wrb1-w7v9' })
+  anna.send({ type: 'start' })
+  host.send({ type: 'start' })
+  const last = <Type extends ServerMessage['type']>(client: Client, type: Type) =>
+    client.messages.filter((message): message is ServerMessage & { type: Type } => message.type === type).at(-1)
+  await vi.waitFor(() => expect(last(tv, 'race')).toBeDefined())
+  const { race } = last(tv, 'race')!
+  expect(race).toMatchObject({ number: 1, deckId: 'wrb1-w7v9', isOver: false })
+  expect(race.elapsed).toBeLessThan(0)
+  expect(race.standings.map(({ name }) => name)).toEqual(['Host', 'Anna'])
+  await vi.waitFor(() => expect(last(anna, 'yourGame')?.progress.round).toBe(0))
+  expect(last(tv, 'yourGame')).toBeUndefined()
+
+  // Skips the countdown.
+  await runInDurableObject(lobbyObject(code), (_, state) => {
+    const lobby = state.storage.kv.get<{ race: { startsAt: number } }>('lobby')!
+    state.storage.kv.put('lobby', { ...lobby, race: { ...lobby.race, startsAt: Date.now() - 5_000 } })
+  })
+  await evictDurableObject(lobbyObject(code), { webSockets: 'hibernate' })
+  const { deck } = parseDeckId('wrb1-w7v9')!
+  anna.send({ type: 'answer', number: 1, count: 0, digits: '1', at: 1_000 })
+  anna.send({ type: 'answer', number: 1, count: 1, digits: String(challengeAt(deck, 0)!.value), at: 2_000 })
+  await vi.waitFor(() => expect(last(tv, 'standing')?.standing).toMatchObject({ name: 'Anna', marks: ['retried'] }))
+
+  const again = await joinLobby(code, 'Anna', anna.key)
+  await vi.waitFor(() => expect(last(again, 'yourGame')?.progress).toMatchObject({ round: 1, wrongAnswers: 1 }))
+  again.send({ type: 'quit' })
+  host.send({ type: 'end' })
+  await vi.waitFor(() => expect(last(tv, 'race')?.race.isOver).toBe(true))
+  expect(last(tv, 'race')!.race.standings).toMatchObject([{ score: 0, quit: true }, { quit: true, marks: ['retried'] }])
 })

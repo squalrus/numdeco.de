@@ -3,8 +3,12 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { dailyDeck, dayOf } from '../daily/daily'
+import { challengeAt, generateDeck } from '../decks/deck'
 import { deckId, parseDeckId } from '../decks/ids'
+import { MODES } from '../game/modes'
+import { pastGames } from '../results/history'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
+import { progressOf, raceGame, type PublicRace, type Standing } from './race'
 
 /** Stands in for the browser's WebSocket, so a test can play the server. */
 class FakeSocket extends EventTarget {
@@ -69,6 +73,7 @@ const member = (id: string, name: string, more: Partial<PublicMember> = {}): Pub
   name,
   role: 'player',
   away: false,
+  played: false,
   ...more,
 })
 const HOST = member('h', 'Host')
@@ -203,4 +208,153 @@ test('leaving goes back to the start', async () => {
   act(() => connection.end(CLOSED.left))
   await waitFor(() => screen.getByRole('heading', { name: 'Num Decode' }))
   expect(sessionStorage.getItem('lobby')).toBeNull()
+})
+
+const DECK_ID = deckId(generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 5), 'practice')
+const DECK = parseDeckId(DECK_ID)!
+const answerTo = (round: number) => String(challengeAt(DECK.deck, round)!.value)
+const standing = (id: string, name: string, more: Partial<Standing> = {}): Standing => ({
+  id,
+  name,
+  score: 0,
+  marks: [],
+  ...more,
+})
+const race = (more: Partial<PublicRace> = {}): ServerMessage => ({
+  type: 'race',
+  race: {
+    number: 1,
+    deckId: DECK_ID,
+    elapsed: 10,
+    standings: [standing('h', 'Host'), standing('a', 'Anna')],
+    isOver: false,
+    ...more,
+  },
+})
+const START = progressOf(raceGame(DECK_ID))
+const typeDigits = (digits: string) => {
+  for (const key of [...digits, 'Enter']) fireEvent.keyDown(document.body, { key })
+}
+const answers = (connection: FakeSocket) =>
+  connection.messages().flatMap((message) => (message.type === 'answer' ? [[message.count, message.digits]] : []))
+
+async function enterRace(): Promise<FakeSocket> {
+  const connection = await enter('a', { deckId: DECK_ID })
+  act(() => {
+    connection.receive(race())
+    connection.receive({ type: 'yourGame', number: 1, progress: START })
+  })
+  return connection
+}
+
+test('a race counts down, then shows the first number and the leaders', async () => {
+  const connection = await enter('a', { deckId: DECK_ID })
+  act(() => {
+    connection.receive(race({ elapsed: -1_200 }))
+    connection.receive({ type: 'yourGame', number: 1, progress: START })
+  })
+  screen.getByRole('heading', { name: 'Get ready' })
+  expect(screen.queryByLabelText('Your answer')).toBeNull()
+  await screen.findByLabelText('Your answer', {}, { timeout: 3_000 })
+  act(() => connection.receive({ type: 'standing', number: 1, standing: standing('h', 'Host', { score: 70, marks: ['fast'] }) }))
+  expect(screen.getByRole('list', { name: 'Leaderboard' }).textContent).toBe('1 Host 702 Anna 0')
+})
+
+test('answers are judged at once, and lost ones are sent again', async () => {
+  const connection = await enterRace()
+  typeDigits(answerTo(0))
+  screen.getByText('2 / 10')
+  typeDigits('1')
+  screen.getByText('Try again')
+  expect(answers(connection)).toEqual([[0, answerTo(0)], [1, '1']])
+
+  act(() => connection.end(1006))
+  typeDigits(answerTo(1))
+  screen.getByText('3 / 10')
+  const next = await socket(2)
+  act(() => next.open())
+  // The server only got the first answer.
+  act(() => {
+    next.receive({ type: 'welcome', id: 'a', key: 'secret' })
+    next.receive({ type: 'lobby', lobby: { code: 'k7pq', hostId: 'h', deckId: DECK_ID, members: [HOST, ANNA] } })
+    next.receive(race({ elapsed: 3_000 }))
+    next.receive({ type: 'yourGame', number: 1, progress: { ...START, round: 1, marks: ['fast'] } })
+  })
+  screen.getByText('3 / 10')
+  expect(answers(next)).toEqual([[1, '1'], [2, answerTo(1)]])
+}, 15_000)
+
+test('a finished race is saved once, and shows everyone’s result', async () => {
+  const connection = await enterRace()
+  for (let round = 0; round < 10; round++) typeDigits(answerTo(round))
+  screen.getByRole('heading', { name: 'You’re done' })
+  expect(pastGames()).toHaveLength(1)
+  expect(pastGames()[0]).toMatchObject({ replay: false, quit: false })
+  // The deck is now one Anna has played.
+  expect(connection.messages()).toContainEqual({ type: 'played', deckId: DECK_ID })
+  act(() =>
+    connection.receive(
+      race({
+        isOver: true,
+        standings: [
+          standing('h', 'Host', { score: 500, finishedAt: 9_000, quit: true }),
+          standing('a', 'Anna', { score: 400, finishedAt: 8_000 }),
+        ],
+      }),
+    ),
+  )
+  screen.getByRole('heading', { name: 'You win!' })
+  expect(pastGames()).toHaveLength(1)
+  click('Back to the lobby')
+  screen.getByRole('heading', { name: 'Players (2)' })
+})
+
+test('quitting a race saves it as quit and keeps you in the lobby', async () => {
+  const connection = await enterRace()
+  typeDigits(answerTo(0))
+  click('Quit')
+  expect(connection.messages()).toContainEqual({ type: 'quit' })
+  expect(pastGames()[0]).toMatchObject({ quit: true })
+  screen.getByText('Waiting for everyone to finish.')
+})
+
+test('leaving the page in the middle of a race counts as quitting', async () => {
+  await enterRace()
+  typeDigits(answerTo(0))
+  cleanup()
+  expect(pastGames()).toHaveLength(1)
+  expect(pastGames()[0]).toMatchObject({ quit: true })
+})
+
+test('someone who joins during a race watches it, but not one that is over', async () => {
+  const connection = await enter('a', { deckId: DECK_ID })
+  act(() => connection.receive(race({ isOver: true, standings: [standing('h', 'Host', { finishedAt: 5 })] })))
+  screen.getByRole('heading', { name: 'Players (2)' })
+  act(() => connection.receive(race({ number: 2, standings: [standing('h', 'Host')] })))
+  screen.getByRole('heading', { name: 'Race in progress' })
+  screen.getByText('You can play in the next race.')
+})
+
+test('the host starts races, each with new numbers', async () => {
+  const connection = await enter('h', { deckId: DECK_ID })
+  click('Start the race')
+  expect(connection.messages().at(-1)).toEqual({ type: 'start' })
+  act(() => connection.receive(race()))
+  click('End the race for everyone')
+  expect(connection.messages().at(-1)).toEqual({ type: 'end' })
+  act(() => connection.receive(race({ isOver: true })))
+  const picked = connection.messages().at(-1)!
+  if (picked.type !== 'deck') throw new Error('No new deck')
+  expect(picked.deckId).not.toBe(DECK_ID)
+  expect(parseDeckId(picked.deckId)?.modeId).toBe(DECK.modeId)
+  click('Race again')
+  expect(connection.messages().at(-1)).toEqual({ type: 'start' })
+})
+
+test('a daily deck stays the same for the next race', async () => {
+  const daily = deckId(dailyDeck('2026-12-28', 'german'), 'practice')
+  const connection = await enter('h', { deckId: daily })
+  act(() => connection.receive(race({ deckId: daily })))
+  act(() => connection.receive(race({ deckId: daily, isOver: true })))
+  expect(connection.messages().some(({ type }) => type === 'deck')).toBe(false)
 })

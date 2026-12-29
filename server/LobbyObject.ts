@@ -13,12 +13,14 @@ import {
   createLobby,
   join,
   markAway,
+  markPlayed,
   nextChangeAt,
   publicLobby,
   removeMember,
   settle,
   type Lobby,
 } from './lobby'
+import { advanceRace, answerInRace, isOver, publicRace, quitRace, standingOf, startRace } from './race'
 
 /** Kept with each connection, so it's still there after the lobby has slept. */
 interface Connection {
@@ -40,6 +42,8 @@ const MAX_CONNECTIONS = 100
  */
 export class LobbyObject extends DurableObject<Env> {
   #lobby: Lobby | undefined
+  /** When the alarm is set for, if known. Setting it again counts as a write to storage. */
+  #alarmAt: number | undefined
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
@@ -105,6 +109,7 @@ export class LobbyObject extends DurableObject<Env> {
 
   override alarm(): void {
     const now = Date.now()
+    this.#alarmAt = undefined
     for (const socket of this.#connections()) {
       const { memberId, openedAt } = connectionOf(socket)
       if (memberId === undefined && now >= openedAt + JOIN_MS) socket.close(CLOSED.badMessage)
@@ -123,6 +128,7 @@ export class LobbyObject extends DurableObject<Env> {
     attach(socket, { ...connectionOf(socket), memberId: id })
     send(socket, { type: 'welcome', id, key: joined.member.key })
     this.#update(joined.lobby)
+    this.#sendRace(socket, id)
   }
 
   #act(
@@ -143,9 +149,24 @@ export class LobbyObject extends DurableObject<Env> {
         this.#disconnect(socket, CLOSED.left)
         this.#update(removeMember(lobby, memberId))
         return
+      case 'played':
+        this.#update(markPlayed(lobby, memberId, message.deckId))
+        return
+      case 'answer':
+        this.#update(answerInRace(lobby, memberId, message, Date.now()))
+        return
+      case 'quit':
+        this.#update(quitRace(lobby, Date.now(), memberId))
+        return
       // The host may have changed while a message was on its way, so ignoring one isn't an error.
       case 'deck':
         if (isHost) this.#update({ ...lobby, deckId: message.deckId })
+        return
+      case 'start':
+        if (isHost) this.#update(startRace(lobby, Date.now()))
+        return
+      case 'end':
+        if (isHost) this.#update(quitRace(lobby, Date.now()))
         return
       case 'remove':
         if (!isHost || message.id === memberId) return
@@ -161,10 +182,13 @@ export class LobbyObject extends DurableObject<Env> {
     }
   }
 
-  /** Saves the lobby and tells everyone, or ends it if there is none anymore. */
-  #update(lobby: Lobby | undefined): void {
+  /** Saves the lobby and tells everyone what changed, or ends it if there is none anymore. */
+  #update(changed: Lobby | undefined): void {
+    const lobby = changed && advanceRace(changed, Date.now())
+    const before = this.#lobby
     if (!lobby) {
       this.#lobby = undefined
+      this.#alarmAt = undefined
       for (const socket of this.#connections()) this.#disconnect(socket, CLOSED.ended)
       void this.ctx.storage.deleteAll()
       return
@@ -174,10 +198,39 @@ export class LobbyObject extends DurableObject<Env> {
       return
     }
     this.#save(lobby)
-    const message: ServerMessage = { type: 'lobby', lobby: publicLobby(lobby) }
+    const { members, hostId, deckId, race } = lobby
+    if (members !== before?.members || hostId !== before.hostId || deckId !== before.deckId) {
+      this.#broadcast({ type: 'lobby', lobby: publicLobby(lobby) })
+    }
+    if (!race || race === before?.race) return
+    const last = before?.race
+    if (race.number !== last?.number) {
+      for (const socket of this.#connections()) this.#sendRace(socket, connectionOf(socket).memberId)
+    } else if (isOver(race)) {
+      this.#broadcast({ type: 'race', race: publicRace(race, Date.now()) })
+    } else {
+      // Only what changed, because everyone gets this after every answer.
+      for (const [i, racer] of race.racers.entries()) {
+        if (racer !== last.racers[i]) {
+          this.#broadcast({ type: 'standing', number: race.number, standing: standingOf(racer) })
+        }
+      }
+    }
+  }
+
+  #broadcast(message: ServerMessage): void {
     for (const socket of this.#connections()) {
       if (connectionOf(socket).memberId !== undefined) send(socket, message)
     }
+  }
+
+  /** The whole race, with the member's own game if they're in it. */
+  #sendRace(socket: WebSocket, memberId: string | undefined): void {
+    const race = this.#lobby?.race
+    if (!race || memberId === undefined) return
+    send(socket, { type: 'race', race: publicRace(race, Date.now()) })
+    const own = race.racers.find(({ id }) => id === memberId)
+    if (own) send(socket, { type: 'yourGame', number: race.number, progress: own.progress })
   }
 
   #save(lobby: Lobby): void {
@@ -192,7 +245,10 @@ export class LobbyObject extends DurableObject<Env> {
       .map(connectionOf)
       .filter(({ memberId }) => memberId === undefined)
       .map(({ openedAt }) => openedAt + JOIN_MS)
-    void this.ctx.storage.setAlarm(Math.min(nextChangeAt(this.#lobby), ...joinBy))
+    const at = Math.min(nextChangeAt(this.#lobby), ...joinBy)
+    if (at === this.#alarmAt) return
+    this.#alarmAt = at
+    void this.ctx.storage.setAlarm(at)
   }
 
   #connections(): WebSocket[] {

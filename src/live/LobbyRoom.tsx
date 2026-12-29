@@ -1,9 +1,12 @@
-import { useEffect, useEffectEvent } from 'react'
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { dayOfDeck } from '../daily/daily'
 import { generateDeck } from '../decks/deck'
 import { deckId, formatDeckId, parseDeckId, type DeckInMode } from '../decks/ids'
 import { gameRules, ownTitle } from '../game/titles'
-import { MODES } from '../game/modes'
+import { quitGame, type Game } from '../game/game'
+import { MODES, type ModeId } from '../game/modes'
 import { lobbyAddress } from '../pages/address'
+import { recordedResult } from '../results/results'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { ShareButton } from '../share/ShareButton'
 import { CrossIcon } from '../shell/icons'
@@ -11,21 +14,29 @@ import { useText } from '../text/text'
 import { DeckPicker } from './DeckPicker'
 import type { Membership } from './membership'
 import type { PublicMember, Role } from './protocol'
+import { QrCode } from './QrCode'
+import { RaceScreen } from './RaceScreen'
 import { useLobby } from './useLobby'
 import './Live.css'
 
 interface LobbyRoomProps {
   membership: Membership
+  /** The site's header and footer, which go around everything except playing. */
+  frame: (content: ReactNode) => ReactNode
+  /** Saves this player's finished game, like any other. */
+  onRecord: (game: Game, modeId: ModeId) => void
   /** With one of the CLOSED codes. */
   onClosed: (reason: number) => void
 }
 
 /** Where everyone waits for the game: who is here, which deck they'll play, and how to invite others. */
-export function LobbyRoom({ membership, onClosed }: LobbyRoomProps) {
+export function LobbyRoom({ membership, frame, onRecord, onClosed }: LobbyRoomProps) {
   const t = useText()
-  const { lobby, you, isLost, fullRole, closed, send } = useLobby(membership)
+  const { lobby, you, race, game: ownGame, finished, isLost, fullRole, closed, ...actions } = useLobby(membership)
+  const { send } = actions
   const isHost = you !== undefined && lobby?.hostId === you.id
-  const needsDeck = isHost && lobby.deckId === undefined
+  /** The number of the race whose result the player has closed. */
+  const [doneWith, setDoneWith] = useState<number>()
 
   const close = useEffectEvent(onClosed)
   useEffect(() => {
@@ -33,24 +44,81 @@ export function LobbyRoom({ membership, onClosed }: LobbyRoomProps) {
   }, [closed])
 
   const pickDeck = ({ deck, modeId }: DeckInMode) => send({ type: 'deck', deckId: deckId(deck, modeId) })
-  const pickFirstDeck = useEffectEvent(() =>
-    pickDeck({
-      deck: generateDeck({ ...MODES.practice.settings, rulesetId: rulesetFor(t.locale) }),
-      modeId: 'practice',
-    }),
-  )
-  // So the host can start right away without choosing anything.
+  const pickNewDeck = useEffectEvent(() => {
+    const last = lobby?.deckId === undefined ? undefined : parseDeckId(lobby.deckId)
+    if (!last) {
+      const settings = { ...MODES.practice.settings, rulesetId: rulesetFor(t.locale) }
+      pickDeck({ deck: generateDeck(settings), modeId: 'practice' })
+      return
+    }
+    // A hand-picked or daily deck has no fresh numbers, so it stays until the host changes it.
+    const { deck, modeId } = last
+    const canRenew = deck.kind === 'generated' && dayOfDeck(deck) === undefined && lobby?.deckId === race?.deckId
+    if (canRenew) pickDeck({ deck: generateDeck({ ...MODES[modeId].settings, rulesetId: deck.rulesetId }), modeId })
+  })
+  // So the host can start right away, without choosing anything, with numbers nobody has seen.
+  const needsDeck = isHost && (lobby.deckId === undefined ? 'first' : race?.isOver && race.wasSeen && race.number)
   useEffect(() => {
-    if (needsDeck) pickFirstDeck()
+    if (needsDeck) pickNewDeck()
   }, [needsDeck])
+
+  const recorded = useRef<number>(undefined)
+  /** Saves a finished game once. */
+  const record = useEffectEvent((number: number, game: Game) => {
+    const modeId = race && parseDeckId(race.deckId)?.modeId
+    if (recorded.current === number || !modeId) return
+    recorded.current = number
+    onRecord(game, modeId)
+  })
+  useEffect(() => {
+    if (finished) record(finished.number, finished.game)
+  }, [finished])
+  const deckInLobby = lobby?.deckId
+  const hasPlayed = you?.played
+  const tellPlayed = useEffectEvent((id: string) => {
+    const chosen = parseDeckId(id)
+    if (chosen && recordedResult(chosen.deck, chosen.modeId)) send({ type: 'played', deckId: id })
+  })
+  // After saving a finished race, so it notices that the deck is known now.
+  useEffect(() => {
+    if (deckInLobby !== undefined && hasPlayed === false) tellPlayed(deckInLobby)
+  }, [deckInLobby, hasPlayed, finished])
+
+  // Leaving in the middle of a race counts as quitting, as it does alone.
+  const latest = useRef<() => void>(undefined)
+  useEffect(() => {
+    latest.current = () => {
+      if (!race || !ownGame || ownGame.finishedAt !== undefined || ownGame.round + ownGame.wrongAnswers === 0) return
+      const modeId = parseDeckId(race.deckId)?.modeId
+      if (recorded.current === race.number || !modeId) return
+      recorded.current = race.number
+      onRecord(quitGame(ownGame, performance.now() - race.zeroAt), modeId)
+    }
+  })
+  useEffect(() => () => latest.current?.(), [])
 
   const code = membership.code.toUpperCase()
   if (!lobby || !you) {
-    return (
+    return frame(
       <div className="column center" role="status">
         <h1 className="title">{t.lobby.connecting(code)}</h1>
         {isLost && <p className="lead">{t.lobby.noConnection}</p>}
-      </div>
+      </div>,
+    )
+  }
+  if (race?.wasSeen && race.number !== doneWith) {
+    return (
+      <RaceScreen
+        key={race.number}
+        lobby={lobby}
+        you={you}
+        race={race}
+        game={ownGame}
+        isLost={isLost}
+        frame={frame}
+        onDone={() => setDoneWith(race.number)}
+        {...actions}
+      />
     )
   }
 
@@ -58,15 +126,19 @@ export function LobbyRoom({ membership, onClosed }: LobbyRoomProps) {
   const host = lobby.members.find(({ id }) => id === lobby.hostId)
   const link = window.location.origin + lobbyAddress(membership.code, t.locale)
   const otherRole: Role = you.role === 'player' ? 'spectator' : 'player'
+  const canStart = lobby.deckId !== undefined && lobby.members.some(({ role, away }) => role === 'player' && !away)
 
-  return (
+  return frame(
     <div className="lobby">
       <p className="lobby-lost" role="status">
         {isLost && t.lobby.lost}
       </p>
       <section className="lobby-invite">
         <h1>{t.lobby.code}</h1>
-        <p className="lobby-code">{code}</p>
+        <div className="lobby-codes">
+          <p className="lobby-code">{code}</p>
+          <QrCode text={link} label={t.lobby.qrCode} />
+        </div>
         <p className="quiet">{t.lobby.howToJoin(window.location.host + lobbyAddress('', t.locale))}</p>
         <ShareButton link={link} message={t.lobby.invitation} className="button">
           {t.lobby.invite}
@@ -93,15 +165,24 @@ export function LobbyRoom({ membership, onClosed }: LobbyRoomProps) {
           )}
         </p>
         {isHost && <DeckPicker current={game} onPick={pickDeck} />}
-        <p className="later">
-          {isHost ? t.lobby.start : t.lobby.waitingFor(host?.name ?? '')}
-          <small>{t.comingSoon}</small>
-        </p>
+        {isHost ? (
+          <button
+            type="button"
+            className="button primary"
+            aria-disabled={!canStart}
+            onClick={() => canStart && send({ type: 'start' })}
+          >
+            {t.lobby.start}
+          </button>
+        ) : (
+          <p className="quiet center">{t.lobby.waitingFor(host?.name ?? '')}</p>
+        )}
+        {!canStart && isHost && <p className="quiet center">{t.lobby.needsPlayer}</p>}
         <button type="button" className="button text" onClick={() => send({ type: 'leave' })}>
           {t.lobby.leave}
         </button>
       </section>
-    </div>
+    </div>,
   )
 
   function memberList(role: Role, title: (count: number) => string) {
@@ -116,10 +197,11 @@ export function LobbyRoom({ membership, onClosed }: LobbyRoomProps) {
     )
   }
 
-  function memberRow({ id, name, away }: PublicMember) {
+  function memberRow({ id, name, role, away, played }: PublicMember) {
     const facts = [
       id === you!.id && t.lobby.you,
       id === lobby!.hostId && t.lobby.host,
+      role === 'player' && played && t.lobby.played,
       away && t.lobby.away,
     ].filter((fact) => fact !== false)
     return (

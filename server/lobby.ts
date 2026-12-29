@@ -5,6 +5,7 @@ import {
   type PublicLobby,
   type Role,
 } from '../src/live/protocol'
+import { nextRaceChangeAt, type Race } from './race'
 
 /*
  * The rules of a lobby, without connections or storage: see LobbyObject.ts for those. Times are in
@@ -17,6 +18,8 @@ export interface Member extends Introduction {
   key: string
   /** Since when the connection has been lost, or undefined while connected. */
   awaySince?: number
+  /** The last chosen deck they said they have played before. */
+  playedDeckId?: string
 }
 
 export interface Lobby {
@@ -26,6 +29,8 @@ export interface Lobby {
   deckId?: string
   /** In the order they joined. Never empty. */
   members: readonly Member[]
+  /** The current race, or the last one. */
+  race?: Race
 }
 
 const MINUTE = 60_000
@@ -65,6 +70,11 @@ export function markAway(lobby: Lobby, id: string, now: number): Lobby {
     : lobby
 }
 
+export function markPlayed(lobby: Lobby, id: string, deckId: string): Lobby {
+  const member = findMember(lobby, id)
+  return member && member.playedDeckId !== deckId ? replaceMember(lobby, { ...member, playedDeckId: deckId }) : lobby
+}
+
 export function changeRole(lobby: Lobby, id: string, role: Role): Lobby | 'full' {
   const member = findMember(lobby, id)
   if (!member || member.role === role) return lobby
@@ -87,11 +97,12 @@ export function settle(lobby: Lobby, now: number): Lobby | undefined {
   return staying.length === lobby.members.length ? lobby : withMembers(lobby, staying)
 }
 
-/** When settle next has something to do. */
+/** When settle or the race next has something to do. */
 export function nextChangeAt(lobby: Lobby): number {
-  if (!lobby.members.some(isConnected)) return endsAt(lobby)
+  const next = Math.min(endsAt(lobby), nextRaceChangeAt(lobby.race))
+  if (!lobby.members.some(isConnected)) return next
   return Math.min(
-    endsAt(lobby),
+    next,
     ...lobby.members.map(({ awaySince }) => (awaySince === undefined ? Infinity : awaySince + AWAY_MS)),
   )
 }
@@ -102,11 +113,12 @@ export function publicLobby({ code, hostId, deckId, members }: Lobby): PublicLob
     code,
     hostId,
     deckId,
-    members: members.map(({ id, name, role, awaySince }) => ({
+    members: members.map(({ id, name, role, awaySince, playedDeckId }) => ({
       id,
       name,
       role,
       away: awaySince !== undefined,
+      played: deckId !== undefined && playedDeckId === deckId,
     })),
   }
 }

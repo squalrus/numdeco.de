@@ -49,7 +49,7 @@ export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
   )
 }
 
-function Squares({ marks }: { marks: readonly Mark[] }) {
+export function Squares({ marks }: { marks: readonly Mark[] }) {
   return (
     <span className="run-pattern" aria-hidden="true">
       {inRows(marks).map((groups, row) => (

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, type Day } from './daily/daily'
@@ -118,6 +118,11 @@ export function App() {
     addToStats(session.game, session.modeId, session.recorded !== undefined)
     addPlay(session.game, session.modeId)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
+  }
+
+  /** Saves a race like any other game: the first try of a deck is the one that counts. */
+  function recordRace(game: Game, modeId: ModeId) {
+    record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
   }
 
   /**
@@ -293,6 +298,26 @@ export function App() {
         />
       )
     }
+    if (!session && (route.page === 'lobby' || route.page === 'lobbyRoom')) {
+      const code = route.page === 'lobbyRoom' ? route.code : undefined
+      return (
+        <LobbyScreen
+          key={code}
+          code={code}
+          // A race fills the page, so the lobby decides when to show the header and footer.
+          frame={framed}
+          onRecord={recordRace}
+          onOpen={(code) => go(lobbyAddress(code, language))}
+          onNew={() => go(pageAddress('lobby', language))}
+          onHome={goToStart}
+        />
+      )
+    }
+    return framed(screen())
+  }
+
+  /** Puts the header and footer around a screen. */
+  function framed(content: ReactNode) {
     const onIntro = !session && introStep !== undefined
     const onStart = !session && !onIntro && route.page === 'start'
     return (
@@ -314,7 +339,7 @@ export function App() {
           )
         }
       >
-        {screen()}
+        {content}
       </Shell>
     )
   }
@@ -404,19 +429,6 @@ export function App() {
         return <PlayDeckScreen onPlay={openDeck} onBack={goToStart} />
       case 'myDecks':
         return <MyDecksScreen onOpenDeck={openMyDeck} onBack={goToStart} />
-      case 'lobby':
-      case 'lobbyRoom': {
-        const code = route.page === 'lobbyRoom' ? route.code : undefined
-        return (
-          <LobbyScreen
-            key={code}
-            code={code}
-            onOpen={(code) => go(lobbyAddress(code, language))}
-            onNew={() => go(pageAddress('lobby', language))}
-            onHome={goToStart}
-          />
-        )
-      }
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':

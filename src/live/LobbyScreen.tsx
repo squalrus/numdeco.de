@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
+import type { Game } from '../game/game'
+import type { ModeId } from '../game/modes'
 import { useText, type Text } from '../text/text'
 import { LobbyForm } from './LobbyForm'
 import { LobbyRoom } from './LobbyRoom'
@@ -8,6 +10,9 @@ import { CLOSED } from './protocol'
 interface LobbyScreenProps {
   /** The lobby in the address. Without one, the player can create a lobby or type in a code. */
   code?: string
+  /** The site's header and footer, which go around everything except playing. */
+  frame: (content: ReactNode) => ReactNode
+  onRecord: (game: Game, modeId: ModeId) => void
   onOpen: (code: string) => void
   /** Goes to the page for creating or joining a lobby. */
   onNew: () => void
@@ -15,7 +20,7 @@ interface LobbyScreenProps {
 }
 
 /** Everything about a lobby: joining it, being in it, and why it ended. */
-export function LobbyScreen({ code, onOpen, onNew, onHome }: LobbyScreenProps) {
+export function LobbyScreen({ code, frame, onRecord, onOpen, onNew, onHome }: LobbyScreenProps) {
   const t = useText()
   const [membership, setMembership] = useState(() => (code === undefined ? undefined : readMembership(code)))
   const [closed, setClosed] = useState<number>()
@@ -35,7 +40,7 @@ export function LobbyScreen({ code, onOpen, onNew, onHome }: LobbyScreenProps) {
   if (closed !== undefined) {
     const isReplaced = closed === CLOSED.replaced
     const { title, help } = endingText(t, closed)
-    return (
+    return frame(
       <div className="column center">
         <h1 className="title">{title}</h1>
         <p className="lead">{help}</p>
@@ -52,11 +57,11 @@ export function LobbyScreen({ code, onOpen, onNew, onHome }: LobbyScreenProps) {
         <button type="button" className="button text" onClick={onHome}>
           {t.backToStart}
         </button>
-      </div>
+      </div>,
     )
   }
-  if (!membership) return <LobbyForm code={code} onEnter={enter} onBack={onHome} />
-  return <LobbyRoom membership={membership} onClosed={end} />
+  if (!membership) return frame(<LobbyForm code={code} onEnter={enter} onBack={onHome} />)
+  return <LobbyRoom membership={membership} frame={frame} onRecord={onRecord} onClosed={end} />
 }
 
 /** The server still has a place for someone who was disconnected for one of these reasons. */
