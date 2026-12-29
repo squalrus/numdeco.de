@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 11 | R73 | [More space below the keypad](#more-space-below-the-keypad) | Interface | S | M | — |
-| 10 | R75 | [A hidden page of visual patterns](#a-hidden-page-of-visual-patterns) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | Interface | M | M | — |
 | 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | Gameplay | M | M | — |
+| 9 | R67 | [Find a better word than "deck"](#find-a-better-word-than-deck) | Interface | M | M | — |
 
 ---
 
@@ -27,20 +27,23 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | improvement | M | M | — | — |
-| 9 | R72 | [Grades from S+ to F](#grades-from-s-to-f) | feature | M | M | — | — |
+| 9 | R80 | [Grades in History and the share text](#grades-in-history-and-the-share-text) | improvement | M | M | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 11 | R73 | [More space below the keypad](#more-space-below-the-keypad) | improvement | S | M | — | — |
-| 10 | R75 | [A hidden page of visual patterns](#a-hidden-page-of-visual-patterns) | feature | M | M | — | — |
-| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | feature | M | M | — | — |
+| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | improvement | M | M | — | — |
 | 9 | R67 | [Find a better word than "deck"](#find-a-better-word-than-deck) | improvement | M | M | — | — |
 | 9 | R68 | [Revisit the SEO text and share text](#revisit-the-seo-text-and-share-text) | improvement | M | M | — | — |
-| 7 | R74 | [Colour for Quit and the deck ID](#colour-for-quit-and-the-deck-id) | improvement | S | L | R75 | — |
+| 7 | R74 | [Colour for Quit and the deck ID](#colour-for-quit-and-the-deck-id) | improvement | S | L | — | — |
+| 7 | R76 | [One shared style for header buttons](#one-shared-style-for-header-buttons) | cleanup | S | L | — | — |
+| 7 | R77 | [One shared style for text fields](#one-shared-style-for-text-fields) | cleanup | S | L | — | — |
+| 7 | R79 | [Keep shared styles and icons in one place](#keep-shared-styles-and-icons-in-one-place) | cleanup | S | L | — | — |
 | 5 | R69 | [Iconography in buttons where it makes sense](#iconography-in-buttons-where-it-makes-sense) | improvement | M | L | — | — |
+| 5 | R78 | [Fewer text sizes](#fewer-text-sizes) | cleanup | M | L | — | — |
 
 ### Platform
 
@@ -62,33 +65,17 @@ No open items.
 **Why** — The start screen shows the scores of the last five daily decks, but History's personal bests don't list them. A player who wants to know their best daily result has to look at the calendar.
 **Notes:** Personal bests are kept per mode and ruleset (`stats.ts`, `addToStats`), and a daily deck is played in Practice, so its games already count towards Practice's best. Open question first: should Daily be its own row, or stay inside Practice, which is simpler and matches how it's scored? If it's its own row, the stats key needs a new mode-like key, and existing bests must keep working.
 
-#### Grades from S+ to F
+#### Grades in History and the share text
 
-**Ref:** R72
-**Type:** feature
+**Ref:** R80
+**Type:** improvement
 **Depends:** —
-**Why** — A score means little without knowing what was possible: the best possible score of a Practice deck ranges from about 1,140 to 1,720, depending on its numbers. A grade tells players at once how well they did, and makes scores from different decks comparable.
-**Notes:** The grade comes from the score as a share of the deck's maximum, which is every number answered instantly and right the first time. Add up `pointsFor` in `src/game/game.ts` over the deck's numbers in order. A replay keeps the length of each number, so its maximum is the same. Suggested limits, to adjust with real games:
+**Why** — Grades make scores from different decks comparable, but only the result screen shows them. History, where a player compares games, and a shared game don't.
+**Notes:** Left for later when grades shipped (R72). `gradeOf` in `src/game/grade.ts` needs a whole game, so split off a part that takes a score and the deck's challenges.
 
-| Grade | From | For example, with no mistakes |
-| --- | --- | --- |
-| S+ | 90% | 0.4 s per digit |
-| S | 85% | 0.6 s per digit |
-| A+ | 75% | 1 s per digit |
-| A | 65% | 1.4 s per digit |
-| B+ | 57% | 1.7 s per digit |
-| B | 50% | 2 s per digit or slower |
-| C+ | 45% | — |
-| C | 40% | — |
-| D | 35% | — |
-| F | below 35% | — |
-
-- **Low grades:** without mistakes, a finished game never drops below 50%, however slow. One miss halfway costs about 20 points of percentage, because it ends the streak. A finished Practice game with every number missed once still gets about a third, so F is for that or for quitting early.
-- **Saving:** never save the letter, so a change to the limits also regrades old games. Results, history and daily scores already have the score and a way to get the deck, so work the percentage out from those, which also gives games played before this ships a grade. Personal bests (`stats.ts`) save no deck, so a best grade there needs its own number: save the percentage, unrounded, and keep the highest, because the highest score isn't always the highest percentage. If `pointsFor` ever changes, old scores would be compared with a new maximum, so save each game's maximum before doing that.
-- **Display:** show the letter, not the percentage, because 88% would look like a flaw in an excellent game. Start with the result screen, then consider History and the share text.
-- **Modes:** start with Practice, daily and hand-picked decks. Time Attack and Endless have no maximum, so they'd need fixed score targets, or no grade.
-- **Open questions:** should quit games get a grade? How should short hand-picked decks work? With one number there's no streak, so even a missed answer gets 50%.
-- Add "Grade" to the terminology table in the README first, and use the same letters in German.
+- **Saving:** never save the letter, so a change to the limits also regrades old games. History and daily scores have the score and a way to get the deck, so games played before grades existed get one too. If `pointsFor` ever changes, old scores would be compared with a new maximum, so save each game's maximum before doing that.
+- **Personal bests:** `stats.ts` saves no deck, so a best grade needs its own number. Save the percentage, unrounded, and keep the highest, because the highest score isn't always the highest percentage. Update the privacy page if this adds a new kind of data.
+- **Limits:** one miss halfway costs about 26 points of percentage, so an otherwise perfect game gets an A. Check with real games whether that's too strict.
 
 ### Interface
 
@@ -127,7 +114,7 @@ The start page's description and the friend's link preview explain the game but 
 #### Decide on a German Impressum (legal notice)
 
 **Ref:** R54
-**Type:** feature
+**Type:** limitation
 **Depends:** —
 **Why** — German law requires many business websites to have a legal notice (Impressum) with a postal address and a quick way to reach the publisher. The pages under `/de/` are clearly aimed at Germany, so the site may need one, and a missing one can lead to a formal legal warning.
 **Notes:** A decision before it is a feature: does the site need one, given that the publisher is a US company? That needs legal advice, and an address Chad is willing to publish. If yes, it's a page at `/de/impressum`, linked from the footer on German pages, with its title and description under `pages` in `src/text/de.ts` and its address in `src/pages/address.ts`, `netlify.toml` and `public/sitemap.xml`. The postal address must be one where legal mail arrives, so a PO box isn't enough, and it must not be published without asking Chad. Check the privacy page's wording on the contact address at the same time.
@@ -154,17 +141,41 @@ The start page's description and the friend's link preview explain the game but 
 
 **Ref:** R74
 **Type:** improvement
-**Depends:** R75
+**Depends:** —
 **Why** — Quit and the deck ID are now plain outlined buttons in the header during a game. A subtle colour would tell them apart from the sound and theme buttons, and show what they do: red for leaving, blue for the deck.
 **Notes:** Red is already the colour of a wrong answer (`--warn`), so Quit in red could read as an error, and blue is the accent that the Enter key and the primary buttons use. Use a tint of each, in the border or text only, and check contrast in light and dark mode, and that focus and the copied and failed states still stand out. Decide the colours on the patterns page from R75 first, so the choice is made with all the other colours in view.
 
-#### A hidden page of visual patterns
+#### One shared style for header buttons
 
-**Ref:** R75
-**Type:** feature
+**Ref:** R76
+**Type:** cleanup
 **Depends:** —
-**Why** — The site's buttons, colours, icons, spacing and text sizes are spread over many CSS files, so it's hard to see where a pattern is used, what it means, and where the same thing is styled differently. One page with every pattern, and its purpose, would show the inconsistencies and where styles could be shared.
-**Notes:** Use a page at an address nobody links to, such as `/style` (with `/de/style` if needed), added as a hidden page like `playDeck` in `UNLISTED` in `src/pages/address.ts`, with `noindex` and no entry in `public/sitemap.xml`. It shows each shared class (`.button`, `.button.primary`, `.button.text`, `.button.offer`, `.small-button`, `.icon`, `.quiet`), each colour from `src/index.css` in both themes, each icon from `src/shell/icons.tsx`, and the type sizes. For each, write what it's for, and where it's used (search for the class in `src/`). Anyone with the link can see it, so decide whether it ships in the production build or only in development. The page is for designers, so its text can stay in English, but say that it does. Use it to find duplicates, such as buttons styled in more than one place, and record the findings as new backlog items.
+**Why** — The buttons in the header look alike, but the same height, border, corners and fill are written out three times, so a change to one is easily missed in the others.
+**Notes:** Found with the patterns page (R75). `.header-deck` and `.play-tool` (with `.header .deck-id`) are in `src/shell/Shell.css`, and `.ruleset-button`, `.sound-toggle` and `.theme-toggle` in `src/settings/RulesetPicker.css`. All are 2.75rem high with a 2px border and 4px corners. They also differ for no clear reason: hovering brightens `.header-deck`, but darkens the border of the others, and the text is 0.9375rem in some and 1rem in others. R74 changes the colour of two of them, so doing this first makes that simpler.
+
+#### One shared style for text fields
+
+**Ref:** R77
+**Type:** cleanup
+**Depends:** —
+**Why** — Each form styles its own text fields, with the same border and corners but different heights and text sizes, so the same thing looks slightly different from screen to screen.
+**Notes:** Found with the patterns page (R75). The fields are `.deck-field input` (4rem high) and `.copy-by-hand input` (2.75rem) in `src/decks/DeckId.css`, `.type-number input` and `.deck-name input` (3rem) in `src/decks/MyDecks.css`, and `.lobby-field input` (3.25rem) in `src/live/Live.css`. Three of them repeat the red border for a wrong value. Add the shared field to the patterns page.
+
+#### Fewer text sizes
+
+**Ref:** R78
+**Type:** cleanup
+**Depends:** —
+**Why** — The site uses many text sizes that are only a pixel or less apart, such as 13, 13.5 and 14px, or 17, 18 and 19px. Nobody sees the difference, but every new style has to choose between them.
+**Notes:** Found with the patterns page (R75), which lists every size and where it's used. Choose a short scale, define it as variables in `src/index.css`, and move the sizes up to 1.5rem onto it first. The large digits are sized to fit their screens, so leave those. Check narrow phones and the German text, which is longer.
+
+#### Keep shared styles and icons in one place
+
+**Ref:** R79
+**Type:** cleanup
+**Depends:** —
+**Why** — Some shared styles are in the file of one screen, so they're hard to find, and changing that screen can change others.
+**Notes:** Found with the patterns page (R75). `.small-button` is in `src/decks/MyDecks.css`, but the lobby and published decks use it too. `.button.offer` is in `src/index.css`, with its height in `src/share/Share.css`, which also has `.play-button` and `.button.text.how` for the screens before a game. The theme button draws its icon itself in `src/settings/ThemeToggle.tsx` instead of using `src/shell/icons.tsx`. Move the shared ones to `src/index.css` and `icons.tsx`. Styles in `src/index.css` load first, so check that nothing changes where a screen overrides them.
 
 ### Platform
 

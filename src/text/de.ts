@@ -97,6 +97,11 @@ export const de: Text = {
       title: 'Neuigkeiten – Num Decode',
       description: 'Alle Versionen von Num Decode, dem Spiel mit langen Zahlwörtern, in je einer Zeile.',
     },
+    // Not used yet either.
+    style: {
+      title: 'Gestaltung – Num Decode',
+      description: 'Die Farben, Knöpfe, Symbole und Textstile von Num Decode, für alle, die es gestalten.',
+    },
     deck: {
       title: 'Du wurdest herausgefordert – Num Decode',
       description: 'Spiel dieselben Zahlen wie dein Freund: Lies die Wörter, tippe die Ziffern, schlag die Punktzahl.',
@@ -154,6 +159,7 @@ export const de: Text = {
     time: 'Zeit',
     numbers: 'Zahlen',
     accuracy: 'Genauigkeit',
+    grade: 'Bewertung',
     toBeat: 'Zu schlagen',
     playAgain: 'Noch mal spielen',
     share: 'Spiel teilen',

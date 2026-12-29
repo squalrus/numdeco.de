@@ -13,7 +13,7 @@ export default defineConfig({
   define: { __VERSION__: JSON.stringify(version) },
   test: {
     projects: [
-      { extends: true, test: { name: 'site', include: ['src/**/*.test.{ts,tsx}'], setupFiles: ['scripts/testSetup.ts'] } },
+      { extends: true, test: { name: 'site', include: ['src/**/*.test.{ts,tsx}'], css: { include: [/\.css\?raw/] }, setupFiles: ['scripts/testSetup.ts'] } },
       './server/vitest.config.ts',
     ],
   },

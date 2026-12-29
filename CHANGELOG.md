@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.21.0] — 2026-12-29
+
+### Added
+
+- **Grades.** The result screen shows a grade from S+ to F under the score. It compares the score with the most the deck allows, so results from different decks can be compared. A game without mistakes always gets at least a B. Practice, daily decks and hand-picked decks of 5 numbers or more have grades. Games with a clock and games you quit don't. (Ref R72; `src/game/grade.ts`, `src/game/ResultScreen.tsx`, `src/game/Result.css`, `src/text/`)
+- **Visual patterns page.** For designers, at `/style`: every colour, button, icon and text style in light and dark, with what each is for. It's only in English, nothing links to it, and it stays out of search results. (Ref R75; `src/style/`, `src/App.tsx`, `src/pages/address.ts`, `netlify.toml`, `vite.config.ts`)
+
+### Changed
+
+- **README and CLAUDE.md.** Define "Grade" and its limits, and cover the visual patterns page. (`README.md`, `CLAUDE.md`)
+
 ## [0.20.0] — 2026-12-29
 
 ### Added

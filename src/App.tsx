@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, type Day } from './daily/daily'
@@ -46,6 +46,9 @@ import type { Language } from './numbers/numberToWords'
 import { TextContext, TEXTS } from './text/text'
 import type { Play } from './usage/events'
 import { countGame, countUsage } from './usage/usage'
+
+/** Loaded only when opened, because players never see it. */
+const StylePage = lazy(() => import('./style/StylePage'))
 
 interface Session {
   game: Game
@@ -473,6 +476,12 @@ export function App() {
         return <Privacy />
       case 'changelog':
         return <Changelog onBack={goToStart} />
+      case 'style':
+        return (
+          <Suspense>
+            <StylePage />
+          </Suspense>
+        )
       case 'notFound':
         return <NotFound onHome={goToStart} onPractice={() => openMode('practice')} />
       case 'brokenLink':

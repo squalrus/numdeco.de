@@ -13,6 +13,7 @@ import { shareText } from '../share/shareText'
 import { playSound } from '../sound/sounds'
 import { decimal, useText, type Text } from '../text/text'
 import { accuracy, playedChallenges, type Game } from './game'
+import { gradeOf } from './grade'
 import type { ModeId } from './modes'
 import { gameTitle } from './titles'
 import './Result.css'
@@ -49,6 +50,7 @@ export function ResultScreen({
   const sharedScore = recorded?.score ?? game.score
   const sharedMarks = recorded ? recorded.details?.marks : game.marks
   const site = window.location.origin
+  const grade = gradeOf(game)
 
   useEffect(() => playSound('end'), [])
 
@@ -59,6 +61,11 @@ export function ResultScreen({
         <div className="score">
           <SegmentDisplay digits={String(game.score)} spoken={t.game.score(game.score)} />
         </div>
+        {grade && (
+          <p className="grade">
+            {t.result.grade} <b>{grade}</b>
+          </p>
+        )}
         {recorded ? (
           <div className="replay">
             <p>

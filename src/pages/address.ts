@@ -21,22 +21,25 @@ const PAGE_PATHS = {
   about: '/about',
   privacy: '/privacy',
   changelog: '/changelog',
+  style: '/style',
 } as const
 
 export type Page = keyof typeof PAGE_PATHS
 
 export const PAGES = Object.keys(PAGE_PATHS) as Page[]
 
-/** Search engines shouldn't list these: they're empty until someone has played, only hold a form, or change all the time. */
-const UNLISTED: readonly Page[] = ['playDeck', 'popularDecks', 'myDecks', 'history', 'lobby']
+/** Search engines shouldn't list these: they're empty until someone has played, only hold a form, change all the time, or are for designers. */
+const UNLISTED: readonly Page[] = ['playDeck', 'popularDecks', 'myDecks', 'history', 'lobby', 'style']
 
 export function isListed(page: Page): boolean {
   return !UNLISTED.includes(page)
 }
 
-/** The languages a page exists in. The changelog's entries are only in English. */
+const ENGLISH_ONLY: readonly Page[] = ['changelog', 'style']
+
+/** The languages a page exists in. */
 export function pageLanguages(page: Page): readonly Language[] {
-  return page === 'changelog' ? ['en'] : LANGUAGES
+  return ENGLISH_ONLY.includes(page) ? ['en'] : LANGUAGES
 }
 
 /** Where a page is in a language, such as "/de/about", or in English if it has no other. */
