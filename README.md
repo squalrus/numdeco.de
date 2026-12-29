@@ -68,6 +68,10 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 
 The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen has no header, footer or background, so nothing distracts from the number. Features that aren't built yet have a dashed border and say "Coming soon".
 
+## Search & Link Previews
+
+The site targets people looking for German numbers practice. Titles and descriptions are under `pages` in [src/text/en.ts](./src/text/en.ts), and the build writes them into one HTML file per page. A new page also needs its address in `netlify.toml` and `public/sitemap.xml`. Shared decks have their own link preview and stay out of search results.
+
 ## Terminology
 
 Use these words the same way in the code, the interface and the docs.

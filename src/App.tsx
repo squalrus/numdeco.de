@@ -14,6 +14,7 @@ import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
+import { usePageInfo } from './pages/pageInfo'
 import { addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
@@ -82,6 +83,9 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
   // A deck brings its own language, without changing the player's saved choice.
   const deck = session?.game.deck ?? waiting?.deck
   const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? savedRuleset
+
+  const ownPage = view === 'about' || view === 'changelog'
+  usePageInfo(waiting?.shared ? 'deck' : ownPage ? view : 'start')
 
   useEffect(() => {
     if (session) record(session)

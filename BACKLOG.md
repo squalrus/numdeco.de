@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
+| 31 | R52 | [Privacy page](#privacy-page) | Interface | S | M | next |
+| 29 | R51 | [Home page without the How it works card](#home-page-without-the-how-it-works-card) | Interface | M | M | next |
+| 15 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | Gameplay | M | M | — |
-| 9 | R28 | [Improve copy and SEO content](#improve-copy-and-seo-content) | Interface | M | M | — |
 | 7 | R33 | [Decide whether to keep English (Standard)](#decide-whether-to-keep-english-standard) | Number engine | S | L | — |
-| 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | Gameplay | S | L | — |
 
 ---
 
@@ -39,16 +39,17 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R28 | [Improve copy and SEO content](#improve-copy-and-seo-content) | improvement | M | M | — | — |
+| 31 | R52 | [Privacy page](#privacy-page) | feature | S | M | — | next |
+| 29 | R51 | [Home page without the How it works card](#home-page-without-the-how-it-works-card) | improvement | M | M | — | next |
 
 ### Platform
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 14 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | H | — | — |
+| 15 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | feature | M | H | — | — |
 | 13 | R16 | [Synced online duels](#synced-online-duels) | feature | M | H | R13 | — |
 | 7 | R14 | [Global leaderboard for the daily deck](#global-leaderboard-for-the-daily-deck) | feature | L | M | — | — |
-| 5 | R35 | [Google Analytics](#google-analytics) | feature | M | L | — | — |
+| 5 | R35 | [Simple usage counter](#simple-usage-counter) | feature | M | L | R13 | — |
 
 ---
 
@@ -116,13 +117,21 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Interface
 
-#### Improve copy and SEO content
+#### Home page without the How it works card
 
-**Ref:** R28
+**Ref:** R51
 **Type:** improvement
 **Depends:** —
-**Why** — Clearer wording helps new players understand the game quickly, and better search metadata helps people find the site.
-**Notes:** Review every visible text string for clarity and consistency, using the terms in README.md. For search, check the page title and description, the headings, and the link preview text, so each page says what it is. The copy is in `src/text/`, one file per language, so change the English and German together. Write for English speakers first, including the search terms. Open questions: which English search terms should the site target, and does the About page carry most of the explanation.
+**Why** — A first-time visitor sees a large How it works card on the home page before the game itself, which makes the game look like a tutorial. Making How it works an ordinary button puts the game first and keeps the lesson one click away.
+**Notes:** Remove the first-visit layout on the start screen (`firstVisit` in `src/game/StartScreen.tsx`, `.first-visit` in `src/game/Start.css`, and `src/intro/FirstRun.tsx`), so every visitor gets the layout players see after the intro. The How it works button sits with Practice and Endless in the same style, and becomes the small text link it is today once the intro has been seen. Check that the intro still opens from the button, stays hidden in German, and still returns to a shared game. Open question: should a first-time visitor get any other nudge toward the intro?
+
+#### Privacy page
+
+**Ref:** R52
+**Type:** feature
+**Depends:** —
+**Why** — The live site already sends visitors' IP addresses to Netlify, which hosts it, and to GitHub, for the star count. Visitors should be able to read what happens to their data and who to contact.
+**Notes:** A page at `/privacy` in English and German, linked from the footer. Cover who is responsible and how to reach them, Netlify, GitHub, what the browser saves (settings, scores, history), and visitors' rights under GDPR. Like any page, it needs its title and description under `pages` in `src/text/`, and its address in `src/pages/pageInfo.ts`, `netlify.toml` and `public/sitemap.xml`. Open questions: which name and contact address to publish, and does the site also need a German Impressum (legal notice)? The usage counter (R35) adds its own section later.
 
 ### Platform
 
@@ -150,13 +159,13 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 **Why** — Players want to see how they did against everyone, not only the people they share with.
 **Notes:** Needs a backend, a way to name players, and protection against faked scores, for example by checking the submitted run against the deck.
 
-#### Google Analytics
+#### Simple usage counter
 
 **Ref:** R35
 **Type:** feature
-**Depends:** —
+**Depends:** R13
 **Why** — Knowing which modes, rulesets and features people use would show what to build next, and whether the intro helps.
-**Notes:** Measure only what the answer needs: mode started, ruleset, intro finished, daily deck played. Never send the numbers, scores or share-link IDs. The main audience is English speakers, but some visitors will be in Germany and elsewhere in the EU, so plan for GDPR: Google Analytics would need an opt-in consent banner before any cookie is set, and the privacy policy must say what's collected. A privacy-friendly alternative, such as a cookieless, self-hosted counter, could avoid the banner altogether. Decide that before adding anything. Open question: is a banner worth building for this alone?
+**Notes:** Our own counter, added once the project has a backend (R13). Count only what the answer needs: game started (mode and ruleset), daily deck started, intro finished. The server adds one to that day's total. Never send the numbers, scores or share-link IDs. No cookies, and store no visitor IDs or IP addresses, so it very likely needs no consent banner; check that before release. This means unique and returning visitors can't be counted. Limit fake traffic. Count only the live site, not previews. Google Analytics was tried and dropped in December 2026: in the EU it needs an opt-in banner, which would greet every new player and still miss everyone who declines. GoatCounter and Umami are the fallbacks if this has to come before the backend. Describe it on the privacy page (R52).
 
 ---
 
