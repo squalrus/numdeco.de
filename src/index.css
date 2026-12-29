@@ -17,6 +17,7 @@
   --on-accent: light-dark(#fff, #0c1634);
   --warn: light-dark(#b3261e, #ff8377);
   --good: light-dark(#17702f, #6fd58c);
+  --gold: light-dark(#946800, #e3b341);
   /* Segments that are off. */
   --unlit: light-dark(#e7e5de, #22221f);
   font-family: Barlow, system-ui, sans-serif;

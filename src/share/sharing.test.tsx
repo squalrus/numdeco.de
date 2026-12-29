@@ -81,7 +81,7 @@ test('a hand-picked deck can be played and shared on', async () => {
 
 test('leaving a shared game clears the link and restores the saved ruleset', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 5))
-  await click('Other games')
+  await click('Back to start')
   screen.getByRole('button', { name: 'Time Attack' })
   expect(window.location.pathname + window.location.search).toBe('/')
   expect(language()).toBe('Number language: English')

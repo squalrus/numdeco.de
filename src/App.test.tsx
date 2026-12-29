@@ -5,6 +5,7 @@ import { App } from './App'
 import { challengeAt, generateDeck } from './decks/deck'
 import { MODES, type ModeId } from './game/modes'
 import { numberToWords, RULESETS, type RulesetId } from './numbers/numberToWords'
+import { pastGames } from './results/history'
 
 const SEED = 5
 
@@ -89,7 +90,7 @@ test('quitting goes back to the page of the mode, and /de/ plays in German', () 
   screen.getByRole('heading', { name: 'Practice' })
   click('Play')
   click('Quit')
-  click('Other games')
+  click('Back to start')
   cleanup()
   window.history.replaceState(null, '', '/de/')
   render(<App />)
@@ -206,11 +207,19 @@ test('warns when the last 10 seconds start', () => {
   screen.getByText('Last 10 s')
 })
 
-test('playing has no header, and other screens do', () => {
+test('playing keeps the header, without what cannot change during a game', () => {
   render(<App />)
   screen.getByRole('link', { name: 'GitHub' })
+  screen.getByRole('button', { name: /^Number language/ })
   start('Practice')
-  expect(screen.queryByRole('link')).toBeNull()
+  for (const name of ['Quit', 'Turn sound off', /^Deck ID/, /^Switch to/]) screen.getByRole('button', { name })
+  expect(screen.queryByRole('button', { name: /^Number language/ })).toBeNull()
+  // Only the logo is left. Following it ends the game, which counts because a number was answered.
+  answer(answers('englishGermanRules')[0]!)
+  fireEvent.click(screen.getByRole('link'))
+  screen.getByRole('link', { name: 'GitHub' })
+  expect(window.location.pathname).toBe('/')
+  expect(pastGames()).toMatchObject([{ marks: ['fast'], quit: true }])
 })
 
 test('other addresses show About or a missing page', () => {

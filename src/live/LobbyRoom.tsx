@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { dayOfDeck } from '../daily/daily'
 import { generateDeck } from '../decks/deck'
 import { deckId, formatDeckId, parseDeckId, type DeckInMode } from '../decks/ids'
@@ -10,6 +10,7 @@ import { recordedResult } from '../results/results'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { ShareButton } from '../share/ShareButton'
 import { CrossIcon } from '../shell/icons'
+import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { DeckPicker } from './DeckPicker'
 import type { Membership } from './membership'
@@ -21,8 +22,8 @@ import './Live.css'
 
 interface LobbyRoomProps {
   membership: Membership
-  /** The site's header and footer, which go around everything except playing. */
-  frame: (content: ReactNode) => ReactNode
+  /** The site's header and footer. */
+  frame: Frame
   /** Saves this player's finished game, like any other. */
   onRecord: (game: Game, modeId: ModeId) => void
   /** With one of the CLOSED codes. */

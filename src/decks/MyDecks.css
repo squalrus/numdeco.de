@@ -52,6 +52,20 @@
   background: var(--surface);
 }
 
+.number-mark {
+  position: relative;
+  flex: none;
+}
+
+.number-mark svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.number-mark + .number-text {
+  flex: 1;
+}
+
 .number-text {
   min-width: 0;
   line-height: 1.3;

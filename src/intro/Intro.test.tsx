@@ -6,6 +6,7 @@ import { generateDeck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { deckLink } from '../share/links'
+import { TEXTS } from '../text/text'
 import { EXAMPLE, SLIDES, TRY_OUT, WORDS } from './slides'
 
 beforeEach(() => {
@@ -23,17 +24,17 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const answer = (digits: number) => {
   for (const key of [...String(digits), 'Enter']) fireEvent.keyDown(document.body, { key })
 }
-const isOpen = () => screen.getByRole('button', { name: 'How it works' }).getAttribute('aria-expanded') === 'true'
+const isOnStart = () => screen.queryByRole('button', { name: 'How it works' }) !== null
 const seen = () => localStorage.getItem('introSeen') !== null
-const reopen = () => {
-  cleanup()
-  render(<App />)
-}
 const openShared = () => {
   const deck = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 5)
   window.history.replaceState(null, '', deckLink('', deck, 'practice', 747))
   render(<App />)
 }
+
+test('every slide has its own title', () => {
+  expect(new Set(TEXTS.en.intro.slides.map(({ title }) => title)).size).toBe(SLIDES.length)
+})
 
 test('the example follows the real rules', () => {
   const words = (slide: number) => SLIDES[slide]!.words.map((id) => WORDS[id].text).join('')
@@ -41,13 +42,15 @@ test('the example follows the real rules', () => {
   expect(words(4)).toBe(numberToWords(EXAMPLE, RULESETS.englishGermanRules))
 })
 
-test('a first visit starts with the intro open, and it leads to a practice game', () => {
+test('a first visit shows the usual start screen, and How it works leads to a practice game', () => {
   render(<App />)
-  expect(isOpen()).toBe(true)
+  expect(isOnStart()).toBe(true)
+  expect(screen.queryByText('Start with a normal number')).toBeNull()
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play today' }))
+
+  click('How it works')
   screen.getByText('forty-seven thousand five hundred eighty-three')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }))
-  // The games are there too, for anyone who would rather play.
-  for (const name of ['Practice', 'Time Attack', 'Endless', /^Daily deck/]) screen.getByRole('button', { name })
   click('Next')
   screen.getByText('Find every space and hyphen.')
   click('Next')
@@ -68,38 +71,32 @@ test('a first visit starts with the intro open, and it leads to a practice game'
   click('Play')
   screen.getByText('1 / 10')
   click('Quit')
-  click('Other games')
-  expect(isOpen()).toBe(false)
+  click('Back to start')
+  expect(isOnStart()).toBe(true)
 })
 
-test('Skip closes the intro and is remembered, and How it works opens and closes it again', () => {
+test('Got it closes the slides and is remembered, but Back is not', () => {
   render(<App />)
-  click('Next')
-  reopen()
-  expect(isOpen()).toBe(true)
-  click('Skip')
-  expect(isOpen()).toBe(false)
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play today' }))
-  reopen()
-  expect(isOpen()).toBe(false)
-
   click('How it works')
-  screen.getByText('Start with a normal number')
-  click('How it works')
-  expect(screen.queryByText('Start with a normal number')).toBeNull()
-})
-
-test('leaving the numbers to try goes back to the start screen, and only Got it counts as seen', () => {
-  render(<App />)
-  for (let step = 1; step < SLIDES.length; step++) click('Next')
-  click('Try three')
   act(() => window.history.back())
-  expect(isOpen()).toBe(true)
-  for (let step = 1; step < SLIDES.length; step++) click('Next')
-  click('Try three')
+  expect(isOnStart()).toBe(true)
+  expect(seen()).toBe(false)
+
+  click('How it works')
+  click('Next')
   click('Got it')
-  expect(isOpen()).toBe(false)
+  expect(isOnStart()).toBe(true)
   expect(seen()).toBe(true)
+})
+
+test('How it works stands out before a game until it has been seen', () => {
+  render(<App />)
+  const isOffered = () => screen.getByRole('button', { name: /how it works/i }).classList.contains('offer')
+  click('Practice')
+  expect(isOffered()).toBe(true)
+  click('New here? See how it works')
+  click('Got it')
+  expect(isOffered()).toBe(false)
 })
 
 test('the intro leads back to a shared game, from any step or at its end', () => {

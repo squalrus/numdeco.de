@@ -77,7 +77,7 @@ test('a shared German deck is in German, and corrects an address that says other
     screen.getByText('Du wurdest herausgefordert')
     expect(window.location.pathname + window.location.search).toBe(link)
   }
-  click('Andere Spiele')
+  click('Zum Start')
   expect(window.location.pathname).toBe('/de/')
 })
 
@@ -88,7 +88,7 @@ test('How it works is hidden in German', () => {
   open(deckLink('', GERMAN_DECK, 'practice', 5))
   expect(screen.queryByRole('button', { name: /So geht’s/ })).toBeNull()
   open('/')
-  screen.getByRole('button', { name: 'How it works', expanded: true })
+  screen.getByRole('button', { name: 'How it works' })
 })
 
 test('dates and decimals follow the language', () => {

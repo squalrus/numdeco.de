@@ -1,11 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
 import { parseDeckId } from '../decks/ids'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { Countdown } from '../game/Countdown'
 import type { Game } from '../game/game'
 import { MODES } from '../game/modes'
-import { PlayScreen } from '../game/PlayScreen'
+import { PlayScreen, PlayTools } from '../game/PlayScreen'
 import { gameRules } from '../game/titles'
+import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { Leaderboard, Leaders } from './Leaderboard'
 import type { PublicLobby, PublicMember } from './protocol'
@@ -18,8 +19,8 @@ interface RaceScreenProps extends LobbyActions {
   race: RaceState
   game?: Game
   isLost: boolean
-  /** Goes around everything except playing, which fills the page. */
-  frame: (content: ReactNode) => ReactNode
+  /** The site's header and footer. */
+  frame: Frame
   onDone: () => void
 }
 
@@ -49,18 +50,17 @@ export function RaceScreen(props: RaceScreenProps) {
     )
   }
   if (game && game.finishedAt === undefined) {
-    return (
+    return frame(
       <PlayScreen
         // The playing screen uses the page's clock.
         game={{ ...game, startedAt: race.zeroAt, roundStartedAt: race.zeroAt + game.roundStartedAt }}
-        modeId={modeId}
         onSubmit={answer}
         onTimeUp={checkTime}
-        onQuit={quitRace}
       >
         {lost}
         <Leaders standings={race.standings} youId={you.id} />
-      </PlayScreen>
+      </PlayScreen>,
+      <PlayTools deck={deck} modeId={modeId} onQuit={quitRace} />,
     )
   }
 

@@ -1,6 +1,8 @@
 import { useState } from 'react'
+import type { Mark } from '../game/game'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { Words } from '../numbers/Prompt'
+import { MarkIcon } from '../results/RunPattern'
 import { deckLanguage } from '../share/links'
 import { CheckIcon } from '../shell/icons'
 import { useText } from '../text/text'
@@ -11,11 +13,13 @@ import './MyDecks.css'
 interface AddNumbersProps {
   /** The numbers of a finished game. At least one, all in the same language. */
   challenges: readonly Challenge[]
+  /** How each of them went, in the same order. */
+  marks: readonly Mark[]
   onOpenDeck: (mine: MyDeck) => void
 }
 
 /** Lets the player add numbers they have just played to a deck of their own. */
-export function AddNumbers({ challenges, onOpenDeck }: AddNumbersProps) {
+export function AddNumbers({ challenges, marks, onOpenDeck }: AddNumbersProps) {
   const t = useText()
   const { language } = RULESETS[challenges[0]!.rulesetId]
   const [decks, setDecks] = useState(myDecks)
@@ -63,9 +67,14 @@ export function AddNumbers({ challenges, onOpenDeck }: AddNumbersProps) {
       )}
       <ul className="numbers">
         {challenges.map((challenge, i) => {
+          const mark = marks[i]!
           const isAdded = inTarget.some((other) => isSameChallenge(other, challenge))
           return (
             <li key={i}>
+              <span className="run number-mark">
+                <MarkIcon mark={mark} />
+                <span className="visually-hidden">{t.marks[mark]}</span>
+              </span>
               <NumberText challenge={challenge} />
               <button
                 type="button"

@@ -59,7 +59,7 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
       </ShareButton>
       <SaveDeck deck={deck} modeId={modeId} />
       <button type="button" className="button text" onClick={onDecline}>
-        {t.otherGames}
+        {t.backToStart}
       </button>
     </div>
   )

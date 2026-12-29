@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R57 | [One start screen, without the first-visit panel](#one-start-screen-without-the-first-visit-panel) | Interface | S | M | — |
-| 11 | R61 | [Clearer secondary buttons on the playing screen](#clearer-secondary-buttons-on-the-playing-screen) | Interface | S | M | — |
-| 11 | R62 | [Rename "Other games" to say what it means](#rename-other-games-to-say-what-it-means) | Interface | S | M | — |
-| 11 | R66 | [Pattern icons for each number after a game](#pattern-icons-for-each-number-after-a-game) | Interface | S | M | — |
 | 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | Platform | L | H | — |
+| 10 | R35 | [Simple usage counter](#simple-usage-counter) | Platform | M | M | — |
+| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
+| 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | Interface | M | M | — |
+| 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | Gameplay | M | M | — |
 
 ---
 
@@ -27,23 +27,17 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R63 | [A personal best row for Daily decks](#a-personal-best-row-for-daily-decks) | improvement | M | M | — | — |
+| 9 | R72 | [Grades from S+ to F](#grades-from-s-to-f) | feature | M | M | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R57 | [One start screen, without the first-visit panel](#one-start-screen-without-the-first-visit-panel) | improvement | S | M | — | — |
-| 11 | R61 | [Clearer secondary buttons on the playing screen](#clearer-secondary-buttons-on-the-playing-screen) | improvement | S | M | — | — |
-| 11 | R62 | [Rename "Other games" to say what it means](#rename-other-games-to-say-what-it-means) | improvement | S | M | — | — |
-| 11 | R66 | [Pattern icons for each number after a game](#pattern-icons-for-each-number-after-a-game) | improvement | S | M | — | — |
-| 10 | R59 | [Keep the site header on the playing screen](#keep-the-site-header-on-the-playing-screen) | improvement | M | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | feature | M | M | — | — |
-| 9 | R58 | [Navigation for My decks and History](#navigation-for-my-decks-and-history) | improvement | M | M | — | — |
+| 9 | R58 | [Navigation for My decks, History and the lobby](#navigation-for-my-decks-history-and-the-lobby) | improvement | M | M | — | — |
 | 9 | R67 | [Find a better word than "deck"](#find-a-better-word-than-deck) | improvement | M | M | — | — |
 | 9 | R68 | [Revisit the SEO text and share text](#revisit-the-seo-text-and-share-text) | improvement | M | M | — | — |
-| 7 | R64 | [Tidy the history rows and show the pattern key once](#tidy-the-history-rows-and-show-the-pattern-key-once) | improvement | S | L | — | — |
-| 7 | R65 | [Gold border for personal best rows](#gold-border-for-personal-best-rows) | improvement | S | L | — | — |
-| 7 | R60 | [Move the sound toggle beside the theme toggle](#move-the-sound-toggle-beside-the-theme-toggle) | improvement | S | L | R59 | — |
+| 5 | R69 | [Iconography in buttons where it makes sense](#iconography-in-buttons-where-it-makes-sense) | improvement | M | L | — | — |
 
 ### Platform
 
@@ -69,79 +63,43 @@ No open items.
 **Why** — The start screen shows the scores of the last five daily decks, but History's personal bests don't list them. A player who wants to know their best daily result has to look at the calendar.
 **Notes:** Personal bests are kept per mode and ruleset (`stats.ts`, `addToStats`), and a daily deck is played in Practice, so its games already count towards Practice's best. Open question first: should Daily be its own row, or stay inside Practice, which is simpler and matches how it's scored? If it's its own row, the stats key needs a new mode-like key, and existing bests must keep working.
 
+#### Grades from S+ to F
+
+**Ref:** R72
+**Type:** feature
+**Depends:** —
+**Why** — A score means little without knowing what was possible: the best possible score of a Practice deck ranges from about 1,140 to 1,720, depending on its numbers. A grade tells players at once how well they did, and makes scores from different decks comparable.
+**Notes:** The grade comes from the score as a share of the deck's maximum, which is every number answered instantly and right the first time. Add up `pointsFor` in `src/game/game.ts` over the deck's numbers in order. A replay keeps the length of each number, so its maximum is the same. Suggested limits, to adjust with real games:
+
+| Grade | From | For example, with no mistakes |
+| --- | --- | --- |
+| S+ | 90% | 0.4 s per digit |
+| S | 85% | 0.6 s per digit |
+| A+ | 75% | 1 s per digit |
+| A | 65% | 1.4 s per digit |
+| B+ | 57% | 1.7 s per digit |
+| B | 50% | 2 s per digit or slower |
+| C+ | 45% | — |
+| C | 40% | — |
+| D | 35% | — |
+| F | below 35% | — |
+
+- **Low grades:** without mistakes, a finished game never drops below 50%, however slow. One miss halfway costs about 20 points of percentage, because it ends the streak. A finished Practice game with every number missed once still gets about a third, so F is for that or for quitting early.
+- **Saving:** never save the letter, so a change to the limits also regrades old games. Results, history and daily scores already have the score and a way to get the deck, so work the percentage out from those, which also gives games played before this ships a grade. Personal bests (`stats.ts`) save no deck, so a best grade there needs its own number: save the percentage, unrounded, and keep the highest, because the highest score isn't always the highest percentage. If `pointsFor` ever changes, old scores would be compared with a new maximum, so save each game's maximum before doing that.
+- **Display:** show the letter, not the percentage, because 88% would look like a flaw in an excellent game. Start with the result screen, then consider History and the share text.
+- **Modes:** start with Practice, daily and hand-picked decks. Time Attack and Endless have no maximum, so they'd need fixed score targets, or no grade.
+- **Open questions:** should quit games get a grade? How should short hand-picked decks work? With one number there's no streak, so even a missed answer gets 50%.
+- Add "Grade" to the terminology table in the README first, and use the same letters in German.
+
 ### Interface
 
-#### One start screen, without the first-visit panel
-
-**Ref:** R57
-**Type:** improvement
-**Depends:** —
-**Why** — On a first visit, the start screen swaps its game buttons for a large How it works panel with slides, and the layout changes until the player skips or finishes it. The How it works button is prominent enough on its own, so the start screen should look the same every time.
-**Notes:** The panel is the teaching state of `src/game/StartScreen.tsx` (`isTeaching`, and the `IntroCard` it renders) and its layout in `src/game/Start.css` (`.start.teaching`, `.teaching`). Remove it, and the button stays a normal button that opens the slides, as it does later. Check what still depends on the first visit: the `firstVisit` highlight on the ready and invitation screens (which makes How it works an `offer` button until it has been seen), and the `introSeen` setting, which the privacy page lists under what the browser saves. Keep the setting only if that highlight stays, and then update the privacy page. The README's How it works section says the slides open on the start screen on a first visit, so change it too. Tests in `src/intro/Intro.test.tsx` and `src/App.test.tsx` may expect the panel.
-
-#### Navigation for My decks and History
+#### Navigation for My decks, History and the lobby
 
 **Ref:** R58
 **Type:** improvement
 **Depends:** —
-**Why** — My decks and History can only be reached from the small row of buttons under the start screen's modes. Someone who has built decks or played a lot has no obvious way to get to them from other screens, and on phones the header is already full with the language picker and Play a deck.
-**Notes:** Two options: a sub-navigation row shown on every screen, or a profile dropdown in the header. Choose after trying both on a phone and a desktop. Keep the addresses (`/my-decks`, `/history` and their German versions), which the navigation tests check, so only the way to reach them changes. On phones the header has no room for another button: `src/shell/Shell.css` already shortens names below 23.375rem. The start screen's More row (My decks, How it works, History) changes with this, and How it works must stay easy to find. Check that Back and Forward still behave.
-
-#### Keep the site header on the playing screen
-
-**Ref:** R59
-**Type:** improvement
-**Depends:** —
-**Why** — The playing screen has no header, footer or backdrop, so nothing distracts from the number (see the Look section of the README). The cost is that players lose the site's navigation, the sound and theme controls, and the way back, until they quit. The blank space around the number can stay, but the site's chrome can stay in place with it.
-**Notes:** The game is drawn before the Shell in `content()` in `src/App.tsx`, so it would move inside `Shell` with the number as the only content. Hide during a game what can't change mid-game: the language picker (the ruleset is fixed, see the README), the Play a deck button, and the footer's links. Quit must stay one click, as it is in `.play-top`. The header's links and buttons come before the number in the tab order, so check that Enter still starts the next answer straight away. Update the Look section and the playing-screen rules in the README, and the test that checks the playing screen has no header.
-
-#### Move the sound toggle beside the theme toggle
-
-**Ref:** R60
-**Type:** improvement
-**Depends:** R59
-**Why** — The sound button is in the playing screen's top bar, away from the theme button. The two controls that change how the site looks and sounds should be together, in the same style.
-**Notes:** Once R59 keeps the header on the playing screen, move `SoundToggle` (`src/sound/SoundToggle.tsx`, used only in `PlayScreen.tsx`) into the header next to `ThemeToggle` in `src/shell/Shell.tsx`, using the same button style. The README says a button on the playing screen turns the sounds off, so update that sentence. The sound setting itself is already on the privacy page, so it doesn't change.
-
-#### Clearer secondary buttons on the playing screen
-
-**Ref:** R61
-**Type:** improvement
-**Depends:** —
-**Why** — On the playing screen, Quit, the deck ID and the sound button are small, quiet controls with no clear order, so they're easy to miss and hard to tell apart from the number. They're the buttons players use most after Enter.
-**Notes:** See `.play-top` and `.play-tools` in `src/game/Play.css`, and `DeckIdLabel`. Quit is a `button text`, so it's the quietest of them. Make the tap targets at least 44px, keep them clear of the number and its speed bonus bar, and check portrait and landscape on a phone. If R59 and R60 ship first, this item applies to the header instead, so do it after them.
-
-#### Rename "Other games" to say what it means
-
-**Ref:** R62
-**Type:** improvement
-**Depends:** —
-**Why** — "Other games" is the button under the ready screen and the invitation screen that goes back to the start. The start has the other modes, but it also has the daily deck, My decks and History, so the label doesn't say where it goes.
-**Notes:** The text is `otherGames` in `src/text/en.ts` and `de.ts` (used by `ReadyScreen` and `InvitationScreen`). Options: "Other modes", or "Back to start", which is accurate and what it does. The German text needs the same choice.
-
-#### Tidy the history rows and show the pattern key once
-
-**Ref:** R64
-**Type:** improvement
-**Depends:** —
-**Why** — In History, the "Replay" tag sits after the title, so rows with a replay are taller than rows without one, and the list looks uneven. The fast, slow and retried key is shown per row, which takes space that could go to the rows.
-**Notes:** The tag is `replay-tag` in `GameRow` in `src/results/HistoryScreen.tsx`, and the pattern is `RunPattern` in `src/results/RunPattern.tsx`. Give the tag a fixed place, such as its own column or a line that's always there, so every row is the same height. Show the key once above the list, using `t.marksLabel` and `t.marks`. Check narrow phones, where the title and the tag share a line.
-
-#### Gold border for personal best rows
-
-**Ref:** R65
-**Type:** improvement
-**Depends:** —
-**Why** — Personal bests are listed with the games, and they look like any other row. A gold border would show at a glance which rows are bests.
-**Notes:** The personal best rows are built in `HistoryScreen` with the key `best:` and the games below them use the same `GameRow`. Add a class for them in `src/results/HistoryScreen.css`. Gold must stay readable on the light and dark backgrounds, so pick the colours in `src/index.css` and check contrast in both. Don't rely on the colour alone: the row should also say "Personal best", which it may already do.
-
-#### Pattern icons for each number after a game
-
-**Ref:** R66
-**Type:** improvement
-**Depends:** —
-**Why** — After a game, the result screen shows one pattern for all numbers, and the "Add numbers to a deck" list shows the numbers without it. Seeing which numbers were fast, slow or retried next to each number would help the player decide which to practise.
-**Notes:** The marks are in `game.marks`, one for each round in the order played, and `playedChallenges(game)` in `src/game/game.ts` gives the numbers in the same order. The list is `AddNumbers` in `src/decks/AddNumbers.tsx`, and the symbols are in `src/results/pattern.ts` (■ ◧ □). Use the same symbols and labels as the pattern, so the key stays the same. A replay's marks are in its shuffled order, so check that the numbers and marks still match.
+**Why** — My decks and History can only be reached from the small row of buttons under the start screen's modes. Someone who has built decks or played a lot has no obvious way to get to them from other screens, and on phones the header is already full with the language picker and Play a deck. The lobby deserves a prominent place there too: today only Play with friends on the start screen leads to it, and someone who leaves the page mid-lobby has no obvious way back.
+**Notes:** Two options: a sub-navigation row shown on every screen, or a profile dropdown in the header. Choose after trying both on a phone and a desktop. Keep the addresses (`/my-decks`, `/history` and their German versions), which the navigation tests check, so only the way to reach them changes. On phones the header has no room for another button: `src/shell/Shell.css` already shortens names below 23.375rem. The start screen's More row (My decks, How it works, History) changes with this, and How it works must stay easy to find. Check that Back and Forward still behave. The lobby entry depends on whether the player is in one: if so, it goes to that lobby, with an option to leave it; if not, it goes to `/lobby` to join or create one. `src/live/membership.ts` already keeps the player's place for the open tab, but `readMembership` needs the code, so add a way to read it without one. Lobbies end after 24 hours at the latest, so a saved place may lead to one that's gone.
 
 #### Find a better word than "deck"
 
@@ -159,6 +117,14 @@ No open items.
 **Why** — The page titles, descriptions and share messages were written before the lobby, the history and the new start screen existed. Some still describe the game without the newer features, and some share text may not say what the link does.
 **Notes:** The titles and descriptions are `pages` in `src/text/en.ts` and `de.ts`. The share messages are in `src/share/shareText.ts` and the lobby invitation in `t.lobby.invitation`. Titles must stay within 60 characters and descriptions within 160 (a test checks this). Check the German text, which was written separately, and the link previews on `scripts/pageHtml.ts`. Do this after R67, so the new word is used everywhere at once.
 
+Chad's own pitch to friends (December 2026) is a good starting point for the link preview, the About page and How it works:
+
+- **The hook:** German numbers written out are crazy. 777,777 is "siebenhundertsiebenundsiebzigtausendsiebenhundertsiebenundsiebzig".
+- **The origin:** a game show where the challenge was just to type the digits of a written number, fast and correct.
+- **The twist:** the same rules, with English words.
+
+The start page's description and the friend's link preview explain the game but don't show such a number, so a long one may work better there. It has 65 letters, so check that it fits the 160 characters with the rest. About already tells the origin and shows a long number, so compare the two before changing it. How it works teaches with one fixed example, 47,583, so 777,777 could open or close it instead of replacing that.
+
 #### Decide on a German Impressum (legal notice)
 
 **Ref:** R54
@@ -166,6 +132,16 @@ No open items.
 **Depends:** —
 **Why** — German law requires many business websites to have a legal notice (Impressum) with a postal address and a quick way to reach the publisher. The pages under `/de/` are clearly aimed at Germany, so the site may need one, and a missing one can lead to a formal legal warning.
 **Notes:** A decision before it is a feature: does the site need one, given that the publisher is a US company? That needs legal advice, and an address Chad is willing to publish. If yes, it's a page at `/de/impressum`, linked from the footer on German pages, with its title and description under `pages` in `src/text/de.ts` and its address in `src/pages/address.ts`, `netlify.toml` and `public/sitemap.xml`. The postal address must be one where legal mail arrives, so a PO box isn't enough, and it must not be published without asking Chad. Check the privacy page's wording on the contact address at the same time.
+
+
+#### Iconography in buttons where it makes sense
+
+**Ref:** R69
+**Type:** improvement
+**Depends:** —
+**Why** — Most buttons are text only, so a player has to read each one to know what it does. Some actions have a familiar symbol, such as a circular arrow for Replay, and a symbol next to the words makes the buttons quicker to scan, especially on phones.
+**Notes:** Start with the buttons that have a clear, common symbol: Replay ("Play again for fun" in History, and "Play again" on the result screen), Share, Save deck, Quit, and Back. Use the icon set in `src/shell/icons.tsx`, which already has check, copy, cross, down and help icons, and follow its size and stroke. Only add an icon where the word stays: an icon alone needs an accessible label, and the German text must work too. Leave out icons where none is obvious, such as Play. Check that the icon doesn't shift the text on narrow phones.
+
 
 ### Platform
 

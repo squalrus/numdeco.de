@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import type { Game } from '../game/game'
 import type { ModeId } from '../game/modes'
+import type { Frame } from '../shell/Shell'
 import { useText, type Text } from '../text/text'
 import { LobbyForm } from './LobbyForm'
 import { LobbyRoom } from './LobbyRoom'
@@ -10,8 +11,8 @@ import { CLOSED } from './protocol'
 interface LobbyScreenProps {
   /** The lobby in the address. Without one, the player can create a lobby or type in a code. */
   code?: string
-  /** The site's header and footer, which go around everything except playing. */
-  frame: (content: ReactNode) => ReactNode
+  /** The site's header and footer. */
+  frame: Frame
   onRecord: (game: Game, modeId: ModeId) => void
   onOpen: (code: string) => void
   /** Goes to the page for creating or joining a lobby. */

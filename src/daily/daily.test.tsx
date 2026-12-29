@@ -192,7 +192,7 @@ test('the calendar plays missed days, shows finished ones and locks the future',
 
   click('5, score 612')
   screen.getByText('You’ve played this deck')
-  click('Other games')
+  click('Back to start')
   click('All past days')
   click('4, missed')
   click('Play')
@@ -208,7 +208,7 @@ test('the start screen shows the last five days, and plays the ones you missed',
   expect(days.map((day) => day.textContent)).toEqual(['Tue 29–', 'Wed 30702', 'Thu 31–', 'Fri 1–', 'Today•'])
   click('December 30, 2026, score 702')
   screen.getByText('You’ve played this deck')
-  click('Other games')
+  click('Back to start')
   click('January 1, missed')
   click('Play')
   playAll(dailyDeck('2027-01-01', 'englishGermanRules'))

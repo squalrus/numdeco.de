@@ -49,7 +49,7 @@ export function InvitationScreen({
       )}
       <SaveDeck deck={deck} modeId={modeId} />
       <button type="button" className="button text" onClick={onDecline}>
-        {t.otherGames}
+        {t.backToStart}
       </button>
     </div>
   )

@@ -29,7 +29,7 @@ export function ReadyScreen({ title, text, firstVisit, onPlay, onIntro, onDeclin
         </button>
       )}
       <button type="button" className="button text" onClick={onDecline}>
-        {t.otherGames}
+        {t.backToStart}
       </button>
     </div>
   )

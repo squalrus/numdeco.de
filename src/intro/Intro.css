@@ -80,7 +80,7 @@
   gap: 0.5rem;
   width: 100%;
   max-width: 21.375rem;
-  margin: 0 auto;
+  margin: 1rem auto 0;
 }
 
 .intro-buttons .primary {
@@ -118,105 +118,5 @@
 
   .intro-words {
     min-height: 9rem;
-  }
-}
-
-/* The slides on the start screen */
-
-.intro-card {
-  border: 3px solid var(--accent);
-  border-radius: 6px;
-  overflow: hidden;
-  background: var(--surface);
-}
-
-.intro-card-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 2.75rem;
-  padding: 0 0.75rem;
-  color: var(--on-accent);
-  background: var(--accent);
-}
-
-.intro-card-heading h2 {
-  font-size: 1.125rem;
-  font-weight: 700;
-}
-
-.intro-card-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.375rem;
-  padding: 0 0.625rem 0.625rem;
-}
-
-.intro-card-steps {
-  display: grid;
-  grid-template-columns: 3rem 1fr 3rem;
-}
-
-.intro-card-steps .steps {
-  grid-column: 2;
-}
-
-.intro-card-steps .button {
-  padding: 0;
-  font-size: 1rem;
-}
-
-.intro-card-text {
-  text-align: center;
-}
-
-.intro-card-text h3 {
-  font-size: 1.25rem;
-}
-
-.intro-card-text p {
-  color: var(--quiet);
-}
-
-/* Two lines on every slide, so the button stays put. */
-.intro-card-words {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 3em;
-  font-size: 1.3125rem;
-}
-
-.intro-card-words .prompt {
-  font-size: inherit;
-  line-height: 1.5;
-}
-
-.intro-card .segments {
-  font-size: 2.25rem;
-}
-
-.intro-card .primary {
-  min-height: 3rem;
-  font-size: 1.125rem;
-}
-
-@media (min-width: 56.25rem) {
-  .intro-card-content {
-    gap: 0.75rem;
-    padding: 0.5rem 1.5rem 1.5rem;
-  }
-
-  .intro-card-text h3 {
-    font-size: 1.5rem;
-  }
-
-  /* Any larger, and the last slide needs a third line. */
-  .intro-card-words {
-    font-size: 1.75rem;
-  }
-
-  .intro-card .segments {
-    font-size: 3rem;
   }
 }

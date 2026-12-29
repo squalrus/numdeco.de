@@ -137,7 +137,7 @@ test('a game moves to its deck’s address, so copying that gives the same numbe
   back()
   expect(address()).toBe('/practice')
 
-  click('Other games')
+  click('Back to start')
   click('Play today')
   expect(address()).toBe('/daily')
   click('Play')

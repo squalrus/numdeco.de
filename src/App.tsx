@@ -11,7 +11,7 @@ import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
-import { PlayScreen } from './game/PlayScreen'
+import { PlayScreen, PlayTools } from './game/PlayScreen'
 import { ReadyScreen } from './game/ReadyScreen'
 import { ResultScreen } from './game/ResultScreen'
 import { StartScreen } from './game/StartScreen'
@@ -220,7 +220,7 @@ export function App() {
 
   // It covers the page it was opened from, and has the same address.
   const setIntroStep = (step: number) => replace(addressOf(entry), { ...entry.state, introStep: step })
-  const openIntro = (step = 0) => go(addressOf(entry), { opened, introStep: step })
+  const openIntro = () => go(addressOf(entry), { opened, introStep: 0 })
   // It teaches with English words, so it's no help to someone playing in German.
   const hasIntro = language === 'en'
 
@@ -273,29 +273,25 @@ export function App() {
   }
 
   function content() {
-    // Playing has no header or footer, so nothing distracts from the number.
     if (session && session.game.finishedAt === undefined) {
-      return (
-        <PlayScreen
-          // A new game starts with a fresh screen.
-          key={session.game.startedAt}
-          game={session.game}
-          modeId={session.modeId}
-          onSubmit={submit}
-          onTimeUp={checkTime}
-          onQuit={quit}
-        />
+      const { game, modeId } = session
+      return framed(
+        // A new game starts with a fresh screen.
+        <PlayScreen key={game.startedAt} game={game} onSubmit={submit} onTimeUp={checkTime} />,
+        <PlayTools deck={game.deck} modeId={modeId} onQuit={quit} />,
       )
     }
     if (!session && introStep === TRY_OUT_STEP) {
-      return (
+      return framed(
         <TryOut
           onDone={() => {
             markIntroSeen()
             setIntroStep(DONE_STEP)
           }}
-          onClose={closeIntro}
-        />
+        />,
+        <button type="button" className="play-tool" onClick={closeIntro}>
+          {t.intro.gotIt}
+        </button>,
       )
     }
     if (!session && (route.page === 'lobby' || route.page === 'lobbyRoom')) {
@@ -304,7 +300,7 @@ export function App() {
         <LobbyScreen
           key={code}
           code={code}
-          // A race fills the page, so the lobby decides when to show the header and footer.
+          // The lobby knows when a race is being played.
           frame={framed}
           onRecord={recordRace}
           onOpen={(code) => go(lobbyAddress(code, language))}
@@ -316,18 +312,19 @@ export function App() {
     return framed(screen())
   }
 
-  /** Puts the header and footer around a screen. */
-  function framed(content: ReactNode) {
+  /** Puts the header and footer around a screen. See Frame. */
+  function framed(content: ReactNode, playTools?: ReactNode) {
     const onIntro = !session && introStep !== undefined
     const onStart = !session && !onIntro && route.page === 'start'
     return (
       <Shell
         showName={!onStart}
+        playTools={playTools}
         onPlayDeck={onStart ? () => go(pageAddress('playDeck', language)) : undefined}
         onHome={goToStart}
         language={
-          // The intro always uses English words.
-          onIntro ? undefined : (
+          // A game keeps its language, and the intro always uses English words.
+          onIntro || playTools ? undefined : (
             <RulesetPicker
               value={rulesetId}
               addressFor={addressFor}
@@ -436,13 +433,11 @@ export function App() {
       default:
         return (
           <StartScreen
-            introSeen={introSeen}
             preferred={lastMode}
             onStart={openMode}
             onOpenDay={openDay}
             onOpen={(page) => go(pageAddress(page, language))}
-            onIntroSeen={markIntroSeen}
-            onTryOut={hasIntro ? () => openIntro(TRY_OUT_STEP) : undefined}
+            onHowItWorks={hasIntro ? openIntro : undefined}
           />
         )
     }
@@ -467,7 +462,7 @@ export function App() {
         invitation={waiting}
         firstVisit={!introSeen}
         onPlay={onPlay}
-        onIntro={hasIntro ? () => openIntro() : undefined}
+        onIntro={hasIntro ? openIntro : undefined}
         onDecline={goToStart}
       />
     )
@@ -480,7 +475,7 @@ export function App() {
         text={text}
         firstVisit={!introSeen}
         onPlay={onPlay}
-        onIntro={hasIntro ? () => openIntro() : undefined}
+        onIntro={hasIntro ? openIntro : undefined}
         onDecline={goToStart}
       />
     )

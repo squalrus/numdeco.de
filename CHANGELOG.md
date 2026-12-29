@@ -2,6 +2,28 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.17.1] — 2026-12-29
+
+### Added
+
+- **Pattern icons for each number.** After a game, the list for adding numbers to a deck shows which were fast, slow or retried. (Ref R66; `src/decks/AddNumbers.tsx`)
+
+### Changed
+
+- **The header stays while you play.** Quit and the deck ID are now clear buttons in it, and the logo leads back to the start, which counts as quitting. The language picker, footer and background are still hidden during a game. (Ref R59, Ref R61; `src/shell/Shell.tsx`, `src/shell/Shell.css`, `src/game/PlayScreen.tsx`, `src/App.tsx`, `src/live/RaceScreen.tsx`, `src/intro/TryOut.tsx`)
+- **Sound beside light and dark mode.** The sound button is in the header of every screen, except the start screen on phones, which has no room for it. You can also switch between light and dark mode during a game. (Ref R60; `src/sound/SoundToggle.tsx`, `src/shell/Shell.tsx`)
+- **One start screen.** It looks the same on every visit. How it works opens its slides over the whole page, and still stands out before a game until you've seen it. (Ref R57; `src/game/StartScreen.tsx`, `src/intro/`)
+- **"Back to start".** Replaces "Other games", which didn't say where it goes. (Ref R62; `src/text/`)
+- **Tidier History.** Replays no longer make a row taller on wide screens, and the key to the pattern shows once, above the lists. Games of more than 20 numbers show their pattern when opened. (Ref R64; `src/results/HistoryScreen.tsx`, `src/results/RunPattern.tsx`)
+- **Gold borders for personal bests.** (Ref R65; `src/results/HistoryScreen.css`, `src/index.css`)
+- **Clearer How it works slides.** Each slide has its own title, and there's more space above the Next button. (Ref R70, Ref R71; `src/text/en.ts`, `src/intro/Intro.css`)
+- **README.** Covers the header during a game and the start screen. (`README.md`)
+- **Backlog.** Adds grades and icons in buttons, a way to the lobby in the navigation, and ideas for the share text. (`BACKLOG.md`)
+
+### Fixed
+
+- **Half a number on the first slide.** The line below the title of How it works stopped at "Forty-seven thousand". (`src/text/en.ts`)
+
 ## [0.17.0] — 2026-12-29
 
 ### Added
