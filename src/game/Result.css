@@ -20,6 +20,17 @@
   font-size: 4.5rem;
 }
 
+.grade {
+  font-size: 1.125rem;
+  color: var(--quiet);
+}
+
+.grade b {
+  font-size: 1.875rem;
+  line-height: 1;
+  color: var(--ink);
+}
+
 .compared {
   font-size: 1.25rem;
   font-weight: 700;

@@ -100,6 +100,10 @@ export const en = {
       title: 'What’s New – Num Decode',
       description: 'Every release of Num Decode, the German numbers practice game, one line each.',
     },
+    style: {
+      title: 'Visual Patterns – Num Decode',
+      description: 'The colours, buttons, icons and text styles of Num Decode, for the people who design it.',
+    },
     deck: {
       title: 'You’ve Been Challenged – Num Decode',
       description: 'Play the same German-style numbers as your friend: read the words, type the digits, beat the score.',
@@ -159,6 +163,8 @@ export const en = {
     time: 'Time',
     numbers: 'Numbers',
     accuracy: 'Accuracy',
+    /** Goes before the letter, such as "A+". */
+    grade: 'Grade',
     toBeat: 'To beat',
     playAgain: 'Play again',
     share: 'Share this game',

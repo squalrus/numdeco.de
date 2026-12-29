@@ -33,7 +33,7 @@ Use the terms defined under [Terminology in README.md](./README.md#terminology) 
 
 ## Interface text
 
-Never write text for players directly in a component. Add it to `src/text/en.ts` first, then to `src/text/de.ts`; the build fails if a translation is missing. Use `useText()` to read it. The lines in `src/changelog/entries.ts` are the exception: they are only in English.
+Never write text for players directly in a component. Add it to `src/text/en.ts` first, then to `src/text/de.ts`; the build fails if a translation is missing. Use `useText()` to read it. The lines in `src/changelog/entries.ts` and the designers' page in `src/style/` are the exceptions: they are only in English.
 
 ## Version tracking
 

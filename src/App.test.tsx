@@ -55,6 +55,7 @@ test('plays a whole game in English, then another', () => {
     answer(value)
   }
   screen.getByText('100%')
+  screen.getByText('S+')
   screen.getByText('10 fast')
   wait(1_000)
   click('Play again')

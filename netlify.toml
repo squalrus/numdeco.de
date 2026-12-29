@@ -99,6 +99,11 @@
   status = 200
 
 [[redirects]]
+  from = "/style"
+  to = "/style.html"
+  status = 200
+
+[[redirects]]
   from = "/d/*"
   to = "/deck.html"
   status = 200

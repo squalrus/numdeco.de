@@ -72,13 +72,21 @@ While you play, a shrinking bar shows how much speed bonus is left, and a multip
 - **Streak:** 10% more for each number in a row you got right the first time, up to double.
 - **Wrong answer:** ends the streak, and that number earns only its base points.
 
+A finished game without a clock and with at least 5 numbers also gets a **grade**. It compares the score with the most the deck allows, which is every number answered instantly and right the first time. That makes different decks comparable. A game you quit gets none.
+
+| S+ | S | A+ | A | B+ | B | C+ | C | D | F |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 90% | 85% | 75% | 65% | 57% | 50% | 45% | 40% | 35% | less |
+
+A game without mistakes always gets at least a B, however slow. The limits are in [src/game/grade.ts](./src/game/grade.ts). Grades are never saved, so changing the limits regrades every game.
+
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number.
 
 ## Search & Link Previews
 
-The site targets people looking for German numbers practice. Play a deck, Popular decks, My decks and History stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
+The site targets people looking for German numbers practice. Play a deck, Popular decks, My decks, History, the lobby and `/style` stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
 
 ## Privacy
 
@@ -130,6 +138,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first try of a deck in one game mode, finished or quit. It never changes. |
 | **Personal best** | The best result so far in one game mode and ruleset, from first tries of generated decks. |
+| **Grade** | A letter from S+ to F for a finished game, from its score as a share of the most its deck allows. Only for games without a clock and with at least 5 numbers. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **History** | The games saved in this browser, including replays and games that were quit. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
