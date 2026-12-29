@@ -27,7 +27,7 @@ Key presses, right and wrong answers, and the end of a game have short sounds. A
 
 ## Addresses
 
-Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks`, `/history` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/popular-decks`, `/my-decks`, `/history` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
@@ -78,7 +78,7 @@ The design uses the Barlow typeface, one accent colour and alarm-clock digits. A
 
 ## Search & Link Previews
 
-The site targets people looking for German numbers practice. Play a deck, My decks and History stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
+The site targets people looking for German numbers practice. Play a deck, Popular decks, My decks and History stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
 
 ## Privacy
 
@@ -98,6 +98,16 @@ GROUP BY hour, game, play
 ORDER BY hour DESC;
 ```
 
+## Published Decks
+
+`DecksObject` on our server keeps the published decks with their counts, apart from the usage counter. [src/decks/publishing.ts](./src/decks/publishing.ts) has everything the site may send it. It stores no players, scores or names.
+
+The browser only asks about or counts a deck it knows is published, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, or from the list. Each browser counts each thing once, and never for its own decks. Replays and races don't count. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
+
+A random key in the maker's browser lets them take a deck down. To remove one yourself, open the `DecksObject` namespace in Cloudflare's Data Studio, and the object named `all`: `DELETE FROM decks WHERE id = '…'`.
+
+To try it locally, run `npm run server` and `npm run dev`. Site previews can show the live server's decks, but not change them.
+
 ## Terminology
 
 Use these words the same way in the code, the interface and the docs.
@@ -109,6 +119,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Challenge** | One number in one ruleset. |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **My decks** | The decks a player built or saved, kept with their names in this browser. |
+| **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
+| **Popular decks** | The list of published decks in one language, those with the most finished first tries, saves and likes first. |
+| **Deck counts** | A published deck's public totals: first tries started, first tries finished, saves and likes. |
+| **Like** | A thumbs up for a published deck. There is no thumbs down. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
@@ -137,6 +151,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link. A future daily deck's ID is refused until its day.
 - **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Save any deck**, such as one a friend sent, and give it a name. **My decks**, on the start screen, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
+- **Publish a deck** you built, so others can find it under **Popular decks**. Everyone can see how often it was started, finished, saved and liked. Its name stays in your browser. To change or delete a published deck, take it down first, which deletes its counts.
 
 ## Playing With Friends
 
@@ -171,6 +186,6 @@ Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys i
 
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser. Only lobbies need the server, which also keeps the usage counter.
+Practice, Time Attack and Endless are playable, alone or as a race with friends. Playing alone runs entirely in the browser. Only lobbies and published decks need the server, which also keeps the usage counter.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

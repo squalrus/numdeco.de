@@ -1,3 +1,4 @@
+import type { DeckCounts } from '../decks/publishing'
 import type { Language } from '../numbers/numberToWords'
 
 /** Everything the player can read or hear in English, the original. Other languages follow its shape. */
@@ -66,6 +67,11 @@ export const en = {
       title: 'Play a Deck – Num Decode',
       description:
         'Play any deck of numbers by its ID or link.',
+    },
+    popularDecks: {
+      title: 'Popular Decks – Num Decode',
+      description:
+        'Decks of spelled-out numbers that other players built and published, the most popular first.',
     },
     myDecks: {
       title: 'My Decks – Num Decode',
@@ -212,6 +218,32 @@ export const en = {
     share: 'Share this deck',
     delete: 'Delete deck',
     reallyDelete: 'Really? Press again',
+  },
+
+  /** For decks their makers published. */
+  published: {
+    title: 'Popular decks',
+    loading: 'Loading…',
+    none: 'No decks here yet. Build one under My decks and publish it.',
+    noList: 'Couldn’t load the popular decks. Check your connection and try again.',
+    digits: (fewest: number, most: number) =>
+      fewest === most ? (most === 1 ? '1 digit' : `${most} digits`) : `${fewest} to ${most} digits`,
+    counts: ({ started, completed, saves, likes }: DeckCounts) =>
+      `Started ${started} · Finished ${completed} · Saved ${saves} · Liked ${likes}`,
+    /** For the list, which has less room. */
+    shortCounts: ({ completed, likes }: DeckCounts) => `Finished ${completed} · Liked ${likes}`,
+    like: 'Like',
+    publish: 'Publish this deck',
+    publishHelp:
+      'Anyone can then find and play it under Popular decks, and see how often it’s started, finished, saved and liked. Its name stays private.',
+    takeDown: 'Take it down',
+    takeDownHelp: 'This deck is published. Taking it down also deletes its counts.',
+    locked: 'To change the numbers, take the deck down first.',
+    problems: {
+      taken: 'Someone has already published a deck with exactly these numbers.',
+      tooMany: 'That was a lot at once. Wait a minute and try again.',
+      failed: 'Couldn’t reach the server. Check your connection and try again.',
+    },
   },
 
   lobby: {
@@ -425,7 +457,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     summary:
-      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
+      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. If you publish a deck, everyone can see it and how popular it is. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
     who: 'Who is responsible',
     /** Goes before the publisher's name, between it and the email address, and after that. */
     publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
@@ -433,7 +465,7 @@ export const en = {
     netlify:
       'Netlify, Inc. in the United States delivers the site. Like any web server, it receives your IP address, the address of the page you open, the time, and what your browser says about itself. Without that, it couldn’t send you the page or protect the site from attacks.',
     links:
-      'The address of a shared deck contains the deck’s ID and usually the sender’s score, but no name.',
+      'The address of a shared deck contains the deck’s ID and usually the sender’s score, and whether the deck is published, but no name.',
     netlifyPolicy: 'Netlify’s privacy policy',
     stars: 'Star count: GitHub',
     github:
@@ -449,14 +481,20 @@ export const en = {
     counted:
       'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay or a race. The server adds one to a total for that hour.',
     notCounted:
-      'We store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
+      'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
+    published: 'Published decks',
+    publishing:
+      'If you publish a deck you built, our server at Cloudflare stores its deck ID, which contains its numbers, the time, and a random key that lets your browser take it down. Everyone can see the deck and its counts, but not its name or who made it. It stays until you take it down, which deletes its counts too.',
+    deckCounts:
+      'When you start, finish, save or like a deck your browser knows is published, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. Decks that aren’t published are never part of this.',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, and whether you’ve played a deck before, for the totals above:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on published decks describes:',
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
       'your scores, personal bests, history and how many games you play each day',
       'the decks you build or save, with their names',
+      'which published decks you’ve come across, whether you’ve started, finished, saved or liked them, and the keys to your own',
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
     ],
@@ -465,7 +503,7 @@ export const en = {
     emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
     basis: 'Legal basis and data transfers',
     legalBasis:
-      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing published decks and how popular they are, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
     transfer:
       'Netlify, GitHub and Cloudflare process data in the United States. All three state that they follow the EU-U.S. Data Privacy Framework.',
     rights: 'Your rights',

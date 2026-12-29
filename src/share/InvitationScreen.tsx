@@ -1,6 +1,7 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { gameRules, ownTitle } from '../game/titles'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import { PublishedCounts } from '../decks/PublishedDeck'
 import { SaveDeck } from '../decks/SaveDeck'
 import { useText } from '../text/text'
 import type { Invitation } from './links'
@@ -34,6 +35,7 @@ export function InvitationScreen({
         <h1>{isGift ? t.share.madeForYou : t.share.challenged}</h1>
         <InvitationDetails invitation={invitation} />
         <DeckIdLabel deck={deck} modeId={modeId} />
+        <PublishedCounts deck={deck} modeId={modeId} />
       </div>
       <button type="button" className="button primary play-button" autoFocus onClick={onPlay}>
         {t.play}

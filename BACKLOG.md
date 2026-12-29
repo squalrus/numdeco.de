@@ -47,7 +47,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 11 | R13 | [Invite-only online duels](#invite-only-online-duels) | feature | L | H | — | — |
-| 7 | R55 | [Save counts and popular decks](#save-counts-and-popular-decks) | feature | L | M | — | — |
 
 ---
 
@@ -183,14 +182,6 @@ The start page's description and the friend's link preview explain the game but 
 - **Between numbers:** a short pause shows who won the point and how fast, then the next number starts by itself.
 - **Length:** the host sets "First to N points" before the start. With two players, first to 4 is a best-of-7 and first to 6 a best-of-11.
 - **Fair timing:** the server decides who was first, allowing for each player's network delay. Send each number only when its round starts, so nobody can look ahead.
-
-#### Save counts and popular decks
-
-**Ref:** R55
-**Type:** feature
-**Depends:** —
-**Why** — Someone who builds a deck would like to know that others saved and finished it, and players would like to find good decks to play.
-**Notes:** Builds on saving decks in the browser (R19) and the Cloudflare Worker and storage from R35. Suggested order: first count per deck and show the counts on it, then a list of popular decks. The server keeps three totals per deck ID: first tries started, first tries completed, and saves. Saves and completions decide which decks are popular. It stores no individual runs, scores or player IDs, so no accounts are needed. The ID already contains all the deck's numbers. The browser knows whether a try is the first and whether the deck is saved, so it reports each only once, and removing a saved deck takes its save back. For now, the popular list is opt-in: it shows only decks their maker chose to publish, since a deck sent to one friend isn't meant for everyone. Chad is still thinking about this, so confirm it first. Open question: should decks that aren't published be counted at all? Counts can be faked, so limit repeats, and don't rank players or scores: the global leaderboard was dropped in December 2026 because cheaters would spoil it. Keep names out of public lists, or they need moderating. The privacy page now says decks and scores stay in the browser, so update it. Keep these totals in their own table, apart from R35's private ones, because they're public and tied to a deck ID. Idea from Chad: thumbs up and down on a deck, stored and shown the same way, on a public page of deck stats.
 
 ---
 

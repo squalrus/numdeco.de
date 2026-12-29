@@ -228,3 +228,32 @@
     border-color: var(--ink);
   }
 }
+
+.deck-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.75rem;
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
+.publish {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.publish #publish-help {
+  font-size: 0.875rem;
+}
+
+.my-deck > .problem,
+.publish .problem {
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.publish .problem:empty {
+  display: none;
+}

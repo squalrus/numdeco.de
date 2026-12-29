@@ -9,11 +9,12 @@ import './DeckId.css'
 
 interface PlayDeckScreenProps {
   onPlay: (invitation: Invitation) => void
+  onPopular: () => void
   onBack: () => void
 }
 
 /** Lets a player type in a deck ID, or paste one or a shared link, to play that deck. */
-export function PlayDeckScreen({ onPlay, onBack }: PlayDeckScreenProps) {
+export function PlayDeckScreen({ onPlay, onPopular, onBack }: PlayDeckScreenProps) {
   const t = useText()
   const today = useToday()
   const [text, setText] = useState('')
@@ -72,6 +73,9 @@ export function PlayDeckScreen({ onPlay, onBack }: PlayDeckScreenProps) {
       </div>
       <button type="submit" className="button primary" aria-disabled={!ready}>
         {t.play}
+      </button>
+      <button type="button" className="button" onClick={onPopular}>
+        {t.published.title}
       </button>
       <button type="button" className="button text" onClick={onBack}>
         {t.back}

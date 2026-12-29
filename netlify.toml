@@ -54,6 +54,11 @@
   status = 200
 
 [[redirects]]
+  from = "/popular-decks"
+  to = "/popular-decks.html"
+  status = 200
+
+[[redirects]]
   from = "/my-decks"
   to = "/my-decks.html"
   status = 200
@@ -126,6 +131,11 @@
 [[redirects]]
   from = "/de/play-deck"
   to = "/de/play-deck.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/popular-decks"
+  to = "/de/popular-decks.html"
   status = 200
 
 [[redirects]]

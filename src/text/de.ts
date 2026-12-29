@@ -64,6 +64,11 @@ export const de: Text = {
       description:
         'Spiel ein beliebiges Zahlendeck mit seiner ID oder seinem Link.',
     },
+    popularDecks: {
+      title: 'Beliebte Decks – Num Decode',
+      description:
+        'Zahlendecks, die andere gebaut und veröffentlicht haben, die beliebtesten zuerst.',
+    },
     myDecks: {
       title: 'Meine Decks – Num Decode',
       description:
@@ -207,6 +212,30 @@ export const de: Text = {
     share: 'Deck teilen',
     delete: 'Deck löschen',
     reallyDelete: 'Wirklich? Noch mal drücken',
+  },
+
+  published: {
+    title: 'Beliebte Decks',
+    loading: 'Wird geladen …',
+    none: 'Hier gibt es noch keine Decks. Baue eins unter Meine Decks und veröffentliche es.',
+    noList: 'Die beliebten Decks konnten nicht geladen werden. Prüfe deine Verbindung und versuch es noch mal.',
+    digits: (fewest, most) =>
+      fewest === most ? (most === 1 ? '1 Ziffer' : `${most} Ziffern`) : `${fewest} bis ${most} Ziffern`,
+    counts: ({ started, completed, saves, likes }) =>
+      `Gestartet: ${started} · Geschafft: ${completed} · Gespeichert: ${saves} · Gefällt: ${likes}`,
+    shortCounts: ({ completed, likes }) => `Geschafft: ${completed} · Gefällt: ${likes}`,
+    like: 'Gefällt mir',
+    publish: 'Deck veröffentlichen',
+    publishHelp:
+      'Alle können es dann unter Beliebte Decks finden und spielen und sehen, wie oft es gestartet, geschafft und gespeichert wurde und wie vielen es gefällt. Den Namen siehst weiter nur du.',
+    takeDown: 'Veröffentlichung beenden',
+    takeDownHelp: 'Dieses Deck ist veröffentlicht. Beendest du das, werden auch seine Zähler gelöscht.',
+    locked: 'Um die Zahlen zu ändern, beende zuerst die Veröffentlichung.',
+    problems: {
+      taken: 'Jemand hat schon ein Deck mit genau diesen Zahlen veröffentlicht.',
+      tooMany: 'Das war viel auf einmal. Warte eine Minute und versuch es noch mal.',
+      failed: 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch mal.',
+    },
   },
 
   lobby: {
@@ -388,14 +417,14 @@ export const de: Text = {
   privacy: {
     title: 'Datenschutz',
     summary:
-      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Veröffentlichst du ein Deck, können alle es sehen und wie beliebt es ist. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
     who: 'Wer verantwortlich ist',
     publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
     hosting: 'Hosting: Netlify',
     netlify:
       'Netlify, Inc. in den USA liefert die Seite aus. Wie jeder Webserver erhält Netlify dabei deine IP-Adresse, die Adresse der geöffneten Seite, die Uhrzeit und die Angaben deines Browsers über sich selbst. Ohne sie könnte Netlify dir die Seite nicht schicken und sie nicht vor Angriffen schützen.',
     links:
-      'Die Adresse eines geteilten Decks enthält die Deck-ID und meist die Punktzahl des Absenders, aber keinen Namen.',
+      'Die Adresse eines geteilten Decks enthält die Deck-ID, meist die Punktzahl des Absenders und ob das Deck veröffentlicht ist, aber keinen Namen.',
     netlifyPolicy: 'Datenschutzerklärung von Netlify (Englisch)',
     stars: 'Zahl der Sterne: GitHub',
     github:
@@ -411,14 +440,20 @@ export const de: Text = {
     counted:
       'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest oder abbrichst, „How it works“ öffnest oder abschließt, ein Deck teilst oder speicherst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung oder ein Rennen ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
     notCounted:
-      'Wir speichern nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
+      'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
+    published: 'Veröffentlichte Decks',
+    publishing:
+      'Wenn du ein selbst gebautes Deck veröffentlichst, speichert unser Server bei Cloudflare seine Deck-ID, die seine Zahlen enthält, den Zeitpunkt und einen zufälligen Schlüssel, mit dem dein Browser die Veröffentlichung beenden kann. Alle können das Deck und seine Zähler sehen, aber nicht seinen Namen oder von wem es ist. Es bleibt, bis du die Veröffentlichung beendest. Dann werden auch seine Zähler gelöscht.',
+    deckCounts:
+      'Wenn du ein Deck, von dem dein Browser weiß, dass es veröffentlicht ist, startest, schaffst, speicherst oder mit „Gefällt mir“ markierst, meldet er das dem Server. Der erhöht dann die öffentliche Summe dieses Decks um eins. Dein Browser fragt diese Summen auch ab, um sie anzuzeigen. Der Server speichert nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Decks, die nicht veröffentlicht sind, sind davon nie betroffen.',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, und für die Summen oben, ob du ein Deck schon gespielt hast:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über veröffentlichte Decks beschreibt:',
     savedItems: [
       'deine Einstellungen: helles oder dunkles Design und Ton',
       'ob du die Anleitung „How it works“ schon gesehen hast',
       'deine Punkte, Bestleistungen, deinen Verlauf und wie viele Spiele du pro Tag spielst',
       'die Decks, die du baust oder speicherst, mit ihren Namen',
+      'welche veröffentlichten Decks du kennst, ob du sie gestartet, geschafft, gespeichert oder mit „Gefällt mir“ markiert hast, und die Schlüssel zu deinen eigenen',
       'den Namen, den du zuletzt in einer Lobby benutzt hast, und deinen Platz darin, bis du den Tab schließt',
       'die Zahl der Sterne auf GitHub',
     ],
@@ -429,7 +464,7 @@ export const de: Text = {
       'Wir nutzen deine E-Mail-Adresse und Nachricht nur, um dir zu antworten, und löschen sie, wenn wir sie nicht mehr brauchen.',
     basis: 'Rechtsgrundlage und Datenübermittlung',
     legalBasis:
-      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, zu wissen, welche Teile davon genutzt werden, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
+      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, zu wissen, welche Teile davon genutzt werden, veröffentlichte Decks und ihre Beliebtheit zu zeigen, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen und Punkte zu merken.',
     transfer:
       'Netlify, GitHub und Cloudflare verarbeiten Daten in den USA. Alle drei geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
     rights: 'Deine Rechte',

@@ -67,6 +67,11 @@ export function Privacy() {
         <p>{privacy.notCounted}</p>
       </section>
       <section>
+        <h2>{privacy.published}</h2>
+        <p>{privacy.publishing}</p>
+        <p>{privacy.deckCounts}</p>
+      </section>
+      <section>
         <h2>{privacy.browser}</h2>
         <p>{privacy.saved}</p>
         <ul className="list">

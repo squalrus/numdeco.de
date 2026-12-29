@@ -14,6 +14,7 @@ const PAGE_PATHS = {
   endless: '/endless',
   pastDays: '/past-days',
   playDeck: '/play-deck',
+  popularDecks: '/popular-decks',
   myDecks: '/my-decks',
   history: '/history',
   lobby: '/lobby',
@@ -26,8 +27,8 @@ export type Page = keyof typeof PAGE_PATHS
 
 export const PAGES = Object.keys(PAGE_PATHS) as Page[]
 
-/** Search engines shouldn't list these: they're empty until someone has played, or only hold a form. */
-const UNLISTED: readonly Page[] = ['playDeck', 'myDecks', 'history', 'lobby']
+/** Search engines shouldn't list these: they're empty until someone has played, only hold a form, or change all the time. */
+const UNLISTED: readonly Page[] = ['playDeck', 'popularDecks', 'myDecks', 'history', 'lobby']
 
 export function isListed(page: Page): boolean {
   return !UNLISTED.includes(page)

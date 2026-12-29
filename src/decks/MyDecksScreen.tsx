@@ -6,11 +6,12 @@ import './MyDecks.css'
 interface MyDecksScreenProps {
   /** Without a deck, it starts a new one. */
   onOpenDeck: (mine?: MyDeck) => void
+  onPopular: () => void
   onBack: () => void
 }
 
 /** Lists the decks the player built or saved, newest first. */
-export function MyDecksScreen({ onOpenDeck, onBack }: MyDecksScreenProps) {
+export function MyDecksScreen({ onOpenDeck, onPopular, onBack }: MyDecksScreenProps) {
   const t = useText()
   const [decks] = useState(() => myDecks().reverse())
   return (
@@ -35,6 +36,9 @@ export function MyDecksScreen({ onOpenDeck, onBack }: MyDecksScreenProps) {
       )}
       <button type="button" className="button" onClick={() => onOpenDeck()}>
         {t.myDecks.newDeck}
+      </button>
+      <button type="button" className="button" onClick={onPopular}>
+        {t.published.title}
       </button>
       <button type="button" className="button text" onClick={onBack}>
         {t.back}
