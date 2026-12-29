@@ -38,7 +38,7 @@ A game waits for a press of Play, because its clock starts at once. Quitting ret
 - **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
 - **All-or-Nothing Clear:** You can't delete a single digit. `Clear`, `Escape` and `Backspace` all wipe the entire entry.
 - **Submit:** `Enter` submits. A wrong answer wipes the entry and you try the same number again, except in Duel.
-- **Sudden Death:** In Duel, one wrong answer loses the round.
+- **Sudden Death:** In Duel, a wrong answer puts you out for that number. The last player left wins the point.
 
 ## How It Works Intro
 
@@ -59,7 +59,7 @@ For every deck, your first try is the recorded score, saved in your browser. You
 **History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
-- **Duel (1v1):** Best-of-7 or Best-of-11 head-to-head race.
+- **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers go from 3 up to 7 digits.
 - **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers go from 4 up to 12 digits.
 
@@ -108,6 +108,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
+| **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
 
