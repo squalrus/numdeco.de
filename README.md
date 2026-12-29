@@ -36,7 +36,7 @@ Key presses, right and wrong answers, and the end of a game have short sounds. A
 
 **How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-On a first visit its first slide is already open on the start screen. Finishing or skipping it is remembered in the browser, and after that it's an ordinary link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game. It's hidden while the interface is in German, because it teaches with English words.
+Until someone has finished or skipped it, it's a button among the game modes on the start screen. The browser remembers that, and after that it's a small link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
 
