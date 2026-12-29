@@ -34,6 +34,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
   localStorage.clear()
 })
@@ -53,6 +54,7 @@ const values = () => {
 test('keys, answers and the end of a game each have a sound', () => {
   render(<App />)
   click('Practice')
+  click('Play')
   const [first, ...rest] = values()
   expect(press('1')).toEqual([520])
   expect(press('Enter')).toEqual([160])
@@ -68,11 +70,12 @@ test('keys, answers and the end of a game each have a sound', () => {
 test('turning sound off is remembered', () => {
   render(<App />)
   click('Practice')
+  click('Play')
   click('Turn sound off')
   expect(press('1')).toEqual([])
   cleanup()
   render(<App />)
-  click('Practice')
+  click('Play')
   expect(press('1')).toEqual([])
   click('Turn sound on')
   expect(press('1')).toEqual([520])

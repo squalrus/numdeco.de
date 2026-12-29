@@ -10,12 +10,12 @@
   gap: 0.375rem;
 }
 
-.run-pattern > div {
+.run-pattern > span {
   display: flex;
   gap: 0.75rem;
 }
 
-.run-pattern span {
+.run-pattern > span > span {
   display: flex;
   gap: 0.25rem;
 }

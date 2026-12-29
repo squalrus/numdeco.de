@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://numdeco.de/</loc></url>
+  <url><loc>https://numdeco.de/daily</loc></url>
+  <url><loc>https://numdeco.de/practice</loc></url>
+  <url><loc>https://numdeco.de/time-attack</loc></url>
+  <url><loc>https://numdeco.de/endless</loc></url>
+  <url><loc>https://numdeco.de/past-days</loc></url>
   <url><loc>https://numdeco.de/about</loc></url>
   <url><loc>https://numdeco.de/privacy</loc></url>
   <url><loc>https://numdeco.de/changelog</loc></url>
   <url><loc>https://numdeco.de/de/</loc></url>
+  <url><loc>https://numdeco.de/de/daily</loc></url>
+  <url><loc>https://numdeco.de/de/practice</loc></url>
+  <url><loc>https://numdeco.de/de/time-attack</loc></url>
+  <url><loc>https://numdeco.de/de/endless</loc></url>
+  <url><loc>https://numdeco.de/de/past-days</loc></url>
   <url><loc>https://numdeco.de/de/about</loc></url>
   <url><loc>https://numdeco.de/de/privacy</loc></url>
 </urlset>

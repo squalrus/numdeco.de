@@ -1,4 +1,5 @@
 import { challengeAt, type Challenge, type Deck } from '../decks/deck'
+import { replayPosition } from '../decks/replay'
 
 /**
  * How a number went: right the first time while the speed bonus lasted ('fast') or after it
@@ -9,6 +10,8 @@ export type Mark = 'fast' | 'slow' | 'retried'
 /** One play-through of a deck. Times are in milliseconds, all from the same clock. */
 export interface Game {
   deck: Deck
+  /** Set for a replay, whose numbers come in another order: see replayPosition. */
+  shuffle?: number
   /** Infinity when only the clock ends the game. */
   rounds: number
   /** Answers can change it: see timeChanges. */
@@ -57,10 +60,13 @@ export function startGame(
   deck: Deck,
   { rounds = Infinity, timeLimit, timeChanges }: GameLimits,
   now: number,
+  shuffle?: number,
 ): Game {
   return {
     deck,
-    rounds: deck.kind === 'picked' ? Math.min(rounds, deck.challenges.length) : rounds,
+    shuffle,
+    // A hand-picked deck is played to its end, however long it is.
+    rounds: deck.kind === 'picked' ? deck.challenges.length : rounds,
     timeLimit,
     timeChanges,
     round: 0,
@@ -76,7 +82,16 @@ export function startGame(
 
 /** The challenge to answer now, or undefined once the game is over. */
 export function currentChallenge(game: Game): Challenge | undefined {
-  return game.finishedAt === undefined ? challengeAt(game.deck, game.round) : undefined
+  return game.finishedAt === undefined ? challengeInRound(game, game.round) : undefined
+}
+
+/** The challenges answered so far, in the order they were played. */
+export function playedChallenges(game: Game): Challenge[] {
+  return Array.from({ length: game.round }, (_, round) => challengeInRound(game, round)!)
+}
+
+function challengeInRound({ deck, shuffle }: Game, round: number): Challenge | undefined {
+  return challengeAt(deck, shuffle === undefined ? round : replayPosition(deck, round, shuffle))
 }
 
 /** When time runs out, or undefined without a time limit. */

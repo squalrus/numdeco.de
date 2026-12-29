@@ -15,7 +15,7 @@ const HISTORY_KEY = 'history'
 /** Raise this when the saved shape changes. */
 const FORMAT = 1
 /** The same as the number of recorded results, so a deck in the history nearly always has one. */
-const MAX_SAVED = 200
+export const MAX_SAVED = 200
 
 type Saved = [
   id: string,

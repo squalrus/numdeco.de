@@ -24,6 +24,51 @@
 # The app draws these pages itself, including shared decks at /d/. Files that exist are always served first.
 # Each page has its own HTML file per language, with its title and link preview: see scripts/pageHtml.ts.
 [[redirects]]
+  from = "/daily"
+  to = "/daily.html"
+  status = 200
+
+[[redirects]]
+  from = "/practice"
+  to = "/practice.html"
+  status = 200
+
+[[redirects]]
+  from = "/time-attack"
+  to = "/time-attack.html"
+  status = 200
+
+[[redirects]]
+  from = "/endless"
+  to = "/endless.html"
+  status = 200
+
+[[redirects]]
+  from = "/past-days"
+  to = "/past-days.html"
+  status = 200
+
+[[redirects]]
+  from = "/play-deck"
+  to = "/play-deck.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-decks"
+  to = "/my-decks.html"
+  status = 200
+
+[[redirects]]
+  from = "/history"
+  to = "/history.html"
+  status = 200
+
+[[redirects]]
+  from = "/my-decks/new"
+  to = "/my-decks.html"
+  status = 200
+
+[[redirects]]
   from = "/about"
   to = "/about.html"
   status = 200
@@ -41,6 +86,51 @@
 [[redirects]]
   from = "/d/*"
   to = "/deck.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/daily"
+  to = "/de/daily.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/practice"
+  to = "/de/practice.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/time-attack"
+  to = "/de/time-attack.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/endless"
+  to = "/de/endless.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/past-days"
+  to = "/de/past-days.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/play-deck"
+  to = "/de/play-deck.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/my-decks"
+  to = "/de/my-decks.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/history"
+  to = "/de/history.html"
+  status = 200
+
+[[redirects]]
+  from = "/de/my-decks/new"
+  to = "/de/my-decks.html"
   status = 200
 
 [[redirects]]

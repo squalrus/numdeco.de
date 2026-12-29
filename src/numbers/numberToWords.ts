@@ -4,8 +4,6 @@ export type Language = 'de' | 'en'
 
 export interface Ruleset {
   name: string
-  /** For tight spaces. The second one is for phones. */
-  shortNames: readonly [string, string]
   /** Of the words, and of the interface around them. */
   language: Language
   /** Say the ones before the tens: 21 is "einundzwanzig" or "oneandtwenty". */
@@ -17,21 +15,19 @@ export interface Ruleset {
 export const RULESETS = {
   englishStandard: {
     name: 'English (Standard)',
-    shortNames: ['English · Standard', 'EN · Standard'],
     language: 'en',
     flipTensAndOnes: false,
     spaceAroundMillions: false,
   },
   englishGermanRules: {
-    name: 'English (German rules)',
-    shortNames: ['English · German rules', 'EN · German rules'],
+    // With German rules. The other English ruleset is no longer offered, so the name needn't say so.
+    name: 'English',
     language: 'en',
     flipTensAndOnes: true,
     spaceAroundMillions: true,
   },
   german: {
     name: 'Deutsch',
-    shortNames: ['Deutsch', 'Deutsch'],
     language: 'de',
     flipTensAndOnes: true,
     spaceAroundMillions: true,

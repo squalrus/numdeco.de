@@ -24,3 +24,8 @@ export function fromKeyboard(key: string): EntryKey | undefined {
   if (key === 'Enter') return 'submit'
   return undefined
 }
+
+/** For a button whose next screen has another one in its place: holding Enter must not press both. */
+export function ignoreHeldKey(event: { repeat: boolean; preventDefault: () => void }) {
+  if (event.repeat) event.preventDefault()
+}

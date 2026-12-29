@@ -1,50 +1,81 @@
 import { useState } from 'react'
-import { dayOf, formatDay, type Day } from '../daily/daily'
+import { dayOf, formatDay, shortDay, type Day } from '../daily/daily'
 import { useToday } from '../daily/useToday'
 import { challengeAt } from '../decks/deck'
+import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { DeckInMode } from '../decks/ids'
+import { SaveDeck } from '../decks/SaveDeck'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
+import { deckLink } from '../share/links'
+import { ShareButton } from '../share/ShareButton'
+import { shareText } from '../share/shareText'
+import { DownIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { pastGames, type PastGame } from './history'
 import './HistoryScreen.css'
+import { PlaysGraph } from './PlaysGraph'
 import { factsText } from './results'
-import { allStats, statsText } from './stats'
+import { fitsInRow, RunPattern, RunPatternRow } from './RunPattern'
+import { ScoresGraph } from './ScoresGraph'
+import { StatCards } from './StatCards'
+import { allStats, statsText, type StatsInMode } from './stats'
 
 interface HistoryScreenProps {
-  onOpen: (game: DeckInMode) => void
+  /** Plays a deck again at once. */
+  onReplay: (game: DeckInMode) => void
   onPractice: () => void
   onBack: () => void
 }
 
-/** Shows personal bests and the games finished in this browser. Choosing one opens its deck again. */
-export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps) {
+/**
+ * Shows personal bests and the games finished in this browser. Choosing one shows more below it.
+ * Narrow screens leave most of a game to that.
+ */
+export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenProps) {
   const t = useText()
   const today = useToday()
-  const [days] = useState(() => byDay(pastGames()))
+  const [games] = useState(pastGames)
   const [bests] = useState(allStats)
+  /** The key of the row that shows more. */
+  const [expanded, setExpanded] = useState<string>()
+  const days = byDay(games)
+
+  function row(key: string, content: Omit<GameRowProps, 'isExpanded' | 'onToggle' | 'onReplay'>) {
+    const isExpanded = key === expanded
+    return (
+      <GameRow
+        key={key}
+        {...content}
+        isExpanded={isExpanded}
+        onToggle={() => setExpanded(isExpanded ? undefined : key)}
+        onReplay={onReplay}
+      />
+    )
+  }
 
   return (
     <div className="column history">
       <h1 className="title">{t.history.title}</h1>
+      <StatCards games={games} />
+      <PlaysGraph key={today} today={today} />
+      <ScoresGraph games={games} today={today} />
       {bests.length > 0 && (
         <section>
           <h2>{t.history.bests}</h2>
           <ul>
-            {bests.map((stats) => (
-              <li key={`${stats.modeId}:${stats.rulesetId}`} className="best">
-                <span>
-                  <b>{t.modes[stats.modeId]}</b>
-                  <small>
-                    {RULESETS[stats.rulesetId].name} · {statsText(t, stats)}
-                  </small>
-                </span>{' '}
-                <span className="past-score">
-                  {stats.score}
-                  <span className="visually-hidden"> {t.pointsUnit}</span>
-                </span>
-              </li>
-            ))}
+            {bests.map((stats) => {
+              const game = bestGame(games, stats)
+              return row(`best:${stats.modeId}:${stats.rulesetId}`, {
+                title: t.modes[stats.modeId],
+                ruleset: RULESETS[stats.rulesetId].name,
+                facts: statsText(t, stats),
+                score: stats.score,
+                game,
+                // The facts above are the best of every game, not only of this one.
+                note: game && t.share.played(shortDay(t, dayOf(new Date(game.at)), true), factsText(t, game.modeId, game)),
+              })
+            })}
           </ul>
         </section>
       )}
@@ -63,23 +94,15 @@ export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps
           <section key={day}>
             <h2>{day === today ? t.today : formatDay(t, day, today)}</h2>
             <ul>
-              {games.map((game, i) => (
-                <li key={i}>
-                  <button type="button" onClick={() => onOpen(game)}>
-                    <span>
-                      <b>{gameTitle(t, game.deck, game.modeId)}</b>
-                      {game.replay && <span className="replay-tag"> {t.history.replay}</span>}
-                      <small>
-                        {RULESETS[challengeAt(game.deck, 0)!.rulesetId].name} · {factsText(t, game.modeId, game)}
-                      </small>
-                    </span>{' '}
-                    <span className="past-score">
-                      {game.score}
-                      <span className="visually-hidden"> {t.pointsUnit}</span>
-                    </span>
-                  </button>
-                </li>
-              ))}
+              {games.map((game, i) =>
+                row(`${day}:${i}`, {
+                  title: gameTitle(t, game.deck, game.modeId),
+                  ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
+                  facts: factsText(t, game.modeId, game),
+                  score: game.score,
+                  game,
+                }),
+              )}
             </ul>
           </section>
         ))
@@ -88,6 +111,93 @@ export function HistoryScreen({ onOpen, onPractice, onBack }: HistoryScreenProps
         {t.back}
       </button>
     </div>
+  )
+}
+
+interface GameRowProps {
+  title: string
+  ruleset: string
+  facts: string
+  score: number
+  /** Left out for a personal best whose game is no longer in the history. */
+  game?: PastGame
+  /** Tells a personal best's own game apart. */
+  note?: string
+  isExpanded: boolean
+  onToggle: () => void
+  onReplay: (game: DeckInMode) => void
+}
+
+function GameRow({ title, ruleset, facts, score, game, note, isExpanded, onToggle, onReplay }: GameRowProps) {
+  const t = useText()
+  const content = (
+    <>
+      <span>
+        <b>{title}</b>
+        {game?.replay && <span className="replay-tag"> {t.history.replay}</span>}
+        <small className="wide-only">{ruleset}</small>
+      </span>{' '}
+      <RunPatternRow marks={game?.marks ?? []} />
+      <small className="past-facts">{facts}</small>{' '}
+      <span className="past-score">
+        {score}
+        <span className="visually-hidden"> {t.pointsUnit}</span>
+        {game && <DownIcon />}
+      </span>
+    </>
+  )
+  if (!game) return <li className="past-game fixed">{content}</li>
+  return (
+    <li>
+      <button type="button" className="past-game" aria-expanded={isExpanded} onClick={onToggle}>
+        {content}
+      </button>
+      {isExpanded && <PastGameDetails game={game} ruleset={ruleset} note={note} onReplay={onReplay} />}
+    </li>
+  )
+}
+
+interface PastGameDetailsProps extends Pick<GameRowProps, 'ruleset' | 'note' | 'onReplay'> {
+  game: PastGame
+}
+
+function PastGameDetails({ game, ruleset, note, onReplay }: PastGameDetailsProps) {
+  const t = useText()
+  const { deck, modeId, score, marks, replay } = game
+  return (
+    <div className={fitsInRow(marks) ? 'past-details' : 'past-details long'}>
+      <p className="narrow-only quiet">{ruleset}</p>
+      {note && <p className="past-note quiet">{note}</p>}
+      <RunPattern marks={marks} />
+      <DeckIdLabel deck={deck} modeId={modeId} />
+      <button type="button" className="button primary" onClick={() => onReplay({ deck, modeId })}>
+        {t.playForFun}
+      </button>
+      {/* Only the first try counts, so that's the one to share. */}
+      {!replay && (
+        <ShareButton
+          className="button"
+          link={deckLink(window.location.origin, deck, modeId, score)}
+          message={shareText(t, deck, modeId, score, marks)}
+        >
+          {t.share.shareScore}
+        </ShareButton>
+      )}
+      <SaveDeck deck={deck} modeId={modeId} />
+    </div>
+  )
+}
+
+/** The game that set the best score, if it's still in the history. The newest, if several tied. */
+function bestGame(games: readonly PastGame[], { modeId, rulesetId, score }: StatsInMode): PastGame | undefined {
+  return games.find(
+    (game) =>
+      game.score === score &&
+      game.modeId === modeId &&
+      game.deck.kind === 'generated' &&
+      game.deck.rulesetId === rulesetId &&
+      !game.replay &&
+      !game.quit,
   )
 }
 

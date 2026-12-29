@@ -11,7 +11,7 @@ export function gameTitle(t: Text, deck: Deck, modeId: ModeId, weekday = false):
   return day === undefined ? t.modes[modeId] : `${t.dailyDeck} · ${shortDay(t, day, weekday)}`
 }
 
-/** For example "Practice · 10 numbers · English (German rules)". */
+/** For example "Practice · 10 numbers · English". */
 export function gameRules(t: Text, deck: Deck, modeId: ModeId): string {
   const { limits } = MODES[modeId]
   const parts: string[] = [t.modes[modeId]]
@@ -19,7 +19,7 @@ export function gameRules(t: Text, deck: Deck, modeId: ModeId): string {
     const seconds = limits.timeLimit / 1000
     parts.push('timeChanges' in limits ? t.secondsToStart(seconds) : t.seconds(seconds))
   } else {
-    const count = deck.kind === 'picked' ? Math.min(limits.rounds, deck.challenges.length) : limits.rounds
+    const count = deck.kind === 'picked' ? deck.challenges.length : limits.rounds
     parts.push(t.numbers(count))
   }
   parts.push(RULESETS[challengeAt(deck, 0)!.rulesetId].name)

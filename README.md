@@ -14,16 +14,24 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 ## Core Mechanics & Rulesets
 
-- **English (German rules):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `oneandtwenty` = `21`), and spaces around `million`. This is the default.
+- **English (German rules):** English vocabulary following German structure—no spaces under a million and flipped tens/ones (e.g., `oneandtwenty` = `21`), and spaces around `million`. This is the default. Players see it as just "English".
 - **Deutsch:** Standard German compound numbers with the same structure (e.g., `einundzwanzig` = `21`), and spaces around `Million` / `Millionen`.
-- **English (Standard):** Traditional English number words without spaces or punctuation for pure speed-reading. Whether to keep it is under review.
-- **Later:** Other languages, such as the French and Danish base-20 (vigesimal) counting systems.
 
-A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers light or dark mode, and which of the two English rulesets was chosen.
+**English (Standard)**, without the swap, is no longer offered for new games. Old links, history and personal bests that use it still work.
+
+A dialog switches ruleset, and a button switches between light and dark mode. Changing either is only possible outside a game. The browser remembers light or dark mode.
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from History also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
 Key presses, right and wrong answers, and the end of a game have short sounds. A button on the playing screen turns them off, and the browser remembers that too.
+
+## Addresses
+
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/my-decks` and `/history`, each also under `/de/`. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
+
+A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
+
+A game waits for a press of Play, because its clock starts at once. Quitting returns to where it was started, and going back during a game counts as quitting.
 
 ## Keypad & Input Rules
 
@@ -36,7 +44,7 @@ Key presses, right and wrong answers, and the end of a game have short sounds. A
 
 **How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-Until someone has finished or skipped it, it's a button among the game modes on the start screen. The browser remembers that, and after that it's a small link. Someone who opens a friend's link sees the shared game first, can look at How it works, and always has a button back to the game. It's hidden while the interface is in German, because it teaches with English words.
+On a first visit its slides are open on the start screen, above or beside the games. **Skip** closes them, and the browser remembers that. After that, the **How it works** button opens and closes them. Elsewhere it covers the page, and **Got it** closes it at any step. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
 
@@ -44,14 +52,14 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are playable now; Duel is planned.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. **Past days** shows a calendar where you can play any day you missed, back to December 2026.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
-For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
+For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**History** lists your last 200 games, including replays and games you quit. Choosing one opens its deck again, to share or replay. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
+**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
 
-- **Practice:** Ten numbers with no time limit, from 3 up to 7 digits.
-- **Duel (1v1, or vs. Bot):** Best-of-7 or Best-of-11 head-to-head race.
+- **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
+- **Duel (1v1):** Best-of-7 or Best-of-11 head-to-head race.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers go from 3 up to 7 digits.
 - **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers go from 4 up to 12 digits.
 
@@ -70,7 +78,7 @@ The design uses the Barlow typeface, one accent colour and alarm-clock digits. A
 
 ## Search & Link Previews
 
-The site targets people looking for German numbers practice. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. Shared decks have their own link preview and stay out of search results.
+The site targets people looking for German numbers practice. Play a deck, My decks and History stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
 
 ## Privacy
 
@@ -83,12 +91,13 @@ Use these words the same way in the code, the interface and the docs.
 | Term | Meaning |
 | --- | --- |
 | **Prompt** | The spelled-out number shown on screen, such as `einundzwanzig`. |
-| **Ruleset** | How numbers are spelled out, such as English (German rules). |
+| **Ruleset** | How numbers are spelled out, such as English (German rules), which players see as "English". |
 | **Challenge** | One number in one ruleset. |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
+| **My decks** | The decks a player built or saved, kept with their names in this browser. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
-| **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
+| **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first try of a deck in one game mode, finished or quit. It never changes. |
@@ -98,7 +107,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
-| **Lobby** | Where players gather online before a live game. |
+| **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
 
 We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a scoring unit in sports.
 
@@ -106,11 +115,12 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 - **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
 - **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link. A future daily deck's ID is refused until its day.
+- **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
+- **Save any deck**, such as one a friend sent, and give it a name. **My decks**, on the start screen, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
 
 Planned:
 
-- **Build a deck** by collecting challenges while playing.
-- **Compete live** in a lobby, or **in your own time** by playing the same deck and comparing results.
+- **Compete live** in a lobby you join with a friend's code, or **in your own time** by playing the same deck and comparing results.
 
 ## Development
 

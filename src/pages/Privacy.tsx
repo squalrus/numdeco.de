@@ -5,7 +5,7 @@ import './Pages.css'
 
 const EMAIL = 'games@squalr.us'
 /** Change this whenever the page's meaning changes. */
-const UPDATED = '2026-12-28'
+const UPDATED = '2026-12-29'
 const POLICIES = {
   netlify: 'https://www.netlify.com/privacy/',
   github: 'https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement',

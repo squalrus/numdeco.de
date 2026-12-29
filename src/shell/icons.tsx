@@ -45,6 +45,12 @@ export const DownIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
+export const UpIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <path d="M6 15l6-6 6 6" />
+  </Icon>
+)
+
 export const LeftIcon = ({ size = 18 }: IconProps) => (
   <Icon size={size}>
     <path d="M15 5l-7 7 7 7" />
@@ -54,6 +60,38 @@ export const LeftIcon = ({ size = 18 }: IconProps) => (
 export const RightIcon = ({ size = 18 }: IconProps) => (
   <Icon size={size}>
     <path d="M9 5l7 7-7 7" />
+  </Icon>
+)
+
+export const PlayIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <path d="M8 5v14l11-7z" />
+  </Icon>
+)
+
+export const DeckIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <rect x="8" y="4" width="12" height="16" rx="1" />
+    <path d="M4 7v11" />
+  </Icon>
+)
+
+export const HelpIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+  </Icon>
+)
+
+export const HistoryIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 8v4l3 2" />
+  </Icon>
+)
+
+export const EndlessIcon = ({ size = 38 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M12 12c-2-2.7-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.5 4 5.5 4a4 4 0 0 0 0-8c-2 0-3.5 1.3-5.5 4z" />
   </Icon>
 )
 

@@ -11,6 +11,9 @@ import { App } from './App'
 const root = document.getElementById('root')
 if (!root) throw new Error('Missing #root element')
 
+// Screens focus their main button, so Enter works at once. Its ring only appears once keys are used: see index.css.
+window.addEventListener('keydown', () => (document.documentElement.dataset.keys = ''), { capture: true, once: true })
+
 createRoot(root).render(
   <StrictMode>
     <App />

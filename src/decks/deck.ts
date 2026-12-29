@@ -118,7 +118,7 @@ function randomSeed(): number {
 }
 
 /** A repeatable number from 0 up to but not including 1, with 53 random bits. */
-function random(seed: number, index: number, draw: number): number {
+export function random(seed: number, index: number, draw: number): number {
   const base = mix32(mix32(seed) + index)
   const high = mix32(base + draw * 2) >>> 5
   const low = mix32(base + draw * 2 + 1) >>> 6

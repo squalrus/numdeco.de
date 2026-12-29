@@ -1,7 +1,7 @@
 import type { Deck } from '../decks/deck'
 import type { Mark } from '../game/game'
 import type { ModeId } from '../game/modes'
-import { gameTitle } from '../game/titles'
+import { gameRules, gameTitle } from '../game/titles'
 import type { Text } from '../text/text'
 import { patternText } from '../results/pattern'
 
@@ -17,4 +17,9 @@ export function shareText(
   const lines = [`Num Decode · ${title}`, t.points(score)]
   if (marks.length > 0) lines.push(patternText(marks))
   return lines.join('\n')
+}
+
+/** What a deck shared without a score says above its link. */
+export function deckText(t: Text, deck: Deck, modeId: ModeId): string {
+  return `Num Decode · ${gameTitle(t, deck, modeId)}\n${gameRules(t, deck, modeId)}`
 }

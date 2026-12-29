@@ -19,10 +19,6 @@
   white-space: nowrap;
 }
 
-.ruleset-button .long-name {
-  display: none;
-}
-
 .theme-toggle {
   flex: none;
   width: 2.75rem;
@@ -120,20 +116,12 @@
   color: var(--ink);
 }
 
-.planned-language {
+.no-language {
   padding: 0.25rem 0.75rem;
 }
 
 @media (min-width: 56.25rem) {
   .ruleset-button {
     font-size: 1rem;
-  }
-
-  .ruleset-button .long-name {
-    display: inline;
-  }
-
-  .ruleset-button .short-name {
-    display: none;
   }
 }

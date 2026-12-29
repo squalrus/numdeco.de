@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react'
 import type { Language } from '../numbers/numberToWords'
-import { de } from './de'
-import { en, type Text } from './en'
+import { de } from './de.ts'
+import { en, type Text } from './en.ts'
 
 export type { Text }
 

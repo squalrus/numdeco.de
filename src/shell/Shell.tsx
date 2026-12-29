@@ -3,7 +3,7 @@ import { pageAddress } from '../pages/address'
 import { ThemeToggle } from '../settings/ThemeToggle'
 import { useText } from '../text/text'
 import { Backdrop } from './Backdrop'
-import { StarIcon } from './icons'
+import { PlayIcon, StarIcon } from './icons'
 import { Logo, SiteAddress } from './Logo'
 import { useStars } from './useStars'
 import { VERSION } from './version'
@@ -12,6 +12,8 @@ import './Shell.css'
 interface ShellProps {
   /** The number language picker. Left out where the language can't change. */
   language?: ReactNode
+  /** Opens a deck by its ID. Only the start screen offers it. */
+  onPlayDeck?: () => void
   /** The start screen shows the name itself, so the header there has only the mark. */
   showName: boolean
   onHome: () => void
@@ -19,7 +21,7 @@ interface ShellProps {
 }
 
 /** The header, footer and backdrop around every screen except playing. */
-export function Shell({ language, showName, onHome, children }: ShellProps) {
+export function Shell({ language, onPlayDeck, showName, onHome, children }: ShellProps) {
   const t = useText()
   const stars = useStars()
   return (
@@ -47,6 +49,13 @@ export function Shell({ language, showName, onHome, children }: ShellProps) {
             </span>
           )}
         </a>
+        {onPlayDeck && (
+          <button type="button" className="header-deck" aria-label={t.start.playDeck} onClick={onPlayDeck}>
+            <PlayIcon />
+            <span className="long-name">{t.start.playDeck}</span>
+            <span className="short-name">{t.start.playDeckShort}</span>
+          </button>
+        )}
         {language}
         <ThemeToggle />
       </header>

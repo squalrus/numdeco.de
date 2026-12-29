@@ -28,13 +28,11 @@ const GERMAN_DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'germa
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 
 test('the address alone decides the language', () => {
-  localStorage.setItem('ruleset', 'german')
   open('/')
   screen.getByRole('button', { name: 'Practice' })
-  screen.getByRole('button', { name: 'Number language: English · German rules' })
+  screen.getByRole('button', { name: 'Number language: English' })
   expect(language()).toBe('en')
 
-  localStorage.setItem('ruleset', 'englishStandard')
   for (const address of ['/de/', '/de']) {
     open(address)
     screen.getByRole('button', { name: 'Training' })
@@ -53,15 +51,7 @@ test.each([
   expect(linkTo(/^Deutsch/)).toBe(german)
   open(german)
   click(/^Sprache der Zahlen/)
-  expect(linkTo(/^English \(German rules\)/)).toBe(english)
-})
-
-test('the picker remembers English rules chosen on a German page', () => {
-  open('/de/')
-  click(/^Sprache der Zahlen/)
-  fireEvent.click(screen.getByRole('link', { name: /^English \(Standard\)/ }))
-  open('/')
-  screen.getByRole('button', { name: 'Number language: English · Standard' })
+  expect(linkTo(/^English/)).toBe(english)
 })
 
 test('links on German pages stay German, except to the changelog', () => {
@@ -98,7 +88,7 @@ test('How it works is hidden in German', () => {
   open(deckLink('', GERMAN_DECK, 'practice', 5))
   expect(screen.queryByRole('button', { name: /So geht’s/ })).toBeNull()
   open('/')
-  expect(screen.getByRole('button', { name: 'How it works' }).className).toContain('primary')
+  screen.getByRole('button', { name: 'How it works', expanded: true })
 })
 
 test('dates and decimals follow the language', () => {

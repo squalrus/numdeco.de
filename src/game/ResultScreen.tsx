@@ -2,13 +2,16 @@ import { useEffect } from 'react'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
+import { AddNumbers } from '../decks/AddNumbers'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
+import type { MyDeck } from '../decks/myDecks'
+import { SaveDeck } from '../decks/SaveDeck'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
 import { playSound } from '../sound/sounds'
 import { decimal, useText, type Text } from '../text/text'
-import { accuracy, type Game } from './game'
+import { accuracy, playedChallenges, type Game } from './game'
 import type { ModeId } from './modes'
 import { gameTitle } from './titles'
 import './Result.css'
@@ -25,6 +28,7 @@ interface ResultScreenProps {
   /** The best score in this mode and ruleset from before this game. */
   best?: number
   onPlayAgain: () => void
+  onOpenDeck: (mine: MyDeck) => void
   onChangeMode: () => void
 }
 
@@ -36,6 +40,7 @@ export function ResultScreen({
   recorded,
   best,
   onPlayAgain,
+  onOpenDeck,
   onChangeMode,
 }: ResultScreenProps) {
   const t = useText()
@@ -101,6 +106,8 @@ export function ResultScreen({
         >
           {t.result.share}
         </ShareButton>
+        {game.round > 0 && <AddNumbers challenges={playedChallenges(game)} onOpenDeck={onOpenDeck} />}
+        <SaveDeck deck={game.deck} modeId={modeId} />
         <button type="button" className="button text" onClick={onChangeMode}>
           {t.result.changeMode}
         </button>

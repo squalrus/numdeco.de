@@ -1,0 +1,106 @@
+.daily-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem 0.75rem 0.125rem;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.daily-heading {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.daily-heading h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.daily-heading p {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.125rem;
+}
+
+.daily-date {
+  flex: none;
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--quiet);
+}
+
+.daily-date .segments {
+  font-size: 2.75rem;
+  color: var(--accent);
+}
+
+.daily-panel .primary {
+  min-height: 3.5rem;
+}
+
+.daily-panel .see-result {
+  border-color: var(--accent);
+  font-size: 1.125rem;
+  color: var(--accent);
+}
+
+.recent-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.recent-days .button {
+  flex-direction: column;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0;
+  border: 1px solid var(--edge);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  background: var(--key);
+}
+
+.recent-days .missed {
+  border-style: dashed;
+  background: none;
+}
+
+.recent-days .today {
+  border: 2px solid var(--accent);
+  background: none;
+}
+
+.recent-days small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+.daily-panel .past-days {
+  align-self: center;
+  padding: 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+@media (max-width: 22.4375rem) {
+  .daily-heading h2 {
+    font-size: 1.25rem;
+  }
+}
+
+@media (min-width: 56.25rem) {
+  .daily-panel {
+    padding: 1.125rem 1.125rem 0.125rem;
+  }
+}

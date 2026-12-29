@@ -7,7 +7,7 @@ import sitemap from '../../public/sitemap.xml?raw'
 import { fillPage, PAGE_FILES } from '../../scripts/pageHtml'
 import { App } from '../App'
 import { TEXTS } from '../text/text'
-import { LANGUAGES, LISTED_PAGES, pageAddress, pageLanguages } from './address'
+import { isListed, LANGUAGES, PAGES, pageAddress, pageLanguages } from './address'
 
 afterEach(() => {
   cleanup()
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const pages = LANGUAGES.flatMap((language) =>
-  LISTED_PAGES.filter((page) => pageLanguages(page).includes(language)).map((page) => ({
+  PAGES.filter((page) => pageLanguages(page).includes(language)).map((page) => ({
     page,
     language,
     address: pageAddress(page, language),
@@ -28,7 +28,8 @@ test.each(pages)('$address has its own title and language, in the HTML and in th
   const html = fillPage(indexHtml, page, language)
   expect(html).toContain(`<html lang="${language}">`)
   expect(html).toContain(`<title>${title}</title>`)
-  expect(html).toContain(`<link rel="canonical" href="https://numdeco.de${address}" />`)
+  if (isListed(page)) expect(html).toContain(`<link rel="canonical" href="https://numdeco.de${address}" />`)
+  else expect(html).toContain('noindex')
   expect(html).not.toContain('__PAGE')
   window.history.replaceState(null, '', address)
   render(<App />)
@@ -60,7 +61,8 @@ test('every page is in netlify.toml, and in the sitemap if it should be found', 
     if (page !== 'start') expect(netlify).toContain(`to = "/${file}"`)
   }
   const listed = [...sitemap.matchAll(/<loc>https:\/\/numdeco\.de(.+?)<\/loc>/g)].map(([, path]) => path)
-  expect(listed).toEqual(pages.map(({ address }) => address))
+  expect(listed).toEqual(pages.filter(({ page }) => isListed(page)).map(({ address }) => address))
+  for (const { page, address } of pages) if (page !== 'start') expect(netlify).toContain(`from = "${address}"`)
 })
 
 test('titles and descriptions fit in search results', () => {
@@ -79,7 +81,7 @@ test('the privacy page covers everything the browser saves, and every other site
   ).join('\n')
   const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
   expect(keys.sort()).toEqual(
-    ['dailyScores', 'history', 'introSeen', 'results', 'ruleset', 'sound', 'stars', 'stats', 'theme'],
+    ['dailyScores', 'history', 'introSeen', 'myDecks', 'plays', 'results', 'sound', 'stars', 'stats', 'theme'],
   )
   expect(sources.match(/\bfetch\(/g)).toHaveLength(1)
 })

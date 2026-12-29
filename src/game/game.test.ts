@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { Deck } from '../decks/deck'
+import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import {
   accuracy,
   currentChallenge,
@@ -49,7 +49,9 @@ test('extra zeros are wrong', () => {
 })
 
 test('plays only the requested number of rounds', () => {
-  expect(submitAnswer(startGame(DECK, { rounds: 1 }, 0), '21', 9).finishedAt).toBe(9)
+  const deck = generateDeck({ rulesetId: 'german', minDigits: 3, maxDigits: 7, growEvery: 2 }, 5)
+  const first = String(challengeAt(deck, 0)!.value)
+  expect(submitAnswer(startGame(deck, { rounds: 1 }, 0), first, 9).finishedAt).toBe(9)
 })
 
 test.each([

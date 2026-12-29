@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vitest/config'
-import { pageHtml } from './scripts/pageHtml'
+import { pageHtml } from './scripts/pageHtml.ts'
 
 // The latest changelog heading is the version, so the footer can't drift from the release.
 const changelog = readFileSync(new URL('./CHANGELOG.md', import.meta.url), 'utf8')
