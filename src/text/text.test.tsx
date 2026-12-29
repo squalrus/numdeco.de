@@ -63,11 +63,10 @@ test('How it works is hidden in German, and still new after switching to English
   localStorage.clear()
   localStorage.setItem('ruleset', 'german')
   render(<App />)
-  expect(screen.queryByRole('region')).toBeNull()
   expect(screen.queryByRole('button', { name: 'So geht’s' })).toBeNull()
   click(/^Sprache der Zahlen/)
   click(/^English \(German rules\)/)
-  screen.getByRole('region', { name: 'How it works' })
+  expect(screen.getByRole('button', { name: 'How it works' }).className).toContain('primary')
 
   cleanup()
   localStorage.setItem('ruleset', 'german')

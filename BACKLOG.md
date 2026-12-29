@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31 | R52 | [Privacy page](#privacy-page) | Interface | S | M | next |
-| 29 | R51 | [Home page without the How it works card](#home-page-without-the-how-it-works-card) | Interface | M | M | next |
+| 30 | R53 | [An address for each language](#an-address-for-each-language) | Interface | M | M | blocks R52 |
 | 15 | R13 | [Multiplayer server with lobbies](#multiplayer-server-with-lobbies) | Platform | M | H | — |
 | 9 | R19 | [Build a deck while playing](#build-a-deck-while-playing) | Gameplay | M | M | — |
 | 7 | R33 | [Decide whether to keep English (Standard)](#decide-whether-to-keep-english-standard) | Number engine | S | L | — |
+| 7 | R47 | [Shuffle the numbers in replays](#shuffle-the-numbers-in-replays) | Gameplay | S | L | — |
 
 ---
 
@@ -39,8 +39,8 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 31 | R52 | [Privacy page](#privacy-page) | feature | S | M | — | next |
-| 29 | R51 | [Home page without the How it works card](#home-page-without-the-how-it-works-card) | improvement | M | M | — | next |
+| 31 | R52 | [Privacy page](#privacy-page) | feature | S | M | R53 | next |
+| 30 | R53 | [An address for each language](#an-address-for-each-language) | feature | M | M | — | blocks R52 |
 
 ### Platform
 
@@ -117,21 +117,21 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 ### Interface
 
-#### Home page without the How it works card
-
-**Ref:** R51
-**Type:** improvement
-**Depends:** —
-**Why** — A first-time visitor sees a large How it works card on the home page before the game itself, which makes the game look like a tutorial. Making How it works an ordinary button puts the game first and keeps the lesson one click away.
-**Notes:** Remove the first-visit layout on the start screen (`firstVisit` in `src/game/StartScreen.tsx`, `.first-visit` in `src/game/Start.css`, and `src/intro/FirstRun.tsx`), so every visitor gets the layout players see after the intro. The How it works button sits with Practice and Endless in the same style, and becomes the small text link it is today once the intro has been seen. Check that the intro still opens from the button, stays hidden in German, and still returns to a shared game. Open question: should a first-time visitor get any other nudge toward the intro?
-
 #### Privacy page
 
 **Ref:** R52
 **Type:** feature
-**Depends:** —
+**Depends:** R53
 **Why** — The live site already sends visitors' IP addresses to Netlify, which hosts it, and to GitHub, for the star count. Visitors should be able to read what happens to their data and who to contact.
-**Notes:** A page at `/privacy` in English and German, linked from the footer. Cover who is responsible and how to reach them, Netlify, GitHub, what the browser saves (settings, scores, history), and visitors' rights under GDPR. Like any page, it needs its title and description under `pages` in `src/text/`, and its address in `src/pages/pageInfo.ts`, `netlify.toml` and `public/sitemap.xml`. Open questions: which name and contact address to publish, and does the site also need a German Impressum (legal notice)? The usage counter (R35) adds its own section later.
+**Notes:** A page at `/privacy` in English and `/de/privacy` in German, linked from the footer. Cover who is responsible and how to reach them, Netlify, GitHub, what the browser saves (settings, scores, history), and visitors' rights under GDPR. Like any page, it needs its title and description under `pages` in `src/text/`, and its address in `src/pages/pageInfo.ts`, `netlify.toml` and `public/sitemap.xml`. The publisher is Squalrus Games, a registered company, and the contact is games@squalr.us. Open question: does the site also need a German Impressum (legal notice)? It would need a postal address where legal mail arrives; a PO box isn't enough. The usage counter (R35) adds its own section later.
+
+#### An address for each language
+
+**Ref:** R53
+**Type:** feature
+**Depends:** —
+**Why** — English and German share one address, and its title and description are only in English, so search engines have no German page to list. An address for each language lets people searching in German find the game.
+**Notes:** English stays at the bare domain (`/`, `/about`, `/changelog`), so existing addresses keep working. Every other language gets its own segment: `/de/`, `/de/about`. Shared decks stay at `/d/…` for everyone, and the interface there follows the player's own language. The changelog stays only at `/changelog`, because its entries are in English. The address decides the interface language: someone at `/` whose saved choice, or browser if they haven't chosen, is German moves to `/de/`, and a saved English choice always wins. Choosing another language in the picker changes the address; both English rulesets use the bare domain. The build writes one HTML file per page and language, each with its own `lang`, title, description, canonical address and `hreflang` links, with the bare domain as `x-default`. One sitemap lists them all. Touches `scripts/pageHtml.ts`, `src/pages/pageInfo.ts`, `src/App.tsx`, `src/shell/Shell.tsx`, `src/settings/RulesetPicker.tsx`, `netlify.toml` and `public/sitemap.xml`. Open question: what should someone with a saved English choice see when they open a `/de/` link?
 
 ### Platform
 

@@ -23,6 +23,7 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 const answer = (digits: number) => {
   for (const key of [...String(digits), 'Enter']) fireEvent.keyDown(document.body, { key })
 }
+const howItWorks = () => screen.getByRole('button', { name: 'How it works' })
 const seen = () => localStorage.getItem('introSeen') !== null
 const reopen = () => {
   cleanup()
@@ -40,9 +41,11 @@ test('the example follows the real rules', () => {
   expect(words(4)).toBe(numberToWords(EXAMPLE, RULESETS.englishGermanRules))
 })
 
-test('a first visit starts with the first slide and leads to a practice game', () => {
+test('a first visit offers the intro among the modes, and it leads to a practice game', () => {
   render(<App />)
-  screen.getByRole('region', { name: 'How it works' })
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Practice' }))
+  expect(howItWorks().className).toBe(screen.getByRole('button', { name: 'Practice' }).className)
+  click('How it works')
   screen.getByText('forty-seven thousand five hundred eighty-three')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Next' }))
   click('Next')
@@ -70,18 +73,19 @@ test('a first visit starts with the first slide and leads to a practice game', (
 
 test('skipping is remembered, but just leaving is not', () => {
   render(<App />)
+  click('How it works')
   click('Next')
   click('Back')
   click('Back')
-  screen.getByRole('region', { name: 'How it works' })
+  expect(howItWorks().className).toContain('primary')
   reopen()
-  screen.getByRole('region', { name: 'How it works' })
+  expect(howItWorks().className).toContain('primary')
 
+  click('How it works')
   click('Skip')
-  expect(screen.queryByRole('region')).toBeNull()
+  expect(howItWorks().className).toBe('button text')
   reopen()
-  expect(screen.queryByRole('region')).toBeNull()
-  screen.getByRole('button', { name: 'How it works' })
+  expect(howItWorks().className).toBe('button text')
 })
 
 test('a shared game stays within reach during the whole intro', () => {

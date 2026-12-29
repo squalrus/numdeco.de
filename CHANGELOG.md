@@ -2,6 +2,14 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.14.2] — 2026-12-28
+
+### Changed
+
+- **The game comes first on the start screen.** The large How it works card is gone, so first-time visitors get the same layout as everyone else. How it works is a button among the game modes until you finish or skip it, then the small link it was before. (Ref R51; `src/game/StartScreen.tsx`, `src/game/Start.css`, `src/intro/`)
+- **README.** Describes where How it works appears. (`README.md`)
+- **Backlog.** Adds an address for each language, which the privacy page now waits for, and settles who the privacy page names. (`BACKLOG.md`)
+
 ## [0.14.1] — 2026-12-28
 
 ### Added

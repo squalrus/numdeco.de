@@ -304,15 +304,14 @@ function Screens({ savedRuleset, onRuleset }: ScreensProps) {
       case 'start':
         return (
           <StartScreen
-            firstVisit={hasIntro && !introSeen}
+            introSeen={introSeen}
             preferred={lastMode}
             onStart={start}
             onDaily={() => openDay(dayOf(new Date()))}
             onPlayDeck={() => setView('playDeck')}
             onCalendar={() => setView('calendar')}
             onHistory={() => setView('history')}
-            onIntro={hasIntro ? setIntroStep : undefined}
-            onSkipIntro={skipIntro}
+            onIntro={hasIntro ? () => setIntroStep(0) : undefined}
           />
         )
     }
