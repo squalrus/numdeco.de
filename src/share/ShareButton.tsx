@@ -22,10 +22,13 @@ export function ShareButton({ link, message, picture, children, className, count
   const t = useText()
   const [result, setResult] = useState<'copied' | 'failed'>()
 
+  // Many apps leave out a link that's passed separately, so it's part of the text.
+  const text = `${message}\n${link}`
+
   async function share() {
     if ('share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
       try {
-        await navigator.share((await withPicture()) ?? { text: message, url: link })
+        await navigator.share((await withPicture()) ?? { text })
         countUsage({ event: counts })
         return
       } catch (error) {
@@ -33,7 +36,7 @@ export function ShareButton({ link, message, picture, children, className, count
         if (error instanceof DOMException && error.name === 'AbortError') return
       }
     }
-    const isCopied = await copyText(`${message}\n${link}`)
+    const isCopied = await copyText(text)
     if (isCopied) countUsage({ event: counts })
     setResult(isCopied ? 'copied' : 'failed')
   }
@@ -41,8 +44,7 @@ export function ShareButton({ link, message, picture, children, className, count
   /** Undefined if there's no picture, or this device can't share one. */
   async function withPicture(): Promise<ShareData | undefined> {
     const file = await picture?.().catch(() => undefined)
-    // Many apps leave out a separate link when there's a picture, so it's part of the text.
-    const data = file && { text: `${message}\n${link}`, files: [file] }
+    const data = file && { text, files: [file] }
     return data && navigator.canShare?.(data) ? data : undefined
   }
 
