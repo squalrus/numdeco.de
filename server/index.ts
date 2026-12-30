@@ -36,10 +36,10 @@ const MAX_BODY_LENGTH = 1_000
  *   POST /usage              adds one to this hour's total of an event
  *   GET  /decks?language=en  lists the popular decks in a language. Can be narrowed down with
  *                            type and period: see POPULAR_TYPES and PERIODS
- *   GET  /decks?day=<day>    returns a daily deck's likes
+ *   GET  /decks?day=<day>    returns a daily deck's counts
  *   GET  /decks/<id>         returns a listed deck's counts
  *   POST /decks              publishes a deck, takes it down, or changes one of its counts.
- *                            Liking a generated deck lists it. Also likes a daily deck
+ *                            Liking a generated deck lists it. Also changes a daily deck's counts
  *
  * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
  * Only the live site's own pages are counted, or can change listed decks.
@@ -128,10 +128,10 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   if (!(await env.DECKS_LIMIT.limit({ key: visitor })).success) return answer(429)
   const body = await readBody(request, MAX_DECK_REQUEST)
   const decks = env.DECKS.getByName('all')
-  const like = parseDayRequest(body, new Date())
-  if (like) {
-    if (!(await env.DECK_REPEAT_LIMIT.limit({ key: `${visitor} ${like.day}` })).success) return answer(429)
-    await decks.likeDay(like)
+  const dayChange = parseDayRequest(body, new Date())
+  if (dayChange) {
+    if (!(await env.DECK_REPEAT_LIMIT.limit({ key: `${visitor} ${dayChange.day}` })).success) return answer(429)
+    await decks.changeDay(dayChange)
     return answer(204)
   }
   const change = parseDeckRequest(body)

@@ -1,5 +1,8 @@
 import { en, type Text } from './en.ts'
 
+/** For counts that can get large, such as "12.000". */
+const large = (count: number) => count.toLocaleString('de')
+
 export const de: Text = {
   locale: 'de',
 
@@ -239,13 +242,11 @@ export const de: Text = {
     builtDecks: 'Selbst gebaut',
     periods: { today: 'Heute', week: 'Diese Woche', all: 'Insgesamt' },
     noList: 'Die beliebten Decks konnten nicht geladen werden. Prüfe deine Verbindung und versuch es noch mal.',
-    digits: (fewest, most) =>
-      fewest === most ? (most === 1 ? '1 Ziffer' : `${most} Ziffern`) : `${fewest} bis ${most} Ziffern`,
     counts: ({ started, completed, saves, likes }) =>
-      `Gestartet: ${started} · Geschafft: ${completed} · Gespeichert: ${saves} · Gefällt: ${likes}`,
-    shortCounts: ({ completed, likes }) => [`Geschafft: ${completed}`, `Gefällt: ${likes}`],
+      `Gestartet: ${large(started)} · Geschafft: ${large(completed)} · Gespeichert: ${large(saves)} · Gefällt: ${large(likes)}`,
+    finished: (count) => `Geschafft: ${large(count)}`,
     like: 'Gefällt mir',
-    dayLikes: (count) => `Gefällt: ${count}`,
+    dayLikes: (count) => `Gefällt: ${large(count)}`,
     publish: 'Deck veröffentlichen',
     publishHelp:
       'Alle können es dann unter Beliebte Decks finden und spielen und sehen, wie oft es gestartet, geschafft und gespeichert wurde und wie vielen es gefällt. Den Namen siehst weiter nur du.',
@@ -496,7 +497,7 @@ export const de: Text = {
     likedDecks:
       'Wenn du ein Deck, das das Spiel für Training, Gegen die Zeit oder Endlos erstellt hat, mit „Gefällt mir“ markierst, sendet dein Browser dem Server seine Deck-ID, einen zufälligen Code, der nichts über dich verrät. Der Server speichert sie mit dem Zeitpunkt, und alle können das Deck dann unter Beliebte Decks finden. Nimmst du das zurück und gefällt das Deck sonst niemandem, löscht der Server es samt seinen Zählern.',
     dayLikes:
-      'Wenn dir ein Tagesdeck gefällt und du das markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe dieses Tages um eins. Um die Summe eines Tages anzuzeigen, fragt dein Browser sie ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Der Server speichert nur die Summen.',
+      'Wenn du ein Tagesdeck zum ersten Mal schaffst oder mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
     recentLikes:
       'Um zu zeigen, was heute und diese Woche beliebt ist, speichert der Server auch, wie oft ein Deck an jedem der letzten sieben Tage mit „Gefällt mir“ markiert wurde. Ältere Tage löscht er, sobald das nächste „Gefällt mir“ eintrifft.',
     browser: 'Was dein Browser speichert',

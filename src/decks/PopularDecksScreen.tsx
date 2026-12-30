@@ -1,23 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { Invitation } from '../share/links'
 import { typeName } from '../results/DayGraph'
+import { LikeIcon } from '../shell/icons'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { useText, type Text } from '../text/text'
-import { dailyDeck, type Day } from '../daily/daily'
-import { gameTitle } from '../game/titles'
-import type { PickedDeck } from './deck'
+import { dailyDeck, shortDay, type Day } from '../daily/daily'
 import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
-import { formatDeckId, parseDeckId } from './ids'
+import { deckId, formatDeckId, parseDeckId } from './ids'
 import { popularDecks } from './publishedDecks'
 import {
   PERIODS,
   POPULAR_TYPES,
+  type ListedType,
   type Period,
   type PopularDay,
   type PopularDeck,
   type PopularType,
 } from './publishing'
 import './MyDecks.css'
+
+/** How many decks the list of all types shows. */
+const MAX_MIXED = 10
+/** Cards from this place on have the least width. */
+const NARROWEST_PLACE = 15
 
 interface PopularDecksScreenProps extends Pick<DecksHeadingProps, 'onOpen'> {
   today: Day
@@ -36,7 +42,7 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
   useEffect(() => {
     let isCurrent = true
     void popularDecks(t.locale, type, period).then((found) => {
-      if (isCurrent) setDecks(found?.filter((deck) => !('day' in deck) || deck.day <= today) ?? 'failed')
+      if (isCurrent) setDecks(found?.filter((deck) => canOpen(deck, today)) ?? 'failed')
     })
     return () => {
       isCurrent = false
@@ -51,6 +57,7 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
         options={POPULAR_TYPES}
         value={type}
         label={(type) => popularTypeName(t, type)}
+        corner={(type) => type}
         onChange={(type) => {
           setDecks(undefined)
           setType(type)
@@ -84,19 +91,46 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
         </button>
       )}
       {Array.isArray(decks) && decks.length > 0 && (
-        <ul>
-          {decks.map((deck) => (
+        <ol className="popular-list">
+          {decks.slice(0, type === 'all' ? MAX_MIXED : undefined).map((deck, i) => (
             <PopularItem
               key={'day' in deck ? deck.day : deck.id}
               deck={deck}
+              place={i + 1}
+              expansion={expansionOf(decks, i)}
               onOpenDeck={onOpenDeck}
               onOpenDay={onOpenDay}
             />
           ))}
-        </ul>
+        </ol>
       )}
     </div>
   )
+}
+
+/** What the server sorts the list by. */
+function popularity(deck: PopularDeck | PopularDay): number {
+  if (deck.recent !== undefined) return deck.recent
+  // An older server doesn't send finished daily decks.
+  return 'day' in deck ? (deck.completed ?? 0) + deck.likes : deck.completed + deck.saves + deck.likes
+}
+
+/**
+ * How much wider than the least a deck's card is, from 0 to 1: how far its popularity is from that
+ * of the narrowest place to the first's. In a shorter list, it's measured from zero.
+ */
+function expansionOf(decks: readonly (PopularDeck | PopularDay)[], index: number): number {
+  if (index >= NARROWEST_PLACE - 1) return 0
+  const narrowest = decks[NARROWEST_PLACE - 1]
+  const least = narrowest ? popularity(narrowest) : 0
+  const most = popularity(decks[0]!)
+  // Equally popular decks are equally wide.
+  return most > least ? (popularity(decks[index]!) - least) / (most - least) : 1
+}
+
+/** Leaves out decks from a newer version, and daily ones that aren't open here yet. */
+function canOpen(deck: PopularDeck | PopularDay, today: Day): boolean {
+  return 'day' in deck ? deck.day <= today : parseDeckId(deck.id) !== undefined
 }
 
 interface FilterProps<Option extends string> {
@@ -104,11 +138,13 @@ interface FilterProps<Option extends string> {
   options: readonly Option[]
   value: Option
   label: (option: Option) => string
+  /** The type whose colour the button has in its corner, as on the cards. */
+  corner?: (option: Option) => PopularType
   /** Only called for another option. */
   onChange: (option: Option) => void
 }
 
-function Filter<Option extends string>({ name, options, value, label, onChange }: FilterProps<Option>) {
+function Filter<Option extends string>({ name, options, value, label, corner, onChange }: FilterProps<Option>) {
   return (
     <div className="deck-filter" role="group" aria-label={name}>
       {options.map((option) => (
@@ -120,6 +156,7 @@ function Filter<Option extends string>({ name, options, value, label, onChange }
             if (option !== value) onChange(option)
           }}
         >
+          {corner && <span className={`type-corner ${corner(option)}`} aria-hidden="true" />}
           {label(option)}
         </button>
       ))}
@@ -134,62 +171,87 @@ function popularTypeName(t: Text, type: PopularType): string {
 
 interface PopularItemProps extends Pick<PopularDecksScreenProps, 'onOpenDeck' | 'onOpenDay'> {
   deck: PopularDeck | PopularDay
+  place: number
+  expansion: number
 }
 
 /** For a shorter period, it shows only the likes given in it, which is what the list is sorted by. */
-function PopularItem({ deck, onOpenDeck, onOpenDay }: PopularItemProps) {
+function PopularItem({ deck, place, expansion, onOpenDeck, onOpenDay }: PopularItemProps) {
   const t = useText()
   if ('day' in deck) {
-    const { day, likes, recent = likes } = deck
-    const title = gameTitle(t, dailyDeck(day, rulesetFor(t.locale)), 'practice')
-    return <Item title={title} counts={[t.published.dayLikes(recent)]} onOpen={() => onOpenDay(day)} />
+    const { day, recent, ...counts } = deck
+    const daily = dailyDeck(day, rulesetFor(t.locale))
+    return (
+      <Item
+        place={place}
+        expansion={expansion}
+        type="daily"
+        id={deckId(daily, 'practice')}
+        detail={shortDay(t, day)}
+        counts={recent === undefined ? counts : { likes: recent }}
+        onOpen={() => onOpenDay(day)}
+      />
+    )
   }
   const { id, recent, ...counts } = deck
   const game = parseDeckId(id)
-  // From a newer version.
   if (!game) return null
   return (
     <Item
-      title={game.deck.kind === 'picked' ? t.numbers(game.deck.challenges.length) : t.modes[game.modeId]}
-      detail={game.deck.kind === 'picked' ? t.published.digits(...digitRange(game.deck)) : formatDeckId(id)}
-      counts={recent === undefined ? t.published.shortCounts(counts) : [t.published.dayLikes(recent)]}
+      place={place}
+      expansion={expansion}
+      type={game.deck.kind === 'picked' ? 'picked' : game.modeId}
+      id={id}
+      detail={game.deck.kind === 'picked' ? t.numbers(game.deck.challenges.length) : undefined}
+      counts={recent === undefined ? counts : { likes: recent }}
       onOpen={() => onOpenDeck({ ...game, isListed: true })}
     />
   )
 }
 
 interface ItemProps {
-  title: string
+  place: number
+  expansion: number
+  type: 'daily' | ListedType
+  id: string
+  /** What else tells it apart from others of its type. */
   detail?: string
-  counts: readonly string[]
+  counts: { completed?: number; likes: number }
   onOpen: () => void
 }
 
-function Item({ title, detail, counts, onOpen }: ItemProps) {
+function Item({ place, expansion, type, id, detail, counts: { completed, likes }, onOpen }: ItemProps) {
+  const t = useText()
   return (
-    <li>
+    <li style={{ '--expansion': expansion } as CSSProperties}>
       <button type="button" onClick={onOpen}>
-        <span>
-          <b>{title}</b>
-          {detail !== undefined && (
-            <>
-              <br />
-              <small>{detail}</small>
-            </>
-          )}
+        <span className={`type-corner ${type}`} aria-hidden="true" />
+        {/* Screen readers already say the place in the list. */}
+        <span className="place" aria-hidden="true">
+          <SegmentDisplay digits={String(place)} spoken="" />
+        </span>
+        <span className="deck-title">
+          <b>{popularTypeName(t, type)}</b>
+          <br />
+          <small>
+            {shortId(id)}
+            {detail !== undefined && ` · ${detail}`}
+          </small>
         </span>{' '}
         <small className="counts">
-          {counts.map((count) => (
-            <span key={count}>{count} </span>
-          ))}
+          <span className="likes">
+            <LikeIcon size={14} />
+            <span aria-hidden="true">{likes.toLocaleString(t.locale)}</span>
+            <span className="visually-hidden">{t.published.dayLikes(likes)}</span>
+          </span>{' '}
+          {completed !== undefined && <span>{t.published.finished(completed)}</span>}
         </small>
       </button>
     </li>
   )
 }
 
-/** How long the deck's shortest and longest numbers are. */
-function digitRange({ challenges }: PickedDeck): [number, number] {
-  const lengths = challenges.map(({ value }) => String(value).length)
-  return [Math.min(...lengths), Math.max(...lengths)]
+/** A hand-picked deck's ID can have hundreds of characters, so only its start is shown. */
+function shortId(id: string): string {
+  return id.length > 8 ? `${id.slice(0, 4)}…` : formatDeckId(id)
 }

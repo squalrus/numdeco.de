@@ -10,9 +10,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R85 | [Change History to Stats, and add more stats](#change-history-to-stats-and-add-more-stats) | Interface | M | M | — |
-| 9 | R86 | [Make popular decks cooler](#make-popular-decks-cooler) | Interface | M | M | — |
 | 9 | R88 | [Audit test relevance and value](#audit-test-relevance-and-value) | Platform | M | M | — |
 | 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | Interface | L | M | — |
+| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 
 ---
 
@@ -32,7 +32,6 @@ No open items.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R85 | [Change History to Stats, and add more stats](#change-history-to-stats-and-add-more-stats) | feature | M | M | — | — |
-| 9 | R86 | [Make popular decks cooler](#make-popular-decks-cooler) | improvement | M | M | — | — |
 | 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | feature | L | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
@@ -77,14 +76,6 @@ No open items.
 **Depends:** —
 **Why** — History mostly lists games one by one, and the numbers that say how you're doing, such as personal bests and the graphs, are tucked under it. A Stats page would put the numbers first, and more of them (for example how accuracy and time change over weeks, or which numbers are missed most) would help players see progress.
 **Notes:** Open questions: should Stats replace the list of games, or sit beside it under its own name? Which new stats matter most? All of this comes from the games saved in the browser (`src/results/HistoryScreen.tsx`, `stats.ts`, `StatCards.tsx`, `plays.ts`), so the privacy page needs no change. The rename touches the navigation label, the page title and description in `src/text/en.ts` and `de.ts`, and the History paragraph in README.md. Old links to `/history` should keep working.
-
-#### Make popular decks cooler
-
-**Ref:** R86
-**Type:** improvement
-**Depends:** —
-**Why** — The Popular decks list is plain text rows, so it doesn't feel like a place to browse. Making it look better and easier to scan would make it more fun to find a deck to play.
-**Notes:** Three asks, to confirm before building: (1) use the segment number font, the one the game shows its numbers in, for the numbers 1 to 10 in the list; (2) make each row's scale, the bar or size that shows how popular a deck is, change with its numbers, so bigger counts look bigger; (3) show a separate section for each deck type (Daily, Practice, Time Attack, Endless, built by players) instead of one mixed list. Check the number font is still readable at small sizes and in German. The section headings and any new labels go in `src/text/en.ts` and `de.ts`.
 
 #### Move the privacy page to Markdown
 

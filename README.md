@@ -114,7 +114,7 @@ A hand-picked deck is listed only when its maker publishes it, because its ID ho
 
 The browser only asks about or counts a deck it knows is listed, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, from the list, or from the player's own like. Each browser counts each thing once, and never for its own decks. Replays and races don't count as started or finished. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 
-Daily decks have likes too. The browser sends only the day, never the deck's ID, and one total covers every ruleset.
+Daily decks have public totals too: finished first tries and likes. The browser sends only the day, never the deck's ID, and each total covers every ruleset. A day is listed once someone likes it. Finished games from before 0.24.0 aren't counted.
 
 For what's popular today and this week, the server also keeps each deck's likes per day, in UTC, for the last seven days. Likes from before 0.23.0 count only for all time.
 
@@ -135,7 +135,7 @@ Use these words the same way in the code, the interface and the docs.
 | **My decks** | The decks a player built or saved, kept with their names in this browser. |
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
 | **Listed deck** | A deck that can appear under Popular decks and has counts: a published one, or a generated one while someone likes it. Used in the code only. |
-| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game. For all time, those with the most finished first tries, saves and likes come first; for today or this week, those with the most likes in that time. |
+| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game: the first ten of all types together, or up to 50 of one. For all time, those with the most finished first tries, saves and likes come first; for today or this week, those with the most likes in that time. |
 | **Deck counts** | A listed deck's public totals: first tries started, first tries finished, saves and likes. |
 | **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can only be liked once they're published. There is no thumbs down. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |

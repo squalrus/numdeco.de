@@ -1,7 +1,8 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
-import { dailyDeck, type Day } from './daily/daily'
+import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
+import { tellDayFinished } from './daily/dayLikes'
 import { useToday } from './daily/useToday'
 import { challengeAt, generateDeck } from './decks/deck'
 import { deckId, type DeckInMode } from './decks/ids'
@@ -71,7 +72,10 @@ const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
 function countEnd(game: Game, modeId: ModeId, play: Play) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
-  if (play === 'first' && !game.quit) tellDeck(deckId(game.deck, modeId), 'completed')
+  if (play !== 'first' || game.quit) return
+  const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
+  if (day === undefined) tellDeck(deckId(game.deck, modeId), 'completed')
+  else tellDayFinished(day)
 }
 
 /** Remembers that a deck is listed, if its link or the list says so. */

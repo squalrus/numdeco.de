@@ -4,7 +4,7 @@ import type { DayCounts } from '../decks/publishing'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isDay, type Day } from './daily'
 
-/* Likes for daily decks. Our server only hears the day, never a deck's ID. */
+/* Public totals for daily decks. Our server only hears the day, never a deck's ID. */
 
 const LIKED_KEY = 'likedDays'
 
@@ -19,6 +19,11 @@ export function setLikedDay(day: Day, liked: boolean): void {
   const others = likedDays().filter((other) => other !== day)
   saveSetting(LIKED_KEY, JSON.stringify(liked ? [...others, day] : others))
   sending = change({ action: liked ? 'liked' : 'unliked', day })
+}
+
+/** Counts a finished first try. */
+export function tellDayFinished(day: Day): void {
+  sending = change({ action: 'completed', day })
 }
 
 /** How many liked it, or undefined if the server can't be reached. */

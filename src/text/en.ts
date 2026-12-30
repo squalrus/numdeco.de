@@ -1,6 +1,9 @@
 import type { DeckCounts } from '../decks/publishing'
 import type { Language } from '../numbers/numberToWords'
 
+/** For counts that can get large, such as "12,000". */
+const large = (count: number) => count.toLocaleString('en')
+
 /** Everything the player can read or hear in English, the original. Other languages follow its shape. */
 export const en = {
   locale: 'en' as Language,
@@ -252,15 +255,13 @@ export const en = {
     builtDecks: 'Built by players',
     periods: { today: 'Today', week: 'This week', all: 'All time' },
     noList: 'Couldn’t load the popular decks. Check your connection and try again.',
-    digits: (fewest: number, most: number) =>
-      fewest === most ? (most === 1 ? '1 digit' : `${most} digits`) : `${fewest} to ${most} digits`,
     counts: ({ started, completed, saves, likes }: DeckCounts) =>
-      `Started ${started} · Finished ${completed} · Saved ${saves} · Liked ${likes}`,
-    /** For the list, which has less room. */
-    shortCounts: ({ completed, likes }: DeckCounts) => [`Finished ${completed}`, `Liked ${likes}`],
+      `Started ${large(started)} · Finished ${large(completed)} · Saved ${large(saves)} · Liked ${large(likes)}`,
+    /** In the list, below the likes. */
+    finished: (count: number) => `Finished ${large(count)}`,
     like: 'Like this deck',
-    /** Below a daily deck's button, and in the list. */
-    dayLikes: (count: number) => (count === 1 ? '1 like' : `${count} likes`),
+    /** Below a daily deck's button. In the list, only screen readers say it. */
+    dayLikes: (count: number) => (count === 1 ? '1 like' : `${large(count)} likes`),
     publish: 'Publish this deck',
     publishHelp:
       'Anyone can then find and play it under Popular decks, and see how often it’s started, finished, saved and liked. Its name stays private.',
@@ -548,7 +549,7 @@ export const en = {
     likedDecks:
       'If you like a deck the game made for Practice, Time Attack or Endless, your browser sends the server its deck ID, a random code that says nothing about you. The server stores it with the time, and everyone can then find the deck under Popular decks. If you take your like back and nobody else likes the deck, the server deletes it and its counts.',
     dayLikes:
-      'If you like a daily deck, your browser tells the server which day it’s for, and the server adds one to that day’s public total. Your browser asks for a day’s total to show it, on the start screen and after you’ve played that day’s deck. The server stores only the totals.',
+      'When you finish a daily deck for the first time, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the start screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
     recentLikes:
       'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
     browser: 'What your browser saves',

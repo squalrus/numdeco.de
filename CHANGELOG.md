@@ -2,6 +2,20 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.24.0] — 2026-12-30
+
+### Added
+
+- **Finished count for daily decks.** Popular decks shows how many people finished each daily deck, as it does for other decks. Only a first try counts, not replays or races. The browser sends only the day, and finished games from before this version aren't counted. They also count towards a daily deck's place in the list. (`src/App.tsx`, `src/daily/dayLikes.ts`, `src/decks/publishing.ts`, `server/`)
+
+### Changed
+
+- **Popular decks are easier to scan.** Every card has the same layout, with the deck's place in the game's number font and a corner in its type's colour, which the filter buttons share. The more popular a deck is, the wider its card, down to one least width from 15th place. All types together make one top ten; a single type still lists up to 50. Hand-picked decks no longer show how long their numbers are. (Ref R86; `src/decks/PopularDecksScreen.tsx`, `src/decks/MyDecks.css`, `src/results/DayGraph.css`)
+- **Likes in the list.** They show as a thumbs up and a number, always in the same place. (Ref R86; `src/decks/PopularDecksScreen.tsx`)
+- **Large counts are easier to read.** They have separators, such as 12,000 in English and 12.000 in German. (`src/text/`, `src/daily/DailyPanel.tsx`)
+- **Privacy page.** Explains what finishing a daily deck sends, in both languages. (`src/text/`)
+- **README and CLAUDE.md.** Describe the public totals of daily decks. (`README.md`, `CLAUDE.md`)
+
 ## [0.23.0] — 2026-12-29
 
 ### Added

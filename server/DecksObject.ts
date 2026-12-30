@@ -33,7 +33,7 @@ const NO_KEY = ''
 /**
  * The listed decks, with public totals, and nothing about who caused them: hand-picked decks
  * their makers published, and generated decks someone likes. There is one of these, named "all".
- * Other decks are never stored here. For daily decks, it has each day's likes.
+ * Other decks are never stored here. For daily decks, it has each day's totals.
  */
 export class DecksObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
@@ -82,8 +82,13 @@ export class DecksObject extends DurableObject<Env> {
       .toArray()[0]
   }
 
-  likeDay({ action, day }: DayRequest): void {
-    if (action === 'liked') {
+  changeDay({ action, day }: DayRequest): void {
+    if (action === 'completed') {
+      this.ctx.storage.sql.exec(
+        'INSERT INTO days (day, likes, completed) VALUES (?, 0, 1) ON CONFLICT (day) DO UPDATE SET completed = completed + 1',
+        day,
+      )
+    } else if (action === 'liked') {
       this.ctx.storage.sql.exec(
         'INSERT INTO days (day, likes) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET likes = likes + 1',
         day,
@@ -96,13 +101,14 @@ export class DecksObject extends DurableObject<Env> {
   }
 
   countsOfDay(day: string): DayCounts {
-    return this.ctx.storage.sql.exec<DayCounts>('SELECT likes FROM days WHERE day = ?', day).toArray()[0] ?? { likes: 0 }
+    const counts = this.ctx.storage.sql.exec<DayCounts>('SELECT completed, likes FROM days WHERE day = ?', day).toArray()[0]
+    return counts ?? { completed: 0, likes: 0 }
   }
 
   /**
    * For all time, by first tries finished, saves and likes. For a shorter period, only decks liked
    * in it, by those likes. Of equally popular decks, the newest comes first, so a new one gets a
-   * chance. Daily decks are the same in every language.
+   * chance. Daily decks are the same in every language, and only liked ones are listed.
    */
   popular(language: Language, type: PopularType, period: Period): (PopularDeck | PopularDay)[] {
     const isAllTime = period === 'all'
@@ -112,7 +118,7 @@ export class DecksObject extends DurableObject<Env> {
            listed AS (
              SELECT id, type, started, completed, saves, likes, published_at AS since FROM decks WHERE language = ?
              UNION ALL
-             SELECT day, 'daily', 0, 0, 0, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
+             SELECT day, 'daily', 0, completed, 0, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
            ),
            lately AS (SELECT id, SUM(likes) AS recent FROM recent_likes WHERE day >= ? GROUP BY id)
          SELECT id, type, started, completed, saves, likes, COALESCE(recent, 0) AS recent
@@ -129,7 +135,7 @@ export class DecksObject extends DurableObject<Env> {
       .toArray()
     return rows.map(({ id, type, recent, ...counts }) => {
       const lately = isAllTime ? {} : { recent }
-      return type === 'daily' ? { day: id, likes: counts.likes, ...lately } : { id, ...counts, ...lately }
+      return type === 'daily' ? { day: id, completed: counts.completed, likes: counts.likes, ...lately } : { id, ...counts, ...lately }
     })
   }
 
@@ -195,6 +201,11 @@ export function setUpTables(sql: SqlStorage): void {
     sql.exec(`ALTER TABLE decks ADD COLUMN type TEXT NOT NULL DEFAULT 'picked'`)
   }
   sql.exec('CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, likes INTEGER NOT NULL)')
+  // Until 0.23.0 days had only likes.
+  const dayColumns = sql.exec<{ name: string }>('PRAGMA table_info(days)').toArray()
+  if (!dayColumns.some(({ name }) => name === 'completed')) {
+    sql.exec('ALTER TABLE days ADD COLUMN completed INTEGER NOT NULL DEFAULT 0')
+  }
   // The ID is a deck's, or a daily deck's day. The day is when the likes were given.
   sql.exec(`
     CREATE TABLE IF NOT EXISTS recent_likes (

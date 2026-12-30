@@ -149,7 +149,7 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   FriendsIcon: 'Play with friends',
   EndlessIcon: 'Endless',
   StarIcon: 'Stars on GitHub',
-  LikeIcon: 'Like a daily or published deck',
+  LikeIcon: 'Like a deck, or how many did',
   SoundIcon: 'Sound on or off',
   ClockIcon: 'A daily deck that isn’t open yet',
   ThemeIcon: 'Light or dark mode',
