@@ -2,6 +2,43 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.27.0] — 2026-12-30
+
+A sweep of the look and feel of every screen except the lobby.
+
+### Added
+
+- **Countdown before every game.** Games played alone, replays too, now start with the "Get ready" countdown of a race. The first number stays hidden and the clock starts after it. Quitting during it doesn't use up the first try. (`src/game/GetReady.tsx`, `src/App.tsx`)
+- **A page for every deck.** It looks the same before and after playing: a card with the score or an offer to play, and buttons to share and like. (`src/decks/DeckScreen.tsx`)
+- **Headings before a game.** The pages of decks and game modes have a title and a line of help. (`src/decks/PageHeading.tsx`, `src/game/ReadyScreen.tsx`)
+- **A picture of the score.** Where the browser can share files, sharing a score includes one, drawn in the player's theme. Nothing is uploaded to our server. (`src/share/scorePicture.ts`)
+- **Fantasy sound.** A harp, and a fanfare at the end of a game that is far too long on purpose. (`src/sound/sounds.ts`)
+- **Report an issue.** A link in the footer leads to GitHub, with a form for bugs and one for suggestions. The footer also names Squalrus Games. (`src/shell/Shell.tsx`, `.github/ISSUE_TEMPLATE/`)
+
+### Changed
+
+- **One card for decks.** The home screen, the result, the deck's page and the game modes share it, with the main button inside. The grade is in a row with the time and accuracy, and past days have a card of their own. (`src/results/DeckCard.tsx`, `src/results/ScoreSummary.tsx`, `src/daily/DailyCards.tsx`)
+- **Games in Stats have a View button.** It opens the deck's page, instead of expanding the row. (`src/results/StatsScreen.tsx`)
+- **Likes.** Counts are green, on cards as in Popular decks. A deck is liked on its page or the result screen, and no longer from the home screen or after a race. (`src/decks/Likes.tsx`)
+- **Popular decks come first.** Decks in the navigation opens them, and they're the first of the three pages. (`src/decks/DecksHeading.tsx`, `src/shell/SiteNav.tsx`)
+- **Store.** Themes are shown as badges in their own colours, each beside its price, in columns on wide screens. The player's coins stay in sight. The coin shows ¤ instead of a 1, and is gold. (`src/store/`)
+- **Sound previews are one tone.** Turning sound off also ends one that is still playing. (`src/sound/`)
+- **Clearer words.** "Home" instead of "Start", "Try three numbers" at the end of How it works, and a Play button on each game mode. How it works is always a plain link before a game, so the browser no longer saves whether it was seen. (`src/text/`, `src/game/StartScreen.tsx`)
+- **Lobby codes.** The field takes only four characters, also from a pasted link. (`src/live/LobbyForm.tsx`)
+- **Popular decks no longer count saves.** They're ranked by finished first tries and likes. The server still sends older pages a count of zero, so they keep working. (`server/DecksObject.ts`, `src/decks/publishing.ts`)
+- **`/style`.** Has navigation and sections that fold, and shows the cards and store rows. (`src/style/`)
+- **Privacy page and README.** Both match the changes above, and the README is shorter and corrected. (`src/text/`, `README.md`)
+
+### Fixed
+
+- **The question mark in How it works.** Its icon was missing the dot. (`src/shell/icons.tsx`)
+
+### Removed
+
+- **Saving decks, and adding numbers to a deck from a result.** Decks are built by typing numbers. Decks saved from others earlier no longer show in My decks; decks a player built do. (`src/decks/`)
+- **Toot sound.** It was too close to Frog. Whoever bought it has Fantasy instead. (`src/sound/soundStyles.ts`)
+- **Leftovers.** The button on `/style` that added coins, and styles and components nothing used.
+
 ## [0.26.1] — 2026-12-30
 
 Nothing changes for players.

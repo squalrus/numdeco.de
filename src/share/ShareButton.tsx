@@ -9,6 +9,8 @@ interface ShareButtonProps {
   link: string
   /** Goes above the link. */
   message: string
+  /** Draws a picture to go with them, where the share menu takes one. */
+  picture?: () => Promise<File | undefined>
   children: string
   className: string
   /** What the usage counter adds one to. */
@@ -16,14 +18,14 @@ interface ShareButtonProps {
 }
 
 /** Opens the share menu on touch devices and copies the message elsewhere. */
-export function ShareButton({ link, message, children, className, counts = 'deckShared' }: ShareButtonProps) {
+export function ShareButton({ link, message, picture, children, className, counts = 'deckShared' }: ShareButtonProps) {
   const t = useText()
   const [result, setResult] = useState<'copied' | 'failed'>()
 
   async function share() {
     if ('share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
       try {
-        await navigator.share({ text: message, url: link })
+        await navigator.share((await withPicture()) ?? { text: message, url: link })
         countUsage({ event: counts })
         return
       } catch (error) {
@@ -34,6 +36,14 @@ export function ShareButton({ link, message, children, className, counts = 'deck
     const isCopied = await copyText(`${message}\n${link}`)
     if (isCopied) countUsage({ event: counts })
     setResult(isCopied ? 'copied' : 'failed')
+  }
+
+  /** Undefined if there's no picture, or this device can't share one. */
+  async function withPicture(): Promise<ShareData | undefined> {
+    const file = await picture?.().catch(() => undefined)
+    // Many apps leave out a separate link when there's a picture, so it's part of the text.
+    const data = file && { text: `${message}\n${link}`, files: [file] }
+    return data && navigator.canShare?.(data) ? data : undefined
   }
 
   return (

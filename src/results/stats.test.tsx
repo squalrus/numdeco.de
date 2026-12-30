@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { deckId } from '../decks/ids'
@@ -20,8 +20,6 @@ function finish(deck: Deck, ms: number, mistakes = 0): Game {
   for (let i = 0; i < mistakes; i++) game = submitAnswer(game, '1', 0)
   return submitAnswer(game, String(challengeAt(deck, 0)!.value), ms)
 }
-
-beforeEach(() => localStorage.setItem('introSeen', '1'))
 
 afterEach(() => {
   cleanup()
@@ -147,18 +145,15 @@ test('the result compares with the best so far, and Stats shows it', () => {
   fireEvent.click(screen.getByRole('link', { name: 'Stats' }))
   screen.getByRole('heading', { name: 'Personal bests' })
   screen.getByText(/^3 decks · .* s · 100%$/)
-  // The best game was the one without mistakes. It opens, and only one row is open at a time.
-  const best = screen.getByRole('button', { name: /^Practice English .* 3 decks/ })
-  fireEvent.click(best)
-  screen.getByText(/^Played .* · 100%$/)
+  // The best game was the one without mistakes. Its row leads to that deck's page.
+  fireEvent.click(screen.getAllByRole('button', { name: 'View Practice' })[0]!)
   expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
-  fireEvent.click(screen.getAllByRole('button', { name: /^Practice/ }).at(-1)!)
-  expect(best.getAttribute('aria-expanded')).toBe('false')
 
-  // Without its game, the best still shows, with nothing to open.
+  // Without its game, the best still shows, with nothing to view.
   localStorage.removeItem('history')
   cleanup()
+  window.history.replaceState(null, '', '/stats')
   render(<App />)
   screen.getByText(/^3 decks/)
-  expect(screen.queryByRole('button', { name: /^Practice/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^View/ })).toBeNull()
 })

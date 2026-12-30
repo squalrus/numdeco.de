@@ -1,0 +1,15 @@
+.like-count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: var(--text-s);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--good);
+}
+
+/* Filled in once it's liked. */
+.like.added .icon {
+  fill: currentColor;
+}

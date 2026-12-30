@@ -21,7 +21,7 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it. Once a player has bought a theme, it opens a dialog with all of their themes instead.
 
-Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the theme button shows the coins and opens the **store**, which sells themes and sounds. A sound can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
+Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the theme button shows the coins and opens the **store**, which sells themes and sounds. A sound's first tone can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
@@ -33,7 +33,7 @@ Every screen has its own address, so it can be shared or bookmarked, and the bro
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
-A game waits for a press of Play, because its clock starts at once. Quitting returns to where it was started, and going back or following the logo during a game counts as quitting.
+A game waits for a press of Play, then counts down three seconds before the first number appears and the clock starts. Quitting returns to where it was started, and going back or following the logo during a game counts as quitting.
 
 ## Keypad & Input Rules
 
@@ -46,7 +46,7 @@ A game waits for a press of Play, because its clock starts at once. Quitting ret
 
 **How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-The **How it works** button is on the start screen and on the screens before a game, where it stands out until the browser remembers that it has been seen. Its slides cover the page, and **Got it** closes them at any step. Until the first game, the start screen also shows an example, a random number from 21 to 98 in words and digits, and leaves out past days. Wide screens always show the example. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
+The **How it works** button is on the home screen and on the screens before a game. Its slides cover the page, and **Got it** closes them at any step. Until the first game, the home screen also shows an example, a random number from 21 to 98 in words and digits, and leaves out past days. Wide screens always show the example. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
 
@@ -54,11 +54,30 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows how many people like today's deck, your score and grade once you've played it, and your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**Stats** starts with a few numbers about your last 200 games, which is how many the browser stores, and how many daily decks in a row you have a score for. A day you missed counts once you play its deck. **Progress by week** shows how many numbers you got right first time, or your time per number, for each of the last 12 weeks. Another graph shows how many games of each type you played on each of the last 30 days, and the total. A third shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; the numbers at the top and the games per day count them. Then come how often you got numbers of each length right first time, and the five numbers you missed most, with the newest first among those missed equally often. These two and the weekly progress count only first tries, including games you quit, because a replay's order isn't saved. At the end, it lists the stored games, with a corner in the colour of their type. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for daily decks and for each game mode, in each ruleset: score, grade, accuracy, and time or numbers solved. A daily deck counts as Daily whenever it's played, and never as Practice. Only the first try of a generated deck counts towards them.
+**Stats** shows, from top to bottom:
+
+- **Numbers at a glance** about the last 200 games, which is how many the browser stores, and how many daily decks in a row you have a score for. A missed day counts once you play its deck.
+- **Progress by week:** numbers right first time, or time per number, for the last 12 weeks.
+- **Games per day** of each type, for the last 30 days.
+- **Best score per day** for one type of game at a time.
+- **Hard numbers:** how often you got each length right first time, and the five numbers you missed most.
+- **Personal bests** for daily decks and each game mode, in each ruleset.
+- **Games:** every stored game. **View** opens the page of a game's deck, to play it again, share or like it. That page shows the first try, also for a replay. Duels have no deck to view.
+
+What counts where:
+
+| | Replays | Games you quit | Duels |
+| --- | --- | --- | --- |
+| Numbers at a glance | yes | yes | no |
+| Games per day | yes | yes | yes |
+| Best score per day, personal bests | no | no | no |
+| Progress by week, hard numbers | no | yes | no |
+
+A daily deck always counts as Daily, never as Practice. Hand-picked decks have no personal bests.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
 - **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
@@ -84,7 +103,15 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css), and those of the themes for sale in [src/themes/themes.css](./src/themes/themes.css). To add a theme, give it colours there, a price in [src/themes/themes.ts](./src/themes/themes.ts), among the light or the dark ones, and a name in every language. A test checks that it sets every colour with enough contrast. The sounds are made in the browser from the tones in [src/sound/sounds.ts](./src/sound/sounds.ts), with their prices in [src/sound/soundStyles.ts](./src/sound/soundStyles.ts). `/style` previews every theme and sound without buying it and, on the local dev server only, has a button that adds 100 coins. The colours of the types of game in Stats only follow whether a theme is light or dark. The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Text up to 1.5rem uses the six sizes defined there, such as `--text-m`, and a test fails for any other. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the navigation, the language picker, the coins, the footer and the background, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. While playing, the header keeps only what a game needs, and the navigation, footer and background are hidden, so little distracts from the number.
+
+`/style` shows every colour, theme, sound, button, icon, text style and played card, with what each is for. It's for designers, only in English, and nothing links to it.
+
+- **Text:** [src/text/](./src/text/), one file per language.
+- **Colours:** at the top of [src/index.css](./src/index.css). Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails.
+- **Text sizes:** up to 1.5rem, only the six named ones in the same file, such as `--text-m`. A test fails for any other.
+- **Themes:** colours in [src/themes/themes.css](./src/themes/themes.css), prices in [src/themes/themes.ts](./src/themes/themes.ts), and a name in every language. A test checks that each sets every colour with enough contrast.
+- **Sounds:** made in the browser from the tones in [src/sound/sounds.ts](./src/sound/sounds.ts), with prices in [src/sound/soundStyles.ts](./src/sound/soundStyles.ts).
 
 ## Search & Link Previews
 
@@ -96,7 +123,7 @@ The page at `/privacy` and `/de/privacy` says what happens to visitors' data. Up
 
 ## Usage Counter
 
-The live site tells our server when someone opens a page, starts, finishes or quits a game, opens or finishes How it works, shares or saves a deck, copies a deck ID, or invites to or creates a lobby. The server adds one to that hour's total and stores nothing else: no visitor IDs, IP addresses, deck IDs, numbers or scores. Every possible event is listed in [src/usage/events.ts](./src/usage/events.ts), and the server refuses anything else. Previews and local copies aren't counted. Blockers and lost connections make the totals a little low.
+The live site tells our server when someone opens a page, starts, finishes or quits a game, opens or finishes How it works, shares a deck, copies a deck ID, or invites to or creates a lobby. The server adds one to that hour's total and stores nothing else: no visitor IDs, IP addresses, deck IDs, numbers or scores. Every possible event is listed in [src/usage/events.ts](./src/usage/events.ts), and the server refuses anything else. Previews and local copies aren't counted. Blockers and lost connections make the totals a little low.
 
 To read them, open the `UsageObject` namespace in Cloudflare's dashboard under Durable Objects, choose Data Studio, and open the object named `all`. Hours are in UTC. For example, games per hour in the last day, shown in UTC-8:
 
@@ -110,19 +137,17 @@ ORDER BY hour DESC;
 
 ## Listed Decks
 
-`DecksObject` on our server keeps the listed decks with their counts, apart from the usage counter. [src/decks/publishing.ts](./src/decks/publishing.ts) has everything the site may send it. It stores no players, scores or names.
+`DecksObject` on our server keeps the listed decks and their counts, but no players, scores or names. [src/decks/publishing.ts](./src/decks/publishing.ts) has everything the site may send it.
 
-A hand-picked deck is listed only when its maker publishes it, because its ID holds the numbers someone typed. A generated deck's ID is only a random seed, so anyone who has played it, alone or in a race, can list it with a like. It's removed when nobody likes it any more. One visitor can list three a minute.
+- **Hand-picked decks** are listed only when their maker publishes them, because their ID holds the numbers someone typed. A random key in the maker's browser lets them take the deck down.
+- **Generated decks** are listed while someone who has played them likes them. Their ID is only a random seed. One visitor can list three a minute.
+- **Daily decks** have totals of finished first tries and likes, for all rulesets together. The browser sends only the day, never the deck's ID.
 
-The browser only asks about or counts a deck it knows is listed, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, from the list, or from the player's own like. Each browser counts each thing once, and never for its own decks. Replays and races don't count as started or finished. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
+The browser only asks about or counts a deck it knows is listed: from a link with `published` in it, from the list, or from the player's own like. Each browser counts each thing once, never for its own decks, and not for replays or races. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 
-Daily decks have public totals too: finished first tries and likes. The browser sends only the day, never the deck's ID, and each total covers every ruleset. A day is listed once someone likes it. Finished games from before 0.24.0 aren't counted.
+For what's popular today and this week, the server also keeps each deck's likes per day, in UTC, for the last seven days.
 
-For what's popular today and this week, the server also keeps each deck's likes per day, in UTC, for the last seven days. Likes from before 0.23.0 count only for all time.
-
-A random key in the maker's browser lets them take a deck down. To remove one yourself, open the `DecksObject` namespace in Cloudflare's Data Studio, and the object named `all`: `DELETE FROM decks WHERE id = '…'`.
-
-To try it locally, run `npm run server` and `npm run dev`. Site previews can show the live server's decks, but not change them.
+To remove a deck yourself, open the `DecksObject` namespace in Cloudflare's Data Studio, and the object named `all`: `DELETE FROM decks WHERE id = '…'`. To try listed decks locally, run `npm run server` and `npm run dev`. Site previews can show the live server's decks, but not change them.
 
 ## Terminology
 
@@ -134,12 +159,13 @@ Use these words the same way in the code, the interface and the docs.
 | **Ruleset** | How numbers are spelled out, such as English (German rules), which players see as "English". |
 | **Challenge** | One number in one ruleset. |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
-| **My decks** | The decks a player built or saved, kept with their names in this browser. |
+| **My decks** | The decks a player built by typing numbers, kept with their names in this browser. |
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
 | **Listed deck** | A deck that can appear under Popular decks and has counts: a published one, or a generated one while someone likes it. Used in the code only. |
-| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game: the first ten of all types together, or up to 50 of one. For all time, those with the most finished first tries, saves and likes come first; for today or this week, those with the most likes in that time. |
-| **Deck counts** | A listed deck's public totals: first tries started, first tries finished, saves and likes. |
+| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game: the first ten of all types together, or up to 50 of one. For all time, those with the most finished first tries and likes come first; for today or this week, those with the most likes in that time. |
+| **Deck counts** | A listed deck's public totals: first tries started, first tries finished and likes. |
 | **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can only be liked once they're published. There is no thumbs down. |
+| **Deck page** | A deck's own page, at `/d/` and its ID, or at `/daily` for today's. It shows how the first try went, or offers to play the deck. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
@@ -172,12 +198,11 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. Anyone can edit a link, so that score isn't proof.
-- **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
-- **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
-- **Save any deck**, such as one a friend sent, and give it a name. **My decks**, under **Decks** in the navigation, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
-- **Like a deck** after playing it, alone or in a race, so others find it under **Popular decks** and can play the same numbers. Choose a type of game there, and today, this week or all time.
-- **Publish a deck** you built, so others can find it under **Popular decks**. Everyone can see how often it was started, finished, saved and liked. Its name stays in your browser. To change or delete a published deck, take it down first, which deletes its counts.
+- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme. Anyone can edit a link, so that score isn't proof.
+- **Copy a deck's ID** by tapping it while playing, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
+- **Build a deck** under **My decks** by typing any numbers, and give it a name, which stays in your browser. It holds up to 100 in one language, and you can reorder, play and share it.
+- **Like a deck** on its page once you've played it, so others find it under **Popular decks** and can play the same numbers. Choose a type of game there, and today, this week or all time.
+- **Publish a deck** you built, so others can find it under **Popular decks**. Everyone can see how often it was finished and liked, and you also see how often it was started. Its name stays in your browser. To change or delete a published deck, take it down first, which deletes its counts.
 
 ## Playing With Friends
 
@@ -209,12 +234,12 @@ The lobby server for live games is in [server/](./server/) and runs on Cloudflar
 
 ## Deployment
 
-Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml). Merging to `main` runs the tests, builds the site and puts it live. If a test or the build fails, the live site stays as it was. Each pull request gets its own preview link.
+Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml). Merging to `main` runs the tests, builds the site and puts it live. If a test or the build fails, the live site stays as it was. Each pull request gets its own preview, built the same way. GitHub only allows merging once that has worked, so a failing test blocks the merge, and changes can't be pushed straight to `main`.
 
-Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
+Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. Nothing in this repository runs the tests before that deploy, so it relies on the check before merging. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
 
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. Only lobbies and popular decks need the server, which also keeps the usage counter.
+Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. The server is needed for lobbies, popular decks, and the likes and finished counts of listed and daily decks. It also keeps the usage counter.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

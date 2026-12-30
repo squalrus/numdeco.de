@@ -9,7 +9,7 @@ export const SOUND_PRICES = {
   alarmClock: 20,
   duck: 25,
   arcade: 30,
-  toot: 35,
+  fantasy: 35,
   synth: 40,
   cartoon: 50,
   ufo: 60,
@@ -21,5 +21,8 @@ export type SoundStyle = Exclude<SoundChoice, 'off'>
 export const SOUND_CHOICES = Object.keys(SOUND_PRICES) as SoundChoice[]
 export const SOUND_STYLES = SOUND_CHOICES.filter((id) => id !== 'off')
 export const SOUNDS_FOR_SALE = SOUND_STYLES.filter((id) => SOUND_PRICES[id] > 0)
+
+/** Whoever bought Toot, which is gone, has Fantasy instead. */
+export const replacementFor = (saved: unknown): unknown => (saved === 'toot' ? 'fantasy' : saved)
 
 export const isSoundChoice = (value: unknown): value is SoundChoice => SOUND_CHOICES.some((id) => id === value)

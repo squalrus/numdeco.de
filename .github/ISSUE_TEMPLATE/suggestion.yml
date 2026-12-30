@@ -1,0 +1,18 @@
+name: Suggestion
+description: An idea for something new or better
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public, so leave out anything private. Deutsch ist auch in Ordnung.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to see?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Why would it help?
+      description: What is hard, missing or less fun without it?

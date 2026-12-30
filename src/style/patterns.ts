@@ -17,7 +17,7 @@ export const COLOUR_PURPOSES: Record<string, string> = {
   'on-accent': 'Text on the accent colour.',
   warn: 'Wrong answers and problems. Always with a symbol or words, never colour alone.',
   good: 'Right answers, and confirmations such as “Copied”.',
-  gold: 'Personal bests in Stats.',
+  gold: 'Personal bests in Stats, and coins.',
   unlit: 'Segments that are off, in the digits and the backdrop.',
 }
 
@@ -38,30 +38,13 @@ interface ButtonPattern {
   disabled?: boolean
 }
 
+/** Each base class first, then its variations. */
 export const BUTTONS: readonly ButtonPattern[] = [
-  {
-    className: 'button primary',
-    label: 'Play',
-    purpose: 'The one thing most people want next. At most one on a screen.',
-    where: 'Nearly every screen',
-  },
   {
     className: 'button',
     label: 'Share this game',
     purpose: 'Any other action.',
     where: 'Nearly every screen',
-  },
-  {
-    className: 'button offer',
-    label: 'New here? See how it works',
-    purpose: 'A second choice that should still stand out.',
-    where: 'How it works, before someone’s first game',
-  },
-  {
-    className: 'button text',
-    label: 'Back to start',
-    purpose: 'Looks like a link. For leaving, and for actions few people need.',
-    where: 'The end of most screens',
   },
   {
     className: 'button',
@@ -71,22 +54,34 @@ export const BUTTONS: readonly ButtonPattern[] = [
     disabled: true,
   },
   {
-    className: 'small-button',
-    label: 'Add',
-    purpose: 'An action on one row of a list, or beside a field.',
-    where: 'My decks, the result screen, published decks and the lobby',
+    className: 'button primary',
+    label: 'Play',
+    purpose: 'The one thing most people want next. At most one on a screen.',
+    where: 'Nearly every screen',
   },
   {
-    className: 'small-button added',
-    label: 'Added',
-    purpose: 'A small button whose action is done.',
-    where: 'Adding numbers to a deck',
+    className: 'button text how',
+    label: 'New here? See how it works',
+    purpose: 'A lighter link, for something only new players need.',
+    where: 'Before a game',
+  },
+  {
+    className: 'button text',
+    label: 'Back to home',
+    purpose: 'Looks like a link. For leaving, and for actions few people need.',
+    where: 'The end of most screens',
   },
   {
     className: 'button added',
     label: 'Like this deck',
     purpose: 'A button whose action is done. Pressing it again takes that back.',
-    where: 'Liking a daily or published deck',
+    where: 'Liking a deck on its own page',
+  },
+  {
+    className: 'small-button',
+    label: 'Add',
+    purpose: 'An action on one row of a list, or beside a field.',
+    where: 'My decks, the store and the lobby',
   },
   {
     className: 'small-button',
@@ -94,6 +89,12 @@ export const BUTTONS: readonly ButtonPattern[] = [
     purpose: 'A small button that can’t be used yet.',
     where: 'Forms and full decks',
     disabled: true,
+  },
+  {
+    className: 'header-button',
+    label: 'English',
+    purpose: 'Any other button in the header. The sound and theme buttons have only a symbol, and the coin button a symbol and a number.',
+    where: 'The header, and the try-out',
   },
   {
     className: 'header-button lobby-link',
@@ -108,16 +109,10 @@ export const BUTTONS: readonly ButtonPattern[] = [
     where: 'The header while playing, alone or live',
   },
   {
-    className: 'header-button',
-    label: 'English',
-    purpose: 'Any other button in the header. The sound and theme buttons have only a symbol, and the coin button a symbol and a number.',
-    where: 'The header, and the try-out',
-  },
-  {
     className: 'deck-id',
     label: 'Deck wrb1-w7v9',
     purpose: 'Copies the deck ID. Plain until the mouse is over it, but outlined with a blue tint in the header.',
-    where: 'The result screen, Stats and the header while playing',
+    where: 'The page of a deck you built, and the header while playing',
   },
 ]
 
@@ -141,8 +136,8 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   DownIcon: 'Opens something, or moves a number down',
   UpIcon: 'Moves a number up',
   LeftIcon: 'Back, or the previous month',
-  RightIcon: 'Next month',
-  HomeIcon: 'The start screen',
+  RightIcon: 'Next month, or view a game in Stats',
+  HomeIcon: 'The home screen',
   DeckIcon: 'Decks',
   HelpIcon: 'How it works',
   StatsIcon: 'Stats',
@@ -156,6 +151,5 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   CoinIcon: 'The player’s coins, or a price in the store',
   ReplayIcon: 'Play again',
   ShareIcon: 'Share a deck, a score or a lobby',
-  SaveIcon: 'Save a deck',
   QuitIcon: 'Quit a game',
 }

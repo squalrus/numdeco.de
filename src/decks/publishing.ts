@@ -18,7 +18,6 @@ export type DeckCounts = {
   /** First tries only, like completed. */
   started: number
   completed: number
-  saves: number
   likes: number
 }
 
@@ -36,8 +35,8 @@ export type PopularType = (typeof POPULAR_TYPES)[number]
 export const PERIODS = ['today', 'week', 'all'] as const
 export type Period = (typeof PERIODS)[number]
 
-/** What can change a count. The last two take back an earlier one. */
-const DECK_EVENTS = ['started', 'completed', 'saved', 'liked', 'unsaved', 'unliked'] as const
+/** What can change a count. The last one takes back a like. */
+const DECK_EVENTS = ['started', 'completed', 'liked', 'unliked'] as const
 export type DeckEvent = (typeof DECK_EVENTS)[number]
 
 /** A daily deck's public totals. Its day is enough: the numbers are the same in every ruleset. */

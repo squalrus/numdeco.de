@@ -1,3 +1,8 @@
+import { vi } from 'vitest'
+
+// Games start at once. src/game/getReady.test.tsx tests the countdown itself.
+vi.mock('../src/game/getReadyMs.ts', () => ({ GET_READY_MS: 0 }))
+
 // Tests must not depend on the network. The footer hides the star count when a request fails.
 globalThis.fetch = () => Promise.reject(new Error('No network in tests'))
 

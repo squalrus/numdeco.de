@@ -21,14 +21,15 @@ const DAYS_IN = { today: 1, week: 7 }
 const CHANGES: Record<DeckEvent, string> = {
   started: 'started = started + 1',
   completed: 'completed = completed + 1',
-  saved: 'saves = saves + 1',
-  unsaved: 'saves = MAX(saves - 1, 0)',
   liked: 'likes = likes + 1',
   unliked: 'likes = MAX(likes - 1, 0)',
 }
 
 /** A generated deck has no maker, and so no key. No request can have an empty one. */
 const NO_KEY = ''
+
+/** Decks could be saved until 0.26.1. A site from then, still open in a browser, breaks without this count. */
+const NO_SAVES = '0 AS saves'
 
 /**
  * The listed decks, with public totals, and nothing about who caused them: hand-picked decks
@@ -78,7 +79,7 @@ export class DecksObject extends DurableObject<Env> {
 
   countsOf(id: string): DeckCounts | undefined {
     return this.ctx.storage.sql
-      .exec<DeckCounts>('SELECT started, completed, saves, likes FROM decks WHERE id = ?', id)
+      .exec<DeckCounts>(`SELECT started, completed, ${NO_SAVES}, likes FROM decks WHERE id = ?`, id)
       .toArray()[0]
   }
 
@@ -106,7 +107,7 @@ export class DecksObject extends DurableObject<Env> {
   }
 
   /**
-   * For all time, by first tries finished, saves and likes. For a shorter period, only decks liked
+   * For all time, by first tries finished and likes. For a shorter period, only decks liked
    * in it, by those likes. Of equally popular decks, the newest comes first, so a new one gets a
    * chance. Daily decks are the same in every language, and only liked ones are listed.
    */
@@ -116,15 +117,15 @@ export class DecksObject extends DurableObject<Env> {
       .exec<DeckCounts & { id: string; type: string; recent: number }>(
         `WITH
            listed AS (
-             SELECT id, type, started, completed, saves, likes, published_at AS since FROM decks WHERE language = ?
+             SELECT id, type, started, completed, likes, published_at AS since FROM decks WHERE language = ?
              UNION ALL
-             SELECT day, 'daily', 0, completed, 0, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
+             SELECT day, 'daily', 0, completed, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
            ),
            lately AS (SELECT id, SUM(likes) AS recent FROM recent_likes WHERE day >= ? GROUP BY id)
-         SELECT id, type, started, completed, saves, likes, COALESCE(recent, 0) AS recent
+         SELECT id, type, started, completed, ${NO_SAVES}, likes, COALESCE(recent, 0) AS recent
          FROM listed LEFT JOIN lately USING (id)
          WHERE ? IN ('all', type) AND (? OR recent > 0)
-         ORDER BY ${isAllTime ? '' : 'recent DESC,'} completed + saves + likes DESC, since DESC
+         ORDER BY ${isAllTime ? '' : 'recent DESC,'} completed + likes DESC, since DESC
          LIMIT ?`,
         language,
         firstDayOf(isAllTime ? 'today' : period),

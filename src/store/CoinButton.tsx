@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Dialog } from '../shell/Dialog'
-import { CheckIcon, CoinIcon, SoundIcon } from '../shell/icons'
+import { CheckIcon, CoinIcon } from '../shell/icons'
 import { chooseSound, playDemo } from '../sound/sounds'
 import { SOUNDS_FOR_SALE, type SoundChoice } from '../sound/soundStyles'
 import { useText } from '../text/text'
 import { chooseTheme } from '../themes/currentTheme'
 import type { ThemeId } from '../themes/themes'
 import { buy, owns, priceOf, usePurse } from './coins'
+import { SoundRow, ThemeRow } from './StoreRow'
 import { ThemeGroups } from './ThemeGroups'
-import { ThemeTile } from './Tile'
 
 /** Shows the player's coins and opens the store. Hidden until the first game is finished. */
 export function CoinButton() {
@@ -19,6 +19,7 @@ export function CoinButton() {
   if (coins === 0 && themes.length === 0 && sounds.length === 0) return null
   const label = `${t.store.title}: ${t.store.coins(coins)}`
   const cannotBuy = (id: ThemeId | SoundChoice) => owns(purse, id) || priceOf(id) > coins
+  const spokenPrice = (id: ThemeId | SoundChoice) => (owns(purse, id) ? t.store.owned : t.store.coins(priceOf(id)))
 
   const price = (id: ThemeId | SoundChoice) =>
     owns(purse, id) ? (
@@ -27,7 +28,7 @@ export function CoinButton() {
       </>
     ) : (
       <>
-        <CoinIcon size={16} /> {t.store.coins(priceOf(id))}
+        <CoinIcon size={18} /> {priceOf(id)}
       </>
     )
 
@@ -47,53 +48,49 @@ export function CoinButton() {
       {isOpen && (
         <Dialog title={t.store.title} isWide onClosed={() => setIsOpen(false)}>
           {() => (
-            <>
-              <div className="store-intro">
-                <p role="status">{t.store.balance(coins)}</p>
-                <p className="quiet">{t.store.help}</p>
-              </div>
+            <div className="store">
+              <p className="store-balance" role="status">
+                <CoinIcon /> {t.store.balance(coins)}
+              </p>
+              <p className="quiet store-help">{t.store.help}</p>
               <ThemeGroups
+                isForSale
                 has={(id) => priceOf(id) > 0}
                 tile={(id) => (
-                  <ThemeTile
+                  <ThemeRow
                     id={id}
+                    spokenPrice={spokenPrice(id)}
                     isDisabled={cannotBuy(id)}
-                    onClick={() => {
+                    onBuy={() => {
                       if (buy(id)) chooseTheme(id)
                     }}
                   >
                     {price(id)}
-                  </ThemeTile>
+                  </ThemeRow>
                 )}
               />
-              <h3>{t.store.sounds}</h3>
-              <ul className="sounds-for-sale">
-                {SOUNDS_FOR_SALE.map((id) => {
-                  const name = t.sound.names[id]
-                  return (
+              <section className="tile-group">
+                <h3>{t.store.sounds}</h3>
+                <ul className="for-sale">
+                  {SOUNDS_FOR_SALE.map((id) => (
                     <li key={id}>
-                      <button type="button" className="small-button" aria-label={t.sound.listen(name)} title={t.sound.listen(name)} onClick={() => playDemo(id)}>
-                        <SoundIcon on />
-                      </button>
-                      <b>{name}</b>
-                      <button
-                        type="button"
-                        className="small-button"
-                        aria-label={`${name}: ${owns(purse, id) ? t.store.owned : t.store.coins(priceOf(id))}`}
-                        aria-disabled={cannotBuy(id)}
-                        onClick={() => {
+                      <SoundRow
+                        id={id}
+                        spokenPrice={spokenPrice(id)}
+                        isDisabled={cannotBuy(id)}
+                        onBuy={() => {
                           if (!buy(id)) return
                           chooseSound(id)
                           playDemo(id)
                         }}
                       >
                         {price(id)}
-                      </button>
+                      </SoundRow>
                     </li>
-                  )
-                })}
-              </ul>
-            </>
+                  ))}
+                </ul>
+              </section>
+            </div>
           )}
         </Dialog>
       )}

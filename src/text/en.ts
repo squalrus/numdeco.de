@@ -11,7 +11,7 @@ export const en = {
   locale: 'en' as Language,
 
   back: 'Back',
-  backToStart: 'Back to start',
+  backToHome: 'Back to home',
   next: 'Next',
   close: 'Close',
   play: 'Play',
@@ -80,7 +80,7 @@ export const en = {
     myDecks: {
       title: 'My Decks – Num Decode',
       description:
-        'Build your own deck of numbers, or save one to play again.',
+        'Build your own deck of numbers, to play and to share.',
     },
     history: {
       title: 'Stats – Num Decode',
@@ -116,7 +116,9 @@ export const en = {
   },
 
   shell: {
-    home: 'Num Decode, start',
+    home: 'Num Decode, home',
+    /** Leads to GitHub, where people choose between a bug and a suggestion. */
+    reportIssue: 'Report an issue',
     about: 'About',
     privacy: 'Privacy',
     whatsNew: 'What’s new',
@@ -171,7 +173,7 @@ export const en = {
       alarmClock: 'Alarm',
       duck: 'Duck',
       arcade: 'Arcade',
-      toot: 'Toot',
+      fantasy: 'Fantasy',
       synth: 'Synth',
       cartoon: 'Cartoon',
       ufo: 'UFO',
@@ -202,7 +204,7 @@ export const en = {
   nav: {
     /** The navigation's name, for screen readers. */
     label: 'Main',
-    start: 'Start',
+    start: 'Home',
     decks: 'Decks',
     /** For narrow phones. Wide screens say "Play with friends". */
     friends: 'Friends',
@@ -268,24 +270,14 @@ export const en = {
 
   myDecks: {
     title: 'My decks',
-    none: 'A deck is a list of numbers to play. Build one from any numbers you like, or save one a friend sends you.',
-    add: 'Add numbers to a deck',
-    addTo: 'Add to',
+    none: 'A deck is a list of numbers to play. Build one from any numbers you like.',
     newDeck: 'New deck',
     newName: (count: number) => `My deck ${count}`,
     addOne: 'Add',
-    added: 'Added',
-    addNumber: (value: number) => `Add ${value}`,
     full: (most: number) => `This deck is full. A deck holds up to ${most} numbers.`,
-    open: (name: string) => `Open “${name}”`,
     typeNumber: 'Add a number',
     typeHelp: (digits: number) => `Type it in digits, such as 100010. It can have up to ${digits}.`,
     double: 'This number is already in the deck.',
-    hidden: 'Its numbers show here once you’ve played it.',
-    save: 'Save deck',
-    saved: 'Saved',
-    savedAs: 'Saved in My decks as',
-    unsave: 'Remove from My decks',
     name: 'Name',
     nameHelp: 'Only you see the name. It isn’t part of the link.',
     moveUp: (value: number) => `Move ${value} up`,
@@ -309,16 +301,16 @@ export const en = {
     builtDecks: 'Built by players',
     periods: { today: 'Today', week: 'This week', all: 'All time' },
     noList: 'Couldn’t load the popular decks. Check your connection and try again.',
-    counts: ({ started, completed, saves, likes }: DeckCounts) =>
-      `Started ${large(started)} · Finished ${large(completed)} · Saved ${large(saves)} · Liked ${large(likes)}`,
+    counts: ({ started, completed, likes }: DeckCounts) =>
+      `Started ${large(started)} · Finished ${large(completed)} · Liked ${large(likes)}`,
     /** In the list, below the likes. */
     finished: (count: number) => `Finished ${large(count)}`,
     like: 'Like this deck',
-    /** Below a daily deck's button. In the list, only screen readers say it. */
+    /** Only screen readers say it. Others see an icon and the number. */
     dayLikes: (count: number) => (count === 1 ? '1 like' : `${large(count)} likes`),
     publish: 'Publish this deck',
     publishHelp:
-      'Anyone can then find and play it under Popular decks, and see how often it’s started, finished, saved and liked. Its name stays private.',
+      'Anyone can then find and play it under Popular decks, and see how often it’s finished and liked. Its name stays private.',
     takeDown: 'Take it down',
     takeDownHelp: 'This deck is published. Taking it down also deletes its counts.',
     locked: 'To change the numbers, take the deck down first.',
@@ -436,6 +428,17 @@ export const en = {
     end: 'End the duel for everyone',
   },
 
+  /** Above the card on a deck's or a mode's own page. */
+  deckPage: {
+    ready: 'Ready to play?',
+    firstTry: 'Your first try is the one that counts.',
+    beat: (score: number) => `Beat ${score} points on the same numbers. Your first try is the one that counts.`,
+    played: 'How you did',
+    playedHelp: 'Your first try counts, but you can play again as often as you like.',
+    /** On a new deck's card. */
+    scoring: 'Quick answers in a row score the most.',
+  },
+
   share: {
     /** The last line of a shared game, above its link. */
     beatMe: 'Can you beat me on the same numbers?',
@@ -447,12 +450,9 @@ export const en = {
     sharedDeck: 'Shared deck',
     scoreToBeat: 'Score to beat',
     newHere: 'New here? See how it works',
-    alreadyPlayed: 'You’ve played this deck',
-    recordedScore: 'Your recorded score',
-    played: (day: string, facts: string) => `Played ${day} · ${facts}`,
-    toBeat: (score: number) => `Score to beat: ${score}`,
-    /** Goes before and after the score. */
-    stays: ['Your recorded score stays ', '. Playing again won’t change it.'],
+    /** In place of a score. */
+    notPlayed: 'Not played yet',
+    playedOn: (day: string) => `Played ${day}`,
     shareScore: 'Share my score',
     broken: 'That link doesn’t work',
     brokenHelp: 'Part of it may be missing. Ask your friend to send it again, or pick another game.',
@@ -480,6 +480,8 @@ export const en = {
 
   stats: {
     title: 'Stats',
+    /** Opens the page of a game's deck. */
+    view: 'View',
     lastGames: (count: number) => `Your last ${count} games`,
     /** Used until there are more games than fit. */
     storedGames: (count: number) => (count === 1 ? 'Your first game' : `All your ${count} games`),
@@ -532,7 +534,7 @@ export const en = {
       { title: 'Rule 2: Swap tens and ones', text: 'Find each pair.' },
       { title: 'Rule 2: Tens and ones swapped', text: 'Ones first, joined by “and”.' },
     ],
-    tryThree: 'Try three',
+    tryThree: 'Try three numbers',
     gotIt: 'Got it',
     hint: 'Tens and ones are swapped: oneandtwenty is 21.',
     backToShared: 'Back to your shared game',
@@ -608,18 +610,18 @@ export const en = {
     cloudflarePolicy: 'Cloudflare’s privacy policy',
     usage: 'Counting visits and games',
     counted:
-      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
+      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     published: 'Popular decks and likes',
     publishing:
       'If you publish a deck you built, our server at Cloudflare stores its deck ID, which contains its numbers, the time, and a random key that lets your browser take it down. Everyone can see the deck and its counts, but not its name or who made it. It stays until you take it down, which deletes its counts too.',
     deckCounts:
-      'When you start, finish, save or like a deck your browser knows is under Popular decks, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send, and how many decks they can add. A deck someone built is never part of this unless its maker published it, even if you share or save it.',
+      'When you start, finish or like a deck your browser knows is under Popular decks, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send, and how many decks they can add. A deck someone built is never part of this unless its maker published it, even if you share it.',
     likedDecks:
       'If you like a deck the game made for Practice, Time Attack or Endless, your browser sends the server its deck ID, a random code that says nothing about you. The server stores it with the time, and everyone can then find the deck under Popular decks. If you take your like back and nobody else likes the deck, the server deletes it and its counts.',
     dayLikes:
-      'When you finish a daily deck for the first time, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the start screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
+      'When you finish a daily deck for the first time, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the home screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
     recentLikes:
       'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
     browser: 'What your browser saves',
@@ -627,10 +629,9 @@ export const en = {
     savedItems: [
       'your settings: theme and sound',
       'your coins and the themes and sounds you bought with them',
-      'whether you’ve seen How it works',
       'your scores, personal bests, history, including how your duels ended, and how many games you play each day',
-      'the decks you build or save, with their names',
-      'which decks under Popular decks you’ve come across, whether you’ve started, finished, saved or liked them, and the keys to your own',
+      'the decks you build, with their names',
+      'which decks under Popular decks you’ve come across, whether you’ve started, finished or liked them, and the keys to your own',
       'which daily decks you liked',
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',

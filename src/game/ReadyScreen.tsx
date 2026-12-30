@@ -1,35 +1,43 @@
+import { PageHeading } from '../decks/PageHeading'
 import { ignoreHeldKey } from '../entry/entryKeys'
+import { DeckCard } from '../results/DeckCard'
 import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
-import '../share/Share.css'
+import type { ModeId } from './modes'
 
 interface ReadyScreenProps {
-  title: string
-  text: string
-  /** Makes How it works stand out for someone who hasn't seen it. */
-  firstVisit: boolean
+  modeId: ModeId
   onPlay: () => void
   /** Left out where there is no intro. */
   onIntro?: () => void
-  onDecline: () => void
+  onBack: () => void
 }
 
-/** Comes before a game, because its clock starts at once. */
-export function ReadyScreen({ title, text, firstVisit, onPlay, onIntro, onDecline }: ReadyScreenProps) {
+/** A mode's own page, which looks like a deck's. A game only starts when the player says so. */
+export function ReadyScreen({ modeId, onPlay, onIntro, onBack }: ReadyScreenProps) {
   const t = useText()
   return (
-    <div className="column">
-      <h1 className="title center">{title}</h1>
-      <p className="lead">{text}</p>
-      <button type="button" className="button primary play-button" autoFocus onClick={onPlay} onKeyDown={ignoreHeldKey}>
-        {t.play}
-      </button>
-      {onIntro && (
-        <button type="button" className={firstVisit ? 'button offer' : 'button text how'} onClick={onIntro}>
-          {t.share.newHere}
-        </button>
-      )}
-      <BackButton onClick={onDecline} toStart />
+    <div className="deck-page">
+      <PageHeading title={t.modes[modeId]} text={t.about.modeHelp[modeId]} />
+      <DeckCard
+        modeId={modeId}
+        note={<p className="quiet">{t.deckPage.scoring}</p>}
+        action={
+          <button type="button" className="button primary" autoFocus onClick={onPlay} onKeyDown={ignoreHeldKey}>
+            {t.play}
+          </button>
+        }
+      >
+        <h2>{t.myDecks.newDeck}</h2>
+      </DeckCard>
+      <div className="actions">
+        {onIntro && (
+          <button type="button" className="button text how" onClick={onIntro}>
+            {t.share.newHere}
+          </button>
+        )}
+        <BackButton onClick={onBack} toStart />
+      </div>
     </div>
   )
 }

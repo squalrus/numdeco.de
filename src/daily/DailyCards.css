@@ -1,0 +1,68 @@
+.past-days-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.25rem 0.625rem 0.625rem;
+  border: 2px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.past-days-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.past-days-heading h2 {
+  font-size: var(--text-m);
+  font-weight: 700;
+}
+
+.past-days-heading .button {
+  padding: 0;
+  font-size: var(--text-s);
+  color: var(--ink);
+}
+
+.recent-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.recent-days .button {
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0;
+  border-color: var(--line);
+  font-size: var(--text-s);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--key);
+}
+
+.recent-days .missed {
+  border: 2px dashed var(--edge);
+  background: none;
+}
+
+.recent-days .today {
+  border-color: var(--accent);
+  background: none;
+}
+
+.recent-days small {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--quiet);
+}
+
+@media (min-width: 56.25rem) {
+  .past-days-card {
+    padding: 0.25rem 1rem 1rem;
+  }
+}

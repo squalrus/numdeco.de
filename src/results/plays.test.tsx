@@ -22,7 +22,6 @@ const at = (month: number, date: number) => vi.setSystemTime(new Date(2026, mont
 const today = () => recentPlays(TODAY).at(-1)!.counts
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['Date'] })
   at(12, 28)
 })

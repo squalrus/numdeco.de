@@ -11,7 +11,8 @@ import { decimal, useText, type Text } from '../text/text'
 import { answerLimitMs, isDueling, MIN_DUELISTS, rankedDuelists, type DuelSettings, type NumberResult } from './duel'
 import type { PublicLobby, PublicMember } from './protocol'
 import type { DuelState, LobbyActions } from './useLobby'
-import { useSecondsTo } from './useSecondsTo'
+import { SecondsToStart } from '../game/GetReady'
+import { useSecondsTo } from '../game/useSecondsTo'
 
 interface DuelScreenProps extends Pick<LobbyActions, 'send' | 'guess' | 'quitDuel'> {
   lobby: PublicLobby
@@ -136,9 +137,7 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
     return (
       <>
         <h1>{t.race.getReady}</h1>
-        <div className="race-seconds" role="timer">
-          <SegmentDisplay digits={String(seconds)} />
-        </div>
+        <SecondsToStart seconds={seconds} />
         <p className="lead">{duelRules(t, duel)}</p>
         <p className="quiet">{t.duel.help}</p>
       </>

@@ -61,7 +61,7 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
     event.preventDefault()
     if (invitedTo !== undefined) join(invitedTo)
     // Enter joins if there is a code, so nobody creates a lobby by accident.
-    else if (codeText !== '') join(readCode(codeText))
+    else if (codeText !== '') join(parseLobbyCode(codeText))
     else void create()
   }
 
@@ -119,7 +119,7 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
                 placeholder={'–'.repeat(CODE_LENGTH)}
                 value={codeText}
                 onChange={(event) => {
-                  setCodeText(event.target.value)
+                  setCodeText(codeIn(event.target.value))
                   setProblem(undefined)
                 }}
                 aria-invalid={problem === 'code'}
@@ -138,7 +138,8 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
   )
 }
 
-/** Reads a typed code, or a pasted link that ends in one. */
-function readCode(text: string): string | undefined {
-  return parseLobbyCode(text.trim().replace(/\/$/, '').split('/').at(-1) ?? '')
+/** What the field keeps: no more than a code's length, taken from the end of a pasted link. */
+function codeIn(text: string): string {
+  const end = text.trim().replace(/\/$/, '').split('/').at(-1) ?? ''
+  return end.replace(/[\s-]/g, '').slice(0, CODE_LENGTH)
 }

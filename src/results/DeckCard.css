@@ -1,0 +1,40 @@
+.deck-card {
+  width: 100%;
+  padding: 0.75rem 1rem 1rem;
+  border: 2px solid var(--accent);
+}
+
+.deck-card-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.deck-card :is(h1, h2) {
+  font-size: var(--text-l);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.deck-card-heading .quiet {
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.deck-card > .button {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  font-size: var(--text-l);
+  font-weight: 700;
+}
+
+/* Notes differ only in colour and weight, never in size. */
+.deck-card .stands-out {
+  font-weight: 700;
+  color: var(--accent);
+}

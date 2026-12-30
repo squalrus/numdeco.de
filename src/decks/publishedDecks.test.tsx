@@ -18,7 +18,7 @@ const picked = (values: number[], rulesetId: RulesetId = 'englishGermanRules'): 
 })
 const DECK = picked([5, 42])
 const ID = deckId(DECK, 'practice')
-const COUNTS: DeckCounts = { started: 4, completed: 3, saves: 2, likes: 1 }
+const COUNTS: DeckCounts = { started: 4, completed: 3, likes: 1 }
 
 /** Everything sent about decks: the changes, and the addresses asked for. */
 let sent: { action: string; id: string }[] = []
@@ -29,7 +29,6 @@ let status: number | undefined
 let popular: unknown[]
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   sent = []
   asked = []
   status = 200
@@ -74,14 +73,23 @@ const type = async (value: number) => {
 }
 const actions = () => sent.map(({ action }) => action)
 const openOwn = async () => {
-  saveMyDeck({ key: 1, name: 'Mine', deck: DECK, modeId: 'practice', built: true })
+  saveMyDeck({ key: 1, name: 'Mine', deck: DECK, modeId: 'practice' })
   await open('/my-decks')
   await click(/^Mine/)
 }
 
+test('the home screen shows today’s likes, but only the deck’s page can change them', async () => {
+  await open('/')
+  screen.getByText('7 likes')
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
+  await click(/^Play today/)
+  screen.getByText('7 likes')
+  // Not before it's played.
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
+})
+
 test('a deck that isn’t published never reaches the server', async () => {
   await open(deckLink('', DECK, 'practice', 0))
-  await click('Save deck')
   await click('Play')
   await type(5)
   await type(42)
@@ -103,26 +111,20 @@ test('a published deck is counted once, from the popular decks to a like', async
   await type(5)
   await type(42)
   expect(actions()).toEqual(['started', 'completed'])
-  screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
+  screen.getByText('1 like')
   await click('Like this deck')
-  screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 2')
+  screen.getByText('2 likes')
   await click('Like this deck')
-  await click('Save deck')
-  expect(actions()).toEqual(['started', 'completed', 'liked', 'unliked', 'saved'])
+  expect(actions()).toEqual(['started', 'completed', 'liked', 'unliked'])
   expect(new Set(sent.map(({ id }) => id))).toEqual(new Set([ID]))
 
-  // A replay, or opening it again, adds nothing. Removing the deck takes its save back.
+  // A replay, or opening it again, adds nothing.
   sent = []
   await open(deckLink('', DECK, 'practice', 0))
   await click('Play again for fun')
   await type(1)
   await click('Quit')
   expect(sent).toEqual([])
-  await open('/my-decks')
-  await click(/^Hand-picked deck/)
-  await click('Remove from My decks')
-  await click('Really? Press again')
-  expect(actions()).toEqual(['unsaved'])
 })
 
 test('a daily deck can be liked once it’s played, and the server only hears its day', async () => {
@@ -132,7 +134,8 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
   await click('Play')
   for (let i = 0; i < 10; i++) await type(challengeAt(deck, i)!.value)
-  expect(asked).toEqual([`?day=${day}`])
+  // Once for the deck's page, and once for the result.
+  expect(asked).toEqual([`?day=${day}`, `?day=${day}`])
   screen.getByText('7 likes')
   await click('Like this deck')
   screen.getByText('8 likes')
@@ -168,7 +171,7 @@ test('a published deck can’t change until its maker takes it down, and their o
   await click('Publish this deck')
   expect(actions()).toEqual(['publish'])
   expect(window.location.search).toBe('?published=1')
-  screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
+  screen.getByText('Started 4 · Finished 3 · Liked 1')
   expect(screen.queryByRole('button', { name: 'Remove 5' })).toBeNull()
   expect(screen.queryByLabelText('Add a number')).toBeNull()
   expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
@@ -224,7 +227,7 @@ test('forgets a deck that was taken down', async () => {
   status = 404
   await open(`/d/${ID}?published=1`)
   expect(asked).toEqual([`/${ID}`])
-  await click('Save deck')
+  await click('Play')
   expect(sent).toEqual([])
 })
 
@@ -251,12 +254,12 @@ test('a generated deck reaches the server only once it’s liked, which lists it
   await click('Like this deck')
   expect(sent).toEqual([{ action: 'liked', id: GENERATED_ID }])
   expect(asked).toEqual([`/${GENERATED_ID}`])
-  screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
+  screen.getByText('1 like')
   // Friends' browsers then know it's listed.
   expect(deckLink('', GENERATED, 'practice', 0)).toBe(`/d/${GENERATED_ID}?published=1`)
   await click('Like this deck')
   expect(actions()).toEqual(['liked', 'unliked'])
-  expect(screen.queryByText(/^Started/)).toBeNull()
+  expect(screen.queryByText('1 like')).toBeNull()
 })
 
 test('a like the server refuses can be given again', async () => {
@@ -276,7 +279,8 @@ test('a daily deck’s ID never reaches the server, even if its link says it’s
   await open(`/d/${id}?published=1`)
   await click('Play')
   await click('Quit')
-  expect([sent, asked]).toEqual([[], []])
+  expect(sent).toEqual([])
+  expect(new Set(asked)).toEqual(new Set(['?day=2026-12-28']))
 })
 
 test('narrows the popular decks down, and opens generated and daily ones', async () => {
@@ -332,7 +336,7 @@ test('cards are as wide as their decks are popular, down to one least width from
 })
 
 test('large counts have separators, as each language writes them', async () => {
-  popular = [{ id: ID, started: 20_000, completed: 12_000, saves: 0, likes: 3_001 }]
+  popular = [{ id: ID, started: 20_000, completed: 12_000, likes: 3_001 }]
   await open('/popular-decks')
   screen.getByRole('button', { name: /3,001 likes Finished 12,000$/ })
   await open('/de/popular-decks')

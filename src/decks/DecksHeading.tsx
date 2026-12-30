@@ -15,7 +15,7 @@ export function DecksHeading({ current, onOpen }: DecksHeadingProps) {
     <>
       <h1 className="title">{t.nav.decks}</h1>
       <nav className="switch" aria-label={t.nav.decks}>
-        {(['myDecks', 'popularDecks', 'playDeck'] as const).map((page) => (
+        {(['popularDecks', 'myDecks', 'playDeck'] as const).map((page) => (
           <PageLink
             key={page}
             href={pageAddress(page, t.locale)}

@@ -1,16 +1,67 @@
 .style-page {
   display: grid;
-  gap: 2.5rem;
+  /* Lets the row of buttons scroll instead of widening the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
   padding: 1.25rem 0;
 }
 
-.style-page section {
-  display: grid;
-  gap: 0.5rem;
+/* Stays in view, to get from one section to another. */
+.style-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 0.375rem;
+  padding: 0.5rem 0;
+  overflow-x: auto;
+  background: var(--page);
 }
 
-.style-page h2 {
+.style-nav button {
+  white-space: nowrap;
+}
+
+.style-page details {
+  border-top: 2px solid var(--line);
+  scroll-margin-top: 4.5rem;
+}
+
+.style-page summary {
+  padding: 0.75rem 0;
+  cursor: pointer;
+}
+
+.style-page summary h2 {
+  display: inline;
   font-size: var(--text-xxl);
+}
+
+.style-card ul {
+  width: 100%;
+}
+
+.style-section {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 1.5rem;
+}
+
+.style-group + .style-group {
+  margin-top: 1.5rem;
+}
+
+.style-group h3 code {
+  font-size: var(--text-xl);
+}
+
+/* What it's for, then light and dark. */
+.style-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.75rem 0 1.25rem;
+  border-top: 1px solid var(--line);
 }
 
 .style-page :is(code, small) {
@@ -98,6 +149,23 @@
 }
 
 @media (min-width: 56.25rem) {
+  .style-nav {
+    flex-wrap: wrap;
+  }
+
+  /* The buttons take two lines. */
+  .style-page details {
+    scroll-margin-top: 7.5rem;
+  }
+
+  .style-card {
+    grid-template-columns: repeat(2, minmax(0, 27.5rem));
+  }
+
+  .style-card > :first-child {
+    grid-column: 1 / -1;
+  }
+
   .style-row {
     grid-template-columns: 15rem 15rem minmax(0, 1fr);
   }

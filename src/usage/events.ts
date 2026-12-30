@@ -19,7 +19,6 @@ const ACTIONS = [
   'introFinished',
   'deckShared',
   'lobbyShared',
-  'deckSaved',
   'deckIdCopied',
   'lobbyCreated',
 ] as const

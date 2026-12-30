@@ -38,17 +38,16 @@ export function SoundButton() {
       {isOpen && (
         <Dialog title={t.sound.choose} onClosed={() => setIsOpen(false)}>
           {(close) => (
-            <ul className="tiles small">
+            <ul className="tiles">
               {SOUND_CHOICES.filter((id) => owns(purse, id)).map((id) => (
                 <li key={id}>
                   <Tile
                     icon={<SoundIcon size={20} on={id !== 'off'} />}
                     name={t.sound.names[id]}
-                    isSmall
                     isCurrent={id === sound}
                     onClick={() => {
                       chooseSound(id)
-                      playSound('right')
+                      playSound('key')
                       close()
                     }}
                   >

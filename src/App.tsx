@@ -5,7 +5,8 @@ import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
 import { tellDayFinished } from './daily/dayLikes'
 import { useToday } from './daily/useToday'
 import { challengeAt, generateDeck } from './decks/deck'
-import { deckId, type DeckInMode } from './decks/ids'
+import { DeckScreen } from './decks/DeckScreen'
+import { deckId } from './decks/ids'
 import { MyDeckScreen } from './decks/MyDeckScreen'
 import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
 import { MyDecksScreen } from './decks/MyDecksScreen'
@@ -15,10 +16,11 @@ import { rememberListed, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
+import { AfterCountdown } from './game/GetReady'
+import { GET_READY_MS } from './game/getReadyMs'
 import { ReadyScreen } from './game/ReadyScreen'
 import { ResultScreen } from './game/ResultScreen'
 import { StartScreen } from './game/StartScreen'
-import { gameRules, gameTitle } from './game/titles'
 import { IntroDone, IntroSlide } from './intro/Intro'
 import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
@@ -37,10 +39,7 @@ import { recordedResult, recordResult, type RecordedResult } from './results/res
 import { addToStats, statsFor } from './results/stats'
 import { StatsScreen } from './results/StatsScreen'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
-import { readSetting, saveSetting } from './settings/storage'
-import { AlreadyPlayed } from './share/AlreadyPlayed'
 import { BrokenLink } from './share/BrokenLink'
-import { InvitationScreen } from './share/InvitationScreen'
 import { deckLanguage, deckLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 import type { Section } from './shell/SiteNav'
@@ -66,8 +65,6 @@ interface Session {
   /** Whether "Play again" repeats the same deck instead of making a new one. */
   repeats: boolean
 }
-
-const INTRO_KEY = 'introSeen'
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
@@ -96,7 +93,6 @@ export function App() {
     return route
   }, [path, search])
   const today = useToday()
-  const [introSeen, setIntroSeen] = useState(() => readSetting(INTRO_KEY) !== null)
   const [lastMode, setLastMode] = useState<ModeId>()
 
   // The address and the language always match: English at the bare domain, German under /de/.
@@ -210,7 +206,7 @@ export function App() {
     if (!recorded) tellDeck(deckId(deck, modeId), 'started')
     setSession({
       // The first try has the same order for everyone, so recorded scores stay comparable.
-      game: startGame(deck, MODES[modeId].limits, performance.now(), recorded && Math.floor(Math.random() * 2 ** 32)),
+      game: startGame(deck, MODES[modeId].limits, performance.now() + GET_READY_MS, recorded && Math.floor(Math.random() * 2 ** 32)),
       modeId,
       scoreToBeat,
       recorded,
@@ -251,11 +247,6 @@ export function App() {
     go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
   }
 
-  function replay(game: DeckInMode) {
-    openDeck(game)
-    play(game, true, true)
-  }
-
   function openDay(day: Day) {
     if (day === today) go(pageAddress('daily', language))
     else openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
@@ -275,11 +266,6 @@ export function App() {
   const goToStart = () => leaveTo(start)
   const goToMyDecks = () => leaveTo(pageAddress('myDecks', language))
 
-  function markIntroSeen() {
-    saveSetting(INTRO_KEY, '1')
-    setIntroSeen(true)
-  }
-
   // It covers the page it was opened from, and has the same address.
   const setIntroStep = (step: number) => replace(addressOf(entry), { ...entry.state, introStep: step })
   const openIntro = () => {
@@ -289,10 +275,7 @@ export function App() {
   // It teaches with English words, so it's no help to someone playing in German.
   const hasIntro = language === 'en'
 
-  function closeIntro() {
-    markIntroSeen()
-    window.history.back()
-  }
+  const closeIntro = () => window.history.back()
 
   function updateGame(change: (game: Game) => Game) {
     setSession((current) => {
@@ -342,7 +325,9 @@ export function App() {
       const { game, modeId } = session
       return framed(
         // A new game starts with a fresh screen.
-        <PlayScreen key={game.startedAt} game={game} onSubmit={submit} onTimeUp={checkTime} />,
+        <AfterCountdown key={game.startedAt} startsAt={game.startedAt} deck={game.deck} modeId={modeId}>
+          <PlayScreen game={game} onSubmit={submit} onTimeUp={checkTime} />
+        </AfterCountdown>,
         <PlayTools deck={game.deck} modeId={modeId} onQuit={quit} />,
       )
     }
@@ -350,7 +335,6 @@ export function App() {
       return framed(
         <TryOut
           onDone={() => {
-            markIntroSeen()
             countUsage({ event: 'introFinished' })
             setIntroStep(DONE_STEP)
           }}
@@ -454,7 +438,6 @@ export function App() {
           recorded={recorded}
           best={best}
           onPlayAgain={() => (repeats ? play({ deck: game.deck, modeId, scoreToBeat }, true) : playMode(modeId))}
-          onOpenDeck={openMyDeck}
           onChangeMode={goToStart}
         />
       )
@@ -496,7 +479,14 @@ export function App() {
       case 'timeAttack':
       case 'endless': {
         const modeId = route.page
-        return readyScreen(t.modes[modeId], t.about.modeHelp[modeId], () => playMode(modeId))
+        return (
+          <ReadyScreen
+            modeId={modeId}
+            onPlay={() => playMode(modeId)}
+            onIntro={hasIntro ? openIntro : undefined}
+            onBack={goToStart}
+          />
+        )
       }
       case 'about':
         return <About />
@@ -523,7 +513,7 @@ export function App() {
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':
-        return <StatsScreen onReplay={replay} onPractice={() => openMode('practice')} />
+        return <StatsScreen onView={openDeck} onPractice={() => openMode('practice')} />
       default:
         return (
           <StartScreen
@@ -539,38 +529,19 @@ export function App() {
 
   function waitingScreen(waiting: Invitation) {
     const { deck, modeId } = waiting
-    const key = deckLink('', deck, modeId, 0)
-    const recorded = recordedResult(deck, modeId)
-    const onPlay = () => playWaiting(waiting)
-    if (recorded) {
-      return (
-        <AlreadyPlayed key={key} invitation={waiting} recorded={recorded} onPlay={onPlay} onDecline={goToStart} />
-      )
-    }
-    if (route.page === 'daily') return readyScreen(gameTitle(t, deck, modeId, true), t.about.dailyDeck, onPlay)
-    // Nobody sent it, so it's no challenge.
-    if (opened) return readyScreen(gameTitle(t, deck, modeId, true), gameRules(t, deck, modeId), onPlay)
+    // Back to the list it was opened from, if any.
+    const { from } = entry.state
+    const isFromList = opened === true && from !== undefined && from !== start
     return (
-      <InvitationScreen
-        key={key}
+      <DeckScreen
+        key={deckLink('', deck, modeId, 0)}
         invitation={waiting}
-        firstVisit={!introSeen}
-        onPlay={onPlay}
+        recorded={recordedResult(deck, modeId)}
+        isInvited={route.page === 'deck' && !opened}
+        onPlay={() => playWaiting(waiting)}
         onIntro={hasIntro ? openIntro : undefined}
-        onDecline={goToStart}
-      />
-    )
-  }
-
-  function readyScreen(title: string, text: string, onPlay: () => void) {
-    return (
-      <ReadyScreen
-        title={title}
-        text={text}
-        firstVisit={!introSeen}
-        onPlay={onPlay}
-        onIntro={hasIntro ? openIntro : undefined}
-        onDecline={goToStart}
+        onBack={isFromList ? () => window.history.back() : goToStart}
+        toStart={!isFromList}
       />
     )
   }

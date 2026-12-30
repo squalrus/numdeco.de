@@ -11,8 +11,7 @@ import { deckLink } from '../share/links'
 import { readRoute } from './route'
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
-  // Before the first game, the start screen has no past days.
+  // Before the first game, the home screen has no past days.
   saveDailyScore('2026-12-28', 500)
 })
 
@@ -45,7 +44,7 @@ test.each([
   ['Endless', '/endless', 'Endless'],
   ['Play today', '/daily', /^Daily deck · /],
   ['All past days', '/past-days', 'Daily decks'],
-  ['Decks', '/my-decks', 'Decks'],
+  ['Decks', '/popular-decks', 'Decks'],
   ['Stats', '/stats', 'Stats'],
   ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
@@ -82,19 +81,21 @@ test('the game waits until the player is ready, and going back quits it', () => 
   back()
   expect(pastGames()).toMatchObject([{ quit: true, deck: DECK }])
   forward()
-  heading('You’ve played this deck')
+  screen.getByRole('button', { name: 'Play again for fun' })
 })
 
 test('buttons that lead back use the entry that is already there', () => {
   open('/')
   openPage('Decks')
-  click('New deck')
-  click('Back')
-  openPage('Num Decode, start')
+  openPage('Num Decode, home')
   heading('Num Decode')
-  // Forward still leads to the list, so Back went back instead of adding entries.
+  // Forward still leads on, so these went back instead of adding entries.
   forward()
   heading('Decks')
+  openPage('My decks')
+  click('New deck')
+  click('Back')
+  expect(address()).toBe('/my-decks')
   forward()
   expect(address()).toBe('/my-decks/new')
 })
@@ -105,11 +106,11 @@ test('the navigation is on every screen except while playing, and shows where yo
   expect(current()).toBe('Stats')
   openPage('Decks')
   expect(current()).toBe('Decks')
-  openPage('Popular')
-  expect(address()).toBe('/popular-decks')
+  openPage('My decks')
+  expect(address()).toBe('/my-decks')
   expect(current()).toBe('Decks')
-  openPage('Start')
-  expect(current()).toBe('Start')
+  openPage('Home')
+  expect(current()).toBe('Home')
   click('Practice')
   screen.getByRole('navigation', { name: 'Main' })
   expect(current()).toBeUndefined()
@@ -117,16 +118,19 @@ test('the navigation is on every screen except while playing, and shows where yo
   expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })
 
-test('replaying from Stats starts at once, and leads back there', () => {
+test('a game in Stats opens its deck’s page, which leads back there', () => {
   open(deckLink('', DECK, 'practice', 0))
   click('Play')
   for (let i = 0; i < 10; i++) type(challengeAt(DECK, i)!.value)
   open('/stats')
   // The first is the personal best, and the last is the game itself.
-  fireEvent.click(screen.getAllByRole('button', { name: /^Practice/ }).at(-1)!)
+  fireEvent.click(screen.getAllByRole('button', { name: 'View Practice' }).at(-1)!)
+  expect(address()).toBe(deckLink('', DECK, 'practice', 0))
   click('Play again for fun')
   screen.getByText('1 / 10')
-  back()
+  // The game took no entry of its own.
+  click('Quit')
+  act(() => window.history.back())
   heading('Stats')
 })
 
@@ -160,7 +164,7 @@ test('a game moves to its deck’s address, so copying that gives the same numbe
   back()
   expect(address()).toBe('/practice')
 
-  click('Back to start')
+  click('Back to home')
   click('Play today')
   expect(address()).toBe('/daily')
   click('Play')

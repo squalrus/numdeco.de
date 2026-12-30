@@ -30,7 +30,7 @@ export function SiteNav({ section, shownLobby, onOpen }: SiteNavProps) {
   const goesBack = lobby !== undefined && lobby.code !== shownLobby
   const pages = [
     { id: 'start', address: pageAddress('start', t.locale), name: t.nav.start, icon: <HomeIcon /> },
-    { id: 'decks', address: pageAddress('myDecks', t.locale), name: t.nav.decks, icon: <DeckIcon size={22} /> },
+    { id: 'decks', address: pageAddress('popularDecks', t.locale), name: t.nav.decks, icon: <DeckIcon size={22} /> },
     { id: 'stats', address: pageAddress('history', t.locale), name: t.stats.title, icon: <StatsIcon size={22} /> },
   ] as const
   const current = (id: Section) => (id === section ? 'page' : undefined)

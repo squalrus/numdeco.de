@@ -1,26 +1,23 @@
 import { useEffect, useState } from 'react'
-import { SegmentDisplay } from '../display/SegmentDisplay'
+import { DeckCard } from '../results/DeckCard'
 import type { RecordedResult } from '../results/results'
-import { RunPattern } from '../results/RunPattern'
-import { AddNumbers } from '../decks/AddNumbers'
-import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { deckId } from '../decks/ids'
-import { hasBuilt, type MyDeck } from '../decks/myDecks'
-import { LikeDeck } from '../decks/LikeDeck'
+import { hasBuilt } from '../decks/myDecks'
+import { LikeButton } from '../decks/Likes'
 import { isOwnPublished } from '../decks/publishedDecks'
 import { PublishDeck } from '../decks/PublishedDeck'
-import { SaveDeck } from '../decks/SaveDeck'
+import { useLikes } from '../decks/useLikes'
 import { deckLink } from '../share/links'
+import { scorePicture } from '../share/scorePicture'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
 import { ReplayIcon } from '../shell/icons'
 import { playSound } from '../sound/sounds'
-import { decimal, useText, type Text } from '../text/text'
-import { accuracy, playedChallenges, type Game } from './game'
-import { gradeOf } from './grade'
+import { useText, type Text } from '../text/text'
+import { accuracy, type Game } from './game'
 import type { ModeId } from './modes'
 import { gameTitle } from './titles'
-import './Result.css'
+import '../decks/DeckPage.css'
 
 /** How long the buttons ignore presses, so an Enter meant for the last answer can't skip the result. */
 const GUARD_MS = 800
@@ -34,7 +31,6 @@ interface ResultScreenProps {
   /** The best score in this mode and ruleset from before this game. */
   best?: number
   onPlayAgain: () => void
-  onOpenDeck: (mine: MyDeck) => void
   onChangeMode: () => void
 }
 
@@ -46,7 +42,6 @@ export function ResultScreen({
   recorded,
   best,
   onPlayAgain,
-  onOpenDeck,
   onChangeMode,
 }: ResultScreenProps) {
   const t = useText()
@@ -54,101 +49,100 @@ export function ResultScreen({
   const sharedScore = recorded?.score ?? game.score
   const shared = recorded ? recorded.details : game
   const site = window.location.origin
-  const grade = gradeOf(game)
   const id = deckId(game.deck, modeId)
+  const [result] = useState(
+    (): RecordedResult => ({
+      score: game.score,
+      details: {
+        at: Date.now(),
+        ms: finishedAt - game.startedAt,
+        accuracy: accuracy(game),
+        marks: game.marks,
+        quit: game.quit,
+      },
+    }),
+  )
   // Here, so the link to share says it too.
   const [isOwn, setIsOwn] = useState(() => isOwnPublished(id))
+
+  const isBuilt = isOwn || hasBuilt(id)
+  const likes = useLikes({ deck: game.deck, modeId })
 
   useEffect(() => playSound('end'), [])
 
   return (
-    <div className="result two-columns">
+    <div className="deck-page">
       <div className="outcome">
-        <h1>{recorded ? t.result.replayFinished : gameTitle(t, game.deck, modeId)}</h1>
-        <div className="score">
-          <SegmentDisplay digits={String(game.score)} spoken={t.game.score(game.score)} />
-        </div>
-        {grade && (
-          <p className="grade">
-            {t.result.grade} <b>{grade}</b>
-          </p>
-        )}
-        {recorded ? (
+        <DeckCard
+          deck={game.deck}
+          modeId={modeId}
+          result={result}
+          scoreToBeat={scoreToBeat}
+          likes={isBuilt ? undefined : likes.likes}
+          action={
+            <button
+              type="button"
+              className="button primary"
+              autoFocus
+              onClick={() => {
+                if (performance.now() - finishedAt >= GUARD_MS) onPlayAgain()
+              }}
+              onKeyDown={(event) => {
+                if (event.repeat) event.preventDefault()
+              }}
+            >
+              <ReplayIcon />
+              {t.result.playAgain}
+            </button>
+          }
+          note={
+            !recorded && (
+              <>
+                {scoreToBeat !== undefined && <p className="stands-out">{compare(t, game.score, scoreToBeat)}</p>}
+                {best !== undefined && (
+                  <p className={game.score > best ? 'stands-out' : 'quiet'}>
+                    {game.score > best ? t.result.newBest(best) : t.result.best(best)}
+                  </p>
+                )}
+              </>
+            )
+          }
+        >
+          <h1>{recorded ? t.result.replayFinished : gameTitle(t, game.deck, modeId)}</h1>
+        </DeckCard>
+        {recorded && (
           <div className="replay">
             <p>
               {t.result.firstTryCounts} <b>{recorded.score}</b>
             </p>
             <p className="quiet">{t.result.notRecorded(game.score)}</p>
           </div>
-        ) : (
-          scoreToBeat !== undefined && <p className="compared">{compare(t, game.score, scoreToBeat)}</p>
         )}
-        {!recorded && best !== undefined && (
-          <p className={game.score > best ? 'new-best' : 'quiet'}>
-            {game.score > best ? t.result.newBest(best) : t.result.best(best)}
-          </p>
-        )}
-        <dl>
-          {game.timeLimit === undefined ? (
-            <Fact name={t.result.time} value={`${decimal(t, (finishedAt - game.startedAt) / 1000)} s`} />
-          ) : (
-            <Fact name={t.result.numbers} value={String(game.round)} />
-          )}
-          <Fact name={t.result.accuracy} value={`${accuracy(game)}%`} />
-          {scoreToBeat !== undefined && <Fact name={t.result.toBeat} value={String(scoreToBeat)} />}
-        </dl>
-        <RunPattern marks={game.marks} />
-        <DeckIdLabel deck={game.deck} modeId={modeId} />
       </div>
       <div className="actions">
-        <button
-          type="button"
-          className="button primary"
-          autoFocus
-          onClick={() => {
-            if (performance.now() - finishedAt >= GUARD_MS) onPlayAgain()
-          }}
-          onKeyDown={(event) => {
-            if (event.repeat) event.preventDefault()
-          }}
-        >
-          <ReplayIcon />
-          {t.result.playAgain}
-        </button>
-        <ShareButton
-          className="button"
-          link={deckLink(site, game.deck, modeId, sharedScore)}
-          message={shareText(t, game.deck, modeId, sharedScore, shared)}
-        >
-          {t.result.share}
-        </ShareButton>
-        {isOwn || hasBuilt(id) ? (
+        <div className="deck-actions">
+          <ShareButton
+            className="button"
+            link={deckLink(site, game.deck, modeId, sharedScore)}
+            message={shareText(t, game.deck, modeId, sharedScore, shared)}
+            picture={() => scorePicture(t, { deck: game.deck, modeId }, recorded ?? result)}
+          >
+            {t.result.share}
+          </ShareButton>
+          {!isBuilt && <LikeButton likes={likes} />}
+        </div>
+        {isBuilt && (
           <PublishDeck
             deck={game.deck}
             modeId={modeId}
             isOwn={isOwn}
             onChange={() => setIsOwn(isOwnPublished(id))}
           />
-        ) : (
-          <LikeDeck deck={game.deck} modeId={modeId} />
         )}
-        {game.round > 0 && (
-          <AddNumbers challenges={playedChallenges(game)} marks={game.marks} onOpenDeck={onOpenDeck} />
-        )}
-        <SaveDeck deck={game.deck} modeId={modeId} />
         <button type="button" className="button text" onClick={onChangeMode}>
           {t.result.changeMode}
         </button>
       </div>
-    </div>
-  )
-}
-
-function Fact({ name, value }: { name: string; value: string }) {
-  return (
-    <div>
-      <dt>{name}</dt>
-      <dd>{value}</dd>
     </div>
   )
 }

@@ -36,15 +36,15 @@ const get = (path: string) =>
   exports.default.fetch(new Request(`https://live.example/decks${path}`, { headers: { 'CF-Connecting-IP': `v${visitors++}` } }))
 const countsOf = async (id: string) => (await get(`/${id}`)).json()
 
-test('counts a published deck, and takes back saves and likes, but never below zero', async () => {
+test('counts a published deck, and takes back likes, but never below zero', async () => {
   const id = idOf([1, 21])
   expect(await send({ action: 'started', id })).toBe(404)
   expect((await get(`/${id}`)).status).toBe(404)
   expect(await send({ action: 'publish', id, key: KEY })).toBe(204)
-  for (const action of ['started', 'started', 'completed', 'saved', 'liked', 'unliked', 'unliked']) {
+  for (const action of ['started', 'started', 'completed', 'liked', 'unliked', 'unliked']) {
     expect(await send({ action, id })).toBe(204)
   }
-  expect(await countsOf(id)).toEqual({ started: 2, completed: 1, saves: 1, likes: 0 })
+  expect(await countsOf(id)).toEqual({ started: 2, completed: 1, saves: 0, likes: 0 })
 })
 
 test('only the key that published a deck can take it down', async () => {
@@ -130,7 +130,7 @@ test('limits how often one visitor can count the same deck', async () => {
 
 test('a like lists a generated deck, and taking back the last one removes it', async () => {
   const id = generatedId(1)
-  for (const action of ['started', 'completed', 'saved', 'unliked']) expect(await send({ action, id })).toBe(404)
+  for (const action of ['started', 'completed', 'unliked']) expect(await send({ action, id })).toBe(404)
   expect((await get(`/${id}`)).status).toBe(404)
   for (const action of ['liked', 'completed', 'liked', 'unliked']) expect(await send({ action, id })).toBe(204)
   expect(await countsOf(id)).toEqual({ started: 0, completed: 1, saves: 0, likes: 1 })

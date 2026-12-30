@@ -1,7 +1,8 @@
 import { dailyScore, dayOfDeck, saveDailyScore } from '../daily/daily'
 import type { Deck } from '../decks/deck'
-import { deckId } from '../decks/ids'
+import { deckId, type DeckInMode } from '../decks/ids'
 import { accuracy, type Game, type Mark } from '../game/game'
+import { gradeFor, savedPercent, type Grade } from '../game/grade'
 import { MODES, type ModeId } from '../game/modes'
 import { readSetting, saveSetting } from '../settings/storage'
 import { decimal, type Text } from '../text/text'
@@ -22,6 +23,10 @@ export interface RecordedResult {
   /** Missing for daily decks played before the details were saved. */
   details?: GameDetails
 }
+
+/** None for a game that was quit or had a clock, or whose details are gone. */
+export const recordedGrade = (played: DeckInMode, { score, details }: RecordedResult): Grade | undefined =>
+  details && gradeFor(savedPercent({ ...played, score, ...details }))
 
 const RESULTS_KEY = 'results'
 /** Raise this when the saved shape changes. */

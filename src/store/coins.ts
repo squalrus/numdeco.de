@@ -2,7 +2,7 @@ import { useMemo, useSyncExternalStore } from 'react'
 import { pastDuels, pastGames } from '../results/history'
 import { onSettingChange } from '../settings/onSettingChange'
 import { readSetting, saveSetting } from '../settings/storage'
-import { isSoundChoice, SOUND_PRICES, type SoundChoice } from '../sound/soundStyles'
+import { isSoundChoice, replacementFor, SOUND_PRICES, type SoundChoice } from '../sound/soundStyles'
 import { isThemeId, THEME_PRICES, type ThemeId } from '../themes/themes'
 
 /** What a player has earned and not spent, and what they bought. What everyone has isn't listed. */
@@ -25,13 +25,8 @@ export const owns = ({ themes, sounds }: Purse, id: Item) =>
 
 /** Adds the coin for a finished game. Call this before adding the game to the history, which the first count starts from. */
 export function earnCoin(): void {
-  addCoins(1)
-}
-
-/** Adds any number of coins. Only for trying out the store in development. */
-export function addCoins(count: number): void {
   const purse = readPurse()
-  save({ ...purse, coins: purse.coins + count })
+  save({ ...purse, coins: purse.coins + 1 })
 }
 
 /** Buys a theme or sound, if the player doesn't have it yet and has enough coins. */
@@ -59,7 +54,7 @@ export function readPurse(): Purse {
       return {
         coins: Number(saved.coins),
         themes: Array.isArray(saved.themes) ? saved.themes.filter(isThemeId) : [],
-        sounds: Array.isArray(saved.sounds) ? saved.sounds.filter(isSoundChoice) : [],
+        sounds: Array.isArray(saved.sounds) ? saved.sounds.map(replacementFor).filter(isSoundChoice) : [],
       }
     }
   } catch {

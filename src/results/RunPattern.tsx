@@ -6,13 +6,14 @@ import './RunPattern.css'
 const MARKS: readonly Mark[] = ['fast', 'slow', 'retried']
 
 /** Shows how each number of a game went. Every mark has its own shape, so colour isn't needed. */
-export function RunPattern({ marks }: { marks: readonly Mark[] }) {
+export function RunPattern({ marks, hasKey = true }: { marks: readonly Mark[]; hasKey?: boolean }) {
   const t = useText()
   if (marks.length === 0) return null
   return (
     <div className="run">
       <Squares marks={marks} />
-      <ul className="run-legend" aria-label={t.marksLabel}>
+      {/* Without a key, only screen readers get the counts. */}
+      <ul className={hasKey ? 'run-legend' : 'visually-hidden'} aria-label={t.marksLabel}>
         {countsOf(marks).map(([mark, count]) => (
           <li key={mark}>
             <MarkIcon mark={mark} />
@@ -27,7 +28,7 @@ export function RunPattern({ marks }: { marks: readonly Mark[] }) {
 /** A longer game's squares would make its row too tall. */
 const MOST_IN_ROW = 20
 
-export function fitsInRow(marks: readonly Mark[]): boolean {
+function fitsInRow(marks: readonly Mark[]): boolean {
   return marks.length <= MOST_IN_ROW
 }
 
@@ -48,13 +49,15 @@ export function PatternKey() {
   )
 }
 
-/** The same in one line of a wide list: the squares, then how many of each. */
+/** The same in one line of a wide list: the squares or, for a longer game, how many of each. */
 export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
   const t = useText()
+  const hasSquares = fitsInRow(marks)
   return (
-    <>
-      <span className="run row-squares">{fitsInRow(marks) && <Squares marks={marks} />}</span>
-      <span className="run row-counts">
+    <span className="run row-pattern">
+      {hasSquares && <Squares marks={marks} />}
+      {/* Screen readers always get the counts. */}
+      <span className={hasSquares ? 'visually-hidden' : 'row-counts'}>
         {countsOf(marks).map(([mark, count]) => (
           <span key={mark}>
             <MarkIcon mark={mark} />
@@ -62,7 +65,7 @@ export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
           </span>
         ))}
       </span>
-    </>
+    </span>
   )
 }
 
@@ -99,7 +102,7 @@ export function MarkIcon({ mark }: { mark: Mark }) {
       ) : (
         <rect x="1" y="1" width="18" height="18" strokeWidth="2" />
       )}
-      {mark === 'slow' && <path d="M2 2h8v16H2z" fill="currentColor" stroke="none" />}
+      {mark === 'slow' && <path d="M1 1h9v18H1z" fill="currentColor" stroke="none" />}
       {mark === 'retried' && <path d="M6 6l8 8M14 6l-8 8" strokeWidth="2" />}
     </svg>
   )

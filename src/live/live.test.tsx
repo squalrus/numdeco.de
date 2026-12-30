@@ -63,7 +63,6 @@ class FakeSocket extends EventTarget {
 }
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   FakeSocket.all = []
   vi.stubGlobal('WebSocket', FakeSocket)
 })
@@ -156,6 +155,12 @@ test('explains what is missing or wrong', async () => {
   // Tests have no network.
   click('Create a lobby')
   await screen.findByText(/^Couldn’t reach the game server/)
+})
+
+test('the code field takes only four characters', () => {
+  open('/lobby')
+  type('Have a code?', 'K7PQX')
+  expect(screen.getByLabelText<HTMLInputElement>('Have a code?').value).toBe('K7PQ')
 })
 
 test('a pasted invitation link works as a code', () => {
@@ -254,7 +259,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   fireEvent.click(screen.getAllByRole('button', { name: 'Leave' }).at(-1)!)
   // It's gone here at once, and the server hears of it.
   link('Play with friends')
-  expect(window.location.pathname).toBe('/my-decks')
+  expect(window.location.pathname).toBe('/popular-decks')
   expect(sessionStorage.getItem('lobby')).toBeNull()
   const last = await socket(3)
   act(() => last.open())
@@ -359,13 +364,6 @@ test('a finished race is saved once, and shows everyone’s result', async () =>
   )
   screen.getByRole('heading', { name: 'You win!' })
   expect(pastGames()).toHaveLength(1)
-  const sent: unknown[] = []
-  vi.stubGlobal('fetch', async (_: string, init?: RequestInit) => {
-    if (init?.method === 'POST') sent.push(JSON.parse(init.body as string))
-    return new Response(null, { status: 500 })
-  })
-  click('Like this deck')
-  expect(sent).toEqual([{ action: 'liked', id: DECK_ID }])
   click('Back to the lobby')
   screen.getByRole('heading', { name: 'Players (2)' })
 })

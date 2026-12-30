@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { ENDLESS_PATH } from './endlessPath'
 
 interface IconProps {
   size?: number
@@ -79,7 +80,7 @@ export const DeckIcon = ({ size = 20 }: IconProps) => (
 export const HelpIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>
     <circle cx="12" cy="12" r="9" />
-    <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01" />
+    <path d="M9 9.5a3 3 0 1 1 4.2 2.75c-.8.35-1.2.9-1.2 1.75M12 15.5v2" />
   </Icon>
 )
 
@@ -98,7 +99,7 @@ export const FriendsIcon = ({ size = 20 }: IconProps) => (
 
 export const EndlessIcon = ({ size = 38 }: IconProps) => (
   <Icon size={size}>
-    <path d="M12 12c-2-2.7-3.5-4-5.5-4a4 4 0 0 0 0 8c2 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.5 4 5.5 4a4 4 0 0 0 0-8c-2 0-3.5 1.3-5.5 4z" />
+    <path d={ENDLESS_PATH} />
   </Icon>
 )
 
@@ -136,11 +137,12 @@ export const ThemeIcon = ({ size = 22 }: IconProps) => (
   </Icon>
 )
 
-/** A 1 on a coin, because one game earns one. */
+/** A coin with ¤, the sign for any currency. A digit would look like part of the count beside it. */
 export const CoinIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M9.5 9.5L12.5 7.5V16.5" />
+    <circle cx="12" cy="12" r="10" />
+    <circle cx="12" cy="12" r="3" />
+    <path d="M7.5 7.5L9.9 9.9M16.5 7.5L14.1 9.9M7.5 16.5L9.9 14.1M16.5 16.5L14.1 14.1" />
   </Icon>
 )
 
@@ -156,12 +158,6 @@ export const ShareIcon = ({ size = 18 }: IconProps) => (
     <circle cx="17.5" cy="5.5" r="2.5" />
     <circle cx="17.5" cy="18.5" r="2.5" />
     <path d="M8.2 10.8l7.1-4M8.2 13.2l7.1 4" />
-  </Icon>
-)
-
-export const SaveIcon = ({ size }: IconProps) => (
-  <Icon size={size}>
-    <path d="M6 4h12v16l-6-4.5L6 20z" />
   </Icon>
 )
 

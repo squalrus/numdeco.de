@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { onSettingChange } from '../settings/onSettingChange'
 import { readSetting, saveSetting } from '../settings/storage'
-import { isSoundChoice, type SoundChoice, type SoundStyle } from './soundStyles'
+import { isSoundChoice, replacementFor, type SoundChoice, type SoundStyle } from './soundStyles'
 
 export type Sound = 'key' | 'right' | 'wrong' | 'end'
 
@@ -154,19 +154,56 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
       { hertz: 1200, at: 0.6, seconds: 0.35, shape: 'triangle', volume: 0.13, to: 2600, wobble: { hertz: 18, depth: 150 } },
     ],
   },
-  /* A whoopee cushion. */
-  toot: {
-    key: [{ hertz: 210, at: 0, seconds: 0.05, shape: 'sawtooth', volume: 0.07, to: 150 }],
+  /* A harp and, at the end of a game, a fanfare that is far too long on purpose. */
+  fantasy: {
+    key: [{ hertz: 587, at: 0, seconds: 0.09, shape: 'triangle', volume: 0.1 }],
     right: [
-      { hertz: 180, at: 0, seconds: 0.1, shape: 'sawtooth', volume: 0.09, to: 260, wobble: { hertz: 40, depth: 50 } },
-      { hertz: 260, at: 0.12, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 380, wobble: { hertz: 45, depth: 60 } },
+      { hertz: 587, at: 0, seconds: 0.2, shape: 'triangle', volume: 0.1 },
+      { hertz: 880, at: 0.07, seconds: 0.2, shape: 'triangle', volume: 0.1 },
+      { hertz: 1175, at: 0.14, seconds: 0.35, shape: 'triangle', volume: 0.1 },
     ],
-    wrong: [{ hertz: 190, at: 0, seconds: 0.7, shape: 'sawtooth', volume: 0.1, to: 75, wobble: { hertz: 32, depth: 55 } }],
+    wrong: [
+      { hertz: 294, at: 0, seconds: 0.2, shape: 'triangle', volume: 0.13 },
+      { hertz: 208, at: 0.12, seconds: 0.35, shape: 'triangle', volume: 0.13 },
+    ],
     end: [
-      { hertz: 160, at: 0.12, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 200, wobble: { hertz: 38, depth: 45 } },
-      { hertz: 160, at: 0.3, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 200, wobble: { hertz: 38, depth: 45 } },
-      { hertz: 230, at: 0.5, seconds: 0.8, shape: 'sawtooth', volume: 0.1, to: 90, wobble: { hertz: 30, depth: 70 } },
-      { hertz: 300, at: 1.36, seconds: 0.12, shape: 'sawtooth', volume: 0.08, to: 460, wobble: { hertz: 45, depth: 60 } },
+      // A harp runs up.
+      { hertz: 262, at: 0.12, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      { hertz: 330, at: 0.19, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      { hertz: 392, at: 0.26, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      { hertz: 523, at: 0.33, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      { hertz: 659, at: 0.4, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      { hertz: 784, at: 0.47, seconds: 0.4, shape: 'triangle', volume: 0.05 },
+      // Horns call.
+      { hertz: 392, at: 0.7, seconds: 0.12, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 392, at: 0.85, seconds: 0.12, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 523, at: 1, seconds: 0.4, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 392, at: 1.4, seconds: 0.18, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 523, at: 1.6, seconds: 0.3, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 622, at: 1.95, seconds: 0.5, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 523, at: 2.45, seconds: 0.25, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 587, at: 2.75, seconds: 0.35, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 698, at: 3.1, seconds: 0.45, shape: 'sawtooth', volume: 0.035 },
+      { hertz: 784, at: 3.6, seconds: 2.4, shape: 'sawtooth', volume: 0.035 },
+      // The chords below them.
+      { hertz: 131, at: 1, seconds: 0.9, shape: 'triangle', volume: 0.05 },
+      { hertz: 330, at: 1, seconds: 0.9, shape: 'triangle', volume: 0.05 },
+      { hertz: 104, at: 1.95, seconds: 0.8, shape: 'triangle', volume: 0.05 },
+      { hertz: 415, at: 1.95, seconds: 0.8, shape: 'triangle', volume: 0.05 },
+      { hertz: 117, at: 2.75, seconds: 0.85, shape: 'triangle', volume: 0.05 },
+      { hertz: 466, at: 2.75, seconds: 0.85, shape: 'triangle', volume: 0.05 },
+      { hertz: 131, at: 3.6, seconds: 2.6, shape: 'triangle', volume: 0.05 },
+      { hertz: 330, at: 3.6, seconds: 2.6, shape: 'triangle', volume: 0.05 },
+      { hertz: 523, at: 3.6, seconds: 2.6, shape: 'triangle', volume: 0.05 },
+      // Fairy dust.
+      { hertz: 1047, at: 4, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 1319, at: 4.16, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 1568, at: 4.32, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 2093, at: 4.48, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 1568, at: 4.64, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 2093, at: 4.8, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 2637, at: 4.96, seconds: 0.5, shape: 'sine', volume: 0.04 },
+      { hertz: 2093, at: 5.3, seconds: 1.4, shape: 'sine', volume: 0.05 },
     ],
   },
   /* A slide whistle, and a spring at the end. */
@@ -197,12 +234,17 @@ const SOUND_KEY = 'sound'
 let context: AudioContext | undefined
 
 function currentSound(): SoundChoice {
-  const saved = readSetting(SOUND_KEY)
+  const saved = replacementFor(readSetting(SOUND_KEY))
   return isSoundChoice(saved) ? saved : 'on'
 }
 
 export function chooseSound(choice: SoundChoice): void {
   saveSetting(SOUND_KEY, choice)
+  if (choice === 'off') {
+    // Some sounds are long, so this also ends the one that's playing.
+    void context?.close().catch(() => {})
+    context = undefined
+  }
 }
 
 export const useSound = () => useSyncExternalStore(onSettingChange, currentSound)
@@ -213,18 +255,9 @@ export function playSound(sound: Sound): void {
   if (choice !== 'off') playTones(SOUNDS[choice][sound])
 }
 
-/** When each sound of a demo starts, in seconds. */
-const DEMO: readonly [sound: Sound, at: number][] = [
-  ['key', 0],
-  ['key', 0.15],
-  ['right', 0.35],
-  ['wrong', 1],
-  ['end', 1.4],
-]
-
-/** Plays every sound of a style, even while sound is off, because the player asked for it. */
+/** Plays the first tone of a style, even while sound is off, because the player asked for it. */
 export function playDemo(style: SoundStyle): void {
-  playTones(DEMO.flatMap(([sound, at]) => SOUNDS[style][sound].map((tone) => ({ ...tone, at: at + tone.at }))))
+  playTones(SOUNDS[style].key)
 }
 
 /** The game never depends on this working. */

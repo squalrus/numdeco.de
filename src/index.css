@@ -51,8 +51,7 @@ h3,
 p,
 ul,
 dl,
-dd,
-fieldset {
+dd {
   margin: 0;
   padding: 0;
 }
@@ -66,10 +65,6 @@ h3 {
 
 ul {
   list-style: none;
-}
-
-fieldset {
-  border: 0;
 }
 
 button,
@@ -159,27 +154,13 @@ a {
   background: none;
 }
 
-/* A second choice that should still stand out. */
-.button.offer {
-  border: 3px solid var(--accent);
-  min-height: 3.5rem;
-  font-size: var(--text-l);
-  color: var(--accent);
-}
-
 /* Its action is done, such as liking a deck. */
 .button.added {
   border-color: var(--good);
   color: var(--good);
 }
 
-/* Starts a game. */
-.button.play-button {
-  min-height: 4rem;
-  font-size: var(--text-xxl);
-}
-
-/* How it works, for someone who has seen it. */
+/* How it works, before a game. */
 .button.text.how {
   font-size: var(--text-m);
   font-weight: 400;
@@ -219,11 +200,6 @@ a {
   font-weight: 600;
   background: var(--page);
   cursor: pointer;
-}
-
-.small-button.added {
-  border-color: var(--good);
-  color: var(--good);
 }
 
 .small-button:is(:disabled, [aria-disabled='true']) {
@@ -366,10 +342,6 @@ label > .field {
   background: var(--surface);
 }
 
-.card h1 {
-  font-size: var(--text-xxl);
-}
-
 .card .label {
   font-size: var(--text-m);
   font-weight: 600;
@@ -388,10 +360,6 @@ label > .field {
 }
 
 @media (min-width: 56.25rem) {
-  .card h1 {
-    font-size: 1.75rem;
-  }
-
   .big-digits {
     font-size: 6rem;
   }

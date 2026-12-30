@@ -32,7 +32,7 @@ export function Shell({ language, playTools, children, ...nav }: ShellProps) {
   const t = useText()
   const stars = useStars()
   const isPlaying = playTools !== undefined
-  // The title stays in place when moving between these. The start screen is drawn as a whole.
+  // The title stays in place when moving between these. The home screen is drawn as a whole.
   const fromTop = nav.section !== undefined && nav.section !== 'start'
   return (
     <>
@@ -64,8 +64,12 @@ export function Shell({ language, playTools, children, ...nav }: ShellProps) {
               </span>
             )}
           </a>
+          <a href="https://github.com/squalrus/numdeco.de/issues/new/choose">{t.shell.reportIssue}</a>
           <a href={pageAddress('about', t.locale)}>{t.shell.about}</a>
           <a href={pageAddress('privacy', t.locale)}>{t.shell.privacy}</a>
+          <span className="copyright">
+            © {new Date().getFullYear()} <a href="https://games.squalr.us">Squalrus Games</a>
+          </span>
           <a className="version" href={pageAddress('changelog', t.locale)} title={t.shell.whatsNew}>
             v{VERSION}
           </a>

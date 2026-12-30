@@ -2,12 +2,12 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { Invitation } from '../share/links'
 import { typeName } from '../results/DayGraph'
-import { LikeIcon } from '../shell/icons'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { useText, type Text } from '../text/text'
 import { dailyDeck, shortDay, type Day } from '../daily/daily'
 import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import { deckId, formatDeckId, parseDeckId } from './ids'
+import { LikeCount } from './Likes'
 import { popularDecks } from './publishedDecks'
 import {
   PERIODS,
@@ -112,7 +112,7 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
 function popularity(deck: PopularDeck | PopularDay): number {
   if (deck.recent !== undefined) return deck.recent
   // An older server doesn't send finished daily decks.
-  return 'day' in deck ? (deck.completed ?? 0) + deck.likes : deck.completed + deck.saves + deck.likes
+  return 'day' in deck ? (deck.completed ?? 0) + deck.likes : deck.completed + deck.likes
 }
 
 /**
@@ -238,14 +238,10 @@ function Item({ place, expansion, type, id, detail, counts: { completed, likes }
             {detail !== undefined && ` · ${detail}`}
           </small>
         </span>{' '}
-        <small className="counts">
-          <span className="likes">
-            <LikeIcon size={14} />
-            <span aria-hidden="true">{likes.toLocaleString(t.locale)}</span>
-            <span className="visually-hidden">{t.published.dayLikes(likes)}</span>
-          </span>{' '}
-          {completed !== undefined && <span>{t.published.finished(completed)}</span>}
-        </small>
+        <span className="counts">
+          <LikeCount likes={likes} />{' '}
+          {completed !== undefined && <small>{t.published.finished(completed)}</small>}
+        </span>
       </button>
     </li>
   )

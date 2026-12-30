@@ -51,19 +51,19 @@ test('the hours work with SQLite’s own dates, as in the README', async () => {
 test('counts only known events from the live site', async () => {
   for (const wrong of [
     null,
-    'deckSaved',
+    'deckShared',
     { event: 'other' },
     { event: 'visit', page: '/d/wrb1-w7v9', language: 'en' },
     { event: 'visit', page: 'start' },
     { ...GAME, ruleset: 'french' },
-    { event: 'deckSaved', padding: 'x'.repeat(2_000) },
+    { event: 'deckShared', padding: 'x'.repeat(2_000) },
   ]) {
     expect((await count(wrong)).status).toBe(400)
   }
   const preview = 'https://deploy-preview-1--numdecode.netlify.app'
-  expect((await count({ event: 'deckSaved' }, { origin: preview })).status).toBe(403)
+  expect((await count({ event: 'deckShared' }, { origin: preview })).status).toBe(403)
   expect((await count(undefined, { method: 'GET' })).status).toBe(405)
-  expect(await totalOf('deckSaved')).toBe(0)
+  expect(await totalOf('deckShared')).toBe(0)
 })
 
 test('limits how much one visitor can add', async () => {

@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import netlify from '../../netlify.toml?raw'
@@ -87,7 +87,7 @@ test('the privacy page covers everything the browser saves, and every other site
   ).join('\n')
   const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
   expect(keys.sort()).toEqual(
-    ['coins', 'dailyScores', 'history', 'introSeen', 'likedDays', 'lobby', 'myDecks', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme'],
+    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'myDecks', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme'],
   )
   expect(sources.match(/\bfetch\(/g)).toHaveLength(4)
   // Live games use a WebSocket, made in one place.
@@ -97,6 +97,7 @@ test('the privacy page covers everything the browser saves, and every other site
 test('the privacy page says who to contact', () => {
   window.history.replaceState(null, '', '/privacy')
   render(<App />)
-  screen.getByText('Squalrus Games')
+  // The footer names the publisher too.
+  within(screen.getByRole('main')).getByText('Squalrus Games')
   expect(screen.getAllByRole('link', { name: 'games@squalr.us' })[0]!.getAttribute('href')).toBe('mailto:games@squalr.us')
 })
