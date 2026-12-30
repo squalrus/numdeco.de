@@ -4,7 +4,8 @@ import { DeckCard } from '../results/DeckCard'
 import { recordedResult } from '../results/results'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { useText } from '../text/text'
-import { dailyDeck, dailyScore, dayState, formatDay, lastDays, shortWeekday, type Day } from './daily'
+import { dailyDeck, formatDay, lastDays, shortWeekday, type Day } from './daily'
+import { DayTile } from './DayTile'
 import './DailyCards.css'
 
 const DAYS_SHOWN = 5
@@ -66,27 +67,18 @@ export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
       </div>
       <div className="recent-days" role="group" aria-labelledby="recent-title">
         {lastDays(today, DAYS_SHOWN).map((day) => (
-          <RecentDay key={day} day={day} today={today} onOpen={onOpenDay} />
+          <DayTile
+            key={day}
+            day={day}
+            today={today}
+            title={day === today ? t.today : `${shortWeekday(t, day)} ${dateOf(day)}`}
+            unplayedToday="•"
+            label={(state) => `${formatDay(t, day, today)}, ${state}`}
+            onOpen={onOpenDay}
+          />
         ))}
       </div>
     </section>
-  )
-}
-
-function RecentDay({ day, today, onOpen }: { day: Day; today: Day; onOpen: (day: Day) => void }) {
-  const t = useText()
-  const isToday = day === today
-  const score = dailyScore(day)
-  return (
-    <button
-      type="button"
-      className={`button ${isToday ? 'today' : score === undefined ? 'missed' : ''}`}
-      aria-label={`${formatDay(t, day, today)}, ${dayState(t, score, isToday)}`}
-      onClick={() => onOpen(day)}
-    >
-      <small>{isToday ? t.today : `${shortWeekday(t, day)} ${dateOf(day)}`}</small>
-      {score ?? (isToday ? '•' : '–')}
-    </button>
   )
 }
 

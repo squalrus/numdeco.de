@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.7] — 2026-12-30
+
+### Changed
+
+- **Recent daily decks.** On the home screen, they now look like the days in the calendar, and also have a tiny square per number. (`src/daily/DayTile.tsx`, `src/daily/DailyCards.tsx`)
+- **More space in the calendar.** The date stands apart from the score and squares below it. (`src/daily/DayTile.css`)
+
 ## [1.0.6] — 2026-12-30
 
 ### Added

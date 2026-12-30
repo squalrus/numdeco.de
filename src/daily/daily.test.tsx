@@ -228,19 +228,23 @@ test('the home screen shows the last five days, and plays the ones you missed', 
 })
 
 test('the calendar shows how each number of a day went', () => {
-  const deck = dailyDeck('2026-12-04', 'englishGermanRules')
+  const deck = dailyDeck('2026-12-26', 'englishGermanRules')
   saveDailyScore('2026-12-05', 612)
   render(<App />)
   click('All past days')
-  click('4, missed')
+  click('26, missed')
   click('Play')
   for (const key of ['1', 'Enter']) fireEvent.keyDown(document.body, { key })
   playAll(deck)
   cleanup()
   window.history.replaceState(null, '', '/past-days')
   render(<App />)
-  const day = screen.getByRole('button', { name: /^4, score \d+, 9 fast, 1 retried$/ })
+  const day = screen.getByRole('button', { name: /^26, score \d+, 9 fast, 1 retried$/ })
   expect([...day.querySelectorAll('i')].map(({ className }) => className)).toEqual(['retried', ...Array(9).fill('fast')])
+  click('Back')
+  // The home screen has the same tile.
+  expect(screen.getByRole('button', { name: /^December 26, score \d+, 9 fast, 1 retried$/ }).querySelectorAll('i')).toHaveLength(10)
+  click('All past days')
   // Without saved details, there's only the score.
   expect(screen.getByRole('button', { name: '5, score 612' }).querySelector('i')).toBeNull()
 })

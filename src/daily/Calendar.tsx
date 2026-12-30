@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import { LeftIcon, RightIcon } from '../shell/icons'
-import type { Mark } from '../game/game'
-import { recordedResult } from '../results/results'
-import { countsOf, MARKS } from '../results/RunPattern'
+import { MARKS } from '../results/RunPattern'
 import { useText } from '../text/text'
-import { dailyDeck, dailyScore, dayOf, dayState, type Day } from './daily'
+import { dailyScore, dayOf, type Day } from './daily'
+import { DayMarks, DayTile } from './DayTile'
 import { useToday } from './useToday'
 import { BackButton } from '../shell/BackButton'
 import './Calendar.css'
@@ -71,13 +70,13 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
       <div className="calendar-legend" aria-hidden="true">
         <ul>
           <li>
-            <span className="completed" /> {t.calendar.completed}
+            <span className="day-swatch completed" /> {t.calendar.completed}
           </li>
           <li>
-            <span className="missed" /> {t.calendar.missed}
+            <span className="day-swatch missed" /> {t.calendar.missed}
           </li>
           <li>
-            <span className="today" /> {t.today}
+            <span className="day-swatch today" /> {t.today}
           </li>
           <li>
             {days.length} {t.calendar.future}
@@ -109,45 +108,25 @@ interface CalendarDayProps {
 
 function CalendarDay({ day, today, column, onOpen }: CalendarDayProps) {
   const t = useText()
-  const style = { gridColumnStart: column }
   const date = Number(day.slice(8))
   if (day > today) {
     return (
-      <span className="future" style={style}>
+      <span className="day-tile future" style={{ gridColumnStart: column }}>
         {date}
         <span className="visually-hidden">{t.calendar.notOpen}</span>
       </span>
     )
   }
-  const score = dailyScore(day)
-  // Results are the same in every ruleset. Older ones may have only a score.
-  const marks = recordedResult(dailyDeck(day, 'englishGermanRules'), 'practice')?.details?.marks ?? []
-  const counts = countsOf(marks).map(([mark, count]) => `${count} ${t.marks[mark]}`)
-  const state = [dayState(t, score, day === today), ...counts].join(', ')
-  const kind = day === today ? 'today' : score === undefined ? 'missed' : 'completed'
   return (
-    <button
-      type="button"
-      className={kind}
-      style={style}
-      aria-label={t.calendar.day(date, day === today, state)}
-      onClick={() => onOpen(day)}
-    >
-      <b>{date}</b>
-      {score ?? (day === today ? t.today : '–')}
-      {marks.length > 0 && <DayMarks marks={marks} />}
-    </button>
-  )
-}
-
-/** A tiny square for each number of a day's deck. The deck's own page shows them with shapes too. */
-function DayMarks({ marks }: { marks: readonly Mark[] }) {
-  return (
-    <span className="day-marks" aria-hidden="true">
-      {marks.map((mark, i) => (
-        <i key={i} className={mark} />
-      ))}
-    </span>
+    <DayTile
+      day={day}
+      today={today}
+      title={date}
+      unplayedToday={t.today}
+      label={(state) => t.calendar.day(date, day === today, state)}
+      column={column}
+      onOpen={onOpen}
+    />
   )
 }
 
