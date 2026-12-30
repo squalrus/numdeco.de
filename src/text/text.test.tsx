@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { App } from '../App'
 import { formatDay, shortDay } from '../daily/daily'
 import { generateDeck } from '../decks/deck'
@@ -8,8 +8,6 @@ import { MODES } from '../game/modes'
 import { SLIDES } from '../intro/slides'
 import { deckLink } from '../share/links'
 import { decimal, TEXTS } from './text'
-
-beforeEach(() => localStorage.setItem('introSeen', '1'))
 
 afterEach(() => {
   cleanup()

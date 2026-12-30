@@ -20,7 +20,6 @@ function finish(deck: Deck): Game {
 }
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['Date', 'performance'] })
   vi.setSystemTime(new Date(2026, 11, 28, 12))
 })
@@ -96,7 +95,7 @@ test('an empty history offers a game', () => {
   screen.getByText('1 / 10')
 })
 
-test('a finished game and its replay are listed once each, with details and a way to play again', () => {
+test('a finished game and its replay are listed once each, and lead to their deck’s page', () => {
   render(<App />)
   click(/^(Play today.*|Daily deck .*)$/)
   click('Play')
@@ -105,23 +104,14 @@ test('a finished game and its replay are listed once each, with details and a wa
   click('Play again')
   playDaily()
 
-  // Each number shows how it went.
-  const added = [...document.querySelectorAll('.add-numbers li')].map((item) => item.textContent)
-  expect(added).toHaveLength(10)
-  for (const text of added) expect(text).toMatch(/^fast\d/)
-
   openStats()
   screen.getByRole('heading', { name: 'Today' })
-  expect(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec/ })).toHaveLength(2)
-  click(/^Daily deck · 28 Dec.* Replay/)
+  expect(screen.getAllByRole('button', { name: 'View Daily deck · 28 Dec' })).toHaveLength(2)
+  expect(screen.getAllByText('Replay')).toHaveLength(1)
+  fireEvent.click(screen.getAllByRole('button', { name: 'View Daily deck · 28 Dec' })[0]!)
   expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
-  // Only the first try counts, so only that one can be shared.
-  expect(screen.queryByRole('button', { name: 'Share my score' })).toBeNull()
-  click(/^Daily deck · 28 Dec(?!.*Replay)/)
   screen.getByRole('button', { name: 'Share my score' })
-  screen.getByRole('button', { name: /^Deck ID/ })
-  click('Save deck')
-  screen.getByLabelText('Saved in My decks as')
+  screen.getByText(/^Deck \w{4}-\w{4}$/)
   click('Play again for fun')
   screen.getByText('1 / 10')
 })

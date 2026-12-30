@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useText } from '../text/text'
-import { myDecks, type MyDeck } from './myDecks'
+import { builtChallenges, myDecks, type MyDeck } from './myDecks'
 import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import './MyDecks.css'
 
@@ -9,7 +9,7 @@ interface MyDecksScreenProps extends Pick<DecksHeadingProps, 'onOpen'> {
   onOpenDeck: (mine?: MyDeck) => void
 }
 
-/** Lists the decks the player built or saved, newest first. */
+/** Lists the decks the player built, newest first. */
 export function MyDecksScreen({ onOpenDeck, onOpen }: MyDecksScreenProps) {
   const t = useText()
   const [decks] = useState(() => myDecks().reverse())
@@ -25,8 +25,7 @@ export function MyDecksScreen({ onOpenDeck, onOpen }: MyDecksScreenProps) {
               <button type="button" onClick={() => onOpenDeck(mine)}>
                 <b>{mine.name}</b>{' '}
                 <small>
-                  {!mine.built && `${t.myDecks.saved} · `}
-                  {mine.deck.kind === 'picked' ? t.numbers(mine.deck.challenges.length) : t.modes[mine.modeId]}
+                  {t.numbers(builtChallenges(mine).length)}
                 </small>
               </button>
             </li>

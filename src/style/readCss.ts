@@ -18,18 +18,12 @@ export function coloursIn(path: string): Colour[] {
   )
 }
 
-/** The stylesheets that use a colour. */
-export function filesUsing(colour: string): string[] {
-  return Object.keys(STYLESHEETS).filter((path) => STYLESHEETS[path]!.includes(`var(--${colour})`))
-}
-
 export interface TextSize {
   rem: number
   /** Its variable's name, such as "text-m". The large sizes have none. */
   name?: string
   /** How many rules set it. */
   count: number
-  files: string[]
 }
 
 /** The named sizes that index.css defines, by name. */
@@ -41,15 +35,14 @@ export function textScale(): Map<string, number> {
 /** Every fixed text size, smallest first. Leaves out those that follow the window or their parent. */
 export function textSizes(): TextSize[] {
   const scale = textScale()
-  const sizes = new Map<number, TextSize>([...scale].map(([name, rem]) => [rem, { rem, name, count: 0, files: [] }]))
-  for (const [path, css] of Object.entries(STYLESHEETS)) {
+  const sizes = new Map<number, TextSize>([...scale].map(([name, rem]) => [rem, { rem, name, count: 0 }]))
+  for (const css of Object.values(STYLESHEETS)) {
     for (const [, value, name] of css.matchAll(/font-size: (?:([\d.]+)rem|var\(--(text-\w+)\));/g)) {
       const rem = name === undefined ? Number(value) : scale.get(name)
       if (rem === undefined) continue
-      const size = sizes.get(rem) ?? { rem, count: 0, files: [] }
+      const size = sizes.get(rem) ?? { rem, count: 0 }
       sizes.set(rem, size)
       size.count++
-      if (!size.files.includes(path)) size.files.push(path)
     }
   }
   return [...sizes.values()].sort((a, b) => a.rem - b.rem)

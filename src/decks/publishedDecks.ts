@@ -44,7 +44,7 @@ let sending: Promise<unknown> = Promise.resolve()
 export async function tellDeck(id: string, event: DeckEvent): Promise<boolean> {
   const deck = listed(id)
   if (!deck || deck.key !== undefined) return true
-  const undone = event === 'unsaved' ? 'saved' : event === 'unliked' ? 'liked' : undefined
+  const undone = event === 'unliked' ? 'liked' : undefined
   if (undone ? !deck.told.includes(undone) : deck.told.includes(event)) return true
   save({ ...deck, told: undone ? deck.told.filter((told) => told !== undone) : [...deck.told, event] })
   const answered = change({ action: event, id }).then((status) => {

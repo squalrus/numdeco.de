@@ -12,7 +12,6 @@ const TODAY = '2026-12-28'
 const DECK = dailyDeck(TODAY, 'englishGermanRules')
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['Date', 'performance'] })
   vi.setSystemTime(new Date(2026, 11, 28, 23, 59))
 })
@@ -103,10 +102,16 @@ test('the first try counts, and a replay does not change it', () => {
   click('Change mode')
   screen.getByText('Your score')
   screen.getByText(`Your score ${first}`)
-  // The pattern is from the first try, so the grade is too.
-  expect(document.querySelector('.daily-grade')!.textContent).toMatch(/^[SABCDF]\+? Grade$/)
+  // The facts and the squares are from the first try, but their key is only on the deck's page.
+  expect(screen.getByText('Grade').nextElementSibling!.textContent).toMatch(/^[SABCDF]\+?$/)
+  expect(document.querySelectorAll('.run-pattern svg')).toHaveLength(10)
+  expect(document.querySelector('.run-legend')).toBeNull()
   click('See result')
-  screen.getByText('You’ve played this deck')
+  screen.getByRole('button', { name: 'Play again for fun' })
+  // The deck's page has the same summary, with more below it.
+  screen.getByText(`Your score ${first}`)
+  expect(screen.getByText('Grade').nextElementSibling!.textContent).toMatch(/^[SABCDF]\+?$/)
+  screen.getByText('1 retried')
   click('Play again for fun')
   screen.getByText('1 / 10')
 })
@@ -123,8 +128,10 @@ test.each([
   const score = dailyScore(TODAY)!
   expect(score).toBeGreaterThan(0)
 
-  screen.getByText('You’ve played this deck')
-  screen.getByText(/1 number · 100% · Quit$/)
+  screen.getByRole('button', { name: 'Play again for fun' })
+  screen.getByText(/^Played .* · Quit$/)
+  // One number instead of the time, which means little here.
+  expect([...document.querySelectorAll('.deck-card dd')].map((fact) => fact.textContent)).toEqual(['1', '100%'])
   click('Play again for fun')
   playReplay(DECK)
   screen.getByText('Replay finished')
@@ -145,7 +152,7 @@ test('leaving the page after a finished game does not save it twice', () => {
   act(() => void window.dispatchEvent(new Event('pagehide')))
   click('Change mode')
   openPage('Stats')
-  expect(screen.getAllByRole('button', { name: /^Daily deck · / })).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: /^View Daily deck · / })).toHaveLength(1)
 })
 
 test('a page left open overnight offers the new day', () => {
@@ -180,7 +187,8 @@ test("a friend's daily link counts, but not in another mode", () => {
   open(deckLink('', timed, 'timeAttack', 5))
   screen.getByText(/^Time Attack · 90 seconds/)
   open(deckLink('', DECK, 'practice', 5))
-  screen.getByText('Daily deck · Mon 28 Dec')
+  screen.getByRole('heading', { name: 'Daily deck · 28 Dec' })
+  screen.getByText('You’ve been challenged')
   click('Play')
   playAll(DECK)
   expect(dailyScore(TODAY)).toBeGreaterThan(0)
@@ -195,24 +203,24 @@ test('the calendar plays missed days, shows finished ones and locks the future',
   expect(screen.queryByRole('button', { name: /^29/ })).toBeNull()
 
   click('5, score 612')
-  screen.getByText('You’ve played this deck')
-  click('Back to start')
-  click('All past days')
+  screen.getByRole('button', { name: 'Play again for fun' })
+  // It leads back to where the deck was chosen.
+  click('Back')
   click('4, missed')
   click('Play')
   playAll(dailyDeck('2026-12-04', 'englishGermanRules'))
   expect(dailyScore('2026-12-04')).toBeGreaterThan(0)
 })
 
-test('the start screen shows the last five days, and plays the ones you missed', () => {
+test('the home screen shows the last five days, and plays the ones you missed', () => {
   vi.setSystemTime(new Date(2027, 0, 2))
   saveDailyScore('2026-12-30', 702)
   render(<App />)
   const days = within(screen.getByRole('group', { name: 'Recent daily decks' })).getAllByRole('button')
   expect(days.map((day) => day.textContent)).toEqual(['Tue 29–', 'Wed 30702', 'Thu 31–', 'Fri 1–', 'Today•'])
   click('December 30, 2026, score 702')
-  screen.getByText('You’ve played this deck')
-  click('Back to start')
+  screen.getByRole('button', { name: 'Play again for fun' })
+  click('Back to home')
   click('January 1, missed')
   click('Play')
   playAll(dailyDeck('2027-01-01', 'englishGermanRules'))

@@ -7,11 +7,8 @@ import './Store.css'
 
 interface TileActions {
   isCurrent?: boolean
-  isDisabled?: boolean
-  /** In one line, for choosing among what the player has. */
-  isSmall?: boolean
   onClick: () => void
-  /** Below the name, such as the price. */
+  /** At the end, such as a check mark. */
   children?: ReactNode
 }
 
@@ -23,15 +20,14 @@ interface TileProps extends TileActions {
 }
 
 /** A button for one theme or sound, in a grid of them. */
-export function Tile({ icon, name, themeId, isCurrent, isDisabled, isSmall, onClick, children }: TileProps) {
+export function Tile({ icon, name, themeId, isCurrent, onClick, children }: TileProps) {
   return (
     <button
       type="button"
-      className={['tile', themeId && 'theme-tile', isSmall && 'small'].filter(Boolean).join(' ')}
+      className={themeId ? 'tile theme-tile' : 'tile'}
       data-theme={themeId}
       aria-current={isCurrent}
-      aria-disabled={isDisabled}
-      onClick={isDisabled ? undefined : onClick}
+      onClick={onClick}
     >
       {icon}
       <b>{name}</b>
@@ -43,5 +39,5 @@ export function Tile({ icon, name, themeId, isCurrent, isDisabled, isSmall, onCl
 /** A tile for a theme, in its own colours. */
 export function ThemeTile({ id, ...actions }: TileActions & { id: ThemeId }) {
   const t = useText()
-  return <Tile icon={<ThemeIcon size={actions.isSmall ? 20 : 32} />} name={t.theme.names[id]} themeId={id} {...actions} />
+  return <Tile icon={<ThemeIcon size={20} />} name={t.theme.names[id]} themeId={id} {...actions} />
 }

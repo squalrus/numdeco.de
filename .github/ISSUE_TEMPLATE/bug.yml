@@ -1,0 +1,30 @@
+name: Bug
+description: Something is broken or wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Issues are public, so leave out anything private. Deutsch ist auch in Ordnung.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What went wrong?
+      description: What did you do, what happened, and what did you expect? A screenshot helps.
+    validations:
+      required: true
+  - type: input
+    id: place
+    attributes:
+      label: Where did it happen?
+      description: The page's address or the deck ID, if you have it.
+      placeholder: numdeco.de/practice, or wrb1-w7v9
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: iPhone, Safari
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: At the bottom of the page, such as v0.26.1.

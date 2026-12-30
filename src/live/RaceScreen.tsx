@@ -1,18 +1,17 @@
 import { parseDeckId } from '../decks/ids'
-import { LikeDeck } from '../decks/LikeDeck'
-import { SegmentDisplay } from '../display/SegmentDisplay'
 import { Countdown } from '../game/Countdown'
 import type { Game } from '../game/game'
+import { GetReady } from '../game/GetReady'
 import { MODES } from '../game/modes'
 import { PlayScreen, PlayTools } from '../game/PlayScreen'
 import { gameRules } from '../game/titles'
+import { useSecondsTo } from '../game/useSecondsTo'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { Leaderboard, Leaders } from './Leaderboard'
 import type { PublicLobby, PublicMember } from './protocol'
 import { ranked } from './race'
 import type { LobbyActions, RaceState } from './useLobby'
-import { useSecondsTo } from './useSecondsTo'
 
 interface RaceScreenProps extends LobbyActions {
   lobby: PublicLobby
@@ -40,15 +39,7 @@ export function RaceScreen(props: RaceScreenProps) {
   )
 
   if (seconds > 0 && !race.isOver) {
-    return frame(
-      <div className="column center race-countdown">
-        <h1 className="title">{t.race.getReady}</h1>
-        <div className="race-seconds" role="timer">
-          <SegmentDisplay digits={String(seconds)} />
-        </div>
-        <p className="lead">{gameRules(t, deck, modeId)}</p>
-      </div>,
-    )
+    return frame(<GetReady seconds={seconds} deck={deck} modeId={modeId} />)
   }
   if (game && game.finishedAt === undefined) {
     return frame(
@@ -106,7 +97,6 @@ export function RaceScreen(props: RaceScreenProps) {
             {t.race.end}
           </button>
         )}
-        {isRacing && <LikeDeck deck={deck} modeId={modeId} />}
       </div>
     </div>,
   )

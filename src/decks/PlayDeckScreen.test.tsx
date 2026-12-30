@@ -15,7 +15,6 @@ const ID = formatDeckId(deckId(DECK, 'timeAttack'))
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 28, 12))
-  localStorage.setItem('introSeen', '1')
   render(<App />)
   fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   fireEvent.click(screen.getByRole('link', { name: 'Play' }))

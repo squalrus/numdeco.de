@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test } from 'vitest'
+import { afterEach, expect, test } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck } from '../decks/deck'
 import { quitGame, startGame, submitAnswer } from '../game/game'
@@ -10,8 +10,6 @@ import { deckLink } from '../share/links'
 import { coloursIn, STYLESHEETS } from '../style/readCss'
 import { buy, earnCoin, readPurse } from '../store/coins'
 import { THEME_GROUPS, THEME_IDS, THEME_PRICES } from './themes'
-
-beforeEach(() => localStorage.setItem('introSeen', '1'))
 
 afterEach(() => {
   cleanup()

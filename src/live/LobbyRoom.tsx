@@ -211,7 +211,7 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
         </button>
         {fullRole && <p className="lobby-problem" role="alert">{t.lobby.roleFull[fullRole]}</p>}
       </section>
-      <section className="lobby-game">
+      <section>
         <h2>{chosenDuel ? t.lobby.game : t.lobby.deck}</h2>
         <p className="lobby-deck" role="status">
           {chosenDuel ? (

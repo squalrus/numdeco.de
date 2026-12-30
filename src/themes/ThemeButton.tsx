@@ -35,12 +35,10 @@ export function ThemeButton() {
         <Dialog title={t.theme.choose} onClosed={() => setIsOpen(false)}>
           {(close) => (
             <ThemeGroups
-              isSmall
               has={(id) => owns(purse, id)}
               tile={(id) => (
                 <ThemeTile
                   id={id}
-                  isSmall
                   isCurrent={id === theme}
                   onClick={() => {
                     chooseTheme(id)

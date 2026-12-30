@@ -9,7 +9,7 @@
 }
 
 .dialog.wide {
-  width: min(76rem, 100vw - 1.5rem);
+  width: min(64rem, 100vw - 1.5rem);
 }
 
 .dialog::backdrop {

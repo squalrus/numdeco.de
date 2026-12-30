@@ -250,10 +250,6 @@
   fill: #000;
 }
 
-.race-seconds {
-  font-size: 9rem;
-}
-
 .race-board {
   display: grid;
   gap: 1rem;

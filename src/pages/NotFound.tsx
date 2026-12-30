@@ -20,7 +20,7 @@ export function NotFound({ onHome, onPractice }: NotFoundProps) {
       <p className="lead">{t.notFound.text}</p>
       <div className="column">
         <button type="button" className="button primary" autoFocus onClick={onHome}>
-          {t.backToStart}
+          {t.backToHome}
         </button>
         <button type="button" className="button text" onClick={onPractice}>
           {t.notFound.practice}

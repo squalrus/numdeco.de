@@ -3,13 +3,11 @@ import type { Invitation } from '../share/links'
 import { isValidDeck, type Challenge } from './deck'
 import { deckId, parseDeckId, type DeckInMode } from './ids'
 
-/** A deck the player built or saved. Its name stays in this browser: a deck ID has no room for one. */
+/** A deck the player built. Its name stays in this browser: a deck ID has no room for one. */
 export interface MyDeck extends DeckInMode {
   /** Stays the same when the deck changes, unlike its ID. */
   key: number
   name: string
-  /** Whether the player built it, and so can change it. Otherwise it's any deck they saved. */
-  built: boolean
 }
 
 const MY_DECKS_KEY = 'myDecks'
@@ -17,16 +15,16 @@ const MY_DECKS_KEY = 'myDecks'
 const FORMAT = 1
 export const MAX_NAME = 40
 
-/** The last part is only there for a deck the player built. */
-type Saved = [key: number, name: string, id: string, built?: 1]
+/** The last part tells it from decks saved from others, which was possible until 0.26.1. Those are ignored. */
+type Saved = [key: number, name: string, id: string, built: 1]
 
-/** Every deck the player built or saved, oldest first. */
+/** Every deck the player built, oldest first. */
 export function myDecks(): MyDeck[] {
   return readSaved().flatMap((saved) => {
     if (!isSaved(saved)) return []
-    const [key, name, id, built] = saved
+    const [key, name, id] = saved
     const game = parseDeckId(id)
-    return game ? [{ ...game, key, name, built: built === 1 }] : []
+    return game ? [{ ...game, key, name }] : []
   })
 }
 
@@ -37,10 +35,7 @@ export function saveMyDeck(changed: MyDeck): void {
   decks.splice(index === -1 ? decks.length : index, 1, changed)
   const saved = decks
     .filter(({ deck }) => isValidDeck(deck))
-    .map(({ key, name, deck, modeId, built }): Saved => {
-      const id = deckId(deck, modeId)
-      return built ? [key, name, id, 1] : [key, name, id]
-    })
+    .map(({ key, name, deck, modeId }): Saved => [key, name, deckId(deck, modeId), 1])
   saveSetting(MY_DECKS_KEY, JSON.stringify({ format: FORMAT, decks: saved }))
 }
 
@@ -49,22 +44,22 @@ export function deleteMyDeck(mine: MyDeck): void {
 }
 
 /**
- * The player's own deck behind a deck's address: the one with this key, or else one they built.
- * One they only saved, or with a score to beat, came from a friend, so it's theirs to play first.
+ * The player's own deck behind a deck's address: the one with this key, or else any.
+ * One with a score to beat came from a friend, so it's theirs to play first.
  */
 export function findMyDeck({ deck, modeId, scoreToBeat }: Invitation, key?: number): MyDeck | undefined {
   const id = deckId(deck, modeId)
   const same = myDecks().filter((mine) => deckId(mine.deck, mine.modeId) === id)
-  return same.find((mine) => mine.key === key) ?? (scoreToBeat === undefined ? same.find(({ built }) => built) : undefined)
+  return same.find((mine) => mine.key === key) ?? (scoreToBeat === undefined ? same[0] : undefined)
 }
 
 /** Whether the player built the deck with this ID in this browser. */
 export const hasBuilt = (id: string): boolean =>
-  myDecks().some(({ deck, modeId, built }) => built && deckId(deck, modeId) === id)
+  myDecks().some(({ deck, modeId }) => deckId(deck, modeId) === id)
 
-/** The numbers of a deck the player built. Empty for one they only saved. */
-export function builtChallenges({ deck, built }: MyDeck): readonly Challenge[] {
-  return built && deck.kind === 'picked' ? deck.challenges : []
+/** The numbers of a deck the player built. */
+export function builtChallenges({ deck }: MyDeck): readonly Challenge[] {
+  return deck.kind === 'picked' ? deck.challenges : []
 }
 
 /** A key no deck in the list has. */
@@ -90,7 +85,8 @@ function readSaved(): unknown[] {
 function isSaved(value: unknown): value is Saved {
   return (
     Array.isArray(value) &&
-    (value.length === 3 || (value.length === 4 && value[3] === 1)) &&
+    value.length === 4 &&
+    value[3] === 1 &&
     Number.isSafeInteger(value[0]) &&
     typeof value[1] === 'string' &&
     typeof value[2] === 'string'

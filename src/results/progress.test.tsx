@@ -29,7 +29,6 @@ const past = (deck: Deck, marks: Mark[], more: Partial<PastGame> = {}): PastGame
 })
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2026, 11, 30, 12))
 })

@@ -162,10 +162,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.copyright {
+  margin-left: auto;
+}
+
 .footer .version {
   justify-content: flex-end;
-  margin-left: auto;
   font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 22.4375rem) {
+  .footer {
+    column-gap: 0.5rem;
+  }
 }
 
 .backdrop {

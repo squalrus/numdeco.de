@@ -7,6 +7,10 @@ import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { deckId, formatDeckId } from '../decks/ids'
 import { deckLink } from './links'
+import { scorePicture } from './scorePicture'
+
+// There's no canvas to draw on in tests.
+vi.mock('./scorePicture', () => ({ scorePicture: vi.fn(async () => undefined) }))
 
 const writeText = vi.fn<(text: string) => Promise<void>>()
 const DECK = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishStandard' }, 5)
@@ -14,7 +18,6 @@ const PICKED: Deck = { kind: 'picked', challenges: [{ value: 654_321, rulesetId:
 const TIMED = generateDeck({ ...MODES.timeAttack.settings, rulesetId: 'englishStandard' }, 5)
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   writeText.mockReset().mockResolvedValue()
   vi.stubGlobal('navigator', Object.create(navigator, { clipboard: { value: { writeText } } }))
 })
@@ -71,6 +74,22 @@ test('a shared game can be played, compared and passed on', async () => {
   screen.getByText('Score to beat')
 })
 
+test.each([true, false])('on a phone, sharing attaches a picture where apps take one: %s', async (takesFiles) => {
+  const share = vi.fn(async (_: ShareData) => {})
+  const file = new File(['x'], 'numdecode.png', { type: 'image/png' })
+  vi.mocked(scorePicture).mockResolvedValueOnce(file)
+  vi.stubGlobal('navigator', Object.create(navigator, { share: { value: share }, canShare: { value: () => takesFiles } }))
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+  open(deckLink('https://example.com', DECK, 'practice', 0))
+  await click('Play')
+  playAll(DECK)
+  await click('Share this game')
+  const [data] = share.mock.calls[0]!
+  expect(data.files).toEqual(takesFiles ? [file] : undefined)
+  // The link always comes along, in the text if there's a picture.
+  expect(takesFiles ? data.text : data.url).toContain(`/d/${deckId(DECK, 'practice')}?beat=`)
+})
+
 test('a hand-picked deck can be played and shared on', async () => {
   open(deckLink('https://example.com', PICKED, 'practice', 0))
   await click('Play')
@@ -82,7 +101,7 @@ test('a hand-picked deck can be played and shared on', async () => {
 
 test('leaving a shared game clears the link and restores the saved ruleset', async () => {
   open(deckLink('https://example.com', DECK, 'practice', 5))
-  await click('Back to start')
+  await click('Back to home')
   screen.getByRole('button', { name: 'Time Attack' })
   expect(window.location.pathname + window.location.search).toBe('/')
   expect(language()).toBe('Number language: English')
@@ -112,11 +131,11 @@ test('a deck played before shows its recorded score, and replays never change it
   type(1)
   playAll(DECK)
   screen.getByText('1 retried')
-  const score = screen.getByText(/^Score \d+$/).textContent!.replace('Score ', '')
+  const score = screen.getByText(/^Your score \d+$/).textContent!.replace('Your score ', '')
 
   open(link)
-  screen.getByText('You’ve played this deck')
-  screen.getByText(score, { selector: '.visually-hidden' })
+  screen.getByRole('button', { name: 'Play again for fun' })
+  screen.getByText(`Your score ${score}`)
   await click('Play again for fun')
   playReplay(DECK)
   screen.getByText('Replay finished')
@@ -133,6 +152,8 @@ test('a deck played before shows its recorded score, and replays never change it
 test('tapping the deck ID copies just the ID', async () => {
   const id = formatDeckId(deckId(DECK, 'practice'))
   open(deckLink('https://example.com', DECK, 'practice', 5))
+  screen.getByText(`Deck ${id}`)
+  await click('Play')
   await click(`Deck ID ${id}. Copy it`)
   screen.getByText('Deck ID copied', { selector: '[role=status]' })
   expect(copied()).toBe(id)
@@ -143,6 +164,7 @@ test('tapping the deck ID copies just the ID', async () => {
 
 test('a hand-picked deck has an ID to copy, but too long to show', async () => {
   open(deckLink('https://example.com', PICKED, 'practice', 0))
+  await click('Play')
   await click('Copy deck ID')
   expect(copied()).toMatch(/^p[0-9a-z]+$/)
   expect(screen.queryByText(copied())).toBeNull()

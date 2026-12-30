@@ -9,6 +9,7 @@ import { SOUND_STYLES } from './soundStyles'
 
 /** The pitch of every tone played, in order. */
 let played: number[] = []
+const close = vi.fn(() => Promise.resolve())
 
 class FakeNode {
   gain = { setValueAtTime() {}, linearRampToValueAtTime() {} }
@@ -19,8 +20,8 @@ class FakeNode {
 
 beforeEach(() => {
   played = []
-  localStorage.setItem('introSeen', '1')
-  vi.stubGlobal('AudioContext', class { currentTime = 0; state = 'running' })
+  close.mockClear()
+  vi.stubGlobal('AudioContext', class { currentTime = 0; state = 'running'; close = close })
   vi.stubGlobal('GainNode', FakeNode)
   vi.stubGlobal(
     'OscillatorNode',
@@ -76,10 +77,12 @@ test('a sound can be heard before it’s bought, then chosen like on and off', (
   render(<App />)
   click('Store: 5 coins')
   click('Listen to Synth')
-  expect(played.length).toBeGreaterThan(4)
+  expect(played).toEqual([330])
   click('Synth: 40 coins')
   expect(localStorage.getItem('sound')).toBe('off')
+  played = []
   click('Marimba: 5 coins')
+  expect(played).toEqual([392])
   expect(localStorage.getItem('sound')).toBe('marimba')
   click('Marimba: Yours')
   click('Close')
@@ -93,24 +96,34 @@ test('a sound can be heard before it’s bought, then chosen like on and off', (
   expect(localStorage.getItem('sound')).toBe('off')
   click('Choose a sound')
   click('Marimba')
-  expect(played).toEqual([523, 784])
+  expect(played).toEqual([392])
   expect(document.querySelector('dialog[open]')).toBeNull()
 })
 
-test('every sound for sale can be played', () => {
+test('every sound for sale plays one tone as a preview', () => {
   for (const style of SOUND_STYLES) {
     played = []
     playDemo(style)
-    // Two keys, a right and a wrong answer, and the end.
-    expect(played.length, style).toBeGreaterThanOrEqual(5)
+    expect(played, style).toHaveLength(1)
   }
+})
+
+test('whoever had Toot has Fantasy instead', () => {
+  localStorage.setItem('coins', '{"format":1,"coins":0,"themes":[],"sounds":["toot"]}')
+  localStorage.setItem('sound', 'toot')
+  render(<App />)
+  click('Choose a sound')
+  expect(screen.getByRole('button', { current: true, name: 'Fantasy' }).className).toBe('tile')
 })
 
 test('turning sound off is remembered', () => {
   render(<App />)
   click('Practice')
   click('Play')
+  press('1')
   click('Turn sound off')
+  // Also ends a long sound that's still playing.
+  expect(close).toHaveBeenCalledOnce()
   expect(press('1')).toEqual([])
   cleanup()
   render(<App />)

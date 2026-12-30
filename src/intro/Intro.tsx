@@ -1,6 +1,6 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { ignoreHeldKey } from '../entry/entryKeys'
-import { InvitationDetails } from '../share/InvitationScreen'
+import { InvitationDetails } from '../share/InvitationDetails'
 import type { Invitation } from '../share/links'
 import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'

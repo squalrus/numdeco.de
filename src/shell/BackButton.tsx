@@ -13,7 +13,7 @@ export function BackButton({ onClick, toStart = false }: BackButtonProps) {
   return (
     <button type="button" className="button text" onClick={onClick}>
       <LeftIcon size={16} />
-      {toStart ? t.backToStart : t.back}
+      {toStart ? t.backToHome : t.back}
     </button>
   )
 }

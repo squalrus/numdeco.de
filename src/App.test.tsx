@@ -10,7 +10,6 @@ import { pastGames } from './results/history'
 const SEED = 5
 
 beforeEach(() => {
-  localStorage.setItem('introSeen', '1')
   vi.useFakeTimers({ toFake: ['performance', 'setInterval', 'clearInterval'] })
   vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
     ;(array as Uint32Array)[0] = SEED
@@ -91,7 +90,7 @@ test('quitting goes back to the page of the mode, and /de/ plays in German', () 
   screen.getByRole('heading', { name: 'Practice' })
   click('Play')
   click('Quit')
-  click('Back to start')
+  click('Back to home')
   cleanup()
   window.history.replaceState(null, '', '/de/')
   render(<App />)
@@ -223,6 +222,13 @@ test('playing keeps the header, without what cannot change during a game', () =>
   expect(pastGames()).toMatchObject([{ marks: ['fast'], quit: true }])
 })
 
+test('the footer leads to the issue forms and the publisher', () => {
+  render(<App />)
+  const leadsTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
+  expect(leadsTo('Report an issue')).toBe('https://github.com/squalrus/numdeco.de/issues/new/choose')
+  expect(leadsTo('Squalrus Games')).toBe('https://games.squalr.us')
+})
+
 test('other addresses show About or a missing page', () => {
   window.history.replaceState(null, '', '/about')
   render(<App />)
@@ -231,7 +237,7 @@ test('other addresses show About or a missing page', () => {
   window.history.replaceState(null, '', '/nowhere')
   render(<App />)
   screen.getByRole('heading', { name: 'fourhundredfour' })
-  click('Back to start')
+  click('Back to home')
   expect(window.location.pathname).toBe('/')
   screen.getByRole('button', { name: 'Practice' })
 })
