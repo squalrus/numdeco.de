@@ -1,3 +1,4 @@
+import type { Mark } from '../game/game'
 import { RULESETS, type RulesetId } from '../numbers/numberToWords'
 
 /*
@@ -10,6 +11,8 @@ export const TARGETS = [3, 4, 6, 10] as const
 export const DEFAULT_TARGET = 4
 /** A duel needs someone to play against. */
 export const MIN_DUELISTS = 2
+/** How long everyone has for each number. */
+export const ANSWER_LIMIT_MS = 20_000
 
 export interface DuelSettings {
   /** The points that win. */
@@ -21,20 +24,29 @@ export interface DuelStanding {
   /** The member's ID. They may have left the lobby since. */
   id: string
   name: string
+  /** One for each number they were the fastest to get right. */
   points: number
-  /** Whether a wrong answer has put them out for the current number. */
-  isOut?: boolean
+  /** How each number went: the fastest right answer, a slower one, or a wrong or missing one ('retried'). */
+  marks: readonly Mark[]
+  /** Whether they have answered the current number. Whether they were right stays secret until the reveal. */
+  hasAnswered?: boolean
   /** Whether they stopped before the end, or left. */
   quit?: boolean
+}
+
+/** How one player did on a number. */
+export interface NumberAnswer {
+  id: string
+  mark: Mark
+  /** How long the answer took. Missing if there was none. */
+  ms?: number
 }
 
 /** How a number went. */
 export interface NumberResult {
   value: number
-  /** Missing if nobody got the point. */
-  winnerId?: string
-  /** How long the right answer took. Missing if the winner was only the last one left. */
-  ms?: number
+  /** The best first. It got the point if its mark is 'fast'. */
+  answers: readonly NumberAnswer[]
 }
 
 export interface PublicDuel extends DuelSettings {
@@ -48,8 +60,10 @@ export interface PublicDuel extends DuelSettings {
   value?: number
   last?: NumberResult
   standings: DuelStanding[]
+  /** Whether the last number has been played. The duel is over once everyone has seen how it went. */
+  isDecided?: boolean
   isOver: boolean
-  /** Missing if the duel ended without a winner. */
+  /** Known once the duel is decided. Missing if it ended without a winner. */
   winnerId?: string
 }
 
@@ -61,14 +75,36 @@ export function isDuelSettings(target: unknown, rulesetId: unknown): boolean {
   )
 }
 
-/** How long everyone has for a number of this length. */
-export function answerLimitMs(value: number): number {
-  return 5_000 + 3_000 * String(value).length
+/** How long the finished result of a number stays. */
+const RESULT_MS = 2_500
+/** With many players, each one is revealed faster, so nobody waits long for the next number. */
+const MAX_STEP_MS = 700
+const MAX_REVEAL_MS = 4_000
+
+/** Between two players in the reveal. The best one takes two steps, for suspense. */
+function stepMs(count: number): number {
+  return Math.min(MAX_STEP_MS, MAX_REVEAL_MS / (count + 1))
+}
+
+/** The time between two numbers: the reveal of this many answers, and a moment to look at them. */
+export function breakMs(count: number): number {
+  return Math.round(stepMs(count) * (count + 1)) + RESULT_MS
+}
+
+/** How many answers are revealed this long after a number has ended, the worst first. */
+export function revealedCount(count: number, elapsed: number): number {
+  const steps = Math.max(0, Math.floor(elapsed / stepMs(count)))
+  return steps > count ? count : Math.min(steps, Math.max(0, count - 1))
 }
 
 /** Whether someone is still playing for points. */
 export function isDueling(duel: PublicDuel, id: string | undefined): boolean {
-  return !duel.isOver && duel.standings.some((standing) => standing.id === id && !standing.quit)
+  return !duel.isOver && !duel.isDecided && duel.standings.some((standing) => standing.id === id && !standing.quit)
+}
+
+/** Whether the server has someone's answer to the current number. */
+export function hasAnswered(duel: PublicDuel, id: string | undefined): boolean {
+  return duel.standings.some((standing) => standing.id === id && standing.hasAnswered)
 }
 
 export interface RankedDuelist extends DuelStanding {

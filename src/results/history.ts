@@ -1,5 +1,5 @@
 import { deckId, parseDeckId, type DeckInMode } from '../decks/ids'
-import { accuracy, type Game } from '../game/game'
+import { accuracy, type Game, type Mark } from '../game/game'
 import type { ModeId } from '../game/modes'
 import { isDuelSettings, type DuelSettings, type PublicDuel } from '../live/duel'
 import { readSetting, saveSetting } from '../settings/storage'
@@ -22,6 +22,8 @@ export interface PastDuel extends DuelSettings {
   players: number
   won: boolean
   quit: boolean
+  /** How each number went. Empty for a duel saved before these were kept. */
+  marks: readonly Mark[]
 }
 
 const HISTORY_KEY = 'history'
@@ -55,6 +57,8 @@ type SavedDuel = [
   won: 0 | 1,
   quit: 0 | 1,
   rulesetId: string,
+  /** Missing in duels saved before these were kept. */
+  marks?: string,
 ]
 
 /** Adds a finished game. Unlike a recorded result, every replay is kept too. */
@@ -87,6 +91,7 @@ export function addDuelToHistory({ standings, winnerId, target, rulesetId }: Pub
     winnerId === youId ? 1 : 0,
     own.quit ? 1 : 0,
     rulesetId,
+    lettersOf(own.marks),
   ]
   add(saved)
 }
@@ -125,7 +130,7 @@ export function pastGames(): PastGame[] {
 export function pastDuels(): PastDuel[] {
   return readSaved()
     .filter(isSavedDuel)
-    .map(([, at, points, best, target, players, won, quit, rulesetId]) => ({
+    .map(([, at, points, best, target, players, won, quit, rulesetId, letters = '']) => ({
       at,
       points,
       best,
@@ -134,6 +139,7 @@ export function pastDuels(): PastDuel[] {
       won: won === 1,
       quit: quit === 1,
       rulesetId: rulesetId as PastDuel['rulesetId'],
+      marks: marksFrom(letters),
     }))
     .reverse()
 }
@@ -163,7 +169,7 @@ function isSaved(value: unknown): value is Saved {
 function isSavedDuel(value: unknown): value is SavedDuel {
   return (
     Array.isArray(value) &&
-    value.length === 9 &&
+    (value.length === 9 || (value.length === 10 && areMarkLetters(value[9]))) &&
     value[0] === DUEL &&
     value.slice(1, 8).every((part) => typeof part === 'number') &&
     isDuelSettings(value[4], value[8])

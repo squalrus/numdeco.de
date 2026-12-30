@@ -40,7 +40,7 @@ A game waits for a press of Play, then counts down three seconds before the firs
 - **Unformatted Input:** Digits are entered as a raw, continuous string (`654321`) with no auto-commas.
 - **All-or-Nothing Clear:** You can't delete a single digit. `Clear`, `Escape` and `Backspace` all wipe the entire entry.
 - **Submit:** `Enter` submits. A wrong answer wipes the entry and you try the same number again, except in Duel.
-- **Sudden Death:** In Duel, a wrong answer puts you out for that number. The last player left wins the point.
+- **One answer:** In Duel, the first answer to a number is final, right or wrong. You can still clear the entry before you submit.
 
 ## How It Works Intro
 
@@ -80,7 +80,7 @@ What counts where:
 A daily deck always counts as Daily, never as Practice. Hand-picked decks have no personal bests.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
-- **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
+- **Duel:** Two or more players see each number at the same moment and answer it once. The fastest right answer wins the point. The host sets how many points win.
 - **Time Attack (90s):** Solve as many numbers as possible before time runs out. Numbers go from 3 up to 7 digits.
 - **Endless:** The clock starts at 30 seconds. A right answer adds 1 second per digit, a wrong one takes away 5, and the game ends when time runs out. Numbers go from 4 up to 12 digits.
 
@@ -177,15 +177,15 @@ Use these words the same way in the code, the interface and the docs.
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **Stats** | The page with a player's numbers, graphs, personal bests and history. |
 | **History** | The games saved in this browser, including replays and games that were quit. Players see it as "Games" in Stats. |
-| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
+| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
 | **Lobby code** | The 4 characters that let friends join a lobby, such as `K7PQ`. Capitals don't matter. Not a deck ID. |
 | **Host** | The member of a lobby who picks the deck, starts the game and can remove others. If the host leaves, someone else takes over. |
 | **Spectator** | Someone in a lobby who watches instead of playing, for example on a big screen at a party. The host can be one. |
-| **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
-| **Duel** | A live game in which everyone gets the same number at the same moment, and the first right answer wins the point. It's a game mode of its own, without a deck: the server picks the numbers. |
+| **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. Players see it as a game. |
+| **Duel** | A live game in which everyone answers the same number at the same moment, and the fastest right answer wins the point. It's a game mode of its own, without a deck: the server picks the numbers. |
 | **Point** | In a duel, what a player wins for one number. In any other game, what a score is made of. |
 | **Theme** | A set of colours for the whole site. Everyone has light and dark; the others cost coins. In German, *Design*. |
 | **Coin** | What a finished game earns, to spend in the store. Has no value outside the game. |
@@ -209,9 +209,9 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 **Play with friends** creates a lobby, or joins one by its code, link or QR code. Everyone gives a name, and nobody needs an account. There is no list of open lobbies. While you're in one, the navigation on every other screen leads back to it, or lets you leave.
 
 - **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
-- **Race:** the host picks any deck and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
-- **Decks:** every race gets a new deck unless the host picks one. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
-- **Duel:** the host picks how many points win: 3, 4, 6 or 10. With two players, 4 is a best of 7 and 6 a best of 11. Everyone gets 5 seconds plus 3 per digit for each number. If time runs out, nobody gets the point, and after five such numbers in a row the duel ends without a winner. If all others quit, the last player wins.
+- **Race:** the host picks a game mode or today's daily deck, and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
+- **Decks:** every race gets a new deck, except with the daily deck. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
+- **Duel:** the host picks how many points win: 3, 4, 6 or 10. With two players, 4 is a best of 7 and 6 a best of 11. Everyone has 20 seconds and one answer for each number, and others only see that you've answered. Once everyone has, or time runs out, the answers are revealed from the slowest or wrong ones up to the fastest. Each player gets a square per number: ■ for the fastest right answer, which wins the point, ◧ for a slower right one, and □ for a wrong or missing one. After five numbers in a row that nobody answered, the duel ends without a winner. If all others quit, the last player wins.
 - **Secret numbers:** a duel's numbers are always new. The server makes each one when its round starts, so nobody can look ahead, not even the host.
 - **Fair timing:** the time counts from when a number reaches each player. The server measures everyone's delay, allows up to half a second for it, and waits that long for a faster answer before giving the point.
 - **Joining late:** someone who arrives during a race or duel watches it and can play in the next one.

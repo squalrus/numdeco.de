@@ -2,6 +2,27 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.28.0] — 2026-12-30
+
+New rules for duels, and the lobby gets the look of the other screens.
+
+### Added
+
+- **Reveal after each number of a duel.** Everyone's answers appear one by one, from the bottom up, with a longer pause before the best. The deciding number is revealed too, before the winner is named. (`src/live/DuelScreen.tsx`, `src/live/duel.ts`)
+- **Patterns for duels.** Each player gets a square per number: the fastest right answer, a slower right one, or a wrong or missing one. Stats shows the pattern of new duels on wide screens; older ones have none. (`src/live/DuelScreen.tsx`, `src/results/history.ts`, `src/results/StatsScreen.tsx`)
+
+### Changed
+
+- **Everyone finishes each number of a duel.** Each player has 20 seconds and one answer, and the fastest right one gets the point. A wrong answer no longer ends the number for others, and nobody sees who was right before the reveal. A duel without a winner now ends after five numbers in a row that nobody answered. (`server/duel.ts`)
+- **Lobby.** The host chooses from cards like those on the home screen. The chosen game has a card of its own above the players, with the Start button and, for a duel, the points to win. (`src/live/LobbyRoom.tsx`, `src/live/GamePicker.tsx`, `src/live/GameCard.tsx`, `src/game/ModeCard.tsx`)
+- **Clearer words.** "Start" instead of "Start the race", "Play instead" and "Watch instead" for switching roles, and "game" instead of "race" on the screens of a live game. (`src/text/`)
+- **New message version.** `PROTOCOL_VERSION` is 3, so anyone in a lobby during the release is asked to reload. The server drops a duel saved by the older version. (`src/live/protocol.ts`, `server/LobbyObject.ts`)
+- **Privacy page and README.** Both match the changes above. (`src/text/`, `README.md`)
+
+### Removed
+
+- **Another deck.** A lobby no longer plays the host's own decks or a deck by its ID, only new decks, the daily deck and duels. (`src/live/DeckPicker.tsx`)
+
 ## [0.27.0] — 2026-12-30
 
 A sweep of the look and feel of every screen except the lobby.

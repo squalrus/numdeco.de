@@ -1,17 +1,17 @@
 import { expect, test } from 'vitest'
-import { answerLimitMs, rankedDuelists } from '../src/live/duel'
+import { ANSWER_LIMIT_MS, breakMs, rankedDuelists, revealedCount } from '../src/live/duel'
 import {
   advanceDuel,
   answerInDuel,
-  BREAK_MS,
   looksSame,
   MAX_ALLOWANCE_MS,
-  MAX_UNSOLVED,
+  MAX_UNANSWERED,
   nextDuelChangeAt,
   publicDuel,
   quitDuel,
   seenInDuel,
   startDuel,
+  withoutOldDuel,
 } from './duel'
 import { createLobby, join, markAway, removeMember, type Lobby } from './lobby'
 import { COUNTDOWN_MS, startRace } from './race'
@@ -33,7 +33,9 @@ function lobbyOf(...names: string[]): Lobby {
 const duelOf = (...names: string[]) => advanceDuel(startDuel(lobbyOf(...names), NOW), OPEN)
 const idOf = (lobby: Lobby, name: string) => lobby.duel!.duelists.find((duelist) => duelist.name === name)!.id
 const pointsOf = (lobby: Lobby) => lobby.duel!.duelists.map(({ points }) => points)
-const winnerOfLast = (lobby: Lobby) => lobby.duel!.duelists.find(({ id }) => id === lobby.duel!.last?.winnerId)?.name
+/** How everyone did on the last number, the best first, such as "Anna fast". */
+const lastAnswers = (lobby: Lobby) =>
+  lobby.duel!.last?.answers.map(({ id, mark }) => `${lobby.duel!.duelists.find((one) => one.id === id)!.name} ${mark}`)
 
 /** Says that the number arrived, with this much delay there and back. */
 const seen = (lobby: Lobby, name: string, delay: number) =>
@@ -71,25 +73,37 @@ test('nobody gets a number before its round starts', () => {
   expect(publicDuel(open.duel!, OPEN + 5)).toMatchObject({ elapsed: 5, value: open.duel!.open!.value })
 })
 
-test('the first right answer gets the point, then comes a break and the next number', () => {
-  let lobby = seen(seen(duelOf('Anna'), 'Host', 0), 'Anna', 0)
+test('everyone finishes the number, then the fastest right answer gets the point', () => {
+  let lobby = duelOf('Anna', 'Ben', 'Cleo')
   lobby = answer(lobby, 'Anna', 2_000)
-  expect(pointsOf(lobby)).toEqual([0, 1])
-  expect(lobby.duel!.last).toMatchObject({ winnerId: idOf(lobby, 'Anna'), ms: 2_000 })
+  lobby = answer(lobby, 'Ben', 3_000, { isRight: false })
+  lobby = answer(lobby, 'Host', 5_000)
+  expect(lobby.duel!.open).toBeDefined()
+  expect(pointsOf(lobby)).toEqual([0, 0, 0, 0])
+  lobby = answer(lobby, 'Cleo', 9_000)
   expect(lobby.duel!.open).toBeUndefined()
-  expect(nextDuelChangeAt(lobby)).toBe(OPEN + 2_000 + BREAK_MS)
+  expect(lastAnswers(lobby)).toEqual(['Anna fast', 'Host slow', 'Cleo slow', 'Ben retried'])
+  expect(lobby.duel!.last!.answers[0]!.ms).toBe(2_000)
+  expect(pointsOf(lobby)).toEqual([0, 1, 0, 0])
+  expect(lobby.duel!.duelists.map(({ marks }) => marks)).toEqual([['slow'], ['fast'], ['retried'], ['slow']])
+  expect(nextDuelChangeAt(lobby)).toBe(OPEN + 9_000 + breakMs(4))
   expect(next(lobby).duel!.open).toBeDefined()
 })
 
-test('a faster answer on a slow connection still wins, but only while it can be on its way', () => {
+test('a faster answer on a slow connection still wins', () => {
   const start = seen(seen(duelOf('Anna'), 'Host', 300), 'Anna', 20)
-  // Anna's answer arrives first, so the server waits for Host's.
   const waiting = answer(start, 'Anna', 2_000)
-  expect(waiting.duel!.open).toBeDefined()
-  expect(looksSame(start.duel, waiting.duel!)).toBe(true)
-  expect(nextDuelChangeAt(waiting)).toBe(OPEN + 2_300)
-  expect(winnerOfLast(answer(waiting, 'Host', 1_950, { delay: 200 }))).toBe('Host')
-  expect(winnerOfLast(next(waiting))).toBe('Anna')
+  expect(lastAnswers(answer(waiting, 'Host', 1_950, { delay: 200 }))).toEqual(['Host fast', 'Anna slow'])
+})
+
+test('others see that someone answered, but not whether it was right', () => {
+  const start = duelOf('Anna')
+  const after = (isRight: boolean) => answer(start, 'Anna', 2_000, { isRight }).duel!
+  expect(looksSame(start.duel, after(true))).toBe(false)
+  expect(looksSame(after(false), after(true))).toBe(true)
+  expect(publicDuel(after(true), OPEN).standings.map(({ hasAnswered }) => hasAnswered)).toEqual([undefined, true])
+  // A reply to the number changes nothing for them.
+  expect(looksSame(start.duel, seen(start, 'Anna', 20).duel!)).toBe(true)
 })
 
 test('nobody can claim more time than their connection explains', () => {
@@ -101,54 +115,65 @@ test('nobody can claim more time than their connection explains', () => {
   expect(claim('Anna', 6_000)).toBe(6_000 - MAX_ALLOWANCE_MS)
 })
 
-test('with two players, a wrong answer gives the other one the point', () => {
-  const start = seen(seen(duelOf('Anna'), 'Host', 0), 'Anna', 0)
-  const lobby = answer(start, 'Anna', 1_000, { isRight: false })
-  expect(pointsOf(lobby)).toEqual([1, 0])
-  expect(lobby.duel!.last!.ms).toBeUndefined()
-})
-
-test('if both are wrong, whoever answered last gets the point, even if it arrived first', () => {
-  const start = seen(seen(duelOf('Anna'), 'Host', 300), 'Anna', 0)
-  const lobby = answer(start, 'Anna', 1_000, { isRight: false })
-  expect(lobby.duel!.open).toBeDefined()
-  expect(winnerOfLast(answer(lobby, 'Host', 900, { isRight: false, delay: 250 }))).toBe('Anna')
-})
-
-test('with more players, a wrong answer only puts that player out for the number', () => {
-  let lobby = ['Host', 'Anna', 'Ben'].reduce((current, name) => seen(current, name, 0), duelOf('Anna', 'Ben'))
-  lobby = answer(lobby, 'Anna', 1_000, { isRight: false })
-  expect(publicDuel(lobby.duel!, OPEN).standings.map(({ isOut }) => isOut)).toEqual([undefined, true, undefined])
-  // Only one answer each.
+test('only the first answer counts, and nobody gets a point if all are wrong', () => {
+  let lobby = answer(duelOf('Anna'), 'Anna', 1_000, { isRight: false })
   expect(answer(lobby, 'Anna', 1_500)).toBe(lobby)
-  lobby = answer(lobby, 'Ben', 2_000)
-  expect(pointsOf(lobby)).toEqual([0, 0, 1])
-  expect(publicDuel(next(lobby).duel!, 0).standings.some(({ isOut }) => isOut)).toBe(false)
+  lobby = answer(lobby, 'Host', 2_000, { isRight: false })
+  expect(pointsOf(lobby)).toEqual([0, 0])
+  expect(lastAnswers(lobby)).toEqual(['Anna retried', 'Host retried'])
 })
 
-test('nobody scores when time runs out, and a duel nobody plays ends', () => {
-  let lobby = duelOf('Anna')
-  const limit = answerLimitMs(lobby.duel!.open!.value)
-  expect(nextDuelChangeAt(lobby)).toBe(OPEN + limit + MAX_ALLOWANCE_MS)
-  expect(answer(lobby, 'Anna', limit + 1)).toBe(lobby)
-  for (let i = 0; i < MAX_UNSOLVED; i++) {
-    expect(lobby.duel!.isOver).toBe(false)
-    lobby = next(lobby)
-    expect(lobby.duel!.last).toMatchObject({ winnerId: undefined })
-    if (!lobby.duel!.isOver) lobby = next(lobby)
+test('a number ends when its time is up, even if not everyone has answered', () => {
+  const start = duelOf('Anna')
+  expect(nextDuelChangeAt(start)).toBe(OPEN + ANSWER_LIMIT_MS + MAX_ALLOWANCE_MS)
+  expect(answer(start, 'Anna', ANSWER_LIMIT_MS + 1)).toBe(start)
+  const lobby = next(answer(start, 'Anna', 1_000, { isRight: false }))
+  expect(lastAnswers(lobby)).toEqual(['Anna retried', 'Host retried'])
+  expect(lobby.duel!.last!.answers[1]!.ms).toBeUndefined()
+})
+
+test('a duel nobody plays ends, but not one where everyone is wrong', () => {
+  const play = (change: (lobby: Lobby) => Lobby) => {
+    let lobby = duelOf('Anna')
+    for (let i = 0; i < MAX_UNANSWERED; i++) {
+      expect(lobby.duel!.isDecided).toBeUndefined()
+      lobby = next(next(change(lobby)))
+    }
+    return lobby.duel!
   }
-  expect(lobby.duel).toMatchObject({ isOver: true, winnerId: undefined })
-  expect(nextDuelChangeAt(lobby)).toBe(Infinity)
+  const unplayed = play((lobby) => lobby)
+  expect(unplayed).toMatchObject({ isOver: true, winnerId: undefined })
+  expect(play((lobby) => answer(lobby, 'Anna', 1_000, { isRight: false })).isOver).toBe(false)
 })
 
-test('the first to reach the target wins the duel', () => {
+/** A duel whose last point Anna has just won. */
+function decided(): Lobby {
   let lobby = duelOf('Anna')
   for (let i = 0; i < 3; i++) {
-    lobby = answer(seen(seen(lobby, 'Host', 0), 'Anna', 0), 'Anna', 1_000)
-    if (i < 2) lobby = next(lobby)
+    if (i > 0) lobby = next(lobby)
+    lobby = answer(answer(lobby, 'Anna', 1_000), 'Host', 2_000)
   }
-  expect(lobby.duel).toMatchObject({ isOver: true, winnerId: idOf(lobby, 'Anna') })
-  expect(startDuel(lobby, NOW).duel).toMatchObject({ number: 2, isOver: false })
+  return lobby
+}
+
+test('the first to reach the target wins the duel, once the last number was revealed', () => {
+  const lobby = decided()
+  const winnerId = idOf(lobby, 'Anna')
+  expect(lobby.duel).toMatchObject({ isOver: false, isDecided: true, winnerId })
+  expect(startDuel(lobby, NOW)).toBe(lobby)
+  const over = next(lobby)
+  expect(over.duel).toMatchObject({ isOver: true, winnerId })
+  expect(nextDuelChangeAt(over)).toBe(Infinity)
+  expect(startDuel(over, NOW).duel).toMatchObject({ number: 2, isOver: false })
+})
+
+test('quitting during the last reveal changes nothing', () => {
+  const lobby = decided()
+  const winnerId = idOf(lobby, 'Anna')
+  expect(quitDuel(lobby, winnerId)).toBe(lobby)
+  const left = next(removeMember(lobby, winnerId)!)
+  expect(left.duel).toMatchObject({ isOver: true, winnerId })
+  expect(quitDuel(lobby).duel).toMatchObject({ isOver: true, winnerId })
 })
 
 test('the last one left wins the duel, and the host can end it without a winner', () => {
@@ -169,7 +194,22 @@ test('someone who lost the connection does not hold up the others', () => {
 })
 
 test('ranks the winner first and those who quit last', () => {
-  const one = (id: string, points: number, quit?: boolean) => ({ id, name: id, points, quit })
+  const one = (id: string, points: number, quit?: boolean) => ({ id, name: id, points, marks: [], quit })
   const list = rankedDuelists({ winnerId: 'b', standings: [one('a', 2, true), one('b', 0), one('c', 1), one('d', 1)] })
   expect(list.map(({ id, rank }) => `${rank} ${id}`)).toEqual(['1 b', '2 c', '2 d', '4 a'])
+})
+
+test.each([1, 2, 8, 50])('reveals %i answers one by one, with everything shown well before the break ends', (count) => {
+  expect(revealedCount(count, -1_000)).toBe(0)
+  const shown = Array.from({ length: breakMs(count) }, (_, ms) => revealedCount(count, ms))
+  expect([...new Set(shown)]).toEqual(Array.from({ length: count + 1 }, (_, i) => i))
+  expect(revealedCount(count, breakMs(count) - 2_000)).toBe(count)
+})
+
+test('drops a duel saved by an older version', () => {
+  const lobby = duelOf('Anna')
+  expect(withoutOldDuel(lobby)).toBe(lobby)
+  const duelists = lobby.duel!.duelists.map(({ id, name, points }) => ({ id, name, points }))
+  const old = { ...lobby, duel: { ...lobby.duel, duelists } } as unknown as Lobby
+  expect(withoutOldDuel(old).duel).toBeUndefined()
 })

@@ -103,6 +103,13 @@ export const EndlessIcon = ({ size = 38 }: IconProps) => (
   </Icon>
 )
 
+/** Two crossed swords. */
+export const DuelIcon = ({ size = 38 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M4 4l12.5 12.5M20 4L7.5 16.5M12.5 18.5l6-6M5.5 12.5l6 6M16.5 16.5L20 20M7.5 16.5L4 20" />
+  </Icon>
+)
+
 export const StarIcon = ({ size }: IconProps) => (
   <Icon size={size}>
     <path d="M12 3l2.7 5.8 6.3.8-4.6 4.4 1.2 6.2L12 17.1l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z" />

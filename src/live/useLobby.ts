@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Game } from '../game/game'
 import { connectToLobby, type Connection } from './connection'
-import { isDueling, type PublicDuel } from './duel'
+import { hasAnswered, isDueling, type PublicDuel } from './duel'
 import { saveMembership, type Membership } from './membership'
 import type { ClientMessage, PublicLobby, PublicMember, Role, ServerMessage } from './protocol'
 import type { PublicRace, Standing } from './race'
@@ -19,8 +19,8 @@ export interface DuelState extends PublicDuel {
   shownAt: number
   /** Whether it was still going on when this page heard of it. */
   wasSeen: boolean
-  /** This player's answer to the current number, judged at once. The server decides who gets the point. */
-  ownGuess?: { digits: string; ms: number; isRight: boolean }
+  /** This player's answer to the current number. Only the reveal shows whether it was right. */
+  ownGuess?: { digits: string; ms: number }
 }
 
 export interface LobbyState {
@@ -108,7 +108,7 @@ export function useLobby(membership: Membership): LobbyState & LobbyActions {
       if (next.value !== undefined && isDueling(next, ownId)) {
         // Again after a reconnection too. The server only takes the first one of each.
         if (!isSameNumber) send({ type: 'seen', number, round })
-        else if (ownGuess) send({ type: 'guess', number, round, digits: ownGuess.digits, ms: ownGuess.ms })
+        else if (ownGuess && !hasAnswered(next, ownId)) send({ type: 'guess', number, round, digits: ownGuess.digits, ms: ownGuess.ms })
       }
       const hasEnded = before !== undefined && isDueling(before, ownId) && !isDueling(next, ownId)
       setState((state) => ({
@@ -197,9 +197,9 @@ export function useLobby(membership: Membership): LobbyState & LobbyActions {
   function guess(digits: string) {
     const duel = latestDuel.current
     if (!duel || duel.value === undefined || duel.ownGuess) return
-    const { number, round, value, shownAt } = duel
+    const { number, round, shownAt } = duel
     const ms = Math.max(0, Math.round(performance.now() - shownAt))
-    const guessed = { ...duel, ownGuess: { digits, ms, isRight: digits === String(value) } }
+    const guessed = { ...duel, ownGuess: { digits, ms } }
     latestDuel.current = guessed
     setState((state) => ({ ...state, duel: guessed }))
     connection.current?.send({ type: 'guess', number, round, digits, ms })

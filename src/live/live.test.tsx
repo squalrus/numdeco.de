@@ -8,7 +8,7 @@ import { deckId, parseDeckId } from '../decks/ids'
 import { MODES } from '../game/modes'
 import { pastDuels, pastGames } from '../results/history'
 import { recentPlays } from '../results/plays'
-import type { PublicDuel } from './duel'
+import { breakMs, type PublicDuel } from './duel'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
 import { progressOf, raceGame, type PublicRace, type Standing } from './race'
 
@@ -115,14 +115,14 @@ async function enter(id: string, lobby: Partial<PublicLobby> = {}): Promise<Fake
 
 test('an invited friend gives a name and sees who is there', async () => {
   const connection = await enter('a')
-  expect(connection.url).toBe('ws://localhost:8787/lobbies/k7pq?v=2')
+  expect(connection.url).toBe('ws://localhost:8787/lobbies/k7pq?v=3')
   expect(connection.messages()).toEqual([{ type: 'join', name: 'Anna', role: 'player' }])
   screen.getByRole('heading', { name: 'Players (2)' })
   screen.getByText('K7PQ')
-  screen.getByText('Host starts the race')
+  screen.getByText('Waiting for Host to start')
   // Only the host can choose or remove.
   expect(screen.queryByRole('button', { name: /^Remove/ })).toBeNull()
-  expect(screen.queryByRole('group', { name: 'Choose a deck' })).toBeNull()
+  expect(screen.queryByRole('group', { name: 'Choose a game' })).toBeNull()
   expect(localStorage.getItem('playerName')).toBe('Anna')
 })
 
@@ -182,11 +182,26 @@ test('the host starts with a new deck, and can choose another or remove someone'
   expect(picked()?.modeId).toBe('endless')
   click('Daily deck')
   expect(picked()?.deck).toEqual(dailyDeck(dayOf(new Date()), 'englishGermanRules'))
-  type('Deck ID or link', deckId(dailyDeck('2099-01-01', 'german'), 'practice'))
-  click('Use')
-  screen.getByText(/^This daily deck opens on/)
+  // The chosen one is marked, once the server has confirmed it.
+  const chosen = () => screen.queryAllByRole('button', { pressed: true }).map((button) => button.textContent)
+  expect(chosen()).toEqual([])
+  const daily = deckId(dailyDeck(dayOf(new Date()), 'englishGermanRules'), 'practice')
+  act(() => connection.receive({ type: 'lobby', lobby: { code: 'k7pq', hostId: 'h', deckId: daily, members: [HOST, ANNA] } }))
+  expect(chosen()).toEqual([expect.stringContaining('Daily deck')])
+  screen.getByRole('heading', { name: /^Daily deck · / })
   click('Remove Anna')
   expect(connection.messages().at(-1)).toEqual({ type: 'remove', id: 'a' })
+})
+
+test('a player can watch instead, and a spectator play instead', async () => {
+  const connection = await enter('a')
+  click('Watch instead')
+  expect(connection.messages().at(-1)).toEqual({ type: 'role', role: 'spectator' })
+  act(() =>
+    connection.receive({ type: 'lobby', lobby: { code: 'k7pq', hostId: 'h', members: [HOST, { ...ANNA, role: 'spectator' }] } }),
+  )
+  click('Play instead')
+  expect(connection.messages().at(-1)).toEqual({ type: 'role', role: 'player' })
 })
 
 test('after losing the connection, it takes the same place again', async () => {
@@ -414,23 +429,23 @@ test('someone who joins during a race watches it, but not one that is over', asy
   act(() => connection.receive(race({ isOver: true, standings: [standing('h', 'Host', { finishedAt: 5 })] })))
   screen.getByRole('heading', { name: 'Players (2)' })
   act(() => connection.receive(race({ number: 2, standings: [standing('h', 'Host')] })))
-  screen.getByRole('heading', { name: 'Race in progress' })
-  screen.getByText('You can play in the next race.')
+  screen.getByRole('heading', { name: 'Game in progress' })
+  screen.getByText('You can play in the next game.')
 })
 
 test('the host starts races, each with new numbers', async () => {
   const connection = await enter('h', { deckId: DECK_ID })
-  click('Start the race')
+  click('Start')
   expect(connection.messages().at(-1)).toEqual({ type: 'start' })
   act(() => connection.receive(race()))
-  click('End the race for everyone')
+  click('End the game for everyone')
   expect(connection.messages().at(-1)).toEqual({ type: 'end' })
   act(() => connection.receive(race({ isOver: true })))
   const picked = connection.messages().at(-1)!
   if (picked.type !== 'deck') throw new Error('No new deck')
   expect(picked.deckId).not.toBe(DECK_ID)
   expect(parseDeckId(picked.deckId)?.modeId).toBe(DECK.modeId)
-  click('Race again')
+  click('Play again')
   expect(connection.messages().at(-1)).toEqual({ type: 'start' })
 })
 
@@ -450,14 +465,14 @@ const duel = (more: Partial<PublicDuel> = {}): ServerMessage => ({
     number: 1,
     round: 0,
     elapsed: -4_000,
-    standings: [{ id: 'h', name: 'Host', points: 0 }, { id: 'a', name: 'Anna', points: 0 }],
+    standings: points(0, 0),
     isOver: false,
     ...more,
   },
 })
 const points = (host: number, anna: number, more = {}) => [
-  { id: 'h', name: 'Host', points: host },
-  { id: 'a', name: 'Anna', points: anna, ...more },
+  { id: 'h', name: 'Host', points: host, marks: [] },
+  { id: 'a', name: 'Anna', points: anna, marks: [], ...more },
 ]
 const guesses = (connection: FakeSocket) => connection.messages().filter(({ type }) => type === 'guess')
 
@@ -468,48 +483,85 @@ test('the host chooses a duel and its points, and needs someone to play against'
   click('Duel')
   expect(connection.messages().at(-1)).toEqual({ type: 'duel', target: 4, rulesetId: 'englishGermanRules' })
   receive({ duel: DUEL })
-  screen.getByText('First to 3 · English')
+  expect(screen.getByRole('button', { name: '3' }).getAttribute('aria-pressed')).toBe('true')
   click('10')
   expect(connection.messages().at(-1)).toEqual({ type: 'duel', target: 10, rulesetId: 'englishGermanRules' })
   receive({ duel: DUEL, members: [HOST, { ...ANNA, away: true }] })
   screen.getByText('A duel needs at least two players.')
-  click('Start the duel')
+  click('Start')
   expect(connection.messages().at(-1)!.type).toBe('duel')
   receive({ duel: DUEL })
-  click('Start the duel')
+  click('Start')
   expect(connection.messages().at(-1)).toEqual({ type: 'start' })
 })
 
-test('a duel: a number, a point, a wrong answer and a win, saved once', async () => {
+test('a duel: a number, everyone’s answers from the bottom up, and a win, saved once', async () => {
   const connection = await enter('a', { duel: DUEL })
   const receive = (more: Partial<PublicDuel>) => act(() => connection.receive(duel(more)))
+  const rows = () => screen.getAllByRole('listitem', { hidden: true }).map((row) => row.textContent!.replace(/\s+/g, ' ').trim())
   receive({})
   screen.getByRole('heading', { name: 'Get ready' })
   receive({ value: 321, elapsed: 0 })
   expect(connection.messages().at(-1)).toEqual({ type: 'seen', number: 1, round: 0 })
-  typeDigits('321')
-  typeDigits('321')
-  expect(guesses(connection)).toMatchObject([{ number: 1, round: 0, digits: '321' }])
-
-  receive({ round: 1, last: { value: 321, winnerId: 'a', ms: 2_340 }, standings: points(0, 1) })
-  screen.getByText('Your point!')
-  screen.getByText('2.3 s')
-  receive({ round: 1, value: 45, elapsed: 0, standings: points(0, 1) })
+  // Clearing is allowed, but the first answer is final, and nothing says yet that it was wrong.
+  for (const key of ['3', 'Escape']) fireEvent.keyDown(document.body, { key })
   typeDigits('54')
-  screen.getByText('You’re out for this number')
+  typeDigits('321')
+  expect(guesses(connection)).toMatchObject([{ number: 1, round: 0, digits: '54' }])
   expect(screen.queryByLabelText('Your answer')).toBeNull()
-  receive({ round: 2, last: { value: 45, winnerId: 'h' }, standings: points(1, 1) })
-  screen.getByText('Host gets the point')
-  screen.getByText('Everyone else was out')
+  screen.getByText('Waiting for the other answers.')
+  receive({ value: 321, elapsed: 900, standings: points(0, 0, { hasAnswered: true }) })
+  expect(guesses(connection)).toHaveLength(1)
 
-  const over = { round: 5, last: { value: 9, winnerId: 'a', ms: 900 }, standings: points(1, 3), isOver: true, winnerId: 'a' }
-  receive(over)
-  receive(over)
+  const last: PublicDuel['last'] = {
+    value: 321,
+    answers: [{ id: 'h', mark: 'fast', ms: 2_340 }, { id: 'a', mark: 'retried', ms: 900 }],
+  }
+  const standings = [
+    { id: 'h', name: 'Host', points: 1, marks: ['fast' as const] },
+    { id: 'a', name: 'Anna', points: 0, marks: ['retried' as const] },
+  ]
+  receive({ round: 1, last, standings, elapsed: -breakMs(2) })
+  screen.getByText('Who got it?')
+  expect(rows()).toEqual(['?', '?'])
+  await waitFor(() => expect(rows()).toEqual(['?', 'Anna Wrong · 0.9 s0']), { timeout: 2_000 })
+  screen.getByText('Who got it?')
+  await waitFor(() => expect(rows()[0]).toBe('Host 2.3 s1'), { timeout: 3_000 })
+  screen.getByText('Host gets the point')
+  screen.getByText(/^Next number in/)
+
+  // The deciding number is revealed too, before the result.
+  const final = {
+    round: 5,
+    last: { value: 9, answers: [{ id: 'a', mark: 'fast' as const, ms: 900 }, { id: 'h', mark: 'retried' as const }] },
+    standings: points(1, 3),
+    isDecided: true,
+    winnerId: 'a',
+  }
+  receive({ ...final, elapsed: -1_000 })
+  screen.getByText('Your point!')
+  screen.getByText('No answer')
+  expect(screen.queryByText(/^Next number in/)).toBeNull()
+  expect(screen.queryByRole('heading', { name: 'You win!' })).toBeNull()
+  receive({ ...final, isOver: true })
+  receive({ ...final, isOver: true })
   screen.getByRole('heading', { name: 'You win!' })
   expect(pastDuels()).toMatchObject([{ points: 3, best: 1, target: 3, players: 2, won: true, quit: false }])
   expect(recentPlays(dayOf(new Date())).at(-1)!.counts).toEqual([0, 0, 0, 0, 0, 1])
   click('Back to the lobby')
   screen.getByRole('heading', { name: 'Players (2)' })
+})
+
+test('leaving during the last reveal keeps the win', async () => {
+  const connection = await enter('a', { duel: DUEL })
+  act(() => connection.receive(duel({ value: 321, elapsed: 0 })))
+  const last = { value: 321, answers: [{ id: 'a', mark: 'fast' as const, ms: 900 }, { id: 'h', mark: 'retried' as const }] }
+  act(() => connection.receive(duel({ round: 1, last, standings: points(0, 3), isDecided: true, winnerId: 'a' })))
+  click('Quit')
+  screen.getByRole('heading', { name: 'Players (2)' })
+  cleanup()
+  expect(connection.messages().some(({ type }) => type === 'quit')).toBe(false)
+  expect(pastDuels()).toMatchObject([{ won: true, quit: false }])
 })
 
 test('after losing the connection in a duel, it sends the answer again', async () => {
@@ -547,7 +599,7 @@ test('quitting or leaving a duel is saved as quit, and one without a winner is n
 
 test('someone who arrives during a duel watches it, but not one that is over', async () => {
   const connection = await enter('a', { duel: DUEL })
-  const standings = [{ id: 'h', name: 'Host', points: 2 }, { id: 'b', name: 'Ben', points: 1 }]
+  const standings = [{ id: 'h', name: 'Host', points: 2, marks: [] }, { id: 'b', name: 'Ben', points: 1, marks: [] }]
   act(() => connection.receive(duel({ isOver: true, standings })))
   screen.getByRole('heading', { name: 'Players (2)' })
   act(() => connection.receive(duel({ number: 2, value: 321, elapsed: 100, standings })))
