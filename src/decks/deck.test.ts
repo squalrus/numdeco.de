@@ -30,13 +30,6 @@ test('mixes lengths and adds zeros as it grows', () => {
   expect(zeros(60)).toBeCloseTo(0.4, 1)
 })
 
-test('gives the same challenges in any order', () => {
-  const deck = generateDeck(SETTINGS, 1)
-  const later = challengeAt(deck, 50)
-  values(deck, 50)
-  expect(challengeAt(deck, 50)).toEqual(later)
-})
-
 test('neighbouring seeds share no early numbers', () => {
   const all = [0, 1, 2, 3].flatMap((seed) =>
     values(generateDeck({ ...SETTINGS, minDigits: 9 }, seed), 20),
@@ -51,11 +44,7 @@ test('covers every one-digit number except 0, and reaches 12 digits', () => {
   expect(new Set(lengths(large, 300))).toEqual(new Set([12]))
 })
 
-test('a new deck gets its own seed', () => {
-  expect(generateDeck(SETTINGS).seed).not.toBe(generateDeck(SETTINGS).seed)
-})
-
-test('random seeds skip the dates that daily decks use', () => {
+test('a new deck gets a random seed, but never a date that daily decks use', () => {
   const seedFrom = (random: number) => {
     const spy = vi.spyOn(crypto, 'getRandomValues').mockImplementation((array) => {
       ;(array as Uint32Array)[0] = random

@@ -10,12 +10,19 @@ const setUrl = (url: string) =>
   (window as unknown as { happyDOM: { setURL: (url: string) => void } }).happyDOM.setURL(url)
 const home = window.location.href
 let counted: unknown[] = []
+/** The same, but never emptied halfway through a test. */
+let everything: unknown[] = []
 
 beforeEach(() => {
   counted = []
+  everything = []
   vi.useFakeTimers({ toFake: ['performance', 'setInterval', 'clearInterval'] })
   vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
-    if (url.endsWith('/usage')) counted.push(JSON.parse(init!.body as string))
+    if (url.endsWith('/usage')) {
+      const event: unknown = JSON.parse(init!.body as string)
+      counted.push(event)
+      everything.push(event)
+    }
     return Promise.reject(new Error('No network in tests'))
   })
 })
@@ -27,6 +34,8 @@ afterEach(() => {
   localStorage.clear()
   setUrl(home)
   window.history.replaceState(null, '', '/')
+  // The server has to accept whatever the site sends, with nothing left over.
+  expect(everything.map(parseUsage)).toEqual(everything)
 })
 
 const open = (url: string) => {
@@ -88,12 +97,4 @@ test('counts nothing on previews', () => {
   open('https://deploy-preview-1--numdecode.netlify.app/')
   click('Practice')
   expect(counted).toEqual([])
-})
-
-test('the server accepts what the site sends', () => {
-  open('https://numdeco.de/')
-  click('Practice')
-  click('Play')
-  expect(counted).toHaveLength(3)
-  for (const event of counted) expect(parseUsage(event)).toEqual(event)
 })

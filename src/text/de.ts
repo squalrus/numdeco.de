@@ -284,7 +284,6 @@ export const de: Text = {
   },
 
   published: {
-    title: 'Beliebte Decks',
     short: 'Beliebt',
     loading: 'Wird geladen …',
     none: 'Hier gibt es noch keine Decks. Markiere eins nach dem Spielen mit „Gefällt mir“, oder baue eins unter Meine Decks und veröffentliche es.',

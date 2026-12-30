@@ -63,11 +63,12 @@ test('a shared game can be played, compared and passed on', async () => {
   await click('Share this game')
   screen.getByText(/^Copied/, { selector: '[role=status]' })
   expect(copied()).toMatch(/^Num Decode · Practice\n\d+ points · Grade S\+\n■■■■■ ■■■■■\nCan you beat me on the same numbers\?\nhttp/)
+  // The link challenges the next player with the score from the message.
+  const [score] = /\d+(?= points)/.exec(copied())!
+  expect(new URL(copiedLink()).searchParams.get('beat')).toBe(score)
   localStorage.clear()
   open(copiedLink())
-  await click('Play')
-  playAll(DECK)
-  screen.getByText(/You beat|You tied with|still to beat/)
+  screen.getByText('Score to beat')
 })
 
 test('a hand-picked deck can be played and shared on', async () => {

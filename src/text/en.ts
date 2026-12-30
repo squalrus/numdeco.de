@@ -298,7 +298,6 @@ export const en = {
 
   /** For listed decks: those their makers published, and generated ones someone likes. */
   published: {
-    title: 'Popular decks',
     /** Beside "My decks", under the title "Decks". */
     short: 'Popular',
     loading: 'Loading…',

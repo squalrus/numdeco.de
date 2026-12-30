@@ -78,10 +78,6 @@ test('a hand-picked ID stays short, even when full of the longest numbers', () =
   expect(lengthOf(Array(MAX_PICKED).fill(MAX_NUMBER))).toBeLessThan(1_000)
 })
 
-test('IDs of single challenges no longer work', () => {
-  expect(parseDeckId('c9mzmfd1wc83')).toBeUndefined()
-})
-
 test('accepts capitals, spaces, hyphens and look-alike letters', () => {
   const sloppy = ` ${formatDeckId(ID).toUpperCase().replaceAll('0', 'O').replaceAll('1', 'l')} `
   expect(sloppy).toContain('-')
@@ -112,7 +108,8 @@ test('rejects almost every single-character typo', () => {
   expect(accepted).toBeLessThan(124)
 })
 
-test.each(['', 'g', 'c', 'p', 'hello', '00000000', 'g'.repeat(5_000), 'p0', 'c0000000000'])(
+// The last one is a single challenge, which older versions could share.
+test.each(['', 'g', 'c', 'p', 'hello', '00000000', 'g'.repeat(5_000), 'p0', 'c0000000000', 'c9mzmfd1wc83'])(
   'rejects %j',
   (id) => {
     expect(parseDeckId(id)).toBeUndefined()

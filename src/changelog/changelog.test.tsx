@@ -38,5 +38,5 @@ test('the version in the footer leads to the changelog', () => {
   window.history.replaceState(null, '', link.getAttribute('href'))
   render(<App />)
   screen.getByRole('heading', { name: 'What’s new' })
-  screen.getByText('Practice, the first mode you can play')
+  screen.getByText(CHANGELOG_ENTRIES.at(-1)!.summary)
 })

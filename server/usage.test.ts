@@ -67,9 +67,9 @@ test('counts only known events from the live site', async () => {
 })
 
 test('limits how much one visitor can add', async () => {
-  const statuses: number[] = []
   // Twice the limit and one more, in case a new minute starts halfway.
-  for (let i = 0; i < 201; i++) statuses.push((await count({ event: 'deckShared' }, { visitor: 'busy' })).status)
-  expect(statuses.at(0)).toBe(204)
+  const responses = await Promise.all(Array.from({ length: 201 }, () => count({ event: 'deckShared' }, { visitor: 'busy' })))
+  const statuses = responses.map(({ status }) => status)
+  expect(statuses).toContain(204)
   expect(statuses).toContain(429)
 })
