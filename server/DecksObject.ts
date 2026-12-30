@@ -1,14 +1,15 @@
 import { DurableObject } from 'cloudflare:workers'
-import type {
-  DayCounts,
-  DayRequest,
-  DeckCounts,
-  DeckEvent,
-  ListableDeck,
-  Period,
-  PopularDay,
-  PopularDeck,
-  PopularType,
+import {
+  LIKE_WEIGHT,
+  type DayCounts,
+  type DayRequest,
+  type DeckCounts,
+  type DeckEvent,
+  type ListableDeck,
+  type Period,
+  type PopularDay,
+  type PopularDeck,
+  type PopularType,
 } from '../src/decks/publishing'
 import type { Language } from '../src/numbers/numberToWords'
 
@@ -107,30 +108,40 @@ export class DecksObject extends DurableObject<Env> {
   }
 
   /**
-   * For all time, by first tries finished and likes. For a shorter period, only decks liked
-   * in it, by those likes. Of equally popular decks, the newest comes first, so a new one gets a
-   * chance. Daily decks are the same in every language, and only liked ones are listed.
+   * For all time, by first tries finished and likes, which weigh more. For a shorter period, only
+   * decks liked in it, by those likes. Of equally popular decks, the newest comes first, so a new
+   * one gets a chance. Daily decks are the same in every language, and listed once someone has
+   * finished or liked them. Among all types, they get at most half the places, or there would soon
+   * be enough of them to keep out every other deck.
    */
   popular(language: Language, type: PopularType, period: Period): (PopularDeck | PopularDay)[] {
     const isAllTime = period === 'all'
+    const order = `${isAllTime ? '' : 'recent DESC,'} completed + ${LIKE_WEIGHT} * likes DESC, since DESC`
     const rows = this.ctx.storage.sql
       .exec<DeckCounts & { id: string; type: string; recent: number }>(
         `WITH
            listed AS (
              SELECT id, type, started, completed, likes, published_at AS since FROM decks WHERE language = ?
              UNION ALL
-             SELECT day, 'daily', 0, completed, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
+             SELECT day, 'daily', 0, completed, likes, unixepoch(day) * 1000 FROM days WHERE completed > 0 OR likes > 0
            ),
-           lately AS (SELECT id, SUM(likes) AS recent FROM recent_likes WHERE day >= ? GROUP BY id)
-         SELECT id, type, started, completed, ${NO_SAVES}, likes, COALESCE(recent, 0) AS recent
-         FROM listed LEFT JOIN lately USING (id)
-         WHERE ? IN ('all', type) AND (? OR recent > 0)
-         ORDER BY ${isAllTime ? '' : 'recent DESC,'} completed + likes DESC, since DESC
+           lately AS (SELECT id, SUM(likes) AS recent FROM recent_likes WHERE day >= ? GROUP BY id),
+           found AS (
+             SELECT id, type, started, completed, likes, since, COALESCE(recent, 0) AS recent
+             FROM listed LEFT JOIN lately USING (id)
+             WHERE ? IN ('all', type) AND (? OR recent > 0)
+           ),
+           placed AS (SELECT *, ROW_NUMBER() OVER (PARTITION BY type = 'daily' ORDER BY ${order}) AS place FROM found)
+         SELECT id, type, started, completed, ${NO_SAVES}, likes, recent
+         FROM placed
+         WHERE type <> 'daily' OR place <= ?
+         ORDER BY ${order}
          LIMIT ?`,
         language,
         firstDayOf(isAllTime ? 'today' : period),
         type,
         isAllTime ? 1 : 0,
+        type === 'all' ? MAX_POPULAR / 2 : MAX_POPULAR,
         MAX_POPULAR,
       )
       .toArray()

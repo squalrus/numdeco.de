@@ -2,6 +2,14 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.8] — 2026-12-30
+
+### Changed
+
+- **More daily decks under Popular decks.** For all time, a daily deck is listed once someone has finished it, not only while someone likes it. Today and this week still go by likes. (`server/DecksObject.ts`)
+- **Likes count for more.** For all time, a like now weighs as much as three finished first tries. (`src/decks/publishing.ts`, `server/DecksObject.ts`)
+- **Room for other decks.** Of the ten decks of all types, at most three are daily ones, unless there are too few others. (`src/decks/PopularDecksScreen.tsx`)
+
 ## [1.0.7] — 2026-12-30
 
 ### Changed

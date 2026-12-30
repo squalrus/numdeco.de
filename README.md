@@ -164,7 +164,7 @@ Use these words the same way in the code, the interface and the docs.
 | **My decks** | The decks a player built by typing numbers, kept with their names in this browser. |
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
 | **Listed deck** | A deck that can appear under Popular decks and has counts: a published one, or a generated one while someone likes it. Used in the code only. |
-| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game: the first ten of all types together, or up to 50 of one. For all time, those with the most finished first tries and likes come first; for today or this week, those with the most likes in that time. |
+| **Popular decks** | The listed decks in one language and the daily decks someone has finished or liked, by type of game: the first ten of all types together, or up to 50 of one. Of those ten, at most three are daily decks, unless there are too few others. For all time, those with the most finished first tries and likes come first, and a like counts as three tries; for today or this week, those with the most likes in that time. |
 | **Deck counts** | A listed deck's public totals: first tries started, first tries finished and likes. |
 | **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can only be liked once they're published. There is no thumbs down. |
 | **Deck page** | A deck's own page, at `/d/` and its ID, or at `/daily` for today's. It shows how the first try went, or offers to play the deck. |
