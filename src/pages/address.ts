@@ -16,7 +16,8 @@ const PAGE_PATHS = {
   playDeck: '/play-deck',
   popularDecks: '/popular-decks',
   myDecks: '/my-decks',
-  history: '/history',
+  /** Stats. It keeps its old name here, because visits are counted by it. */
+  history: '/stats',
   lobby: '/lobby',
   about: '/about',
   privacy: '/privacy',

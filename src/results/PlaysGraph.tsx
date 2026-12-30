@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { shortDay, type Day } from '../daily/daily'
+import { SegmentText } from '../display/SegmentText'
 import { useText } from '../text/text'
 import { DayGraph, typeName } from './DayGraph'
 import { PLAY_TYPES, recentPlays, totalOf } from './plays'
@@ -24,11 +25,13 @@ export function PlaysGraph({ today }: { today: Day }) {
 
   return (
     <section className="graph">
-      <h2>{t.history.gamesPerDay}</h2>
+      <h2>{t.stats.gamesPerDay}</h2>
       <div className="graph-card">
-        <p>
-          <b>{t.games(totalOf(shown))}</b>{' '}
-          <span className="quiet">{chosen === undefined ? t.history.in30Days : name}</span>
+        <p className="graph-headline">
+          <b>
+            <SegmentText text={t.games(totalOf(shown))} />
+          </b>{' '}
+          <span className="quiet">{chosen === undefined ? t.stats.in30Days : name}</span>
         </p>
         <ul className="graph-legend">
           {types.map(({ type, i }) => (
@@ -46,7 +49,7 @@ export function PlaysGraph({ today }: { today: Day }) {
           }))}
           chosen={chosen}
           onChoose={setChosen}
-          name={t.history.gamesPerDay}
+          name={t.stats.gamesPerDay}
           spoken={[`${name}: ${t.games(totalOf(counts))}`, ...spoken].join(', ')}
         />
       </div>

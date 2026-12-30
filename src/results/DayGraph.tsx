@@ -1,38 +1,41 @@
-import type { KeyboardEvent } from 'react'
+import type { CSSProperties, KeyboardEvent } from 'react'
 import { shortDay, type Day } from '../daily/daily'
 import { useText, type Text } from '../text/text'
 import type { PlayType } from './plays'
 import './DayGraph.css'
 
-/** Days between the dates below the graph. */
-const DATE_EVERY = 7
-
 export interface GraphDay {
   day: Day
   /** The parts of the day's bar, from the bottom up. */
-  parts: readonly { type: PlayType; value: number }[]
+  parts: readonly { type: PlayType | 'weekly'; value: number }[]
   /** Stands on top of the bar. */
   label?: string
 }
 
 interface DayGraphProps {
-  /** Ends with today. */
+  /** Ends with today, or this week if each stands for a week. */
   days: readonly GraphDay[]
   /** Which day is chosen, by its place in days. */
   chosen?: number
   onChoose: (chosen?: number) => void
   /** Shows the labels on phones too. Only for a few, or they would overlap. */
   hasFewLabels?: boolean
+  /** The highest value there can be, if there is one. */
+  most?: number
+  /** How many bars apart the dates below the graph are. */
+  dateEvery?: number
+  /** Stands below the last bar. */
+  lastDate?: string
   name: string
   /** What a screen reader says for the chosen day, or for today. */
   spoken: string
 }
 
 /** Bars for a row of days. Pointing at a day chooses it, and so do the arrow keys. */
-export function DayGraph({ days, chosen, onChoose, hasFewLabels, name, spoken }: DayGraphProps) {
+export function DayGraph({ days, chosen, onChoose, hasFewLabels, most, dateEvery = 7, lastDate, name, spoken }: DayGraphProps) {
   const t = useText()
   const last = days.length - 1
-  const top = topOf(Math.max(...days.map(({ parts }) => parts.reduce((sum, { value }) => sum + value, 0))))
+  const top = topOf(most ?? Math.max(...days.map(({ parts }) => parts.reduce((sum, { value }) => sum + value, 0))))
 
   function onKeyDown(event: KeyboardEvent) {
     const from = chosen ?? last
@@ -46,7 +49,7 @@ export function DayGraph({ days, chosen, onChoose, hasFewLabels, name, spoken }:
   return (
     <div
       className={hasFewLabels ? 'graph-plot few-labels' : 'graph-plot'}
-      style={{ paddingLeft: `${String(top).length * 0.5 + 0.5}rem` }}
+      style={{ paddingLeft: `${String(top).length * 0.5 + 0.5}rem`, '--bars': days.length } as CSSProperties}
       tabIndex={0}
       role="slider"
       aria-label={name}
@@ -86,7 +89,7 @@ export function DayGraph({ days, chosen, onChoose, hasFewLabels, name, spoken }:
       <div className="graph-dates">
         {days.map(({ day }, i) => (
           <span key={day}>
-            {i === last ? <span>{t.today}</span> : (last - i) % DATE_EVERY === 0 && <span>{shortDay(t, day)}</span>}
+            {i === last ? <span>{lastDate ?? t.today}</span> : (last - i) % dateEvery === 0 && <span>{shortDay(t, day)}</span>}
           </span>
         ))}
       </div>

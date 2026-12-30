@@ -2,6 +2,21 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.25.0] — 2026-12-30
+
+### Added
+
+- **Progress by week.** A graph shows how many numbers you got right first time, or your time per number, for each of the last 12 weeks. Only first tries count. (Ref R85; `src/results/ProgressGraph.tsx`, `src/results/progress.ts`, `src/results/DayGraph.tsx`)
+- **Which numbers are hard.** See how often you got numbers of each length right first time, and the five you missed most. Only first tries count. (Ref R85; `src/results/NumberStats.tsx`, `src/results/progress.ts`)
+- **Daily decks in a row.** Your current and longest run. Playing a missed day's deck later fills the gap. (Ref R85; `src/results/DailyRuns.tsx`, `src/results/progress.ts`)
+
+### Changed
+
+- **History is now Stats.** The numbers come first and the list of games last, under its own heading. The page is at `/stats`, with a new icon, and `/history` leads there. Visits are still counted under the old name. (Ref R85; `src/results/StatsScreen.tsx`, `src/pages/address.ts`, `src/shell/`, `src/text/`, `netlify.toml`)
+- **Alarm clock digits in Stats.** The main numbers and every game's score use the game's number font, now with a decimal point or comma. (Ref R85; `src/display/`, `src/results/`)
+- **Games in the list are easier to tell apart.** Each has a corner in its type's colour, as in Popular decks, and duels look like the other games. (Ref R85; `src/results/StatsScreen.tsx`, `src/results/StatsScreen.css`, `src/results/DayGraph.css`)
+- **README.** Describes Stats and defines the term. (`README.md`)
+
 ## [0.24.0] — 2026-12-30
 
 ### Added

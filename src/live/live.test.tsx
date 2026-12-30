@@ -217,7 +217,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   const link = (name: string) => screen.getByRole('link', { name })
   // On its own screen, a lobby needs no way back.
   expect(screen.queryByRole('link', { name: /^Lobby/ })).toBeNull()
-  fireEvent.click(link('History'))
+  fireEvent.click(link('Stats'))
   expect(link('Play with friends, in lobby K7PQ').getAttribute('href')).toBe('/lobby/k7pq')
   fireEvent.click(link('Lobby K7PQ'))
   expect(window.location.pathname).toBe('/lobby/k7pq')

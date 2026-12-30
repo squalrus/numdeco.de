@@ -17,6 +17,17 @@
   flex-basis: 0.18em;
 }
 
+/* Numbers among words. */
+.segment-text {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+}
+
+.segment-text .segments svg {
+  flex-shrink: 0;
+}
+
 .segments .unlit {
   fill: var(--unlit);
 }

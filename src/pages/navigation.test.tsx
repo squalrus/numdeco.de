@@ -46,7 +46,7 @@ test.each([
   ['Play today', '/daily', /^Daily deck · /],
   ['All past days', '/past-days', 'Daily decks'],
   ['Decks', '/my-decks', 'Decks'],
-  ['History', '/history', 'History'],
+  ['Stats', '/stats', 'Stats'],
   ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
   open('/')
@@ -101,8 +101,8 @@ test('buttons that lead back use the entry that is already there', () => {
 
 test('the navigation is on every screen except while playing, and shows where you are', () => {
   const current = () => screen.queryByRole('navigation', { name: 'Main' })?.querySelector('[aria-current]')?.textContent
-  open('/history')
-  expect(current()).toBe('History')
+  open('/stats')
+  expect(current()).toBe('Stats')
   openPage('Decks')
   expect(current()).toBe('Decks')
   openPage('Popular')
@@ -117,17 +117,17 @@ test('the navigation is on every screen except while playing, and shows where yo
   expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })
 
-test('replaying from History starts at once, and leads back there', () => {
+test('replaying from Stats starts at once, and leads back there', () => {
   open(deckLink('', DECK, 'practice', 0))
   click('Play')
   for (let i = 0; i < 10; i++) type(challengeAt(DECK, i)!.value)
-  open('/history')
+  open('/stats')
   // The first is the personal best, and the last is the game itself.
   fireEvent.click(screen.getAllByRole('button', { name: /^Practice/ }).at(-1)!)
   click('Play again for fun')
   screen.getByText('1 / 10')
   back()
-  heading('History')
+  heading('Stats')
 })
 
 test('the intro covers a page, and Back closes it', () => {

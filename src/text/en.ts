@@ -81,9 +81,9 @@ export const en = {
         'Build your own deck of numbers, or save one to play again.',
     },
     history: {
-      title: 'History – Num Decode',
+      title: 'Stats – Num Decode',
       description:
-        'Your games, grades and personal bests in this browser.',
+        'Your progress, personal bests and games in this browser.',
     },
     lobby: {
       title: 'Play with Friends – Num Decode',
@@ -424,8 +424,8 @@ export const en = {
     dayMissed: 'missed',
   },
 
-  history: {
-    title: 'History',
+  stats: {
+    title: 'Stats',
     lastGames: (count: number) => `Your last ${count} games`,
     /** Used until there are more games than fit. */
     storedGames: (count: number) => (count === 1 ? 'Your first game' : `All your ${count} games`),
@@ -444,6 +444,22 @@ export const en = {
     withoutDuels: 'These numbers leave out duels.',
     noScore: 'No score',
     bests: 'Personal bests',
+    /** Daily decks. "Streak" already means numbers in a row. */
+    dailyRuns: 'Daily decks in a row',
+    currentRun: 'Now',
+    longestRun: 'Longest',
+    days: (count: number) => (count === 1 ? '1 day' : `${count} days`),
+    progress: 'Progress by week',
+    thisWeek: 'This week',
+    /** The day is the week's Monday, such as "28 Dec". */
+    weekOf: (day: string) => `Week of ${day}`,
+    noGames: 'No games',
+    firstTriesOnly: 'Only the first try of a deck counts here.',
+    byLength: 'Right first time by length',
+    digits: (count: number) => (count === 1 ? '1 digit' : `${count} digits`),
+    missed: 'Numbers missed most',
+    missedTimes: (count: number) => (count === 1 ? 'Missed once' : `Missed ${count} times`),
+    games: 'Games',
     empty: 'No results yet',
     emptyHelp: 'Every game you play shows up here.',
     replay: 'Replay',

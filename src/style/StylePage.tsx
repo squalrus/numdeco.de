@@ -28,7 +28,7 @@ export default function StylePage() {
 
       <section>
         <h2>Graph colours</h2>
-        <p className="quiet">Only for the types of game in History, in an order that stays apart for colour-blind players.</p>
+        <p className="quiet">Only for the types of game in Stats, in an order that stays apart for colour-blind players.</p>
         <Colours colours={coloursIn('results/DayGraph.css')} purposes={GRAPH_COLOUR_PURPOSES} />
       </section>
 

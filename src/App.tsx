@@ -32,10 +32,10 @@ import { PageInfo, type PageId } from './pages/pageInfo'
 import { Privacy } from './pages/Privacy'
 import { readRoute } from './pages/route'
 import { addDuelToHistory, addToHistory } from './results/history'
-import { HistoryScreen } from './results/HistoryScreen'
 import { addPlay, countPlay, typeOf } from './results/plays'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
+import { StatsScreen } from './results/StatsScreen'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
 import { readSetting, saveSetting } from './settings/storage'
 import { AlreadyPlayed } from './share/AlreadyPlayed'
@@ -415,7 +415,7 @@ export function App() {
       case 'myDecks':
         return 'decks'
       case 'history':
-        return 'history'
+        return 'stats'
       case 'lobby':
       case 'lobbyRoom':
         return 'friends'
@@ -520,7 +520,7 @@ export function App() {
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':
-        return <HistoryScreen onReplay={replay} onPractice={() => openMode('practice')} />
+        return <StatsScreen onReplay={replay} onPractice={() => openMode('practice')} />
       default:
         return (
           <StartScreen

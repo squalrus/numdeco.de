@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '0.25.0', date: '2026-12-30', summary: 'History is now Stats: see your progress and the numbers you miss most' },
   { version: '0.24.0', date: '2026-12-30', summary: 'Popular decks stand out more, and show how many finished daily decks' },
   { version: '0.23.0', date: '2026-12-29', summary: 'Like any deck the game makes, and find popular ones by type of game' },
   { version: '0.22.0', date: '2026-12-29', summary: 'Easier to get around, a new start screen, and likes for daily decks' },

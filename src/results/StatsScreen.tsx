@@ -5,6 +5,7 @@ import { challengeAt } from '../decks/deck'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { DeckInMode } from '../decks/ids'
 import { SaveDeck } from '../decks/SaveDeck'
+import { SegmentDisplay } from '../display/SegmentDisplay'
 import { gradeFor, savedPercent, type Grade } from '../game/grade'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
@@ -14,26 +15,29 @@ import { shareText } from '../share/shareText'
 import { DownIcon, ReplayIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { pastDuels, pastGames, type PastDuel, type PastGame } from './history'
-import './HistoryScreen.css'
-import { typeOf } from './plays'
+import { DailyRuns } from './DailyRuns'
+import { NumberStats } from './NumberStats'
+import { typeOf, type PlayType } from './plays'
 import { PlaysGraph } from './PlaysGraph'
+import { ProgressGraph } from './ProgressGraph'
 import { factsText } from './results'
 import { fitsInRow, PatternKey, RunPattern, RunPatternRow } from './RunPattern'
 import { ScoresGraph } from './ScoresGraph'
 import { StatCards } from './StatCards'
 import { allStats, statsText, type StatsOfType } from './stats'
+import './StatsScreen.css'
 
-interface HistoryScreenProps {
+interface StatsScreenProps {
   /** Plays a deck again at once. */
   onReplay: (game: DeckInMode) => void
   onPractice: () => void
 }
 
 /**
- * Shows personal bests and the games finished in this browser. Choosing one shows more below it.
+ * Shows how the player is doing, then the games finished in this browser. Choosing one shows more below it.
  * Narrow screens leave most of a game to that.
  */
-export function HistoryScreen({ onReplay, onPractice }: HistoryScreenProps) {
+export function StatsScreen({ onReplay, onPractice }: StatsScreenProps) {
   const t = useText()
   const today = useToday()
   const [games] = useState(pastGames)
@@ -57,19 +61,23 @@ export function HistoryScreen({ onReplay, onPractice }: HistoryScreenProps) {
   }
 
   return (
-    <div className="column history">
-      <h1 className="title">{t.history.title}</h1>
+    <div className="column stats-page">
+      <h1 className="title">{t.stats.title}</h1>
       <StatCards games={games} duels={duels.length} />
+      <DailyRuns today={today} />
+      <ProgressGraph games={games} today={today} />
       <PlaysGraph key={today} today={today} />
       <ScoresGraph games={games} today={today} />
+      <NumberStats games={games} />
       {games.length > 0 && <PatternKey />}
       {bests.length > 0 && (
         <section className="bests">
-          <h2>{t.history.bests}</h2>
-          <ul>
+          <h2>{t.stats.bests}</h2>
+          <ul className="game-list">
             {bests.map((stats) => {
               const game = bestGame(games, stats)
               return row(`best:${stats.type}:${stats.rulesetId}`, {
+                type: stats.type,
                 title: stats.type === 'daily' ? t.dailyDeck : t.modes[stats.type],
                 ruleset: RULESETS[stats.rulesetId].name,
                 facts: statsText(t, stats),
@@ -86,41 +94,45 @@ export function HistoryScreen({ onReplay, onPractice }: HistoryScreenProps) {
       {days.length === 0 ? (
         <>
           <div className="card">
-            <h2>{t.history.empty}</h2>
-            <p className="quiet">{t.history.emptyHelp}</p>
+            <h2>{t.stats.empty}</h2>
+            <p className="quiet">{t.stats.emptyHelp}</p>
           </div>
           <button type="button" className="button primary" autoFocus onClick={onPractice}>
             {t.playPractice}
           </button>
         </>
       ) : (
-        days.map(([day, games]) => (
-          <section key={day}>
-            <h2>{day === today ? t.today : formatDay(t, day, today)}</h2>
-            <ul>
-              {games.map((game, i) =>
-                'target' in game ? (
-                  <DuelRow key={`${day}:${i}`} duel={game} />
-                ) : (
-                  row(`${day}:${i}`, {
-                    title: gameTitle(t, game.deck, game.modeId),
-                    ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
-                    facts: factsText(t, game.modeId, game),
-                    score: game.score,
-                    grade: gradeFor(savedPercent(game)),
-                    game,
-                  })
-                ),
-              )}
-            </ul>
-          </section>
-        ))
+        <section className="past-games">
+          <h2>{t.stats.games}</h2>
+          {days.map(([day, games]) => (
+            <section key={day}>
+              <h3>{day === today ? t.today : formatDay(t, day, today)}</h3>
+              <ul className="game-list">
+                {games.map((game, i) =>
+                  'target' in game ? (
+                    <DuelRow key={`${day}:${i}`} duel={game} />
+                  ) : (
+                    row(`${day}:${i}`, {
+                      type: typeOf(game),
+                      title: gameTitle(t, game.deck, game.modeId),
+                      ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
+                      facts: factsText(t, game.modeId, game),
+                      score: game.score,
+                      grade: gradeFor(savedPercent(game)),
+                      game,
+                    })
+                  ),
+                )}
+              </ul>
+            </section>
+          ))}
+        </section>
       )}
     </div>
   )
 }
 
-/** A duel has nothing more to show or play again. */
+/** Looks like any other game, but has nothing more to show or play again. */
 function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId } }: { duel: PastDuel }) {
   const t = useText()
   const outcome = quit ? t.quitGame : won ? t.duel.won : t.duel.lost
@@ -135,14 +147,21 @@ function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId }
         {outcome} · {t.duel.firstTo(target)} · {t.duel.players(players)}
       </small>{' '}
       <span className="past-score">
-        {points} : {best}
+        <SegmentDisplay digits={`${points}:${best}`} spoken={`${points} : ${best}`} />
         <span className="visually-hidden"> {t.pointsUnit}</span>
       </span>
+      <TypeCorner type="duel" />
     </li>
   )
 }
 
+/** Its colour is the type's in the graphs. The title says the type in words. */
+function TypeCorner({ type }: { type: PlayType }) {
+  return <span className={`type-corner ${type}`} aria-hidden="true" />
+}
+
 interface GameRowProps {
+  type: PlayType
   title: string
   ruleset: string
   facts: string
@@ -157,7 +176,7 @@ interface GameRowProps {
   onReplay: (game: DeckInMode) => void
 }
 
-function GameRow({ title, ruleset, facts, score, grade, game, note, isExpanded, onToggle, onReplay }: GameRowProps) {
+function GameRow({ type, title, ruleset, facts, score, grade, game, note, isExpanded, onToggle, onReplay }: GameRowProps) {
   const t = useText()
   const content = (
     <>
@@ -172,7 +191,7 @@ function GameRow({ title, ruleset, facts, score, grade, game, note, isExpanded, 
         {game?.replay && (
           <>
             {' · '}
-            <span className="replay-tag">{t.history.replay}</span>
+            <span className="replay-tag">{t.stats.replay}</span>
           </>
         )}
       </small>{' '}
@@ -183,10 +202,11 @@ function GameRow({ title, ruleset, facts, score, grade, game, note, isExpanded, 
             {grade}
           </span>
         )}{' '}
-        {score}
+        <SegmentDisplay digits={String(score)} />
         <span className="visually-hidden"> {t.pointsUnit}</span>
         {game && <DownIcon />}
       </span>
+      <TypeCorner type={type} />
     </>
   )
   if (!game) return <li className="past-game fixed">{content}</li>

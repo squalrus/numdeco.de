@@ -83,9 +83,9 @@ export const HelpIcon = ({ size = 20 }: IconProps) => (
   </Icon>
 )
 
-export const HistoryIcon = ({ size = 20 }: IconProps) => (
+export const StatsIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>
-    <path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5M12 8v4l3 2" />
+    <path d="M4 20h16M6 20v-7h3v7M10.5 20V5h3v15M15 20V9h3v11" />
   </Icon>
 )
 

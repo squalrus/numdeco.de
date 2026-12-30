@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { shortDay, type Day } from '../daily/daily'
+import { SegmentText } from '../display/SegmentText'
 import { useText } from '../text/text'
 import { DayGraph, typeName } from './DayGraph'
 import type { PastGame } from './history'
@@ -25,13 +26,13 @@ export function ScoresGraph({ games, today }: { games: readonly PastGame[]; toda
   const bestDay = days.map(({ score }) => score).lastIndexOf(best)
   const shown = days[chosen ?? bestDay]!
   const current = days[chosen ?? days.length - 1]!
-  const textOf = (score?: number) => (score === undefined ? t.history.noScore : t.points(score))
+  const textOf = (score?: number) => (score === undefined ? t.stats.noScore : t.points(score))
 
   return (
     <section className="graph">
-      <h2>{t.history.bestPerDay}</h2>
+      <h2>{t.stats.bestPerDay}</h2>
       <div className="graph-card">
-        <div className="graph-types" role="group" aria-label={t.history.bestPerDay}>
+        <div className="graph-types" role="group" aria-label={t.stats.bestPerDay}>
           {graphs.map(({ type: other }) => (
             <button key={other} type="button" aria-pressed={other === type} onClick={() => setPicked(other)}>
               <span className={`graph-key ${other}`} />
@@ -39,11 +40,13 @@ export function ScoresGraph({ games, today }: { games: readonly PastGame[]; toda
             </button>
           ))}
         </div>
-        <p>
-          <b>{textOf(shown.score)}</b>{' '}
+        <p className="graph-headline">
+          <b>
+            <SegmentText text={textOf(shown.score)} />
+          </b>{' '}
           <span className="quiet">
             {shortDay(t, shown.day, true)}
-            {chosen === undefined && ` · ${t.history.bestIn30Days}`}
+            {chosen === undefined && ` · ${t.stats.bestIn30Days}`}
           </span>
         </p>
         <DayGraph
@@ -55,7 +58,7 @@ export function ScoresGraph({ games, today }: { games: readonly PastGame[]; toda
           chosen={chosen}
           onChoose={setChosen}
           hasFewLabels
-          name={`${t.history.bestPerDay}, ${typeName(t, type)}`}
+          name={`${t.stats.bestPerDay}, ${typeName(t, type)}`}
           spoken={`${shortDay(t, current.day, true)}: ${textOf(current.score)}`}
         />
       </div>
