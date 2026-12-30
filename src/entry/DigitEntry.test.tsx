@@ -46,6 +46,31 @@ test('works from the on-screen keypad', () => {
   expect(onSubmit.mock.calls).toEqual([['40']])
 })
 
+test('a touch counts when it starts, even if it slides or overlaps with another', () => {
+  const onSubmit = setup()
+  const touch = (name: string) =>
+    fireEvent.pointerDown(screen.getByRole('button', { name }), { pointerType: 'touch' })
+  // Neither is followed by a click.
+  touch('4')
+  touch('6')
+  expect(digits()).toBe('46')
+  // The click that would follow is prevented, also once the keypad is gone.
+  const key = screen.getByRole('button', { name: '6' })
+  expect(fireEvent.touchEnd(key)).toBe(false)
+  touch('Enter')
+  expect(onSubmit.mock.calls).toEqual([['46']])
+  cleanup()
+  expect(fireEvent.touchEnd(key)).toBe(false)
+})
+
+test('a mouse press counts once', () => {
+  setup()
+  const key = screen.getByRole('button', { name: '5' })
+  fireEvent.pointerDown(key, { pointerType: 'mouse' })
+  fireEvent.click(key)
+  expect(digits()).toBe('5')
+})
+
 test('ignores an empty submit, held keys, shortcuts and other keys', () => {
   const onSubmit = setup()
   type('Enter', 'a', '.', 'Tab')

@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.0.3', date: '2026-12-30', summary: 'Fixed: the keypad could miss a tap, above all when typing fast' },
   { version: '1.0.2', date: '2026-12-30', summary: 'Behind the scenes: the code is now open source, under the MIT license' },
   { version: '1.0.1', date: '2026-12-30', summary: 'Fixed: invitations and shared games could arrive without their link' },
   { version: '1.0.0', date: '2026-12-30', summary: 'Num Decode has launched! Thanks for playing' },

@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R89 | [Find out why the keypad misses the first press](#find-out-why-the-keypad-misses-the-first-press) | Gameplay | S | H | — |
 | 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | Gameplay | S | M | — |
 | 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | Interface | M | M | — |
+| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 
 ---
 
@@ -26,7 +26,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R89 | [Find out why the keypad misses the first press](#find-out-why-the-keypad-misses-the-first-press) | bug | S | H | — | — |
 | 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | feature | S | M | — | — |
 
 ### Interface
@@ -51,15 +50,6 @@ No open items.
 ### Number engine
 
 ### Gameplay
-
-#### Find out why the keypad misses the first press
-
-**Ref:** R89
-**Type:** bug
-**Depends:** —
-**Issue:** [#39](https://github.com/squalrus/numdeco.de/issues/39) (part)
-**Why** — The first press on the on-screen keypad sometimes doesn't register. In a game about speed, a lost digit costs time or turns a right answer into a wrong one.
-**Notes:** Reproduce it on a phone first. A likely cause, not yet tested: the keys in `src/entry/DigitEntry.tsx` respond to `onClick`, so a tap that slides off the key is lost. Reacting to `onPointerDown` might fix that, but a press must not count twice, and keyboard and screen reader clicks must keep working. Also check the moment the countdown ends and the keypad appears.
 
 #### Vibrate on keypad presses
 

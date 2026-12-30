@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.3] — 2026-12-30
+
+### Fixed
+
+- **Missed taps on the keypad.** On touch screens, a tap that slid a little was lost, and when two thumbs overlapped, both digits were. A tap now counts as soon as the finger lands. (Ref R89, issue #39; `src/entry/DigitEntry.tsx`)
+- **A slow first tap.** Setting up sound held up the first digit after opening the site by about a tenth of a second. That now happens on an earlier press, such as on Play. (Ref R89, issue #39; `src/sound/sounds.ts`, `src/main.tsx`)
+
 ## [1.0.2] — 2026-12-30
 
 Nothing changes for players.

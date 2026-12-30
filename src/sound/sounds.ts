@@ -260,13 +260,21 @@ export function playDemo(style: SoundStyle): void {
   playTones(SOUNDS[style].key)
 }
 
+/**
+ * Gets sound ready during a click, such as on Play. The first time takes a tenth of a second, which
+ * would hold up the first digit of a game. Browsers also only allow sound after a press.
+ */
+export function prepareSound(): void {
+  if (currentSound() !== 'off') playTones([])
+}
+
 /** The game never depends on this working. */
 function playTones(tones: readonly Tone[]): void {
   if (typeof AudioContext === 'undefined') return
   try {
-    // Browsers only allow sound after a press, so this waits for the first one.
     context ??= new AudioContext()
-    if (context.state === 'suspended') void context.resume().catch(() => {})
+    // It's suspended before the first press, and phones interrupt it for a call, for example.
+    if (context.state !== 'running') void context.resume().catch(() => {})
     for (const tone of tones) playTone(context, tone)
   } catch {
     // No audio device, for example.
