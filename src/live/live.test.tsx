@@ -126,6 +126,15 @@ test('an invited friend gives a name and sees who is there', async () => {
   expect(localStorage.getItem('playerName')).toBe('Anna')
 })
 
+test('on a phone, inviting friends shares the link to the lobby in the text', async () => {
+  const share = vi.fn(async (_: ShareData) => {})
+  vi.stubGlobal('navigator', Object.create(navigator, { share: { value: share } }))
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+  await enter('a')
+  await act(async () => click('Invite friends'))
+  expect(share.mock.calls[0]![0].text).toContain(`${window.location.origin}/lobby/k7pq`)
+})
+
 test('creating a lobby moves to its address and joins with the host’s key', async () => {
   const fetch = vi.fn((_url: string, _init: RequestInit) =>
     Promise.resolve(Response.json({ code: 'k7pq', key: 'host-key' }, { status: 201 })),

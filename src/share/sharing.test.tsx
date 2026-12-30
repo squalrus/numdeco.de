@@ -86,8 +86,8 @@ test.each([true, false])('on a phone, sharing attaches a picture where apps take
   await click('Share this game')
   const [data] = share.mock.calls[0]!
   expect(data.files).toEqual(takesFiles ? [file] : undefined)
-  // The link always comes along, in the text if there's a picture.
-  expect(takesFiles ? data.text : data.url).toContain(`/d/${deckId(DECK, 'practice')}?beat=`)
+  // The link is in the text, because many apps leave out a separate one.
+  expect(data.text).toContain(`/d/${deckId(DECK, 'practice')}?beat=`)
 })
 
 test('a hand-picked deck can be played and shared on', async () => {
