@@ -8,7 +8,8 @@ import type { PickedDeck } from './deck'
 import { deckId } from './ids'
 import { myDecks, saveMyDeck } from './myDecks'
 import { dailyDeck } from '../daily/daily'
-import { challengeAt } from './deck'
+import { challengeAt, generateDeck } from './deck'
+import { MODES } from '../game/modes'
 import { parseDayRequest, parseDeckRequest, type DeckCounts } from './publishing'
 
 const picked = (values: number[], rulesetId: RulesetId = 'englishGermanRules'): PickedDeck => ({
@@ -24,12 +25,15 @@ let sent: { action: string; id: string }[] = []
 let asked: string[] = []
 /** The status for the next requests. Undefined means no connection. */
 let status: number | undefined
+/** What the list of popular decks holds. */
+let popular: unknown[]
 
 beforeEach(() => {
   localStorage.setItem('introSeen', '1')
   sent = []
   asked = []
   status = 200
+  popular = [{ id: ID, ...COUNTS }]
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const path = /\/decks(.*)$/.exec(url)?.[1]
     if (path === undefined || status === undefined) throw new Error('No network in tests')
@@ -42,7 +46,7 @@ beforeEach(() => {
     }
     asked.push(path)
     if (path.startsWith('?day=')) return Response.json({ likes: 7 }, { status })
-    return Response.json(path.startsWith('?') ? [{ id: ID, ...COUNTS }] : COUNTS, { status })
+    return Response.json(path.startsWith('?') ? popular : COUNTS, { status })
   })
 })
 
@@ -92,7 +96,7 @@ test('a published deck is counted once, from the popular decks to a like', async
   fireEvent.click(screen.getByRole('link', { name: 'Popular' }))
   await act(async () => {})
   expect(window.location.pathname).toBe('/popular-decks')
-  expect(asked).toEqual(['?language=en'])
+  expect(asked).toEqual(['?language=en&type=all&period=all'])
   await click('2 numbers 1 to 2 digits Finished 3 Liked 1')
   expect(window.location.search).toBe('?published=1')
   await click('Play')
@@ -223,4 +227,78 @@ test('says when the popular decks can’t be loaded, and tries again', async () 
   status = 200
   await click('Try again')
   screen.getByRole('button', { name: /^2 numbers/ })
+})
+
+const GENERATED = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 7)
+const GENERATED_ID = deckId(GENERATED, 'practice')
+const playGenerated = async () => {
+  await open(deckLink('', GENERATED, 'practice', 0))
+  await click('Play')
+  for (let i = 0; i < 10; i++) await type(challengeAt(GENERATED, i)!.value)
+}
+
+test('a generated deck reaches the server only once it’s liked, which lists it', async () => {
+  await playGenerated()
+  expect([sent, asked]).toEqual([[], []])
+  await click('Like this deck')
+  expect(sent).toEqual([{ action: 'liked', id: GENERATED_ID }])
+  expect(asked).toEqual([`/${GENERATED_ID}`])
+  screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
+  // Friends' browsers then know it's listed.
+  expect(deckLink('', GENERATED, 'practice', 0)).toBe(`/d/${GENERATED_ID}?published=1`)
+  await click('Like this deck')
+  expect(actions()).toEqual(['liked', 'unliked'])
+  expect(screen.queryByText(/^Started/)).toBeNull()
+})
+
+test('a like the server refuses can be given again', async () => {
+  await playGenerated()
+  status = 429
+  await click('Like this deck')
+  screen.getByText('That was a lot at once. Wait a minute and try again.')
+  expect(screen.getByRole('button', { name: 'Like this deck' }).getAttribute('aria-pressed')).toBe('false')
+  status = 200
+  await click('Like this deck')
+  expect(actions()).toEqual(['liked', 'liked'])
+  expect(screen.queryByText(/^That was a lot/)).toBeNull()
+})
+
+test('a daily deck’s ID never reaches the server, even if its link says it’s listed', async () => {
+  const id = deckId(dailyDeck('2026-12-28', 'englishGermanRules'), 'practice')
+  await open(`/d/${id}?published=1`)
+  await click('Play')
+  await click('Quit')
+  expect([sent, asked]).toEqual([[], []])
+})
+
+test('narrows the popular decks down, and opens generated and daily ones', async () => {
+  popular = [
+    { id: GENERATED_ID, ...COUNTS, recent: 2 },
+    { day: '2026-12-05', likes: 9, recent: 1 },
+    { day: '2099-01-01', likes: 9, recent: 1 },
+  ]
+  await open('/popular-decks')
+  await click('Practice')
+  await click('This week')
+  await click('This week')
+  expect(asked).toEqual(['all&period=all', 'practice&period=all', 'practice&period=week'].map((rest) => `?language=en&type=${rest}`))
+  screen.getByRole('button', { name: /^Practice .* 2 likes$/ })
+  // One from a time zone that's ahead isn't open here yet.
+  expect(screen.getAllByRole('listitem').filter((item) => item.textContent?.startsWith('Daily deck'))).toHaveLength(1)
+  await click(/^Daily deck · .* 1 like$/)
+  expect(window.location.pathname).toBe(`/d/${deckId(dailyDeck('2026-12-05', 'englishGermanRules'), 'practice')}`)
+  await open('/popular-decks')
+  await click(/^Practice .* 2 likes$/)
+  expect(window.location.pathname + window.location.search).toBe(`/d/${GENERATED_ID}?published=1`)
+})
+
+test('a result offers to publish a deck the player built', async () => {
+  await openOwn()
+  await click('Play')
+  await type(5)
+  await type(42)
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
+  await click('Publish this deck')
+  expect(actions()).toEqual(['publish'])
+  screen.getByRole('button', { name: 'Take it down' })
 })

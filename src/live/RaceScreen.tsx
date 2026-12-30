@@ -1,4 +1,5 @@
 import { parseDeckId } from '../decks/ids'
+import { LikeDeck } from '../decks/LikeDeck'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { Countdown } from '../game/Countdown'
 import type { Game } from '../game/game'
@@ -105,6 +106,7 @@ export function RaceScreen(props: RaceScreenProps) {
             {t.race.end}
           </button>
         )}
+        {isRacing && <LikeDeck deck={deck} modeId={modeId} />}
       </div>
     </div>,
   )

@@ -3,10 +3,13 @@ import {
   isOpenDay,
   MAX_DECK_REQUEST,
   parseDayRequest,
+  listableDeck,
   parseDeckRequest,
-  publishableDeck,
+  PERIODS,
+  POPULAR_TYPES,
   type DayCounts,
   type DeckCounts,
+  type PopularDay,
   type PopularDeck,
 } from '../src/decks/publishing'
 import {
@@ -27,18 +30,19 @@ export { UsageObject } from './UsageObject'
 const MAX_BODY_LENGTH = 1_000
 
 /*
- * The lobby server, usage counter and published decks:
+ * The lobby server, usage counter and listed decks:
  *   POST /lobbies?v=2        creates a lobby and returns its code and the host's key
  *   GET  /lobbies/<code>?v=2 connects to one by WebSocket
  *   POST /usage              adds one to this hour's total of an event
- *   GET  /decks?language=en  lists the popular decks in a language
+ *   GET  /decks?language=en  lists the popular decks in a language. Can be narrowed down with
+ *                            type and period: see POPULAR_TYPES and PERIODS
  *   GET  /decks?day=<day>    returns a daily deck's likes
- *   GET  /decks/<id>         returns a published deck's counts
+ *   GET  /decks/<id>         returns a listed deck's counts
  *   POST /decks              publishes a deck, takes it down, or changes one of its counts.
- *                            Also likes a daily deck
+ *                            Liking a generated deck lists it. Also likes a daily deck
  *
  * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
- * Only the live site's own pages are counted, or can change published decks.
+ * Only the live site's own pages are counted, or can change listed decks.
  */
 export default {
   async fetch(request, env): Promise<Response> {
@@ -106,9 +110,12 @@ async function readDecks(request: Request, env: Env, id: string | undefined): Pr
     if (day !== null) return isOpenDay(day, new Date()) ? answer(200, await decks.countsOfDay(day)) : answer(400)
     const asked = searchParams.get('language')
     const language = LANGUAGES.find((language) => language === asked)
-    return language ? answer(200, await decks.popular(language)) : answer(400)
+    // Older pages ask for neither, and only know hand-picked decks.
+    const type = POPULAR_TYPES.find((type) => type === (searchParams.get('type') ?? 'picked'))
+    const period = PERIODS.find((period) => period === (searchParams.get('period') ?? 'all'))
+    return language && type && period ? answer(200, await decks.popular(language, type, period)) : answer(400)
   }
-  const deck = publishableDeck(id)
+  const deck = listableDeck(id)
   const counts = deck && (await decks.countsOf(deck.id))
   return counts ? answer(200, counts) : answer(404)
 }
@@ -135,7 +142,10 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   const repeated = action === 'publish' ? visitor : `${visitor} ${id}`
   if (!(await env.DECK_REPEAT_LIMIT.limit({ key: repeated })).success) return answer(429)
   if (action === 'publish') return answer((await decks.publish(id, change.language, change.key)) ? 204 : 409)
-  return answer((await decks.count(id, action)) ? 204 : 404)
+  const { language, type } = change
+  const lists = action === 'liked' && type !== 'picked' && !(await decks.isListed(id))
+  if (lists && !(await env.DECK_LIST_LIMIT.limit({ key: visitor })).success) return answer(429)
+  return answer((await decks.count({ id, language, type }, action)) ? 204 : 404)
 }
 
 /** The JSON in a request, or undefined if it's too long or broken. */
@@ -154,7 +164,7 @@ function randomCode(): string {
   return Array.from(bytes, (byte) => ALPHABET[byte % ALPHABET.length]).join('')
 }
 
-function answer(status: number, body?: CreatedLobby | DayCounts | DeckCounts | PopularDeck[]): Response {
+function answer(status: number, body?: CreatedLobby | DayCounts | DeckCounts | (PopularDeck | PopularDay)[]): Response {
   return new Response(body && JSON.stringify(body), {
     status,
     headers: {

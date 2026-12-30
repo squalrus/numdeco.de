@@ -1,12 +1,23 @@
-import { exports } from 'cloudflare:workers'
+import { runInDurableObject } from 'cloudflare:test'
+import { env, exports } from 'cloudflare:workers'
 import { expect, test } from 'vitest'
+import { dailyDeck } from '../src/daily/daily'
+import { generateDeck } from '../src/decks/deck'
 import { deckId } from '../src/decks/ids'
+import { MODES, type ModeId } from '../src/game/modes'
 import type { RulesetId } from '../src/numbers/numberToWords'
+import { setUpTables } from './DecksObject'
 
 const KEY = 'a'.repeat(32)
 const OTHER_KEY = 'b'.repeat(32)
 const idOf = (values: number[], rulesetId: RulesetId = 'englishGermanRules') =>
   deckId({ kind: 'picked', challenges: values.map((value) => ({ value, rulesetId })) }, 'practice')
+
+const generatedId = (seed: number, modeId: ModeId = 'timeAttack', rulesetId: RulesetId = 'englishGermanRules') =>
+  deckId(generateDeck({ ...MODES[modeId].settings, rulesetId }, seed), modeId)
+const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10)
+const popular = async (query: string) =>
+  (await (await get(`?language=en&${query}`)).json()) as { id?: string; day?: string; likes: number; recent?: number }[]
 
 let visitors = 0
 /** Each request comes from someone new, unless a visitor is given. */
@@ -112,4 +123,91 @@ test('limits how often one visitor can count the same deck', async () => {
   for (let i = 0; i < 21; i++) statuses.push(await send({ action: 'liked', id }, { visitor: 'busy' }))
   expect(statuses[0]).toBe(204)
   expect(statuses).toContain(429)
+})
+
+test('a like lists a generated deck, and taking back the last one removes it', async () => {
+  const id = generatedId(1)
+  for (const action of ['started', 'completed', 'saved', 'unliked']) expect(await send({ action, id })).toBe(404)
+  expect((await get(`/${id}`)).status).toBe(404)
+  for (const action of ['liked', 'completed', 'liked', 'unliked']) expect(await send({ action, id })).toBe(204)
+  expect(await countsOf(id)).toEqual({ started: 0, completed: 1, saves: 0, likes: 1 })
+  expect(await send({ action: 'publish', id, key: KEY })).toBe(400)
+  expect(await send({ action: 'takeDown', id, key: KEY })).toBe(400)
+  expect(await send({ action: 'unliked', id })).toBe(204)
+  expect((await get(`/${id}`)).status).toBe(404)
+  expect((await popular('type=all&period=today')).map(({ id }) => id)).not.toContain(id)
+})
+
+test('a like never lists a hand-picked deck, or a daily one by its ID', async () => {
+  const id = idOf([6, 66])
+  expect(await send({ action: 'liked', id })).toBe(404)
+  expect((await get(`/${id}`)).status).toBe(404)
+  const daily = deckId(dailyDeck('2026-12-06', 'englishGermanRules'), 'practice')
+  expect(await send({ action: 'liked', id: daily })).toBe(400)
+})
+
+test('narrows the popular decks down to a type and a period', async () => {
+  const [practice, endless, picked] = [generatedId(2, 'practice'), generatedId(2, 'endless'), idOf([7, 77])]
+  const day = '2026-12-07'
+  await send({ action: 'publish', id: picked, key: KEY })
+  for (const id of [practice, endless, endless, picked]) await send({ action: 'liked', id })
+  await send({ action: 'liked', day })
+  await send({ action: 'liked', id: generatedId(3, 'practice', 'german') })
+  // As if they had been given earlier.
+  await runInDurableObject(env.DECKS.getByName('all'), (_, { storage }) => {
+    storage.sql.exec('UPDATE recent_likes SET day = ? WHERE id = ?', daysAgo(6), practice)
+    storage.sql.exec('UPDATE recent_likes SET day = ? WHERE id = ?', daysAgo(7), picked)
+  })
+
+  expect((await popular('type=practice')).map(({ id }) => id)).toEqual([practice])
+  expect(await popular('type=endless&period=today')).toEqual([
+    { id: endless, started: 0, completed: 0, saves: 0, likes: 2, recent: 2 },
+  ])
+  expect(await popular('type=daily&period=week')).toContainEqual({ day, likes: 1, recent: 1 })
+  const names = async (query: string) => (await popular(query)).map(({ id, day }) => id ?? day)
+  const all = [practice, endless, picked, day]
+  expect(await names('type=all')).toEqual(expect.arrayContaining(all))
+  const week = await names('type=all&period=week')
+  expect(all.filter((name) => week.includes(name))).toEqual([practice, endless, day])
+  const today = await names('type=all&period=today')
+  expect(all.filter((name) => today.includes(name))).toEqual([endless, day])
+  expect(today.indexOf(endless)).toBeLessThan(today.indexOf(day))
+  // Older pages ask for neither, and only know hand-picked decks.
+  const old = await popular('')
+  expect(old.map(({ id }) => id)).toContain(picked)
+  expect(old.every(({ id }) => id?.startsWith('p'))).toBe(true)
+  for (const wrong of ['type=duel', 'period=year']) expect((await get(`?language=en&${wrong}`)).status).toBe(400)
+
+  // The next like forgets days that are no longer needed.
+  await send({ action: 'liked', day })
+  const oldest = await runInDurableObject(env.DECKS.getByName('all'), (_, { storage }) =>
+    storage.sql.exec('SELECT MIN(day) AS day FROM recent_likes').one(),
+  )
+  expect(oldest).toEqual({ day: daysAgo(6) })
+})
+
+test('limits how many decks one visitor can list, but not their other likes', async () => {
+  const visitor = 'lister'
+  const listed = generatedId(100)
+  await send({ action: 'liked', id: listed })
+  const statuses: number[] = []
+  // Twice the limit and one more, in case a new minute starts halfway.
+  for (let seed = 101; seed < 108; seed++) statuses.push(await send({ action: 'liked', id: generatedId(seed) }, { visitor }))
+  expect(statuses[0]).toBe(204)
+  expect(statuses).toContain(429)
+  expect((await get(`/${generatedId(101 + statuses.indexOf(429))}`)).status).toBe(404)
+  expect(await send({ action: 'liked', id: listed }, { visitor })).toBe(204)
+})
+
+test('keeps the decks published before there were types', async () => {
+  const rows = await runInDurableObject(env.DECKS.getByName('older'), (_, { storage: { sql } }) => {
+    sql.exec('DROP TABLE decks')
+    sql.exec(`CREATE TABLE decks (id TEXT PRIMARY KEY, language TEXT NOT NULL, key TEXT NOT NULL, published_at INTEGER NOT NULL,
+      started INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, saves INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0)`)
+    sql.exec(`INSERT INTO decks (id, language, key, published_at, likes) VALUES ('p1', 'en', 'k', 1, 5)`)
+    setUpTables(sql)
+    setUpTables(sql)
+    return sql.exec('SELECT id, type, key, likes FROM decks').toArray()
+  })
+  expect(rows).toEqual([{ id: 'p1', type: 'picked', key: 'k', likes: 5 }])
 })

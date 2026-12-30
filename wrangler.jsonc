@@ -25,6 +25,8 @@
     { "name": "USAGE_LIMIT", "namespace_id": "3", "simple": { "limit": 100, "period": 60 } },
     { "name": "DECKS_LIMIT", "namespace_id": "4", "simple": { "limit": 100, "period": 60 } },
     // For publishing, and for counting the same deck again and again.
-    { "name": "DECK_REPEAT_LIMIT", "namespace_id": "5", "simple": { "limit": 10, "period": 60 } }
+    { "name": "DECK_REPEAT_LIMIT", "namespace_id": "5", "simple": { "limit": 10, "period": 60 } },
+    // For liking generated decks that aren't listed yet, so nobody floods the popular decks.
+    { "name": "DECK_LIST_LIMIT", "namespace_id": "6", "simple": { "limit": 3, "period": 60 } }
   ]
 }

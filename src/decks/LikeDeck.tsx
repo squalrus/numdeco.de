@@ -3,15 +3,15 @@ import { useDayLikes } from '../daily/dayLikes'
 import { LikeIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import type { DeckInMode } from './ids'
-import { PublishedCounts } from './PublishedDeck'
+import { ListedCounts } from './PublishedDeck'
 
 /**
- * Lets someone who has played a deck like it, if others can play it too: a daily deck, or one its
- * maker published. Shows nothing for any other deck, which our server must not hear about.
+ * Lets someone who has played a deck like it, alone or in a race. A like lists a generated deck.
+ * Shows nothing for a hand-picked deck its maker didn't publish, which our server must not hear about.
  */
 export function LikeDeck({ deck, modeId }: DeckInMode) {
   const day = modeId === 'practice' ? dayOfDeck(deck) : undefined
-  return day === undefined ? <PublishedCounts deck={deck} modeId={modeId} canLike /> : <LikeDay day={day} />
+  return day === undefined ? <ListedCounts deck={deck} modeId={modeId} canLike /> : <LikeDay day={day} />
 }
 
 function LikeDay({ day }: { day: Day }) {

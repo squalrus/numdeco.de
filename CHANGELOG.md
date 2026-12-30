@@ -2,6 +2,19 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.23.0] — 2026-12-29
+
+### Added
+
+- **Like any generated deck.** After a Practice, Time Attack or Endless game, alone, as a replay or in a race, you can like its deck. That lists it under Popular decks, so others can play the same numbers, until nobody likes it any more. A deck someone built is still listed only when its maker publishes it, because its ID contains the numbers they typed. One visitor can list three new decks a minute. (Ref R82; `src/decks/LikeDeck.tsx`, `src/decks/PublishedDeck.tsx`, `src/decks/publishedDecks.ts`, `src/decks/publishing.ts`, `src/live/RaceScreen.tsx`, `server/`, `wrangler.jsonc`)
+- **Filters for popular decks.** Choose a type of game, and today, this week or all time. Daily decks are listed too. For this, the server keeps each deck's likes per day for the last seven days, and nothing about who liked. Likes from before this version count only for all time. (Ref R82; `src/decks/PopularDecksScreen.tsx`, `server/DecksObject.ts`)
+
+### Changed
+
+- **Publish is easier to find.** It's right below Share on a deck you built, and on the result screen after you play one. (Ref R82; `src/decks/MyDeckScreen.tsx`, `src/game/ResultScreen.tsx`)
+- **Privacy page.** Explains what liking a deck sends and what the server keeps, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+- **README, CLAUDE.md and backlog.** Define "Listed deck" and when a deck's ID may reach the server. The backlog adds themes bought with coins (Ref R83), IndexedDB for game records (Ref R84), a Stats page (Ref R85), a livelier Popular decks page (Ref R86), the privacy page in Markdown (Ref R87) and a test audit (Ref R88). (`README.md`, `CLAUDE.md`, `BACKLOG.md`)
+
 ## [0.22.0] — 2026-12-29
 
 ### Added

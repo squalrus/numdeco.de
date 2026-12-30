@@ -1,11 +1,14 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { AddNumbers } from '../decks/AddNumbers'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
-import type { MyDeck } from '../decks/myDecks'
+import { deckId } from '../decks/ids'
+import { hasBuilt, type MyDeck } from '../decks/myDecks'
 import { LikeDeck } from '../decks/LikeDeck'
+import { isOwnPublished } from '../decks/publishedDecks'
+import { PublishDeck } from '../decks/PublishedDeck'
 import { SaveDeck } from '../decks/SaveDeck'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
@@ -52,6 +55,9 @@ export function ResultScreen({
   const shared = recorded ? recorded.details : game
   const site = window.location.origin
   const grade = gradeOf(game)
+  const id = deckId(game.deck, modeId)
+  // Here, so the link to share says it too.
+  const [isOwn, setIsOwn] = useState(() => isOwnPublished(id))
 
   useEffect(() => playSound('end'), [])
 
@@ -116,7 +122,16 @@ export function ResultScreen({
         >
           {t.result.share}
         </ShareButton>
-        <LikeDeck deck={game.deck} modeId={modeId} />
+        {isOwn || hasBuilt(id) ? (
+          <PublishDeck
+            deck={game.deck}
+            modeId={modeId}
+            isOwn={isOwn}
+            onChange={() => setIsOwn(isOwnPublished(id))}
+          />
+        ) : (
+          <LikeDeck deck={game.deck} modeId={modeId} />
+        )}
         {game.round > 0 && (
           <AddNumbers challenges={playedChallenges(game)} marks={game.marks} onOpenDeck={onOpenDeck} />
         )}

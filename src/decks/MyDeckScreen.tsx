@@ -15,8 +15,9 @@ import { challengeAt, MAX_PICKED, type Challenge } from './deck'
 import { DeckIdLabel } from './DeckIdLabel'
 import { deckId, type DeckInMode } from './ids'
 import { builtChallenges, deleteMyDeck, myDecks, saveMyDeck, type MyDeck } from './myDecks'
+import { LikeDeck } from './LikeDeck'
 import { DeckName } from './SaveDeck'
-import { PublishDeck, PublishedCounts } from './PublishedDeck'
+import { ListedCounts, PublishDeck } from './PublishedDeck'
 import { isOwnPublished, takeDownDeck, tellDeck } from './publishedDecks'
 import { TypeNumber } from './TypeNumber'
 import './MyDecks.css'
@@ -170,7 +171,6 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
           >
             {t.myDecks.share}
           </ShareButton>
-          <DeckIdLabel deck={deck} modeId={modeId} />
           {built ? (
             <PublishDeck
               // Starts afresh for changed numbers. ShareButton beside it already has the plain ID as its key.
@@ -185,14 +185,17 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
                 onChange(mine)
               }}
             />
+          ) : shown.length > 0 ? (
+            <LikeDeck deck={deck} modeId={modeId} />
           ) : (
-            <PublishedCounts deck={deck} modeId={modeId} canLike={shown.length > 0} />
+            <ListedCounts deck={deck} modeId={modeId} />
           )}
           {isFailed && (
             <p className="problem" role="alert">
               {t.published.problems.failed}
             </p>
           )}
+          <DeckIdLabel deck={deck} modeId={modeId} />
           <button type="button" className="button text" onClick={remove}>
             {deleting ? t.myDecks.reallyDelete : built ? t.myDecks.delete : t.myDecks.unsave}
           </button>
