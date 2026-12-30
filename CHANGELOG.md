@@ -2,6 +2,10 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.0] — 2026-12-30
+
+The launch. The game is the same as in 0.28.0; only the version number changes.
+
 ## [0.28.0] — 2026-12-30
 
 New rules for duels, and the lobby gets the look of the other screens.
