@@ -4,7 +4,7 @@ import { gradeFor, savedPercent } from '../game/grade'
 import type { ModeId } from '../game/modes'
 import { gameRules, gameTitle } from '../game/titles'
 import type { Text } from '../text/text'
-import { patternText } from '../results/pattern'
+import { fitsInPicture, patternText } from '../results/pattern'
 
 /** What a shared game says above its link. */
 export function shareText(
@@ -14,11 +14,13 @@ export function shareText(
   score: number,
   /** How it went, if that's known. */
   { marks, quit }: { marks: readonly Mark[]; quit?: boolean } = { marks: [] },
+  /** If the picture has room for the pattern, the text doesn't repeat it. */
+  hasPicture = false,
 ): string {
   const title = gameTitle(t, deck, modeId).replace(`${t.dailyDeck} ·`, t.dailyDeck)
   const grade = gradeFor(savedPercent({ deck, modeId, score, marks, quit }))
   const lines = [`Num Decode · ${title}`, t.points(score) + (grade ? ` · ${t.result.grade} ${grade}` : '')]
-  if (marks.length > 0) lines.push(patternText(marks))
+  if (marks.length > 0 && !(hasPicture && fitsInPicture(marks))) lines.push(patternText(marks))
   lines.push(t.share.beatMe)
   return lines.join('\n')
 }

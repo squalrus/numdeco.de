@@ -125,7 +125,10 @@ export function ResultScreen({
             className="button"
             link={deckLink(site, game.deck, modeId, sharedScore)}
             message={shareText(t, game.deck, modeId, sharedScore, shared)}
-            picture={() => scorePicture(t, { deck: game.deck, modeId }, recorded ?? result)}
+            picture={{
+              draw: () => scorePicture(t, { deck: game.deck, modeId }, recorded ?? result),
+              message: shareText(t, game.deck, modeId, sharedScore, shared, true),
+            }}
           >
             {t.result.share}
           </ShareButton>

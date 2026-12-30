@@ -8,7 +8,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | Interface | M | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
@@ -30,7 +29,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | improvement | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | feature | M | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
@@ -50,15 +48,6 @@ No open items.
 ### Gameplay
 
 ### Interface
-
-#### Fix or remove the squares in shared messages
-
-**Ref:** R91
-**Type:** improvement
-**Depends:** —
-**Issue:** [#38](https://github.com/squalrus/numdeco.de/issues/38)
-**Why** — The pattern in a shared message (`■◧□`) looks uneven, because the symbols have different shapes in some fonts. The score picture already shows the pattern.
-**Notes:** The symbols are in `src/results/pattern.ts`, and `src/share/shareText.ts` adds them to the message. Decide between removing them and using symbols of one size, such as emoji squares. The picture only goes along where the browser can share files, so removing them leaves copied messages without a pattern. Update the tests in `src/share/sharing.test.tsx` and `src/results/results.test.ts`, and the Pattern and sharing text in README.md.
 
 #### Show each day's pattern in the calendar
 

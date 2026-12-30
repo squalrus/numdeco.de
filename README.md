@@ -179,7 +179,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **Stats** | The page with a player's numbers, graphs, personal bests and history. |
 | **History** | The games saved in this browser, including replays and games that were quit. Players see it as "Games" in Stats. |
-| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
+| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). Shared messages use 🟩, ⬜ and ❌ instead, which have the same size in every font. In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
@@ -200,7 +200,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme. Anyone can edit a link, so that score isn't proof.
+- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme, and has the pattern in place of the message. Anyone can edit a link, so that score isn't proof.
 - **Copy a deck's ID** by tapping it while playing, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
 - **Build a deck** under **My decks** by typing any numbers, and give it a name, which stays in your browser. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Like a deck** on its page once you've played it, so others find it under **Popular decks** and can play the same numbers. Choose a type of game there, and today, this week or all time.

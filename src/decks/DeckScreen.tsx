@@ -63,7 +63,10 @@ export function DeckScreen({ invitation, recorded, isInvited, onPlay, onIntro, o
               className="button"
               link={deckLink(site, deck, modeId, recorded.score)}
               message={shareText(t, deck, modeId, recorded.score, recorded.details)}
-              picture={() => scorePicture(t, { deck, modeId }, recorded)}
+              picture={{
+                draw: () => scorePicture(t, { deck, modeId }, recorded),
+                message: shareText(t, deck, modeId, recorded.score, recorded.details, true),
+              }}
             >
               {t.share.shareScore}
             </ShareButton>

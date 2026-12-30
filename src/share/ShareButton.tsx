@@ -9,8 +9,8 @@ interface ShareButtonProps {
   link: string
   /** Goes above the link. */
   message: string
-  /** Draws a picture to go with them, where the share menu takes one. */
-  picture?: () => Promise<File | undefined>
+  /** A picture to go with them, where the share menu takes one, and the message to use with it. */
+  picture?: { draw: () => Promise<File | undefined>; message: string }
   children: string
   className: string
   /** What the usage counter adds one to. */
@@ -23,7 +23,8 @@ export function ShareButton({ link, message, picture, children, className, count
   const [result, setResult] = useState<'copied' | 'failed'>()
 
   // Many apps leave out a link that's passed separately, so it's part of the text.
-  const text = `${message}\n${link}`
+  const withLink = (text: string) => `${text}\n${link}`
+  const text = withLink(message)
 
   async function share() {
     if ('share' in navigator && window.matchMedia('(pointer: coarse)').matches) {
@@ -43,8 +44,8 @@ export function ShareButton({ link, message, picture, children, className, count
 
   /** Undefined if there's no picture, or this device can't share one. */
   async function withPicture(): Promise<ShareData | undefined> {
-    const file = await picture?.().catch(() => undefined)
-    const data = file && { text, files: [file] }
+    const file = await picture?.draw().catch(() => undefined)
+    const data = picture && file && { text: withLink(picture.message), files: [file] }
     return data && navigator.canShare?.(data) ? data : undefined
   }
 

@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.5] — 2026-12-30
+
+### Changed
+
+- **Squares in shared messages.** They're now 🟩 fast, ⬜ slow and ❌ retried, which are the same size in every app. The old symbols had uneven shapes. When a picture of the score goes along and has room for them, which it does for up to 40 numbers, the message leaves them out. (Ref R91, issue #38; `src/results/pattern.ts`, `src/share/shareText.ts`, `src/share/ShareButton.tsx`)
+
 ## [1.0.4] — 2026-12-30
 
 ### Added

@@ -5,7 +5,7 @@ import type { Mark } from '../game/game'
 import { modeLength, modeNumber } from '../game/ModeSign'
 import { MODES } from '../game/modes'
 import { gameTitle } from '../game/titles'
-import { inRows } from '../results/pattern'
+import { fitsInPicture, inRows } from '../results/pattern'
 import { recordedGrade, type RecordedResult } from '../results/results'
 import { ENDLESS_PATH } from '../shell/endlessPath'
 import { decimal, type Text } from '../text/text'
@@ -20,8 +20,6 @@ const SCORE_HEIGHT = 170
 const SIGN_HEIGHT = 120
 /** The bottom of the digits, with their captions below. */
 const DIGITS_BOTTOM = 390
-/** With more, the squares wouldn't fit, so only their counts show. */
-const MOST_ROWS = 4
 const MARKS = ['fast', 'slow', 'retried'] as const satisfies readonly Mark[]
 const COLOURS = ['page', 'surface', 'ink', 'quiet', 'line', 'accent', 'unlit', 'good', 'warn'] as const
 type Colours = Record<(typeof COLOURS)[number], string>
@@ -81,8 +79,7 @@ export async function scorePicture(t: Text, { deck, modeId }: DeckInMode, result
       pen.text(name, x, 545, 34, 500, colours.quiet)
       pen.text(value, x, 605, 48, 700, colours.ink)
     })
-    const rows = inRows(marks)
-    if (rows.length <= MOST_ROWS) pen.pattern(rows, 802)
+    if (fitsInPicture(marks)) pen.pattern(inRows(marks), 802)
     else {
       const counts = MARKS.map((mark) => [marks.filter((other) => other === mark).length, t.marks[mark]] as const)
       const text = counts.flatMap(([count, name]) => (count > 0 ? `${count} ${name}` : [])).join(' · ')
