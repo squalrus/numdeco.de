@@ -3,12 +3,12 @@ import { leaveLobby } from '../live/leaveLobby'
 import { useMembership, type Membership } from '../live/membership'
 import { lobbyAddress, pageAddress } from '../pages/address'
 import { useText } from '../text/text'
-import { DeckIcon, FriendsIcon, HistoryIcon, HomeIcon } from './icons'
+import { DeckIcon, FriendsIcon, HomeIcon, StatsIcon } from './icons'
 import { PageLink } from './PageLink'
 import './SiteNav.css'
 
 /** The parts of the site the navigation leads to. */
-export type Section = 'start' | 'decks' | 'history' | 'friends'
+export type Section = 'start' | 'decks' | 'stats' | 'friends'
 
 export interface SiteNavProps {
   /** Left out on a screen that belongs to none of them, such as a result. */
@@ -31,7 +31,7 @@ export function SiteNav({ section, shownLobby, onOpen }: SiteNavProps) {
   const pages = [
     { id: 'start', address: pageAddress('start', t.locale), name: t.nav.start, icon: <HomeIcon /> },
     { id: 'decks', address: pageAddress('myDecks', t.locale), name: t.nav.decks, icon: <DeckIcon size={22} /> },
-    { id: 'history', address: pageAddress('history', t.locale), name: t.history.title, icon: <HistoryIcon size={22} /> },
+    { id: 'stats', address: pageAddress('history', t.locale), name: t.stats.title, icon: <StatsIcon size={22} /> },
   ] as const
   const current = (id: Section) => (id === section ? 'page' : undefined)
   return (

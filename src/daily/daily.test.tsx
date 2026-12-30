@@ -131,7 +131,7 @@ test.each([
   expect(dailyScore(TODAY)).toBe(score)
 
   click('Change mode')
-  openPage('History')
+  openPage('Stats')
   expect(screen.getAllByText(/ · Quit$/)).toHaveLength(1)
   // Neither the quit game nor the replay is a personal best.
   expect(screen.queryByText('Personal bests')).toBeNull()
@@ -144,7 +144,7 @@ test('leaving the page after a finished game does not save it twice', () => {
   playAll(DECK)
   act(() => void window.dispatchEvent(new Event('pagehide')))
   click('Change mode')
-  openPage('History')
+  openPage('Stats')
   expect(screen.getAllByRole('button', { name: /^Daily deck · / })).toHaveLength(1)
 })
 

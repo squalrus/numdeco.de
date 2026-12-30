@@ -65,6 +65,12 @@ test('every page is in netlify.toml, and in the sitemap if it should be found', 
   for (const { page, address } of pages) if (page !== 'start') expect(netlify).toContain(`from = "${address}"`)
 })
 
+test('the old addresses of Stats lead to it', () => {
+  for (const prefix of ['', '/de']) {
+    expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}/history"\n  to = "${prefix}/stats"\n  status = 301`)
+  }
+})
+
 test('titles and descriptions fit in search results', () => {
   for (const { pages } of Object.values(TEXTS)) {
     for (const { title, description } of Object.values(pages)) {

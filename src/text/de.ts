@@ -77,9 +77,9 @@ export const de: Text = {
         'Baue dein eigenes Zahlendeck oder speichere eins, um es wieder zu spielen.',
     },
     history: {
-      title: 'Verlauf – Num Decode',
+      title: 'Statistik – Num Decode',
       description:
-        'Deine Spiele, Bewertungen und Bestleistungen in diesem Browser.',
+        'Dein Fortschritt, deine Bestleistungen und Spiele in diesem Browser.',
     },
     lobby: {
       title: 'Mit Freunden spielen – Num Decode',
@@ -400,8 +400,8 @@ export const de: Text = {
     dayMissed: 'verpasst',
   },
 
-  history: {
-    title: 'Verlauf',
+  stats: {
+    title: 'Statistik',
     lastGames: (count) => `Deine letzten ${count} Spiele`,
     storedGames: (count) => (count === 1 ? 'Dein erstes Spiel' : `Alle deine ${count} Spiele`),
     stored: (most) => `Die letzten ${most} Spiele sind in diesem Browser gespeichert.`,
@@ -416,6 +416,20 @@ export const de: Text = {
     withoutDuels: 'Duelle zählen hier nicht mit.',
     noScore: 'Keine Punktzahl',
     bests: 'Bestleistungen',
+    dailyRuns: 'Tagesdecks in Folge',
+    currentRun: 'Aktuell',
+    longestRun: 'Längste Serie',
+    days: (count) => (count === 1 ? '1 Tag' : `${count} Tage`),
+    progress: 'Fortschritt pro Woche',
+    thisWeek: 'Diese Woche',
+    weekOf: (day) => `Woche ab ${day}`,
+    noGames: 'Keine Spiele',
+    firstTriesOnly: 'Hier zählt nur der erste Versuch eines Decks.',
+    byLength: 'Sofort richtig nach Länge',
+    digits: (count) => (count === 1 ? '1 Ziffer' : `${count} Ziffern`),
+    missed: 'Am häufigsten verfehlt',
+    missedTimes: (count) => (count === 1 ? '1-mal verfehlt' : `${count}-mal verfehlt`),
+    games: 'Spiele',
     empty: 'Noch keine Ergebnisse',
     emptyHelp: 'Hier erscheint jedes Spiel, das du spielst.',
     replay: 'Wiederholung',

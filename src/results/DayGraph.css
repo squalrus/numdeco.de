@@ -1,7 +1,8 @@
 /* Colours that stay apart for colour-blind players too, in this order. */
 .graph,
 .popular-list,
-.deck-filter {
+.deck-filter,
+.game-list {
   --daily: light-dark(#257de0, #338ced);
   --practice: light-dark(#f47230, #e76624);
   --time-attack: light-dark(#00b894, #00a888);
@@ -10,28 +11,47 @@
   --duel: light-dark(#7a5cd6, #8f74e8);
 }
 
-:is(.graph, .popular-list, .deck-filter) .daily {
+:is(.graph, .popular-list, .deck-filter, .game-list) .daily {
   background: var(--daily);
 }
 
-:is(.graph, .popular-list, .deck-filter) .practice {
+:is(.graph, .popular-list, .deck-filter, .game-list) .practice {
   background: var(--practice);
 }
 
-:is(.graph, .popular-list, .deck-filter) .timeAttack {
+:is(.graph, .popular-list, .deck-filter, .game-list) .timeAttack {
   background: var(--time-attack);
 }
 
-:is(.graph, .popular-list, .deck-filter) .endless {
+:is(.graph, .popular-list, .deck-filter, .game-list) .endless {
   background: var(--endless);
 }
 
-:is(.graph, .popular-list, .deck-filter) .picked {
+:is(.graph, .popular-list, .deck-filter, .game-list) .picked {
   background: var(--picked);
 }
 
-.graph .duel {
+:is(.graph, .game-list) .duel {
   background: var(--duel);
+}
+
+/* Not for one type of game. */
+.graph .weekly {
+  background: var(--accent);
+}
+
+/* Marks a card, row or button with its type's colour. What it's in needs a position and hidden overflow. */
+.type-corner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.875rem;
+  height: 0.875rem;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.type-corner.all {
+  background: var(--ink);
 }
 
 .graph-card {
@@ -42,7 +62,7 @@
   background: var(--surface);
 }
 
-.history .graph-legend {
+.stats-page .graph-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 0.125rem 0.875rem;
@@ -68,6 +88,17 @@
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 2px;
+}
+
+.graph-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.5rem;
+}
+
+.graph-headline b {
+  font-size: var(--text-xl);
 }
 
 .graph-plot {
@@ -108,7 +139,7 @@
 .graph-days {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(30, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--bars), minmax(0, 1fr));
   height: 9rem;
   padding-top: 1rem;
   border-bottom: 1px solid var(--edge);
@@ -151,7 +182,7 @@
 
 .graph-dates {
   display: grid;
-  grid-template-columns: repeat(30, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--bars), minmax(0, 1fr));
   height: 1.25rem;
   font-size: var(--text-xs);
   color: var(--quiet);

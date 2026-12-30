@@ -21,13 +21,13 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it.
 
-The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from History also moves to `/de/`. What's new exists only in English, at `/changelog`.
+The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
 Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too.
 
 ## Addresses
 
-Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/popular-decks`, `/my-decks`, `/history` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and History show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/play-deck`, `/popular-decks`, `/my-decks`, `/stats` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. My decks and Stats show what's saved in the visitor's own browser, so sharing those addresses doesn't share their contents.
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
@@ -56,7 +56,7 @@ The **daily deck** is ten new numbers each day, played like Practice. Everyone g
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for daily decks and for each game mode, in each ruleset: score, grade, accuracy, and time or numbers solved. A daily deck counts as Daily whenever it's played, and never as Practice. Only the first try of a generated deck counts towards them.
+**Stats** starts with a few numbers about your last 200 games, which is how many the browser stores, and how many daily decks in a row you have a score for. A day you missed counts once you play its deck. **Progress by week** shows how many numbers you got right first time, or your time per number, for each of the last 12 weeks. Another graph shows how many games of each type you played on each of the last 30 days, and the total. A third shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; the numbers at the top and the games per day count them. Then come how often you got numbers of each length right first time, and the five numbers you missed most, with the newest first among those missed equally often. These two and the weekly progress count only first tries, including games you quit, because a replay's order isn't saved. At the end, it lists the stored games, with a corner in the colour of their type. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for daily decks and for each game mode, in each ruleset: score, grade, accuracy, and time or numbers solved. A daily deck counts as Daily whenever it's played, and never as Practice. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
 - **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
@@ -86,7 +86,7 @@ The design uses the Barlow typeface, one accent colour and alarm-clock digits. A
 
 ## Search & Link Previews
 
-The site targets people looking for German numbers practice. Play a deck, Popular decks, My decks, History, the lobby and `/style` stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
+The site targets people looking for German numbers practice. Play a deck, Popular decks, My decks, Stats, the lobby and `/style` stay out of search results. Titles and descriptions are under `pages` in [src/text/](./src/text/), and the build writes them into one HTML file per page and language, with links to the same page in other languages. A new page also needs its address in [src/pages/address.ts](./src/pages/address.ts), and in `netlify.toml` and `public/sitemap.xml` for each language. The app shows whatever the address says: [src/pages/route.ts](./src/pages/route.ts) reads it and [src/pages/navigation.ts](./src/pages/navigation.ts) changes it. Shared decks have their own link preview and stay out of search results.
 
 ## Privacy
 
@@ -147,7 +147,8 @@ Use these words the same way in the code, the interface and the docs.
 | **Personal best** | The best result so far in one game mode or in daily decks, in one ruleset, from first tries of generated decks. |
 | **Grade** | A letter from S+ to F for a finished game, from its score as a share of the most its deck allows. Only for games without a clock and with at least 5 numbers. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
-| **History** | The games saved in this browser, including replays and games that were quit. |
+| **Stats** | The page with a player's numbers, graphs, personal bests and history. |
+| **History** | The games saved in this browser, including replays and games that were quit. Players see it as "Games" in Stats. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |

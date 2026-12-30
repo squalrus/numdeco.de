@@ -17,7 +17,7 @@ export const COLOUR_PURPOSES: Record<string, string> = {
   'on-accent': 'Text on the accent colour.',
   warn: 'Wrong answers and problems. Always with a symbol or words, never colour alone.',
   good: 'Right answers, and confirmations such as “Copied”.',
-  gold: 'Personal bests in History.',
+  gold: 'Personal bests in Stats.',
   unlit: 'Segments that are off, in the digits and the backdrop.',
 }
 
@@ -117,7 +117,7 @@ export const BUTTONS: readonly ButtonPattern[] = [
     className: 'deck-id',
     label: 'Deck wrb1-w7v9',
     purpose: 'Copies the deck ID. Plain until the mouse is over it, but outlined with a blue tint in the header.',
-    where: 'The result screen, History and the header while playing',
+    where: 'The result screen, Stats and the header while playing',
   },
 ]
 
@@ -145,7 +145,7 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   HomeIcon: 'The start screen',
   DeckIcon: 'Decks',
   HelpIcon: 'How it works',
-  HistoryIcon: 'History',
+  StatsIcon: 'Stats',
   FriendsIcon: 'Play with friends',
   EndlessIcon: 'Endless',
   StarIcon: 'Stars on GitHub',

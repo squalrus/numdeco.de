@@ -121,7 +121,7 @@ test('leaves out earlier daily decks that were quit, or whose details are gone',
   expect(allStats()).toMatchObject([{ type: 'practice', decks: 4, score: 700 }])
 })
 
-test('the result compares with the best so far, and History shows it', () => {
+test('the result compares with the best so far, and Stats shows it', () => {
   const play = (seed: number, mistakes: number) => {
     const deck = deckOf(seed, 'englishGermanRules')
     cleanup()
@@ -144,7 +144,7 @@ test('the result compares with the best so far, and History shows it', () => {
   screen.getByText(/^Personal best: \d+$/)
 
   fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
-  fireEvent.click(screen.getByRole('link', { name: 'History' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Stats' }))
   screen.getByRole('heading', { name: 'Personal bests' })
   screen.getByText(/^3 decks · .* s · 100%$/)
   // The best game was the one without mistakes. It opens, and only one row is open at a time.

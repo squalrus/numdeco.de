@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 9 | R85 | [Change History to Stats, and add more stats](#change-history-to-stats-and-add-more-stats) | Interface | M | M | — |
 | 9 | R88 | [Audit test relevance and value](#audit-test-relevance-and-value) | Platform | M | M | — |
 | 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | Interface | L | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
+| 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
 ---
 
@@ -31,7 +31,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
-| 9 | R85 | [Change History to Stats, and add more stats](#change-history-to-stats-and-add-more-stats) | feature | M | M | — | — |
 | 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | feature | L | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
@@ -68,14 +67,6 @@ No open items.
 **Why** — Playing is the only thing that changes the look of the game, so there's little reason to keep playing once the default look is familiar. Earning coins from games and spending them on new themes gives a reason to keep playing, without any payment or account.
 **Notes:** Open questions: how many coins a game earns (by game type, or by number of games played, or by score), whether a theme is only colours or also a font or sound, and whether coins are kept per browser, as scores are. Coins and owned themes would be saved in the browser like other settings, so the privacy page's list of what the browser saves would need a line for them, in both languages. Themes must still work in light and dark mode.
 
-
-#### Change History to Stats, and add more stats
-
-**Ref:** R85
-**Type:** feature
-**Depends:** —
-**Why** — History mostly lists games one by one, and the numbers that say how you're doing, such as personal bests and the graphs, are tucked under it. A Stats page would put the numbers first, and more of them (for example how accuracy and time change over weeks, or which numbers are missed most) would help players see progress.
-**Notes:** Open questions: should Stats replace the list of games, or sit beside it under its own name? Which new stats matter most? All of this comes from the games saved in the browser (`src/results/HistoryScreen.tsx`, `stats.ts`, `StatCards.tsx`, `plays.ts`), so the privacy page needs no change. The rename touches the navigation label, the page title and description in `src/text/en.ts` and `de.ts`, and the History paragraph in README.md. Old links to `/history` should keep working.
 
 #### Move the privacy page to Markdown
 

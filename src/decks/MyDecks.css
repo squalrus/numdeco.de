@@ -208,20 +208,6 @@
   overflow: hidden;
 }
 
-/* Its colour is the type's in the History graph. */
-.type-corner {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 0.875rem;
-  height: 0.875rem;
-  clip-path: polygon(0 0, 100% 0, 0 100%);
-}
-
-.type-corner.all {
-  background: var(--ink);
-}
-
 /*
  * The more popular, the wider. The least width is the same for every type, and has room for
  * everything on the card. --expansion goes from 0, for that width, to 1, for all there is.

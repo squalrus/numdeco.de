@@ -64,9 +64,15 @@
   status = 200
 
 [[redirects]]
-  from = "/history"
-  to = "/history.html"
+  from = "/stats"
+  to = "/stats.html"
   status = 200
+
+# Stats had this address before.
+[[redirects]]
+  from = "/history"
+  to = "/stats"
+  status = 301
 
 [[redirects]]
   from = "/lobby"
@@ -149,9 +155,14 @@
   status = 200
 
 [[redirects]]
-  from = "/de/history"
-  to = "/de/history.html"
+  from = "/de/stats"
+  to = "/de/stats.html"
   status = 200
+
+[[redirects]]
+  from = "/de/history"
+  to = "/de/stats"
+  status = 301
 
 [[redirects]]
   from = "/de/lobby"

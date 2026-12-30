@@ -44,11 +44,11 @@ const playDaily = () => {
     }
   }
 }
-const openHistory = () => {
+const openStats = () => {
   cleanup()
   window.history.replaceState(null, '', '/')
   render(<App />)
-  fireEvent.click(screen.getByRole('link', { name: 'History' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Stats' }))
 }
 
 test('keeps every finished game with its deck, newest first', () => {
@@ -89,7 +89,7 @@ test('skips games it cannot read', () => {
 })
 
 test('an empty history offers a game', () => {
-  openHistory()
+  openStats()
   screen.getByText('No results yet')
   click('Play Practice')
   click('Play')
@@ -110,7 +110,7 @@ test('a finished game and its replay are listed once each, with details and a wa
   expect(added).toHaveLength(10)
   for (const text of added) expect(text).toMatch(/^fast\d/)
 
-  openHistory()
+  openStats()
   screen.getByRole('heading', { name: 'Today' })
   expect(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec/ })).toHaveLength(2)
   click(/^Daily deck · 28 Dec.* Replay/)
@@ -135,7 +135,9 @@ test('groups games by day, with the year when it is not this one', () => {
   vi.setSystemTime(new Date(2027, 0, 2, 12))
   save(2)
   vi.setSystemTime(new Date(2027, 0, 3, 12))
-  openHistory()
-  const days = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-  expect(days).toEqual(['All your 2 games', 'Games per day', 'Best score per day', 'January 2', 'December 28, 2026'])
+  openStats()
+  const days = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+  expect(days).toEqual(['January 2', 'December 28, 2026'])
+  // The numbers come first, and the games last.
+  expect(screen.getAllByRole('heading', { level: 2 }).at(-1)!.textContent).toBe('Games')
 })

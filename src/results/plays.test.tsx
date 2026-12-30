@@ -67,7 +67,7 @@ test('keeps counts saved before there were duels', () => {
   expect(today()).toEqual([1, 2, 0, 0, 0, 1])
 })
 
-test('History lists duels among the other games, and leaves them out of its numbers', () => {
+test('Stats lists duels among the other games, and leaves them out of its numbers', () => {
   addToHistory(finish(deckFor('practice')), 'practice', false)
   const standings = [{ id: 'a', name: 'Anna', points: 2 }, { id: 'b', name: 'Ben', points: 4 }]
   const duel = { number: 1, round: 6, elapsed: 0, target: 4, rulesetId: 'german' as const, standings, isOver: true, winnerId: 'b' }
@@ -76,12 +76,14 @@ test('History lists duels among the other games, and leaves them out of its numb
   expect(pastDuels()).toHaveLength(1)
   expect(localStorage.getItem('history')).not.toContain('Ben')
   expect(today()).toEqual([0, 1, 0, 0, 0, 1])
-  window.history.replaceState(null, '', '/history')
+  window.history.replaceState(null, '', '/stats')
   render(<App />)
   screen.getByRole('heading', { name: 'All your 2 games' })
   screen.getByText(/These numbers leave out duels/)
   screen.getByText('Lost · First to 4 · 2 players')
-  screen.getByText(/^2 : 4/)
+  screen.getByText('2 : 4')
+  // Each row has its type's colour in the corner.
+  expect([...document.querySelectorAll('.past-games .type-corner')].map(({ classList }) => classList[1]).sort()).toEqual(['duel', 'practice'])
 })
 
 test('forgets days more than 30 days ago', () => {
@@ -121,16 +123,16 @@ test('adds up the history, and finds the best first try of each day', () => {
   expect(bestScores(games, 'daily', TODAY).at(-1)!.score).toBe(700)
 })
 
-test('History shows cards, and the best scores of one type of game at a time', () => {
+test('Stats shows cards, and the best scores of one type of game at a time', () => {
   addToHistory({ ...finish(deckFor('practice')), score: 612 }, 'practice', false)
   at(12, 27)
   addToHistory({ ...finish(deckFor('endless')), score: 4_120 }, 'endless', false)
   at(12, 28)
-  window.history.replaceState(null, '', '/history')
+  window.history.replaceState(null, '', '/stats')
   render(<App />)
   screen.getByRole('heading', { name: 'All your 2 games' })
   screen.getByText('The last 200 games are stored in this browser.')
-  expect(screen.getByText('Right first time').nextSibling?.textContent).toBe('100%')
+  expect(screen.getByText('Right first time', { selector: 'dt' }).nextSibling!.firstChild!.firstChild!.textContent).toBe('100%')
   screen.getByText('612 points')
   expect(screen.getByRole('slider', { name: 'Best score per day, Practice' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: 612 points')
   fireEvent.click(screen.getByRole('button', { name: 'Endless' }))
@@ -138,8 +140,8 @@ test('History shows cards, and the best scores of one type of game at a time', (
   expect(screen.getByRole('slider', { name: 'Best score per day, Endless' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: No score')
 })
 
-test('History shows the graph, and the arrow keys read out each day', () => {
-  window.history.replaceState(null, '', '/history')
+test('Stats shows the graph, and the arrow keys read out each day', () => {
+  window.history.replaceState(null, '', '/stats')
   render(<App />)
   expect(screen.queryByRole('slider')).toBeNull()
   cleanup()
