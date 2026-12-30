@@ -7,7 +7,7 @@ import type { Progress, PublicRace, Standing } from './race'
  * separately, so for a moment one can be newer than the other. Raise the version whenever an older
  * site or server would misunderstand a message.
  */
-export const PROTOCOL_VERSION = 2
+export const PROTOCOL_VERSION = 3
 
 export const CODE_LENGTH = 4
 export const MAX_NAME_LENGTH = 20
@@ -70,7 +70,7 @@ export type ClientMessage =
   | { type: 'answer'; number: number; count: number; digits: string; at: number }
   /** Says that a duel's number has arrived. */
   | { type: 'seen'; number: number; round: number }
-  /** An answer in a duel, with the milliseconds since this player saw the number. */
+  /** A player's only answer to a duel's number, with the milliseconds since this player saw the number. */
   | { type: 'guess'; number: number; round: number; digits: string; ms: number }
   /** Stops this player's own game. */
   | { type: 'quit' }

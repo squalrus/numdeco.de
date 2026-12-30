@@ -66,9 +66,15 @@ test('keeps counts saved before there were duels', () => {
   expect(today()).toEqual([1, 2, 0, 0, 0, 1])
 })
 
+test('a duel saved before duels had patterns still counts', () => {
+  const duel = ['duel', Date.now(), 4, 2, 4, 2, 1, 0, 'german']
+  localStorage.setItem('history', JSON.stringify({ format: 1, games: [duel] }))
+  expect(pastDuels()).toMatchObject([{ points: 4, best: 2, won: true, marks: [] }])
+})
+
 test('Stats lists duels among the other games, and leaves them out of its numbers', () => {
   addToHistory(finish(deckFor('practice')), 'practice', false)
-  const standings = [{ id: 'a', name: 'Anna', points: 2 }, { id: 'b', name: 'Ben', points: 4 }]
+  const standings = [{ id: 'a', name: 'Anna', points: 2, marks: ['fast' as const, 'slow' as const, 'retried' as const, 'fast' as const] }, { id: 'b', name: 'Ben', points: 4, marks: [] }]
   const duel = { number: 1, round: 6, elapsed: 0, target: 4, rulesetId: 'german' as const, standings, isOver: true, winnerId: 'b' }
   addDuelToHistory(duel, 'a')
   expect(pastGames()).toHaveLength(1)
@@ -81,6 +87,8 @@ test('Stats lists duels among the other games, and leaves them out of its number
   screen.getByText(/These numbers leave out duels/)
   screen.getByText('Lost · First to 4 · 2 players')
   screen.getByText('2 : 4')
+  const row = screen.getByText('Lost · First to 4 · 2 players').closest('li')!
+  expect([...row.querySelectorAll('.run-pattern svg')].map((mark) => mark.getAttribute('class'))).toEqual(['fast', 'slow', 'retried', 'fast'])
   // Each row has its type's colour in the corner.
   expect([...document.querySelectorAll('.past-games .type-corner')].map(({ classList }) => classList[1]).sort()).toEqual(['duel', 'practice'])
 })

@@ -212,7 +212,7 @@ test('limits how many lobbies one visitor can create', async () => {
   expect(statuses).toContain(429)
 })
 
-test('a duel: numbers come one at a time, and the first right answer gets the point', async () => {
+test('a duel: numbers come one at a time, and once everyone has answered, the fastest gets the point', async () => {
   const { code, key } = await createLobby()
   const host = await joinLobby(code, 'Host', key)
   const anna = await joinLobby(code, 'Anna')
@@ -237,7 +237,12 @@ test('a duel: numbers come one at a time, and the first right answer gets the po
   const { value } = newest(anna)!
   for (const client of [host, anna]) client.send({ type: 'seen', number: 1, round: 0 })
   anna.send({ type: 'guess', number: 1, round: 0, digits: String(value), ms: 1 })
-  await vi.waitFor(() => expect(newest(tv)?.last).toMatchObject({ value, winnerId: anna.id }))
+  await vi.waitFor(() => expect(newest(tv)!.standings.map(({ hasAnswered }) => hasAnswered)).toEqual([undefined, true]))
+  expect(newest(tv)!.last).toBeUndefined()
+  host.send({ type: 'guess', number: 1, round: 0, digits: '0', ms: 1 })
+  await vi.waitFor(() =>
+    expect(newest(tv)?.last).toMatchObject({ value, answers: [{ id: anna.id, mark: 'fast' }, { id: host.id, mark: 'retried' }] }),
+  )
   expect(newest(tv)!.standings.map(({ points }) => points)).toEqual([0, 1])
 
   host.send({ type: 'leave' })

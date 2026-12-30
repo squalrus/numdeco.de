@@ -1,18 +1,29 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import { DigitEntry } from '../entry/DigitEntry'
-import { Verdict } from '../game/Verdict'
-import { Prompt } from '../numbers/Prompt'
-import { RULESETS } from '../numbers/numberToWords'
-import type { Frame } from '../shell/Shell'
-import { QuitIcon } from '../shell/icons'
-import { playSound } from '../sound/sounds'
-import { decimal, useText, type Text } from '../text/text'
-import { answerLimitMs, isDueling, MIN_DUELISTS, rankedDuelists, type DuelSettings, type NumberResult } from './duel'
-import type { PublicLobby, PublicMember } from './protocol'
-import type { DuelState, LobbyActions } from './useLobby'
+import type { Mark } from '../game/game'
 import { SecondsToStart } from '../game/GetReady'
 import { useSecondsTo } from '../game/useSecondsTo'
+import { Prompt } from '../numbers/Prompt'
+import { RULESETS } from '../numbers/numberToWords'
+import { MarkIcon, Squares } from '../results/RunPattern'
+import type { Frame } from '../shell/Shell'
+import { CheckIcon, QuitIcon } from '../shell/icons'
+import { playSound } from '../sound/sounds'
+import { decimal, useText, type Text } from '../text/text'
+import {
+  ANSWER_LIMIT_MS,
+  breakMs,
+  isDueling,
+  MIN_DUELISTS,
+  rankedDuelists,
+  revealedCount,
+  type DuelSettings,
+  type NumberAnswer,
+  type NumberResult,
+} from './duel'
+import type { PublicLobby, PublicMember } from './protocol'
+import type { DuelState, LobbyActions } from './useLobby'
 
 interface DuelScreenProps extends Pick<LobbyActions, 'send' | 'guess' | 'quitDuel'> {
   lobby: PublicLobby
@@ -29,21 +40,27 @@ export function duelRules(t: Text, { target, rulesetId }: DuelSettings): string 
   return [t.modes.duel, t.duel.firstTo(target), RULESETS[rulesetId].name].join(' · ')
 }
 
-/** A duel: each number, who got it, and the final result. Give each duel its own key. */
+/** A duel: each number, how everyone did on it, and the final result. Give each duel its own key. */
 export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, guess, quitDuel }: DuelScreenProps) {
   const t = useText()
-  const { round, value, last, isOver, winnerId, ownGuess, shownAt, rulesetId } = duel
+  const { round, value, last, isDecided, isOver, winnerId, ownGuess, shownAt, rulesetId } = duel
   const seconds = useSecondsTo(value === undefined && !isOver ? shownAt : undefined)
   const isHost = lobby.hostId === you.id
   const isPlaying = isDueling(duel, you.id)
   const own = duel.standings.find(({ id }) => id === you.id)
-  const isOut = own?.isOut || ownGuess?.isRight === false
+  /** Still true in the last reveal, when there's nothing left to play. */
+  const isTakingPart = own !== undefined && !own.quit && !isOver
   const nameOf = (id: string) => duel.standings.find((standing) => standing.id === id)?.name ?? ''
 
-  const guessed = ownGuess?.isRight
+  const answers = value === undefined && !isOver ? (last?.answers ?? []) : []
+  const revealed = useRevealed(answers.length, shownAt - breakMs(answers.length))
+  const isRevealed = revealed === answers.length
+
+  const ownPlace = answers.findIndex(({ id }) => id === you.id)
+  const ownMark = ownPlace >= answers.length - revealed ? answers[ownPlace]?.mark : undefined
   useEffect(() => {
-    if (guessed !== undefined) playSound(guessed ? 'right' : 'wrong')
-  }, [guessed])
+    if (ownMark) playSound(ownMark === 'retried' ? 'wrong' : 'right')
+  }, [ownMark, round])
   useEffect(() => {
     if (isOver) playSound('end')
   }, [isOver])
@@ -53,21 +70,29 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
       {isLost && t.lobby.lost}
     </p>
   )
-  const tools = isPlaying ? (
-    <button type="button" className="header-button leave" onClick={quitDuel}>
+  const tools = isTakingPart ? (
+    // Once the duel is decided, there's nothing to quit, so this only leaves the screen.
+    <button type="button" className="header-button leave" onClick={isPlaying ? quitDuel : onDone}>
       <QuitIcon />
       {t.game.quit}
     </button>
   ) : undefined
 
-  if (value !== undefined && isPlaying && !isOut) {
+  if (value !== undefined && isPlaying && !ownGuess && !own?.hasAnswered) {
     return frame(
       <>
         <DuelPoints duel={duel} youId={you.id} />
         {lost}
-        <DigitEntry key={round} onSubmit={guess} verdict={guessed ? 'right' : undefined}>
+        <DigitEntry
+          key={round}
+          onSubmit={(digits) => {
+            // Not the sound for right or wrong: that stays secret until the reveal.
+            playSound('key')
+            guess(digits)
+          }}
+        >
           <Prompt challenge={{ value, rulesetId }} />
-          <TimeLeft key={round} value={value} shownAt={shownAt} />
+          <TimeLeft key={round} shownAt={shownAt} />
         </DigitEntry>
       </>,
       tools,
@@ -81,8 +106,12 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
       <div className="duel-number" role="status">
         {content()}
       </div>
-      <DuelBoard duel={duel} youId={you.id} />
-      {!isOver && !isPlaying && (
+      {answers.length > 0 ? (
+        <Reveal key={round} duel={duel} answers={answers} revealed={revealed} youId={you.id} />
+      ) : (
+        <DuelBoard duel={duel} youId={you.id} />
+      )}
+      {!isOver && !isTakingPart && (
         <p className="quiet center">{own || you.role === 'spectator' ? t.duel.watching : t.duel.playNext}</p>
       )}
       <div className="race-actions">
@@ -97,7 +126,7 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
             {t.race.toLobby}
           </button>
         )}
-        {!isOver && isHost && !isPlaying && (
+        {!isOver && isHost && !isTakingPart && (
           <button type="button" className="button text" onClick={() => send({ type: 'end' })}>
             {t.duel.end}
           </button>
@@ -113,7 +142,6 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
         <>
           <h1>{winnerId === undefined ? t.duel.over : winnerId === you.id ? t.race.youWin : t.race.wins(nameOf(winnerId))}</h1>
           <p className="quiet">{duelRules(t, duel)}</p>
-          {last && lastNumber(last)}
         </>
       )
     }
@@ -121,16 +149,26 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
       return (
         <>
           <Prompt challenge={{ value, rulesetId }} />
-          <TimeLeft key={round} value={value} shownAt={shownAt} />
-          {isPlaying && <Verdict correct={false}>{t.duel.out}</Verdict>}
+          <TimeLeft key={round} shownAt={shownAt} />
+          {ownGuess && (
+            <div className="duel-digits">
+              <SegmentDisplay digits={ownGuess.digits} />
+            </div>
+          )}
+          {isPlaying && <p className="quiet">{t.duel.waiting}</p>}
         </>
       )
     }
     if (last) {
       return (
         <>
-          {lastNumber(last)}
-          <p className="quiet">{t.duel.nextIn(seconds)}</p>
+          <p className="duel-result">{isRevealed ? pointText(last) : t.duel.whoGotIt}</p>
+          <Prompt challenge={{ value: last.value, rulesetId }} />
+          <div className="duel-digits">
+            <SegmentDisplay digits={String(last.value)} />
+          </div>
+          {/* Takes up its line from the start, so the list below doesn't move. */}
+          <p className="quiet duel-next">{isRevealed && !isDecided && t.duel.nextIn(seconds)}</p>
         </>
       )
     }
@@ -144,35 +182,38 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
     )
   }
 
-  function lastNumber({ value, winnerId, ms }: NumberResult) {
-    const isYou = winnerId === you.id
-    return (
-      <>
-        <p className="duel-result">
-          {winnerId === undefined ? t.duel.nobody : isYou ? t.duel.yourPoint : t.duel.point(nameOf(winnerId))}
-        </p>
-        <Prompt challenge={{ value, rulesetId }} />
-        <div className="duel-digits">
-          <SegmentDisplay digits={String(value)} />
-        </div>
-        {winnerId !== undefined && (
-          <p className="quiet">{ms === undefined ? t.duel.lastLeft : `${decimal(t, ms / 1000)} s`}</p>
-        )}
-      </>
-    )
+  function pointText({ answers: [best] }: NumberResult): string {
+    if (best?.mark !== 'fast') return t.duel.nobody
+    return best.id === you.id ? t.duel.yourPoint : t.duel.point(nameOf(best.id))
   }
+}
+
+/** How many of a number's answers are already revealed. The reveal starts on the performance.now() clock. */
+function useRevealed(count: number, startsAt: number): number {
+  const [, setRevealed] = useState(0)
+  useEffect(() => {
+    if (count === 0) return
+    const timer = setInterval(() => {
+      const revealed = revealedCount(count, performance.now() - startsAt)
+      setRevealed(revealed)
+      if (revealed === count) clearInterval(timer)
+    }, 30)
+    return () => clearInterval(timer)
+  }, [count, startsAt])
+  // Not the state, which would be out of date for a moment after the next number has ended.
+  return revealedCount(count, performance.now() - startsAt)
 }
 
 export const playerCount = ({ members }: PublicLobby) =>
   members.filter(({ role, away }) => role === 'player' && !away).length
 
 /** The bar that shrinks until time runs out, also for someone who sees the number later. */
-function TimeLeft({ value, shownAt }: { value: number; shownAt: number }) {
+function TimeLeft({ shownAt }: { shownAt: number }) {
   // Only once, because a new delay would move an animation that is already running.
   const [delay] = useState(() => Math.min(0, Math.round(shownAt - performance.now())))
   return (
     <div className="speed-bonus" aria-hidden="true">
-      <div style={{ animationDuration: `${answerLimitMs(value)}ms`, animationDelay: `${delay}ms` }} />
+      <div style={{ animationDuration: `${ANSWER_LIMIT_MS}ms`, animationDelay: `${delay}ms` }} />
     </div>
   )
 }
@@ -186,9 +227,10 @@ function DuelPoints({ duel, youId }: { duel: DuelState; youId: string }) {
   return (
     <div className="duel-points">
       <ol className="leaders" aria-label={t.duel.standings}>
-        {shown.map(({ id, name, points, isOut }) => (
-          <li key={id} className={[id === youId && 'own', isOut && 'out'].filter(Boolean).join(' ') || undefined}>
+        {shown.map(({ id, name, points, hasAnswered }) => (
+          <li key={id} className={id === youId ? 'own' : undefined}>
             <span>{name}</span> <b>{points}</b>
+            {hasAnswered && <Answered />}
           </li>
         ))}
       </ol>
@@ -197,20 +239,95 @@ function DuelPoints({ duel, youId }: { duel: DuelState; youId: string }) {
   )
 }
 
-/** Everyone's points, the leader first. */
+function Answered() {
+  const t = useText()
+  return (
+    <>
+      <CheckIcon size={12} />
+      <span className="visually-hidden">{t.duel.answered}</span>
+    </>
+  )
+}
+
+/** A longer duel shows only its newest numbers, or its rows would have different heights. */
+const MARKS_SHOWN = 10
+
+const boardClass = (rows: number) => (rows > 8 ? 'leaderboard many' : 'leaderboard')
+
+/** Everyone's points and how each number went, the leader first. */
 function DuelBoard({ duel, youId }: { duel: DuelState; youId: string }) {
   const t = useText()
   return (
-    <ol className={duel.standings.length > 8 ? 'leaderboard many' : 'leaderboard'} aria-label={t.duel.standings}>
-      {rankedDuelists(duel).map(({ id, name, rank, points, isOut, quit }) => (
+    <ol className={boardClass(duel.standings.length)} aria-label={t.duel.standings}>
+      {rankedDuelists(duel).map(({ id, name, rank, points, marks, hasAnswered, quit }) => (
         <li key={id} className={id === youId ? 'own' : undefined} aria-current={id === youId}>
           <span className="rank">{rank}</span>
           <span className="racer">
-            <b>{name}</b> {(quit || isOut) && <small>{quit ? t.quitGame : t.duel.outShort}</small>}
+            <b>{name}</b> <small>{quit ? t.quitGame : hasAnswered && <Answered />}</small>
           </span>
+          <DuelMarks marks={marks} />
           <b className="racer-score">{points}</b>
         </li>
       ))}
     </ol>
+  )
+}
+
+interface RevealProps {
+  duel: DuelState
+  /** The best first. */
+  answers: readonly NumberAnswer[]
+  /** How many are shown, from the last one up. */
+  revealed: number
+  youId: string
+}
+
+/** How everyone did on the last number. The names stay hidden until their turn, because the order says it all. */
+function Reveal({ duel, answers, revealed, youId }: RevealProps) {
+  const t = useText()
+  return (
+    <ol className={`${boardClass(answers.length)} reveal`} aria-label={t.duel.lastNumber}>
+      {answers.map(({ id, mark, ms }, i) => {
+        const standing = duel.standings.find((one) => one.id === id)
+        if (!standing || i < answers.length - revealed) {
+          return (
+            <li key={id} className="secret" aria-hidden="true">
+              <span className="rank">?</span>
+              <span className="racer">
+                <b>&nbsp;</b>
+              </span>
+              <DuelMarks marks={[]} />
+              <b className="racer-score">&nbsp;</b>
+            </li>
+          )
+        }
+        const time = ms === undefined ? t.duel.noAnswer : `${decimal(t, ms / 1000)} s`
+        return (
+          <li
+            key={id}
+            className={[mark === 'fast' && 'best', id === youId && 'own'].filter(Boolean).join(' ') || undefined}
+            aria-current={id === youId}
+          >
+            <span className="run rank">
+              <MarkIcon mark={mark} />
+            </span>
+            <span className="racer">
+              <b>{standing.name}</b>{' '}
+              <small>{mark === 'retried' && ms !== undefined ? `${t.duel.wrong} · ${time}` : time}</small>
+            </span>
+            <DuelMarks marks={standing.marks} />
+            <b className="racer-score">{standing.points}</b>
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function DuelMarks({ marks }: { marks: readonly Mark[] }) {
+  return (
+    <span className="run racer-marks">
+      <Squares marks={marks.slice(-MARKS_SHOWN)} />
+    </span>
   )
 }

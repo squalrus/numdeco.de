@@ -8,7 +8,7 @@ import {
   type Introduction,
   type ServerMessage,
 } from '../src/live/protocol'
-import { advanceDuel, answerInDuel, looksSame, publicDuel, quitDuel, seenInDuel, startDuel } from './duel'
+import { advanceDuel, answerInDuel, looksSame, publicDuel, quitDuel, seenInDuel, startDuel, withoutOldDuel } from './duel'
 import {
   changeRole,
   createLobby,
@@ -49,16 +49,17 @@ export class LobbyObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG))
-    const lobby = ctx.storage.kv.get<Lobby>(STORED)
+    const stored = ctx.storage.kv.get<Lobby>(STORED)
+    if (!stored) return
+    const lobby = withoutOldDuel(stored)
     this.#lobby = lobby
-    if (!lobby) return
     // A restart can cut connections without saying so.
     const connected = new Set(this.#connections().map((socket) => connectionOf(socket).memberId))
     const now = Date.now()
     const current = lobby.members
       .filter(({ id }) => !connected.has(id))
       .reduce((next, { id }) => markAway(next, id, now), lobby)
-    if (current !== lobby) this.#save(current)
+    if (current !== stored) this.#save(current)
   }
 
   /** Returns the host's key, or undefined if this code is already in use. */

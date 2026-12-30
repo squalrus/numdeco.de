@@ -143,6 +143,7 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   StatsIcon: 'Stats',
   FriendsIcon: 'Play with friends',
   EndlessIcon: 'Endless',
+  DuelIcon: 'Duel',
   StarIcon: 'Stars on GitHub',
   LikeIcon: 'Like a deck, or how many did',
   SoundIcon: 'Sound on or off, or a sound to listen to',

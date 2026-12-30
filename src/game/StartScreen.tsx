@@ -11,6 +11,7 @@ import { HelpIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { randomExample } from './example'
 import { MODE_IDS, type ModeId } from './modes'
+import { ModeCard } from './ModeCard'
 import { modeLength, ModeSign } from './ModeSign'
 import './Start.css'
 
@@ -74,25 +75,15 @@ export function StartScreen({ preferred, onStart, onOpenDay, onPastDays, onHowIt
         {!isNew && <RecentDays today={today} onOpenDay={onOpenDay} onPastDays={onPastDays} />}
         <div className="modes" role="group" aria-label={t.start.modes}>
           {MODE_IDS.map((id) => (
-            <button
+            <ModeCard
               key={id}
-              type="button"
-              className="button"
-              aria-labelledby={`mode-${id}`}
-              aria-describedby={`length-${id}`}
+              sign={<ModeSign id={id} />}
+              name={t.modes[id]}
+              length={modeLength(t, id)}
+              action={t.play}
               ref={id === focused ? focusInPlace : undefined}
               onClick={() => onStart(id)}
-            >
-              <span className="mode-sign" aria-hidden="true">
-                <ModeSign id={id} />
-              </span>
-              <span id={`mode-${id}`}>{t.modes[id]}</span>
-              <small id={`length-${id}`}>{modeLength(t, id)}</small>
-              {/* Only looks like a button: the whole card is one. */}
-              <span className="mode-play" aria-hidden="true">
-                {t.play}
-              </span>
-            </button>
+            />
           ))}
         </div>
       </div>

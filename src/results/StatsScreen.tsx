@@ -117,7 +117,7 @@ export function StatsScreen({ onView, onPractice }: StatsScreenProps) {
 }
 
 /** Looks like any other game, but has no deck to view. */
-function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId } }: { duel: PastDuel }) {
+function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId, marks } }: { duel: PastDuel }) {
   const t = useText()
   const outcome = quit ? t.quitGame : won ? t.duel.won : t.duel.lost
   return (
@@ -126,7 +126,7 @@ function DuelRow({ duel: { points, best, target, players, won, quit, rulesetId }
         <b>{t.modes.duel}</b>
         <small className="wide-only">{RULESETS[rulesetId].name}</small>
       </span>{' '}
-      <RunPatternRow marks={[]} />
+      <RunPatternRow marks={marks} />
       <small className="past-facts">
         {outcome} · {t.duel.firstTo(target)} · {t.duel.players(players)}
       </small>{' '}

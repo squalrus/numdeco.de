@@ -1,8 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { dayOfDeck } from '../daily/daily'
 import { generateDeck } from '../decks/deck'
-import { deckId, formatDeckId, parseDeckId, type DeckInMode } from '../decks/ids'
-import { gameRules, ownTitle } from '../game/titles'
+import { deckId, parseDeckId, type DeckInMode } from '../decks/ids'
 import { quitGame, type Game } from '../game/game'
 import { MODES, type ModeId } from '../game/modes'
 import { lobbyAddress } from '../pages/address'
@@ -13,9 +12,10 @@ import { CrossIcon } from '../shell/icons'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { countGame, countUsage } from '../usage/usage'
-import { DeckPicker } from './DeckPicker'
-import { isDueling, MIN_DUELISTS, type PublicDuel } from './duel'
-import { DuelScreen, duelRules, playerCount } from './DuelScreen'
+import { isDueling, MIN_DUELISTS, type DuelSettings, type PublicDuel } from './duel'
+import { DuelScreen, playerCount } from './DuelScreen'
+import { GameCard } from './GameCard'
+import { GamePicker } from './GamePicker'
 import type { Membership } from './membership'
 import type { PublicMember, Role } from './protocol'
 import { QrCode } from './QrCode'
@@ -50,6 +50,7 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
   }, [closed])
 
   const pickDeck = ({ deck, modeId }: DeckInMode) => send({ type: 'deck', deckId: deckId(deck, modeId) })
+  const pickDuel = (duel: DuelSettings) => send({ type: 'duel', ...duel })
   const pickNewDeck = useEffectEvent(() => {
     const last = lobby?.deckId === undefined ? undefined : parseDeckId(lobby.deckId)
     if (!last) {
@@ -57,7 +58,7 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
       pickDeck({ deck: generateDeck(settings), modeId: 'practice' })
       return
     }
-    // A hand-picked or daily deck has no fresh numbers, so it stays until the host changes it.
+    // A daily deck has no fresh numbers, so it stays until the host changes it.
     const { deck, modeId } = last
     const canRenew = deck.kind === 'generated' && dayOfDeck(deck) === undefined && lobby?.deckId === race?.deckId
     if (canRenew) pickDeck({ deck: generateDeck({ ...MODES[modeId].settings, rulesetId: deck.rulesetId }), modeId })
@@ -192,68 +193,61 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
       <p className="lobby-lost" role="status">
         {isLost && t.lobby.lost}
       </p>
-      <section className="lobby-invite">
-        <h1>{t.lobby.code}</h1>
-        <div className="lobby-codes">
-          <p className="lobby-code">{code}</p>
-          <QrCode text={link} label={t.lobby.qrCode} />
-        </div>
-        <p className="quiet">{t.lobby.howToJoin(window.location.host + lobbyAddress('', t.locale))}</p>
-        <ShareButton link={link} message={t.lobby.invitation} className="button" counts="lobbyShared">
-          {t.lobby.invite}
-        </ShareButton>
-      </section>
-      <section className="lobby-members">
-        {memberList('player', t.lobby.players)}
-        {memberList('spectator', t.lobby.spectators)}
-        <button type="button" className="button text" onClick={() => send({ type: 'role', role: otherRole })}>
-          {otherRole === 'player' ? t.lobby.playToo : t.lobby.justWatch}
-        </button>
-        {fullRole && <p className="lobby-problem" role="alert">{t.lobby.roleFull[fullRole]}</p>}
-      </section>
-      <section>
-        <h2>{chosenDuel ? t.lobby.game : t.lobby.deck}</h2>
-        <p className="lobby-deck" role="status">
-          {chosenDuel ? (
-            <>
-              <b>{t.modes.duel}</b>
-              <small>{duelRules(t, chosenDuel).split(' · ').slice(1).join(' · ')}</small>
-              <small>{t.duel.help}</small>
-            </>
-          ) : game ? (
-            <>
-              <b>{ownTitle(t, game.deck, game.modeId) ?? t.deckId.deck(formatDeckId(deckId(game.deck, game.modeId)))}</b>
-              <small>{gameRules(t, game.deck, game.modeId)}</small>
-            </>
-          ) : (
-            t.lobby.noDeck
-          )}
-        </p>
+      <h1 className="title">{t.lobby.title}</h1>
+      <div className="lobby-column">
+        <section className="card lobby-invite">
+          <h2 className="label">{t.lobby.code}</h2>
+          <div className="lobby-codes">
+            <p className="lobby-code">{code}</p>
+            <QrCode text={link} label={t.lobby.qrCode} />
+          </div>
+          <p className="quiet">{t.lobby.howToJoin(window.location.host + lobbyAddress('', t.locale))}</p>
+          <ShareButton link={link} message={t.lobby.invitation} className="button" counts="lobbyShared">
+            {t.lobby.invite}
+          </ShareButton>
+        </section>
         {isHost && (
-          <DeckPicker
-            current={game}
-            duel={chosenDuel}
-            onPick={pickDeck}
-            onPickDuel={(duel) => send({ type: 'duel', ...duel })}
-          />
+          <section>
+            <h2 id="picker-title">{t.lobby.chooseGame}</h2>
+            <GamePicker
+              current={game}
+              duel={chosenDuel}
+              onPick={pickDeck}
+              onPickDuel={pickDuel}
+            />
+          </section>
         )}
-        {isHost ? (
-          <button
-            type="button"
-            className="button primary"
-            aria-disabled={!canStart}
-            onClick={() => canStart && send({ type: 'start' })}
-          >
-            {chosenDuel ? t.duel.start : t.lobby.start}
-          </button>
-        ) : (
-          <p className="quiet center">{(chosenDuel ? t.duel.waitingFor : t.lobby.waitingFor)(host?.name ?? '')}</p>
-        )}
-        {!canStart && isHost && <p className="quiet center">{chosenDuel ? t.duel.needsPlayers : t.lobby.needsPlayer}</p>}
-        <button type="button" className="button text" onClick={() => send({ type: 'leave' })}>
-          {t.lobby.leave}
-        </button>
-      </section>
+      </div>
+      <div className="lobby-column">
+        <GameCard game={game} duel={chosenDuel} onPickDuel={isHost ? pickDuel : undefined}>
+          {isHost ? (
+            <button
+              type="button"
+              className="button primary"
+              aria-disabled={!canStart}
+              onClick={() => canStart && send({ type: 'start' })}
+            >
+              {t.lobby.start}
+            </button>
+          ) : (
+            <p className="stands-out">{t.lobby.waitingFor(host?.name ?? '')}</p>
+          )}
+          {!canStart && isHost && <p className="quiet">{chosenDuel ? t.duel.needsPlayers : t.lobby.needsPlayer}</p>}
+        </GameCard>
+        <section className="lobby-members">
+          {memberList('player', t.lobby.players)}
+          {memberList('spectator', t.lobby.spectators)}
+          {fullRole && <p className="lobby-problem" role="alert">{t.lobby.roleFull[fullRole]}</p>}
+          <div className="lobby-actions">
+            <button type="button" className="button text" onClick={() => send({ type: 'role', role: otherRole })}>
+              {otherRole === 'player' ? t.lobby.playInstead : t.lobby.watchInstead}
+            </button>
+            <button type="button" className="button text" onClick={() => send({ type: 'leave' })}>
+              {t.lobby.leave}
+            </button>
+          </div>
+        </section>
+      </div>
     </div>,
   )
 

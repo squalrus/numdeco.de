@@ -31,8 +31,8 @@ const MAX_BODY_LENGTH = 1_000
 
 /*
  * The lobby server, usage counter and listed decks:
- *   POST /lobbies?v=2        creates a lobby and returns its code and the host's key
- *   GET  /lobbies/<code>?v=2 connects to one by WebSocket
+ *   POST /lobbies?v=3        creates a lobby and returns its code and the host's key
+ *   GET  /lobbies/<code>?v=3 connects to one by WebSocket
  *   POST /usage              adds one to this hour's total of an event
  *   GET  /decks?language=en  lists the popular decks in a language. Can be narrowed down with
  *                            type and period: see POPULAR_TYPES and PERIODS
