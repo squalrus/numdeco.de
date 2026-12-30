@@ -2,6 +2,19 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.2] — 2026-12-30
+
+Nothing changes for players.
+
+### Added
+
+- **MIT license.** Anyone may now use, change and share the code. (`LICENSE`, `package.json`)
+
+### Changed
+
+- **README.** Has a table of what the site is built with and where each part is managed, an overview of the folders, and links to the other documents. The section about the status is gone, now that the game has launched. (`README.md`)
+- **Backlog.** Adds the missed first key press (Ref R89), vibration (Ref R90), the squares in shared messages (Ref R91) and patterns in the calendar (Ref R92). (`BACKLOG.md`)
+
 ## [1.0.1] — 2026-12-30
 
 ### Fixed

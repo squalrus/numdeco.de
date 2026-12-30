@@ -8,9 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
+| 15 | R89 | [Find out why the keypad misses the first press](#find-out-why-the-keypad-misses-the-first-press) | Gameplay | S | H | — |
+| 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | Gameplay | S | M | — |
+| 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
-| 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
+| 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | Interface | M | M | — |
 
 ---
 
@@ -22,13 +24,18 @@ No open items.
 
 ### Gameplay
 
-No open items.
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 15 | R89 | [Find out why the keypad misses the first press](#find-out-why-the-keypad-misses-the-first-press) | bug | S | H | — | — |
+| 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | feature | S | M | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | improvement | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
+| 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | feature | M | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -45,7 +52,43 @@ No open items.
 
 ### Gameplay
 
+#### Find out why the keypad misses the first press
+
+**Ref:** R89
+**Type:** bug
+**Depends:** —
+**Issue:** [#39](https://github.com/squalrus/numdeco.de/issues/39) (part)
+**Why** — The first press on the on-screen keypad sometimes doesn't register. In a game about speed, a lost digit costs time or turns a right answer into a wrong one.
+**Notes:** Reproduce it on a phone first. A likely cause, not yet tested: the keys in `src/entry/DigitEntry.tsx` respond to `onClick`, so a tap that slides off the key is lost. Reacting to `onPointerDown` might fix that, but a press must not count twice, and keyboard and screen reader clicks must keep working. Also check the moment the countdown ends and the keypad appears.
+
+#### Vibrate on keypad presses
+
+**Ref:** R90
+**Type:** feature
+**Depends:** —
+**Issue:** [#39](https://github.com/squalrus/numdeco.de/issues/39) (part)
+**Why** — A short vibration confirms a press on the on-screen keypad without looking away from the number.
+**Notes:** `press` in `src/entry/DigitEntry.tsx` also handles the physical keyboard, so vibrate only for the on-screen keys. Check browser support for `navigator.vibrate` first: Safari on iPhone is believed not to have it, so this may only work on Android. Open question: does it follow the sound setting or need one of its own? A new saved setting means updating the privacy page.
+
 ### Interface
+
+#### Fix or remove the squares in shared messages
+
+**Ref:** R91
+**Type:** improvement
+**Depends:** —
+**Issue:** [#38](https://github.com/squalrus/numdeco.de/issues/38)
+**Why** — The pattern in a shared message (`■◧□`) looks uneven, because the symbols have different shapes in some fonts. The score picture already shows the pattern.
+**Notes:** The symbols are in `src/results/pattern.ts`, and `src/share/shareText.ts` adds them to the message. Decide between removing them and using symbols of one size, such as emoji squares. The picture only goes along where the browser can share files, so removing them leaves copied messages without a pattern. Update the tests in `src/share/sharing.test.tsx` and `src/results/results.test.ts`, and the Pattern and sharing text in README.md.
+
+#### Show each day's pattern in the calendar
+
+**Ref:** R92
+**Type:** feature
+**Depends:** —
+**Issue:** [#37](https://github.com/squalrus/numdeco.de/issues/37)
+**Why** — The calendar of past days shows only a score for each day. A small pattern would show at a glance how each game went.
+**Notes:** A row of ten bars for each played day, one per number, each 1 × 8 pixels: green for fast, white for slow and red for retried. `src/daily/Calendar.tsx` shows only `dailyScore` today; the marks are in the recorded result's details (`src/results/results.ts`). Older days may have no details, and a game that was quit has fewer marks, so both need a fallback. Check that the colours can be seen in every theme, white on light ones above all, and that the pattern doesn't rely on colour alone.
 
 #### Decide on a German Impressum (legal notice)
 

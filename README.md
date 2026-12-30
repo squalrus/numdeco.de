@@ -4,6 +4,8 @@
 
 Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Num Decode") challenges players to read long, unbroken written numbers and type the exact digits as fast as possible.
 
+**Live:** <https://numdeco.de>
+
 ## Who It's For
 
 numdeco.de is made for English speakers and inspired by German. That sets the order for the numbers, the interface and everything written about the game:
@@ -217,20 +219,44 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Joining late:** someone who arrives during a race or duel watches it and can play in the next one.
 - **Checked scores:** the browser judges answers at once, and the server judges them again with the same code. An answer more than 15 seconds late counts as given later.
 
-## Development
+## Tech stack
 
-Built with Vite, React and TypeScript. Needs Node 22.19 or a newer LTS version.
+| Part | Built with | Manage |
+| --- | --- | --- |
+| Site | [React](https://react.dev) 19, [Vite](https://vite.dev) 8, TypeScript, plain CSS | — |
+| Hosting | [Netlify](https://docs.netlify.com) | [Dashboard](https://app.netlify.com/projects/idyllic-pithivier-da13ef) |
+| Lobby server, listed decks and usage counter | [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Durable Objects](https://developers.cloudflare.com/durable-objects/) with SQLite | [Dashboard](https://dash.cloudflare.com) |
+| Tests | [Vitest](https://vitest.dev) | — |
+| Code and issues | GitHub | [Issues](https://github.com/squalrus/numdeco.de/issues) |
+
+Playing alone runs entirely in the browser. The server is needed for lobbies, popular decks, and the likes and finished counts of listed and daily decks. It also keeps the usage counter.
+
+## Develop locally
+
+Needs Node 22.19 or a newer LTS version. No accounts or environment variables are needed.
 
 ```sh
 npm install
-npm run dev      # start the local dev server
+npm run dev      # start the local dev server, at http://localhost:5173
 npm run server   # start the lobby server locally, at http://localhost:8787, for "Play with friends"
 npm test         # run the tests
 npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
-The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, [server/duel.ts](./server/duel.ts) those of a duel, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+
+## Project structure
+
+| Folder | Contents |
+| --- | --- |
+| [src/](./src/) | The site, with a folder for each part, such as `decks` or `daily`. Tests sit beside the code. |
+| [src/numbers/](./src/numbers/) | The rulesets, and spelling out numbers in them. |
+| [src/game/](./src/game/) | Game modes, scoring, grades and the screens of a game. |
+| [src/live/](./src/live/) | Lobbies, races and duels in the browser. [protocol.ts](./src/live/protocol.ts) has the messages exchanged with the server. |
+| [server/](./server/) | The server on Cloudflare: [lobby.ts](./server/lobby.ts) has the rules of a lobby, [duel.ts](./server/duel.ts) those of a duel. Its settings are in [wrangler.jsonc](./wrangler.jsonc). |
+| [scripts/](./scripts/) | Writes the HTML file of each page during the build, and sets up the tests. |
+| [public/](./public/) | Icons, the sitemap and other files served as they are. |
 
 ## Deployment
 
@@ -238,8 +264,12 @@ Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml
 
 Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. Nothing in this repository runs the tests before that deploy, so it relies on the check before merging. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
 
-## Status & Backlog
+## Documentation
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. The server is needed for lobbies, popular decks, and the likes and finished counts of listed and daily decks. It also keeps the usage counter.
+- [BACKLOG.md](./BACKLOG.md): planned work and what's next.
+- [CHANGELOG.md](./CHANGELOG.md): what changed in each version.
+- [CLAUDE.md](./CLAUDE.md): rules for working on the code, such as releases, wording and versions.
 
-See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.
+## License
+
+[MIT](./LICENSE)
