@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import { App } from '../App'
 import { COLOUR_PURPOSES, GRAPH_COLOUR_PURPOSES } from './patterns'
@@ -28,6 +28,16 @@ test('text up to 1.5rem only uses the named sizes', () => {
   expect(unnamed).toEqual([])
   // One nothing uses isn't needed.
   expect(textSizes().filter(({ count }) => count === 0)).toEqual([])
+})
+
+test('previews every theme without saving or buying it', async () => {
+  window.history.replaceState(null, '', '/style')
+  render(<App />)
+  fireEvent.click(await screen.findByRole('button', { name: /^Cyberpunk ?50/ }))
+  expect(document.documentElement.dataset.theme).toBe('cyberpunk')
+  expect(localStorage.getItem('theme')).toBeNull()
+  expect(localStorage.getItem('coins')).toBeNull()
+  delete document.documentElement.dataset.theme
 })
 
 test('the page opens at its address, and only in English', async () => {

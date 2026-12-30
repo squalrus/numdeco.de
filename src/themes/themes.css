@@ -1,0 +1,282 @@
+/*
+ * Every theme but light and dark, which are in index.css. Each also applies to its own tile,
+ * so the tile shows its colours. A test checks that each sets every colour, with enough contrast.
+ */
+
+:is(:root, .theme-tile)[data-theme='mint'] {
+  color-scheme: light;
+  --page: #e6f5ee;
+  --surface: #f8fffb;
+  --key: #d3eadf;
+  --ink: #10261d;
+  --quiet: #3d5c50;
+  --line: #b9d8ca;
+  --edge: #5c7f71;
+  --accent: #00695c;
+  --on-accent: #fff;
+  --warn: #a8201a;
+  --good: #17662c;
+  --gold: #806000;
+  --unlit: #d6ebe1;
+}
+
+:is(:root, .theme-tile)[data-theme='ocean'] {
+  color-scheme: dark;
+  --page: #071a2b;
+  --surface: #0e2740;
+  --key: #173653;
+  --ink: #e4f2ff;
+  --quiet: #9dbbd6;
+  --line: #234766;
+  --edge: #6489aa;
+  --accent: #4fd3e8;
+  --on-accent: #04222b;
+  --warn: #ff9187;
+  --good: #6fdc9a;
+  --gold: #e8bd4f;
+  --unlit: #10293f;
+}
+
+:is(:root, .theme-tile)[data-theme='sepia'] {
+  color-scheme: light;
+  --page: #f3e7d0;
+  --surface: #fdf6e6;
+  --key: #e6d6b8;
+  --ink: #33220f;
+  --quiet: #66502f;
+  --line: #d5c19c;
+  --edge: #8a7048;
+  --accent: #8f3d0c;
+  --on-accent: #fff;
+  --warn: #a01515;
+  --good: #356011;
+  --gold: #805600;
+  --unlit: #e9dabd;
+}
+
+:is(:root, .theme-tile)[data-theme='forest'] {
+  color-scheme: dark;
+  --page: #0d1a12;
+  --surface: #16281c;
+  --key: #213928;
+  --ink: #eaf5e6;
+  --quiet: #a5bfa5;
+  --line: #2f4c37;
+  --edge: #6f9176;
+  --accent: #c0e05a;
+  --on-accent: #1a2404;
+  --warn: #ff9280;
+  --good: #72dc95;
+  --gold: #e6bb48;
+  --unlit: #182a1e;
+}
+
+:is(:root, .theme-tile)[data-theme='rose'] {
+  color-scheme: light;
+  --page: #fdebf0;
+  --surface: #fff8fa;
+  --key: #f6d7e0;
+  --ink: #34101d;
+  --quiet: #744857;
+  --line: #ebc0cd;
+  --edge: #9d6a7b;
+  --accent: #b0195a;
+  --on-accent: #fff;
+  --warn: #a32000;
+  --good: #17662c;
+  --gold: #835900;
+  --unlit: #f5dbe3;
+}
+
+/* Like the digits of an old alarm clock. */
+:is(:root, .theme-tile)[data-theme='amber'] {
+  color-scheme: dark;
+  --page: #120b02;
+  --surface: #201505;
+  --key: #33220a;
+  --ink: #ffb52e;
+  --quiet: #cc9a4e;
+  --line: #46300f;
+  --edge: #967139;
+  --accent: #ffdc8a;
+  --on-accent: #2b1b00;
+  --warn: #ff8b78;
+  --good: #8fd873;
+  --gold: #f0c24b;
+  --unlit: #271a07;
+}
+
+/* Right and wrong are gray too, because they always have a symbol or words. */
+:is(:root, .theme-tile)[data-theme='grayscale'] {
+  color-scheme: light;
+  --page: #ececec;
+  --surface: #fafafa;
+  --key: #dcdcdc;
+  --ink: #141414;
+  --quiet: #505050;
+  --line: #c6c6c6;
+  --edge: #757575;
+  --accent: #2b2b2b;
+  --on-accent: #fff;
+  --warn: #1f1f1f;
+  --good: #555;
+  --gold: #5e5e5e;
+  --unlit: #dfdfdf;
+}
+
+:is(:root, .theme-tile)[data-theme='eighties'] {
+  color-scheme: dark;
+  --page: #1a0b2e;
+  --surface: #2a1445;
+  --key: #3b1f5e;
+  --ink: #ffeefb;
+  --quiet: #8fd3e6;
+  --line: #4d2b75;
+  --edge: #9a6bc9;
+  --accent: #ff79c6;
+  --on-accent: #330a24;
+  --warn: #ff9d7a;
+  --good: #6fe3b4;
+  --gold: #ffd166;
+  --unlit: #281340;
+}
+
+:is(:root, .theme-tile)[data-theme='neon'] {
+  color-scheme: dark;
+  --page: #050505;
+  --surface: #111;
+  --key: #1f1f1f;
+  --ink: #eaffea;
+  --quiet: #ff8df4;
+  --line: #3a1450;
+  --edge: #b84dff;
+  --accent: #39ff14;
+  --on-accent: #032b00;
+  --warn: #ff7d8c;
+  --good: #00f5a0;
+  --gold: #fff200;
+  --unlit: #161616;
+}
+
+/* Yellow signs in a city at night. */
+:is(:root, .theme-tile)[data-theme='darkwave'] {
+  color-scheme: dark;
+  --page: #0a0e17;
+  --surface: #131a28;
+  --key: #202b40;
+  --ink: #f4f6e8;
+  --quiet: #5fdcea;
+  --line: #2a3b57;
+  --edge: #b34a6b;
+  --accent: #fcee0a;
+  --on-accent: #1b1900;
+  --warn: #ff7b86;
+  --good: #5df0a5;
+  --gold: #ffb347;
+  --unlit: #151d2d;
+}
+
+:is(:root, .theme-tile)[data-theme='vaporwave'] {
+  color-scheme: light;
+  --page: #f1e6ff;
+  --surface: #fbf6ff;
+  --key: #e2d0fa;
+  --ink: #2a0f4a;
+  --quiet: #5d4685;
+  --line: #d0b8ef;
+  --edge: #8a63b8;
+  --accent: #b80f78;
+  --on-accent: #fff;
+  --warn: #a83200;
+  --good: #0b6649;
+  --gold: #7d5800;
+  --unlit: #e4d6f7;
+}
+
+/* Bright green is too faint for text on a light page, so the pink leads here. */
+:is(:root, .theme-tile)[data-theme='lime'] {
+  color-scheme: light;
+  --page: #eeffe0;
+  --surface: #fff;
+  --key: #d6f7bd;
+  --ink: #0c140a;
+  --quiet: #47583a;
+  --line: #b9e89a;
+  --edge: #2a8f18;
+  --accent: #c7007c;
+  --on-accent: #fff;
+  --warn: #a81616;
+  --good: #0f6630;
+  --gold: #735c00;
+  --unlit: #dcf3c9;
+}
+
+:is(:root, .theme-tile)[data-theme='cyberpunk'] {
+  color-scheme: light;
+  --page: #fcee0a;
+  --surface: #fff9a0;
+  --key: #ecdc00;
+  --ink: #101010;
+  --quiet: #4a4300;
+  --line: #d1c200;
+  --edge: #7a6e00;
+  --accent: #00596b;
+  --on-accent: #fff;
+  --warn: #a50021;
+  --good: #0d5c1e;
+  --gold: #6b5000;
+  --unlit: #eddf00;
+}
+
+/* An orange sky, with the violet of dusk. */
+:is(:root, .theme-tile)[data-theme='sunset'] {
+  color-scheme: light;
+  --page: #ffe3cc;
+  --surface: #fff6ec;
+  --key: #ffd0ae;
+  --ink: #3a1420;
+  --quiet: #75423f;
+  --line: #f5bc97;
+  --edge: #b0604a;
+  --accent: #7b2d8e;
+  --on-accent: #fff;
+  --warn: #a3180f;
+  --good: #1c6128;
+  --gold: #7a5200;
+  --unlit: #fad3b6;
+}
+
+/* A night drive towards an orange sun. */
+:is(:root, .theme-tile)[data-theme='outrun'] {
+  color-scheme: dark;
+  --page: #0b0c2a;
+  --surface: #15173f;
+  --key: #22255a;
+  --ink: #ffeedd;
+  --quiet: #a9a6e6;
+  --line: #2f3272;
+  --edge: #c2408f;
+  --accent: #ff9a3c;
+  --on-accent: #2e1400;
+  --warn: #ff8a9a;
+  --good: #5fe3a8;
+  --gold: #ffd75e;
+  --unlit: #151740;
+}
+
+/* The same as in index.css, whose colours follow the whole page. A test checks that they match. */
+.theme-tile[data-theme='light'] {
+  --page: #f6f5f1;
+  --ink: #171716;
+  --quiet: #57554f;
+  --edge: #7c7970;
+  --accent: #1e4bc8;
+}
+
+.theme-tile[data-theme='dark'] {
+  --page: #111110;
+  --ink: #f1efe9;
+  --quiet: #a8a59d;
+  --edge: #77746d;
+  --accent: #93b1ff;
+}

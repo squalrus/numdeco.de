@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { pageAddress } from '../pages/address'
-import { ThemeToggle } from '../settings/ThemeToggle'
-import { SoundToggle } from '../sound/SoundToggle'
+import { SoundButton } from '../sound/SoundButton'
+import { CoinButton } from '../store/CoinButton'
 import { useText } from '../text/text'
+import { ThemeButton } from '../themes/ThemeButton'
 import { Backdrop } from './Backdrop'
 import { StarIcon } from './icons'
 import { Logo } from './Logo'
@@ -48,8 +49,9 @@ export function Shell({ language, playTools, children, ...nav }: ShellProps) {
         {!isPlaying && <SiteNav {...nav} />}
         {playTools}
         {language}
-        <SoundToggle />
-        <ThemeToggle />
+        <SoundButton />
+        <ThemeButton />
+        {!isPlaying && <CoinButton />}
       </header>
       <main className={isPlaying ? 'play' : fromTop ? 'page from-top' : 'page'}>{children}</main>
       {!isPlaying && (

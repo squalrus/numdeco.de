@@ -136,6 +136,14 @@ export const ThemeIcon = ({ size = 22 }: IconProps) => (
   </Icon>
 )
 
+/** A 1 on a coin, because one game earns one. */
+export const CoinIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M9.5 9.5L12.5 7.5V16.5" />
+  </Icon>
+)
+
 export const ReplayIcon = ({ size = 18 }: IconProps) => (
   <Icon size={size}>
     <path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5M20 4v4.5h-4.5" />

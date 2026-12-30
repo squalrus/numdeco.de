@@ -19,11 +19,13 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 **English (Standard)**, without the swap, is no longer offered for new games. Old links, history and personal bests that use it still work.
 
-A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it.
+A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it. Once a player has bought a theme, it opens a dialog with all of their themes instead.
+
+Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the theme button shows the coins and opens the **store**, which sells themes and sounds. A sound can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too.
+Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
 
 ## Addresses
 
@@ -82,7 +84,7 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Text up to 1.5rem uses the six sizes defined there, such as `--text-m`, and a test fails for any other. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the navigation, the language picker, the footer and the background, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css), and those of the themes for sale in [src/themes/themes.css](./src/themes/themes.css). To add a theme, give it colours there, a price in [src/themes/themes.ts](./src/themes/themes.ts), among the light or the dark ones, and a name in every language. A test checks that it sets every colour with enough contrast. The sounds are made in the browser from the tones in [src/sound/sounds.ts](./src/sound/sounds.ts), with their prices in [src/sound/soundStyles.ts](./src/sound/soundStyles.ts). `/style` previews every theme and sound without buying it and, on the local dev server only, has a button that adds 100 coins. The colours of the types of game in Stats only follow whether a theme is light or dark. The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Text up to 1.5rem uses the six sizes defined there, such as `--text-m`, and a test fails for any other. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the navigation, the language picker, the coins, the footer and the background, so little distracts from the number.
 
 ## Search & Link Previews
 
@@ -159,6 +161,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Race** | A live game in which everyone in a lobby plays the same deck at their own pace, with a shared leaderboard. Not a game mode: a race is played in one, such as Practice. |
 | **Duel** | A live game in which everyone gets the same number at the same moment, and the first right answer wins the point. It's a game mode of its own, without a deck: the server picks the numbers. |
 | **Point** | In a duel, what a player wins for one number. In any other game, what a score is made of. |
+| **Theme** | A set of colours for the whole site. Everyone has light and dark; the others cost coins. In German, *Design*. |
+| **Coin** | What a finished game earns, to spend in the store. Has no value outside the game. |
+| **Sound** | A style for all the short sounds in a game. Everyone has the default, called "On"; the others cost coins. |
+| **Store** | The dialog where coins buy themes and sounds. |
 | **Usage counter** | Our own hourly totals of page visits, games and a few actions, without anything about who they came from. |
 | **Visit** | One opening of a page, including moving to it within the site. Not a person: reloading counts again. |
 

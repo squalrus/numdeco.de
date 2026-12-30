@@ -1,0 +1,134 @@
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.625rem;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--page);
+  cursor: pointer;
+}
+
+.tile > .icon {
+  color: var(--accent);
+}
+
+.tile[aria-current='true'] {
+  border-color: var(--accent);
+}
+
+.tile[aria-disabled='true'] {
+  border-style: dashed;
+  cursor: default;
+}
+
+/* Outside the tile, its own accent colour might not show. */
+.tile:focus-visible {
+  outline-offset: -6px;
+}
+
+.tiles.small {
+  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 100%), 1fr));
+  gap: 0.375rem;
+}
+
+.tile.small {
+  flex-direction: row;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  font-size: var(--text-s);
+  line-height: 1.2;
+  text-align: left;
+}
+
+.tile.small .tile-note {
+  margin-left: auto;
+}
+
+@media (hover: hover) {
+  .tile:not([aria-disabled='true']):hover {
+    border-color: var(--ink);
+  }
+}
+
+.tile-note {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.25rem;
+  font-size: var(--text-s);
+  color: var(--quiet);
+}
+
+.tile-group {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.store-intro {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+}
+
+.sounds-for-sale {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  column-gap: 1.5rem;
+}
+
+.sounds-for-sale li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.sounds-for-sale b {
+  flex: 1;
+  min-width: 0;
+  hyphens: auto;
+}
+
+.coin-button {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Room for the coins on phones, also in German and with many of them. */
+@media (max-width: 25.625rem) {
+  .header:has(.coin-button) {
+    gap: 0.375rem;
+  }
+
+  .header .coin-button {
+    gap: 0.125rem;
+    padding: 0 0.25rem;
+  }
+
+  .header:has(.coin-button) .ruleset-button .icon {
+    display: none;
+  }
+}
+
+@media (max-width: 22.4375rem) {
+  .header:has(.coin-button) {
+    gap: 0.25rem;
+    padding-inline: 0.5rem;
+  }
+
+  .header:has(.coin-button) .logo-mark {
+    height: 1.5rem;
+  }
+}

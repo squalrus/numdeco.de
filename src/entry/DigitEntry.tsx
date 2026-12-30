@@ -123,6 +123,8 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
  * but typing a digit moves focus back to the game, so the next Enter submits.
  */
 function takeKey(event: KeyboardEvent, container: HTMLElement | null): boolean {
+  // Over a dialog, such as the one for themes, no key is meant for the answer.
+  if (document.querySelector('dialog[open]')) return false
   const { target, key } = event
   if (!(target instanceof HTMLElement) || container?.contains(target)) return true
   if (target.closest('input, textarea, [contenteditable]')) return false

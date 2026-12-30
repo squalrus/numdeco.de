@@ -1,45 +1,10 @@
-.ruleset-dialog {
-  width: min(30rem, 100vw - 1.5rem);
-  max-height: calc(100dvh - 1.5rem);
-  padding: 0;
-  border: 2px solid var(--edge);
-  border-radius: 8px;
-  color: var(--ink);
-  background: var(--surface);
-}
-
-.ruleset-dialog::backdrop {
-  background: rgb(0 0 0 / 0.4);
-}
-
-.ruleset-content {
-  display: grid;
-  gap: 0.625rem;
-  padding: 0.875rem;
-}
-
-.ruleset-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.ruleset-heading h2 {
-  font-size: var(--text-xl);
-}
-
-.ruleset-heading .button {
-  padding-inline: 0.25rem;
-  font-size: var(--text-m);
-}
-
-.ruleset-content li {
+.ruleset-list li {
   border-top: 1px solid var(--line);
   font-size: var(--text-s);
   color: var(--quiet);
 }
 
-.ruleset-content li :is(a, button) {
+.ruleset-list li :is(a, button) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -54,21 +19,21 @@
   cursor: pointer;
 }
 
-.ruleset-content li :is(a, button):is(:hover, [aria-current='true']) {
+.ruleset-list li :is(a, button):is(:hover, [aria-current='true']) {
   background: var(--key);
 }
 
 /* Inside the list, an outer outline would be cut off. */
-.ruleset-content li :is(a, button):focus-visible {
+.ruleset-list li :is(a, button):focus-visible {
   outline-offset: -3px;
 }
 
-.ruleset-content li b {
+.ruleset-list li b {
   display: block;
   font-size: var(--text-l);
 }
 
-.ruleset-content li :is(a, button) b {
+.ruleset-list li :is(a, button) b {
   color: var(--ink);
 }
 
