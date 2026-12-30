@@ -3,7 +3,7 @@ import { useText } from '../text/text'
 import { inRows } from './pattern'
 import './RunPattern.css'
 
-const MARKS: readonly Mark[] = ['fast', 'slow', 'retried']
+export const MARKS: readonly Mark[] = ['fast', 'slow', 'retried']
 
 /** Shows how each number of a game went. Every mark has its own shape, so colour isn't needed. */
 export function RunPattern({ marks, hasKey = true }: { marks: readonly Mark[]; hasKey?: boolean }) {
@@ -88,7 +88,7 @@ export function Squares({ marks }: { marks: readonly Mark[] }) {
 }
 
 /** How many of each mark there are, leaving out those there are none of. */
-function countsOf(marks: readonly Mark[]): [Mark, number][] {
+export function countsOf(marks: readonly Mark[]): [Mark, number][] {
   return MARKS.map((mark): [Mark, number] => [mark, marks.filter((other) => other === mark).length]).filter(
     ([, count]) => count > 0,
   )

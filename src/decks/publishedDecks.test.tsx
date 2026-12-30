@@ -318,6 +318,22 @@ test('mixes all types into one top ten, each marked with its type, and shows mor
   expect(items()).toHaveLength(12)
 })
 
+test('daily decks take at most three of the ten places, unless there are too few others', async () => {
+  const days = Array.from({ length: 9 }, (_, i) => ({ day: `2026-12-0${i + 1}`, completed: 9, likes: 0 }))
+  const others = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({
+      id: deckId({ kind: 'picked', challenges: [{ value: 100 + i, rulesetId: 'englishGermanRules' }] }, 'practice'),
+      ...COUNTS,
+    }))
+  const types = () => [...document.querySelectorAll('.popular-list .type-corner')].map(({ classList }) => classList[1])
+  popular = [...days, ...others(8)]
+  await open('/popular-decks')
+  expect(types()).toEqual([...Array(3).fill('daily'), ...Array(7).fill('picked')])
+  popular = [...days, ...others(4)]
+  await open('/popular-decks')
+  expect(types()).toEqual([...Array(6).fill('daily'), ...Array(4).fill('picked')])
+})
+
 test('cards are as wide as their decks are popular, down to one least width from 15th place', async () => {
   const days = (likes: number[]) => likes.map((likes, i) => ({ day: `2026-12-${String(i + 1).padStart(2, '0')}`, completed: 0, likes }))
   const expansions = () =>

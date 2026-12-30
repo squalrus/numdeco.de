@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import { LeftIcon, RightIcon } from '../shell/icons'
+import { MARKS } from '../results/RunPattern'
 import { useText } from '../text/text'
-import { dailyScore, dayOf, dayState, type Day } from './daily'
+import { dailyScore, dayOf, type Day } from './daily'
+import { DayMarks, DayTile } from './DayTile'
 import { useToday } from './useToday'
 import { BackButton } from '../shell/BackButton'
 import './Calendar.css'
@@ -65,20 +67,29 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
           />
         ))}
       </div>
-      <ul className="calendar-legend" aria-hidden="true">
-        <li>
-          <span className="completed" /> {t.calendar.completed}
-        </li>
-        <li>
-          <span className="missed" /> {t.calendar.missed}
-        </li>
-        <li>
-          <span className="today" /> {t.today}
-        </li>
-        <li>
-          {days.length} {t.calendar.future}
-        </li>
-      </ul>
+      <div className="calendar-legend" aria-hidden="true">
+        <ul>
+          <li>
+            <span className="day-swatch completed" /> {t.calendar.completed}
+          </li>
+          <li>
+            <span className="day-swatch missed" /> {t.calendar.missed}
+          </li>
+          <li>
+            <span className="day-swatch today" /> {t.today}
+          </li>
+          <li>
+            {days.length} {t.calendar.future}
+          </li>
+        </ul>
+        <ul>
+          {MARKS.map((mark) => (
+            <li key={mark}>
+              <DayMarks marks={[mark]} /> {t.marks[mark]}
+            </li>
+          ))}
+        </ul>
+      </div>
       <button type="button" className="button primary" autoFocus onClick={() => onOpen(today)}>
         {dailyScore(today) === undefined ? t.calendar.playToday : t.calendar.seeToday}
       </button>
@@ -97,30 +108,25 @@ interface CalendarDayProps {
 
 function CalendarDay({ day, today, column, onOpen }: CalendarDayProps) {
   const t = useText()
-  const style = { gridColumnStart: column }
   const date = Number(day.slice(8))
   if (day > today) {
     return (
-      <span className="future" style={style}>
+      <span className="day-tile future" style={{ gridColumnStart: column }}>
         {date}
         <span className="visually-hidden">{t.calendar.notOpen}</span>
       </span>
     )
   }
-  const score = dailyScore(day)
-  const state = dayState(t, score, day === today)
-  const kind = day === today ? 'today' : score === undefined ? 'missed' : 'completed'
   return (
-    <button
-      type="button"
-      className={kind}
-      style={style}
-      aria-label={t.calendar.day(date, day === today, state)}
-      onClick={() => onOpen(day)}
-    >
-      <b>{date}</b>
-      {score ?? (day === today ? t.today : '–')}
-    </button>
+    <DayTile
+      day={day}
+      today={today}
+      title={date}
+      unplayedToday={t.today}
+      label={(state) => t.calendar.day(date, day === today, state)}
+      column={column}
+      onOpen={onOpen}
+    />
   )
 }
 

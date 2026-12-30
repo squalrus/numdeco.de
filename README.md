@@ -4,6 +4,8 @@
 
 Inspired by the *Schlag den Star* game **Zahlen schreiben**, **numdeco.de** ("Num Decode") challenges players to read long, unbroken written numbers and type the exact digits as fast as possible.
 
+**Live:** <https://numdeco.de>
+
 ## Who It's For
 
 numdeco.de is made for English speakers and inspired by German. That sets the order for the numbers, the interface and everything written about the game:
@@ -25,7 +27,7 @@ Every finished game earns one **coin**, whatever its type, including replays, ra
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
+Key presses, right and wrong answers, and the end of a game have short sounds. On phones that support it, which iPhones don't, touching the keypad also vibrates. A button in the header, beside the one for light and dark mode, turns the sounds and the vibration off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
 
 ## Addresses
 
@@ -54,7 +56,7 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
@@ -162,7 +164,7 @@ Use these words the same way in the code, the interface and the docs.
 | **My decks** | The decks a player built by typing numbers, kept with their names in this browser. |
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
 | **Listed deck** | A deck that can appear under Popular decks and has counts: a published one, or a generated one while someone likes it. Used in the code only. |
-| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game: the first ten of all types together, or up to 50 of one. For all time, those with the most finished first tries and likes come first; for today or this week, those with the most likes in that time. |
+| **Popular decks** | The listed decks in one language and the daily decks someone has finished or liked, by type of game: the first ten of all types together, or up to 50 of one. Of those ten, at most three are daily decks, unless there are too few others. For all time, those with the most finished first tries and likes come first, and a like counts as three tries; for today or this week, those with the most likes in that time. |
 | **Deck counts** | A listed deck's public totals: first tries started, first tries finished and likes. |
 | **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can only be liked once they're published. There is no thumbs down. |
 | **Deck page** | A deck's own page, at `/d/` and its ID, or at `/daily` for today's. It shows how the first try went, or offers to play the deck. |
@@ -177,7 +179,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **Stats** | The page with a player's numbers, graphs, personal bests and history. |
 | **History** | The games saved in this browser, including replays and games that were quit. Players see it as "Games" in Stats. |
-| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
+| **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). Shared messages use 🟩, ⬜ and ❌ instead, which have the same size in every font. In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
 | **Round** | One attempt at one challenge. |
 | **Game** | One play-through of a deck in one game mode, from first round to final result. |
 | **Lobby** | Where players gather online before a live game. Its host creates it and shares its code. |
@@ -198,7 +200,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme. Anyone can edit a link, so that score isn't proof.
+- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme, and has the pattern in place of the message. Anyone can edit a link, so that score isn't proof.
 - **Copy a deck's ID** by tapping it while playing, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
 - **Build a deck** under **My decks** by typing any numbers, and give it a name, which stays in your browser. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Like a deck** on its page once you've played it, so others find it under **Popular decks** and can play the same numbers. Choose a type of game there, and today, this week or all time.
@@ -217,20 +219,44 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Joining late:** someone who arrives during a race or duel watches it and can play in the next one.
 - **Checked scores:** the browser judges answers at once, and the server judges them again with the same code. An answer more than 15 seconds late counts as given later.
 
-## Development
+## Tech stack
 
-Built with Vite, React and TypeScript. Needs Node 22.19 or a newer LTS version.
+| Part | Built with | Manage |
+| --- | --- | --- |
+| Site | [React](https://react.dev) 19, [Vite](https://vite.dev) 8, TypeScript, plain CSS | — |
+| Hosting | [Netlify](https://docs.netlify.com) | [Dashboard](https://app.netlify.com/projects/idyllic-pithivier-da13ef) |
+| Lobby server, listed decks and usage counter | [Cloudflare Workers](https://developers.cloudflare.com/workers/) and [Durable Objects](https://developers.cloudflare.com/durable-objects/) with SQLite | [Dashboard](https://dash.cloudflare.com) |
+| Tests | [Vitest](https://vitest.dev) | — |
+| Code and issues | GitHub | [Issues](https://github.com/squalrus/numdeco.de/issues) |
+
+Playing alone runs entirely in the browser. The server is needed for lobbies, popular decks, and the likes and finished counts of listed and daily decks. It also keeps the usage counter.
+
+## Develop locally
+
+Needs Node 22.19 or a newer LTS version. No accounts or environment variables are needed.
 
 ```sh
 npm install
-npm run dev      # start the local dev server
+npm run dev      # start the local dev server, at http://localhost:5173
 npm run server   # start the lobby server locally, at http://localhost:8787, for "Play with friends"
 npm test         # run the tests
 npm run build    # type-check and build to dist/
 npm run preview  # serve the built site locally
 ```
 
-The lobby server for live games is in [server/](./server/) and runs on Cloudflare Workers. [server/lobby.ts](./server/lobby.ts) has the rules of a lobby, [server/duel.ts](./server/duel.ts) those of a duel, and [src/live/protocol.ts](./src/live/protocol.ts) the messages it exchanges with the site. Its settings are in [wrangler.jsonc](./wrangler.jsonc). To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+To try a lobby on phones in the same network, run `npm run server -- --ip 0.0.0.0` and `npm run dev -- --host`.
+
+## Project structure
+
+| Folder | Contents |
+| --- | --- |
+| [src/](./src/) | The site, with a folder for each part, such as `decks` or `daily`. Tests sit beside the code. |
+| [src/numbers/](./src/numbers/) | The rulesets, and spelling out numbers in them. |
+| [src/game/](./src/game/) | Game modes, scoring, grades and the screens of a game. |
+| [src/live/](./src/live/) | Lobbies, races and duels in the browser. [protocol.ts](./src/live/protocol.ts) has the messages exchanged with the server. |
+| [server/](./server/) | The server on Cloudflare: [lobby.ts](./server/lobby.ts) has the rules of a lobby, [duel.ts](./server/duel.ts) those of a duel. Its settings are in [wrangler.jsonc](./wrangler.jsonc). |
+| [scripts/](./scripts/) | Writes the HTML file of each page during the build, and sets up the tests. |
+| [public/](./public/) | Icons, the sitemap and other files served as they are. |
 
 ## Deployment
 
@@ -238,8 +264,12 @@ Netlify hosts the site and reads its settings from [netlify.toml](./netlify.toml
 
 Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys it from `main` too. Nothing in this repository runs the tests before that deploy, so it relies on the check before merging. The two finish at different times. If a change means an older site or server would misunderstand the other, raise `PROTOCOL_VERSION` in [src/live/protocol.ts](./src/live/protocol.ts): players are then asked to reload. Previews of the site use the live server.
 
-## Status & Backlog
+## Documentation
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. The server is needed for lobbies, popular decks, and the likes and finished counts of listed and daily decks. It also keeps the usage counter.
+- [BACKLOG.md](./BACKLOG.md): planned work and what's next.
+- [CHANGELOG.md](./CHANGELOG.md): what changed in each version.
+- [CLAUDE.md](./CLAUDE.md): rules for working on the code, such as releases, wording and versions.
 
-See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.
+## License
+
+[MIT](./LICENSE)

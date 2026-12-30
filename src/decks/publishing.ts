@@ -21,6 +21,9 @@ export type DeckCounts = {
   likes: number
 }
 
+/** How many finished first tries a like is worth, because it says more about a deck. */
+export const LIKE_WEIGHT = 3
+
 /** Likes given in the period asked for. Left out when that's all time. */
 type Recent = { recent?: number }
 export type PopularDeck = DeckCounts & Recent & { id: string }

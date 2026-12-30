@@ -3,6 +3,7 @@ import { playSound } from '../sound/sounds'
 import { useText } from '../text/text'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { vibrate } from './vibrate'
 import './DigitEntry.css'
 
 const KEYS: readonly EntryKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'submit']
@@ -101,12 +102,19 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
         </output>
         {hint}
       </div>
-      <div className="keypad" role="group" aria-label={t.entry.keypad}>
+      <div className="keypad" ref={preventTouchClicks} role="group" aria-label={t.entry.keypad}>
         {KEYS.map((key) => (
           <button
             key={key}
             type="button"
             className={highlighted.has(key) ? 'pressed' : undefined}
+            // A tap that slides, or overlaps with another finger's, never becomes a click.
+            onPointerDown={(event) => {
+              if (event.pointerType !== 'touch') return
+              vibrate()
+              press(key)
+            }}
+            // For the mouse, a pen, and screen readers.
             onClick={() => press(key)}
           >
             {key === 'clear' ? t.entry.clear : key === 'submit' ? t.entry.enter : key}
@@ -116,6 +124,17 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
     </div>
   )
 }
+
+/**
+ * A touch counts when it starts, so the click after it must not count again, neither here nor on
+ * whatever has replaced the keypad by then. The listener is never removed for that reason: the
+ * touch still ends on the old keypad.
+ */
+function preventTouchClicks(keypad: HTMLElement | null): void {
+  keypad?.addEventListener('touchend', preventDefault, { passive: false })
+}
+
+const preventDefault = (event: Event) => event.preventDefault()
 
 /**
  * Decides whether a key belongs to the answer when another control has focus.

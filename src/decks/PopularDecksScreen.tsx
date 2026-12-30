@@ -10,6 +10,7 @@ import { deckId, formatDeckId, parseDeckId } from './ids'
 import { LikeCount } from './Likes'
 import { popularDecks } from './publishedDecks'
 import {
+  LIKE_WEIGHT,
   PERIODS,
   POPULAR_TYPES,
   type ListedType,
@@ -22,6 +23,8 @@ import './MyDecks.css'
 
 /** How many decks the list of all types shows. */
 const MAX_MIXED = 10
+/** How many of those can be daily decks, which everyone plays, while there are others to show. */
+const MAX_MIXED_DAILY = 3
 /** Cards from this place on have the least width. */
 const NARROWEST_PLACE = 15
 
@@ -92,12 +95,12 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
       )}
       {Array.isArray(decks) && decks.length > 0 && (
         <ol className="popular-list">
-          {decks.slice(0, type === 'all' ? MAX_MIXED : undefined).map((deck, i) => (
+          {(type === 'all' ? mixed(decks) : decks).map((deck, i) => (
             <PopularItem
               key={'day' in deck ? deck.day : deck.id}
               deck={deck}
               place={i + 1}
-              expansion={expansionOf(decks, i)}
+              expansion={expansionOf(decks, decks.indexOf(deck))}
               onOpenDeck={onOpenDeck}
               onOpenDay={onOpenDay}
             />
@@ -108,11 +111,18 @@ export function PopularDecksScreen({ today, onOpenDeck, onOpenDay, onOpen }: Pop
   )
 }
 
+/** The most popular of all types, without letting daily decks crowd out the others. */
+function mixed(decks: readonly (PopularDeck | PopularDay)[]): (PopularDeck | PopularDay)[] {
+  const others = decks.filter((deck) => !('day' in deck)).length
+  const days = decks.filter((deck) => 'day' in deck).slice(0, Math.max(MAX_MIXED_DAILY, MAX_MIXED - others))
+  return decks.filter((deck) => !('day' in deck) || days.includes(deck)).slice(0, MAX_MIXED)
+}
+
 /** What the server sorts the list by. */
 function popularity(deck: PopularDeck | PopularDay): number {
   if (deck.recent !== undefined) return deck.recent
   // An older server doesn't send finished daily decks.
-  return 'day' in deck ? (deck.completed ?? 0) + deck.likes : deck.completed + deck.likes
+  return (deck.completed ?? 0) + LIKE_WEIGHT * deck.likes
 }
 
 /**

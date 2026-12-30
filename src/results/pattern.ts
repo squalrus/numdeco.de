@@ -3,7 +3,13 @@ import type { Mark } from '../game/game'
 const GROUP = 5
 const GROUPS_PER_ROW = 2
 
-const SYMBOLS: Record<Mark, string> = { fast: '■', slow: '◧', retried: '□' }
+/** Emoji all have the same size, which other symbols don't in many fonts. */
+const SYMBOLS: Record<Mark, string> = { fast: '🟩', slow: '⬜', retried: '❌' }
+
+/** With more, the squares wouldn't fit in the picture of a score, so it shows only their counts. */
+const MOST_ROWS_IN_PICTURE = 4
+
+export const fitsInPicture = (marks: readonly Mark[]) => inRows(marks).length <= MOST_ROWS_IN_PICTURE
 
 /** Splits a game's marks into rows of two groups of five, which are easy to count. */
 export function inRows(marks: readonly Mark[]): Mark[][][] {

@@ -69,5 +69,5 @@ test.each(['nonsense', 'null', '{"format":2,"results":{}}', '{"format":1,"result
 test('groups marks by five, ten to a row', () => {
   const marks: Mark[] = Array.from({ length: 13 }, (_, i) => (i === 2 ? 'slow' : i === 12 ? 'retried' : 'fast'))
   expect(inRows(marks).map((row) => row.map((group) => group.length))).toEqual([[5, 5], [3]])
-  expect(patternText(marks)).toBe('■■◧■■ ■■■■■\n■■□')
+  expect(patternText(marks)).toBe('🟩🟩⬜🟩🟩 🟩🟩🟩🟩🟩\n🟩🟩❌')
 })

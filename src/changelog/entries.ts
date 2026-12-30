@@ -8,6 +8,13 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.0.8', date: '2026-12-30', summary: 'Popular decks show more daily decks, and likes count for more' },
+  { version: '1.0.7', date: '2026-12-30', summary: 'Recent daily decks also show how each of your numbers went' },
+  { version: '1.0.6', date: '2026-12-30', summary: 'The calendar of daily decks shows how each of your numbers went' },
+  { version: '1.0.5', date: '2026-12-30', summary: 'Shared scores look tidier: even squares, or just the picture' },
+  { version: '1.0.4', date: '2026-12-30', summary: 'Feel and hear each key: clearer key sounds, and vibration on Android' },
+  { version: '1.0.3', date: '2026-12-30', summary: 'Fixed: the keypad could miss a tap, above all when typing fast' },
+  { version: '1.0.2', date: '2026-12-30', summary: 'Behind the scenes: the code is now open source, under the MIT license' },
   { version: '1.0.1', date: '2026-12-30', summary: 'Fixed: invitations and shared games could arrive without their link' },
   { version: '1.0.0', date: '2026-12-30', summary: 'Num Decode has launched! Thanks for playing' },
   { version: '0.28.0', date: '2026-12-30', summary: 'Duels: everyone answers, then see who was fastest. And a new lobby look' },

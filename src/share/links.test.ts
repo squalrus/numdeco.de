@@ -41,6 +41,14 @@ test.each(['-5', '0', '1e9', '99999999', 'abc', '<b>'])('ignores a score of %s',
   expect(link).toEqual({ ...GAME, scoreToBeat: undefined })
 })
 
+test('a message leaves the pattern to its picture, unless the game is too long for that', () => {
+  const text = (count: number, hasPicture: boolean) =>
+    shareText(TEXTS.en, DECK, 'timeAttack', 950, { marks: Array.from({ length: count }, () => 'fast' as const) }, hasPicture)
+  expect(text(40, false)).toContain('🟩')
+  expect(text(40, true)).not.toContain('🟩')
+  expect(text(41, true)).toContain('🟩')
+})
+
 test('reads a pasted ID, link or whole message', () => {
   const link = deckLink(SITE, DECK, 'timeAttack', 950)
   const message = `${shareText(TEXTS.en, DECK, 'timeAttack', 950)}\n${link}`

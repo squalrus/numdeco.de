@@ -65,7 +65,7 @@ test('a shared game can be played, compared and passed on', async () => {
 
   await click('Share this game')
   screen.getByText(/^Copied/, { selector: '[role=status]' })
-  expect(copied()).toMatch(/^Num Decode · Practice\n\d+ points · Grade S\+\n■■■■■ ■■■■■\nCan you beat me on the same numbers\?\nhttp/)
+  expect(copied()).toMatch(/^Num Decode · Practice\n\d+ points · Grade S\+\n🟩🟩🟩🟩🟩 🟩🟩🟩🟩🟩\nCan you beat me on the same numbers\?\nhttp/)
   // The link challenges the next player with the score from the message.
   const [score] = /\d+(?= points)/.exec(copied())!
   expect(new URL(copiedLink()).searchParams.get('beat')).toBe(score)
@@ -86,6 +86,9 @@ test.each([true, false])('on a phone, sharing attaches a picture where apps take
   await click('Share this game')
   const [data] = share.mock.calls[0]!
   expect(data.files).toEqual(takesFiles ? [file] : undefined)
+  // The picture shows the pattern, so the text only does without one.
+  expect(data.text!.includes('🟩')).toBe(!takesFiles)
+  expect(data.text).toMatch(/^Num Decode · Practice\n\d+ points/)
   // The link is in the text, because many apps leave out a separate one.
   expect(data.text).toContain(`/d/${deckId(DECK, 'practice')}?beat=`)
 })
@@ -142,7 +145,7 @@ test('a deck played before shows its recorded score, and replays never change it
   // Sharing passes on the score that counts.
   await click('Share this game')
   expect(new URL(copiedLink()).searchParams.get('beat')).toBe(score)
-  expect(copied()).toContain('□■■■■ ■■■■■')
+  expect(copied()).toContain('❌🟩🟩🟩🟩 🟩🟩🟩🟩🟩')
 
   // The same seed in the other mode gives another deck, so it's not played yet.
   open(deckLink('https://example.com', TIMED, 'timeAttack', 5))

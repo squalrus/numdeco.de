@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DigitEntry } from './DigitEntry'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
 
 function setup() {
   const onSubmit = vi.fn()
@@ -44,6 +48,46 @@ test('works from the on-screen keypad', () => {
   tap('0')
   tap('Enter')
   expect(onSubmit.mock.calls).toEqual([['40']])
+})
+
+test('a touch counts when it starts, even if it slides or overlaps with another', () => {
+  const onSubmit = setup()
+  const touch = (name: string) =>
+    fireEvent.pointerDown(screen.getByRole('button', { name }), { pointerType: 'touch' })
+  // Neither is followed by a click.
+  touch('4')
+  touch('6')
+  expect(digits()).toBe('46')
+  // The click that would follow is prevented, also once the keypad is gone.
+  const key = screen.getByRole('button', { name: '6' })
+  expect(fireEvent.touchEnd(key)).toBe(false)
+  touch('Enter')
+  expect(onSubmit.mock.calls).toEqual([['46']])
+  cleanup()
+  expect(fireEvent.touchEnd(key)).toBe(false)
+})
+
+test('only touches vibrate, and not while sound is off', () => {
+  const vibrate = vi.fn()
+  vi.stubGlobal('navigator', Object.create(navigator, { vibrate: { value: vibrate } }))
+  setup()
+  const touch = () => fireEvent.pointerDown(screen.getByRole('button', { name: '4' }), { pointerType: 'touch' })
+  touch()
+  expect(vibrate).toHaveBeenCalledTimes(1)
+  tap('4')
+  type('4')
+  localStorage.setItem('sound', 'off')
+  touch()
+  expect(vibrate).toHaveBeenCalledTimes(1)
+  expect(digits()).toBe('4444')
+})
+
+test('a mouse press counts once', () => {
+  setup()
+  const key = screen.getByRole('button', { name: '5' })
+  fireEvent.pointerDown(key, { pointerType: 'mouse' })
+  fireEvent.click(key)
+  expect(digits()).toBe('5')
 })
 
 test('ignores an empty submit, held keys, shortcuts and other keys', () => {

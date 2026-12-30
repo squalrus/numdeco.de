@@ -40,62 +40,26 @@
   color: var(--quiet);
 }
 
-.calendar-days :is(button, .future) {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 3.25rem;
-  padding: 0;
-  border-radius: 4px;
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.15;
-}
-
-.calendar-days button {
-  cursor: pointer;
-}
-
 .calendar-days .future {
   font-size: var(--text-s);
   color: var(--quiet);
 }
 
-.calendar-days b {
-  font-size: var(--text-m);
-  font-weight: 600;
-}
-
-.calendar .completed {
-  border: 1px solid var(--edge);
-  background: var(--key);
-}
-
-.calendar .missed {
-  border: 1px dashed var(--edge);
-  color: var(--quiet);
-  background: var(--page);
-}
-
-.calendar .today {
-  border: 3px solid var(--accent);
-  background: var(--surface);
-}
-
-@media (hover: hover) {
-  .calendar-days button:hover {
-    border-color: var(--ink);
-  }
-}
-
-.calendar-legend {
+.calendar-legend,
+.calendar-legend ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem 0.875rem;
+}
+
+.calendar-legend {
   font-size: var(--text-s);
   color: var(--quiet);
+}
+
+/* The key to the squares, on the right. */
+.calendar-legend ul:last-child {
+  margin-left: auto;
 }
 
 .calendar-legend li {
@@ -104,10 +68,16 @@
   gap: 0.375rem;
 }
 
-.calendar-legend span {
+.day-swatch {
   width: 1rem;
   height: 1rem;
   border-radius: 3px;
+}
+
+/* Large enough to tell the colours apart. */
+.calendar-legend .day-marks i {
+  width: 0.5rem;
+  height: 0.5rem;
 }
 
 .calendar .primary {
@@ -136,9 +106,5 @@
 @media (min-width: 56.25rem) {
   .calendar-days {
     gap: 0.375rem;
-  }
-
-  .calendar-days :is(button, .future) {
-    height: 4rem;
   }
 }

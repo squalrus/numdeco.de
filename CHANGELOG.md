@@ -2,6 +2,63 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.8] — 2026-12-30
+
+### Changed
+
+- **More daily decks under Popular decks.** For all time, a daily deck is listed once someone has finished it, not only while someone likes it. Today and this week still go by likes. (`server/DecksObject.ts`)
+- **Likes count for more.** For all time, a like now weighs as much as three finished first tries. (`src/decks/publishing.ts`, `server/DecksObject.ts`)
+- **Room for other decks.** Of the ten decks of all types, at most three are daily ones, unless there are too few others. (`src/decks/PopularDecksScreen.tsx`)
+
+## [1.0.7] — 2026-12-30
+
+### Changed
+
+- **Recent daily decks.** On the home screen, they now look like the days in the calendar, and also have a tiny square per number. (`src/daily/DayTile.tsx`, `src/daily/DailyCards.tsx`)
+- **More space in the calendar.** The date stands apart from the score and squares below it. (`src/daily/DayTile.css`)
+
+## [1.0.6] — 2026-12-30
+
+### Added
+
+- **Patterns in the calendar.** Each day you've played has a tiny square per number: green for fast, red for retried, and for slow the colour of the text, which is white in dark themes and dark in light ones. Screen readers get the counts. Days whose details are no longer saved show only the score. (Ref R92, issue #37; `src/daily/Calendar.tsx`, `src/daily/Calendar.css`)
+
+## [1.0.5] — 2026-12-30
+
+### Changed
+
+- **Squares in shared messages.** They're now 🟩 fast, ⬜ slow and ❌ retried, which are the same size in every app. The old symbols had uneven shapes. When a picture of the score goes along and has room for them, which it does for up to 40 numbers, the message leaves them out. (Ref R91, issue #38; `src/results/pattern.ts`, `src/share/shareText.ts`, `src/share/ShareButton.tsx`)
+
+## [1.0.4] — 2026-12-30
+
+### Added
+
+- **Vibration.** Touching the keypad gives a short vibration on phones that support it, which iPhones don't. Turning sound off also turns this off. (Ref R90, issue #39; `src/entry/vibrate.ts`, `src/entry/DigitEntry.tsx`)
+
+### Changed
+
+- **Key sounds you can hear.** The sound of a key is louder and longer in every style, those in the store included. Before, they were easy to miss on a phone's speaker. (Ref R90; `src/sound/sounds.ts`)
+
+## [1.0.3] — 2026-12-30
+
+### Fixed
+
+- **Missed taps on the keypad.** On touch screens, a tap that slid a little was lost, and when two thumbs overlapped, both digits were. A tap now counts as soon as the finger lands. (Ref R89, issue #39; `src/entry/DigitEntry.tsx`)
+- **A slow first tap.** Setting up sound held up the first digit after opening the site by about a tenth of a second. That now happens on an earlier press, such as on Play. (Ref R89, issue #39; `src/sound/sounds.ts`, `src/main.tsx`)
+
+## [1.0.2] — 2026-12-30
+
+Nothing changes for players.
+
+### Added
+
+- **MIT license.** Anyone may now use, change and share the code. (`LICENSE`, `package.json`)
+
+### Changed
+
+- **README.** Has a table of what the site is built with and where each part is managed, an overview of the folders, and links to the other documents. The section about the status is gone, now that the game has launched. (`README.md`)
+- **Backlog.** Adds the missed first key press (Ref R89), vibration (Ref R90), the squares in shared messages (Ref R91) and patterns in the calendar (Ref R92). (`BACKLOG.md`)
+
 ## [1.0.1] — 2026-12-30
 
 ### Fixed
