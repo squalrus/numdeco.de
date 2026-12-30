@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.6] — 2026-12-30
+
+### Added
+
+- **Patterns in the calendar.** Each day you've played has a tiny square per number: green for fast, red for retried, and for slow the colour of the text, which is white in dark themes and dark in light ones. Screen readers get the counts. Days whose details are no longer saved show only the score. (Ref R92, issue #37; `src/daily/Calendar.tsx`, `src/daily/Calendar.css`)
+
 ## [1.0.5] — 2026-12-30
 
 ### Changed

@@ -9,7 +9,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | Interface | M | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
@@ -30,7 +29,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
-| 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | feature | M | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -48,15 +46,6 @@ No open items.
 ### Gameplay
 
 ### Interface
-
-#### Show each day's pattern in the calendar
-
-**Ref:** R92
-**Type:** feature
-**Depends:** —
-**Issue:** [#37](https://github.com/squalrus/numdeco.de/issues/37)
-**Why** — The calendar of past days shows only a score for each day. A small pattern would show at a glance how each game went.
-**Notes:** A row of ten bars for each played day, one per number, each 1 × 8 pixels: green for fast, white for slow and red for retried. `src/daily/Calendar.tsx` shows only `dailyScore` today; the marks are in the recorded result's details (`src/results/results.ts`). Older days may have no details, and a game that was quit has fewer marks, so both need a fallback. Check that the colours can be seen in every theme, white on light ones above all, and that the pattern doesn't rely on colour alone.
 
 #### Decide on a German Impressum (legal notice)
 

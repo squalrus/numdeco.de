@@ -227,6 +227,24 @@ test('the home screen shows the last five days, and plays the ones you missed', 
   expect(dailyScore('2027-01-01')).toBeGreaterThan(0)
 })
 
+test('the calendar shows how each number of a day went', () => {
+  const deck = dailyDeck('2026-12-04', 'englishGermanRules')
+  saveDailyScore('2026-12-05', 612)
+  render(<App />)
+  click('All past days')
+  click('4, missed')
+  click('Play')
+  for (const key of ['1', 'Enter']) fireEvent.keyDown(document.body, { key })
+  playAll(deck)
+  cleanup()
+  window.history.replaceState(null, '', '/past-days')
+  render(<App />)
+  const day = screen.getByRole('button', { name: /^4, score \d+, 9 fast, 1 retried$/ })
+  expect([...day.querySelectorAll('i')].map(({ className }) => className)).toEqual(['retried', ...Array(9).fill('fast')])
+  // Without saved details, there's only the score.
+  expect(screen.getByRole('button', { name: '5, score 612' }).querySelector('i')).toBeNull()
+})
+
 test('the calendar moves between months, starting with the first', () => {
   vi.setSystemTime(new Date(2027, 1, 3))
   saveDailyScore('2026-12-30', 702)
