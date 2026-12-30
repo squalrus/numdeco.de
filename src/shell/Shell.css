@@ -5,14 +5,12 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.625rem 1rem;
-  border-bottom: 1px solid var(--line);
 }
 
 .logo {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-width: 2.75rem;
+  flex: none;
   min-height: 2.75rem;
   margin-right: auto;
   color: var(--ink);
@@ -21,100 +19,54 @@
 
 .logo-mark {
   flex: none;
-  width: 1.7rem;
-  height: 1.625rem;
+  width: auto;
+  height: 1.75rem;
 }
 
-.logo-line {
+.logo-accent {
   fill: var(--accent);
 }
 
-/* On phones the name only fits when there is no language picker. */
-.logo-name {
-  display: none;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-.roomy .logo-name {
-  display: block;
-}
-
-.logo-name small {
-  display: block;
-  font-size: 0.6875rem;
-  font-weight: 500;
-  color: var(--quiet);
-}
-
-.header-deck {
+.header-button,
+.header .deck-id {
   display: flex;
   flex: none;
   align-items: center;
+  justify-content: center;
   gap: 0.375rem;
-  height: 2.75rem;
-  padding: 0 0.625rem;
-  border: 2px solid var(--accent);
-  border-radius: 4px;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--accent);
-  background: var(--surface);
-  cursor: pointer;
-}
-
-.header-deck .short-name {
-  display: none;
-}
-
-@media (hover: hover) {
-  .header-deck:hover {
-    filter: brightness(1.12);
-  }
-}
-
-/* The German names need more room than this. */
-@media (max-width: 23.375rem) {
-  .header-deck {
-    padding: 0 0.5rem;
-  }
-
-  .header-deck .long-name {
-    display: none;
-  }
-
-  .header-deck .short-name {
-    display: inline;
-  }
-}
-
-/* The start screen's header has no room for it on phones. */
-@media (max-width: 29.9375rem) {
-  .with-deck .sound-toggle {
-    display: none;
-  }
-}
-
-.play-tool,
-.header .deck-id {
-  flex: none;
   min-width: 2.75rem;
   height: 2.75rem;
   padding: 0 0.625rem;
   border: 2px solid var(--edge);
   border-radius: 4px;
+  font-size: var(--text-m);
+  font-weight: 600;
+  white-space: nowrap;
   color: var(--ink);
   background: var(--surface);
   cursor: pointer;
 }
 
-.play-tool {
-  font-size: 1rem;
-  font-weight: 600;
-  white-space: nowrap;
+.header-button.symbol {
+  padding: 0;
+}
+
+/* Back to the lobby. A link that looks like a button. */
+.header-button.lobby-link {
+  border-color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+/* Only a tint in the border: plain red would look like a wrong answer, and plain blue like the main action. */
+.header-button.leave {
+  border-color: color-mix(in srgb, var(--warn) 50%, var(--edge));
+}
+
+.header .deck-id {
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--edge));
 }
 
 .header .deck-id.copied {
@@ -128,9 +80,20 @@
 }
 
 @media (hover: hover) {
-  .play-tool:hover,
+  .header-button:not(.lobby-link):hover,
   .header .deck-id:not(.copied, .failed):hover {
     border-color: var(--ink);
+  }
+
+  .header-button.lobby-link:hover {
+    filter: brightness(1.12);
+  }
+}
+
+/* The German names need more room than this. */
+@media (max-width: 25.625rem) {
+  .header-button {
+    padding: 0 0.5rem;
   }
 }
 
@@ -155,9 +118,19 @@
 }
 
 @media (max-width: 22.4375rem) {
-  .header.playing {
+  .header {
     gap: 0.375rem;
     padding-inline: 0.75rem;
+  }
+
+  .header-button:not(.symbol) {
+    gap: 0.25rem;
+    padding: 0 0.375rem;
+  }
+
+  /* The word says enough. */
+  .header-button.leave .icon {
+    display: none;
   }
 }
 
@@ -168,8 +141,8 @@
   align-items: center;
   column-gap: 1rem;
   padding: 0.25rem 1rem;
-  border-top: 1px solid var(--line);
-  font-size: 0.9375rem;
+  border-top: 2px solid var(--line);
+  font-size: var(--text-s);
   color: var(--quiet);
 }
 
@@ -228,11 +201,12 @@
 
 @media (min-width: 56.25rem) {
   .header {
-    padding: 1rem 3rem;
+    padding: 0.875rem 3rem;
   }
 
-  .header-deck {
-    font-size: 1rem;
+  /* The navigation takes the space instead. */
+  .header:has(.nav) .logo {
+    margin-right: 0;
   }
 
   .footer {
@@ -240,17 +214,14 @@
   }
 
   .logo-mark {
-    width: 2.09rem;
     height: 2rem;
   }
+}
 
-  .logo-name {
-    display: block;
-    font-size: 1.25rem;
-  }
-
-  .logo-name small {
-    font-size: 0.75rem;
+/* In German and in a lobby, the header only just fits. */
+@media (min-width: 56.25rem) and (max-width: 64rem) {
+  .header {
+    padding-inline: 1.5rem;
   }
 }
 

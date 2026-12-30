@@ -119,7 +119,7 @@ test('creating a lobby moves to its address and joins with the host’s key', as
   )
   vi.stubGlobal('fetch', fetch)
   open('/')
-  click('Play with friends')
+  fireEvent.click(screen.getByRole('link', { name: 'Play with friends' }))
   type('Your name', 'TV')
   fireEvent.click(screen.getByRole('checkbox', { name: /^Only watch/ }))
   click('Create a lobby')
@@ -211,6 +211,42 @@ test('leaving goes back to the start', async () => {
   await waitFor(() => screen.getByRole('heading', { name: 'Num Decode' }))
   expect(sessionStorage.getItem('lobby')).toBeNull()
 })
+
+test('from any other screen, the navigation leads back to the lobby or leaves it', async () => {
+  await enter('a')
+  const link = (name: string) => screen.getByRole('link', { name })
+  // On its own screen, a lobby needs no way back.
+  expect(screen.queryByRole('link', { name: /^Lobby/ })).toBeNull()
+  fireEvent.click(link('History'))
+  expect(link('Play with friends, in lobby K7PQ').getAttribute('href')).toBe('/lobby/k7pq')
+  fireEvent.click(link('Lobby K7PQ'))
+  expect(window.location.pathname).toBe('/lobby/k7pq')
+  const again = await socket(2)
+  act(() => again.open())
+  expect(again.messages()).toEqual([{ type: 'join', name: 'Anna', role: 'player', key: 'secret' }])
+
+  fireEvent.click(link('Decks'))
+  click('Leave')
+  const question = screen.getByRole('alertdialog', { name: 'Leave lobby K7PQ?' })
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stay' }))
+  click('Stay')
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Leave' }))
+  expect(FakeSocket.all).toHaveLength(2)
+  expect(question.isConnected).toBe(false)
+
+  click('Leave')
+  fireEvent.click(screen.getAllByRole('button', { name: 'Leave' }).at(-1)!)
+  // It's gone here at once, and the server hears of it.
+  link('Play with friends')
+  expect(window.location.pathname).toBe('/my-decks')
+  expect(sessionStorage.getItem('lobby')).toBeNull()
+  const last = await socket(3)
+  act(() => last.open())
+  act(() => last.receive({ type: 'welcome', id: 'a', key: 'secret' }))
+  expect(last.messages().at(-1)).toEqual({ type: 'leave' })
+  act(() => last.end(CLOSED.left))
+  expect(sessionStorage.getItem('lobby')).toBeNull()
+}, 15_000)
 
 const DECK_ID = deckId(generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 5), 'practice')
 const DECK = parseDeckId(DECK_ID)!

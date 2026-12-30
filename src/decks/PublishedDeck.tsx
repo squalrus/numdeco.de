@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { LikeIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { deckId, type DeckInMode } from './ids'
+import { LikeButton } from './LikeDeck'
 import {
   deckCounts,
   hasTold,
@@ -53,13 +53,8 @@ export function PublishedCounts({ deck, modeId, canLike = false, onGone }: Publi
 
   return (
     <div className="deck-counts">
+      {canLike && !isOwnPublished(id) && <LikeButton liked={liked} onToggle={toggleLike} />}
       <p className="quiet">{t.published.counts(counts)}</p>
-      {canLike && !isOwnPublished(id) && (
-        <button type="button" className={liked ? 'small-button added' : 'small-button'} aria-pressed={liked} onClick={toggleLike}>
-          <LikeIcon />
-          {t.published.like}
-        </button>
-      )}
     </div>
   )
 }

@@ -2,6 +2,7 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { ignoreHeldKey } from '../entry/entryKeys'
 import { InvitationDetails } from '../share/InvitationScreen'
 import type { Invitation } from '../share/links'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import { MovingWords } from './MovingWords'
 import { EXAMPLE, SLIDES } from './slides'
@@ -83,9 +84,7 @@ export function IntroDone({ invitation, onReturn, onPractice, onHome }: IntroDon
       >
         {invitation ? t.intro.backToShared : t.playPractice}
       </button>
-      <button type="button" className="button text" onClick={onHome}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onHome} toStart />
     </div>
   )
 }

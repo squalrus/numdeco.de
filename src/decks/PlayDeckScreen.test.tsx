@@ -17,7 +17,8 @@ beforeEach(() => {
   vi.setSystemTime(new Date(2026, 11, 28, 12))
   localStorage.setItem('introSeen', '1')
   render(<App />)
-  fireEvent.click(screen.getByRole('button', { name: 'Play a deck' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
+  fireEvent.click(screen.getByRole('link', { name: 'Play' }))
 })
 
 afterEach(() => {
@@ -60,7 +61,7 @@ test('only complains once the ID is complete or submitted', () => {
   enter('0000-0000')
   screen.getByText(/^No deck has this ID/)
   play()
-  screen.getByRole('heading', { name: 'Play a deck' })
+  expect(window.location.pathname).toBe('/play-deck')
 })
 
 test('a future daily deck stays closed', () => {
@@ -69,7 +70,7 @@ test('a future daily deck stays closed', () => {
   screen.getByText('This daily deck opens on December 30')
   expect(isReady()).toBe(false)
   play()
-  screen.getByRole('heading', { name: 'Play a deck' })
+  expect(window.location.pathname).toBe('/play-deck')
 
   enter(daily('2027-12-30'))
   screen.getByText('This daily deck opens on December 30, 2027')

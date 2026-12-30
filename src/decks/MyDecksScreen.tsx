@@ -1,22 +1,21 @@
 import { useState } from 'react'
 import { useText } from '../text/text'
 import { myDecks, type MyDeck } from './myDecks'
+import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import './MyDecks.css'
 
-interface MyDecksScreenProps {
+interface MyDecksScreenProps extends Pick<DecksHeadingProps, 'onOpen'> {
   /** Without a deck, it starts a new one. */
   onOpenDeck: (mine?: MyDeck) => void
-  onPopular: () => void
-  onBack: () => void
 }
 
 /** Lists the decks the player built or saved, newest first. */
-export function MyDecksScreen({ onOpenDeck, onPopular, onBack }: MyDecksScreenProps) {
+export function MyDecksScreen({ onOpenDeck, onOpen }: MyDecksScreenProps) {
   const t = useText()
   const [decks] = useState(() => myDecks().reverse())
   return (
     <div className="column my-decks">
-      <h1 className="title">{t.myDecks.title}</h1>
+      <DecksHeading current="myDecks" onOpen={onOpen} />
       {decks.length === 0 ? (
         <p className="quiet">{t.myDecks.none}</p>
       ) : (
@@ -36,12 +35,6 @@ export function MyDecksScreen({ onOpenDeck, onPopular, onBack }: MyDecksScreenPr
       )}
       <button type="button" className="button" onClick={() => onOpenDeck()}>
         {t.myDecks.newDeck}
-      </button>
-      <button type="button" className="button" onClick={onPopular}>
-        {t.published.title}
-      </button>
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
       </button>
     </div>
   )

@@ -3,6 +3,7 @@ import { gameRules, ownTitle } from '../game/titles'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import { PublishedCounts } from '../decks/PublishedDeck'
 import { SaveDeck } from '../decks/SaveDeck'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import type { Invitation } from './links'
 import './Share.css'
@@ -50,9 +51,7 @@ export function InvitationScreen({
         </button>
       )}
       <SaveDeck deck={deck} modeId={modeId} />
-      <button type="button" className="button text" onClick={onDecline}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onDecline} toStart />
     </div>
   )
 }

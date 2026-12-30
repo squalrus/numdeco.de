@@ -1,12 +1,3 @@
-.play-button {
-  min-height: 4rem;
-  font-size: 1.5rem;
-}
-
-.button.offer {
-  min-height: 3.5rem;
-}
-
 .already {
   max-width: 25rem;
 }
@@ -21,7 +12,7 @@
 }
 
 .already .lead {
-  font-size: 1.0625rem;
+  font-size: var(--text-l);
 }
 
 .already .lead b {
@@ -33,18 +24,13 @@
 }
 
 .already .facts {
-  font-size: 0.9375rem;
+  font-size: var(--text-m);
   color: var(--quiet);
 }
 
 .already .share {
   min-height: 3rem;
-  font-size: 1.125rem;
-}
-
-.button.text.how {
-  font-size: 0.9375rem;
-  font-weight: 400;
+  font-size: var(--text-l);
 }
 
 .broken-digits {

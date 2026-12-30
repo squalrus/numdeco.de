@@ -7,7 +7,9 @@ import { deckLink } from '../share/links'
 import type { PickedDeck } from './deck'
 import { deckId } from './ids'
 import { myDecks, saveMyDeck } from './myDecks'
-import { parseDeckRequest, type DeckCounts } from './publishing'
+import { dailyDeck } from '../daily/daily'
+import { challengeAt } from './deck'
+import { parseDayRequest, parseDeckRequest, type DeckCounts } from './publishing'
 
 const picked = (values: number[], rulesetId: RulesetId = 'englishGermanRules'): PickedDeck => ({
   kind: 'picked',
@@ -34,11 +36,12 @@ beforeEach(() => {
     if (init?.method === 'POST') {
       const body = JSON.parse(init.body as string)
       // The server has to understand whatever the site sends.
-      expect(parseDeckRequest(body)).toMatchObject(body)
+      expect(parseDeckRequest(body) ?? parseDayRequest(body, new Date())).toMatchObject(body)
       sent.push(body)
       return new Response(null, { status: status === 200 ? 204 : status })
     }
     asked.push(path)
+    if (path.startsWith('?day=')) return Response.json({ likes: 7 }, { status })
     return Response.json(path.startsWith('?') ? [{ id: ID, ...COUNTS }] : COUNTS, { status })
   })
 })
@@ -79,26 +82,27 @@ test('a deck that isn’t published never reaches the server', async () => {
   await type(5)
   await type(42)
   screen.getByText('2 fast')
-  expect(screen.queryByRole('button', { name: 'Like' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
   expect(sent).toEqual([])
   expect(asked).toEqual([])
 })
 
 test('a published deck is counted once, from the popular decks to a like', async () => {
   await open('/play-deck')
-  await click('Popular decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Popular' }))
+  await act(async () => {})
   expect(window.location.pathname).toBe('/popular-decks')
   expect(asked).toEqual(['?language=en'])
-  await click('2 numbers 1 to 2 digits Finished 3 · Liked 1')
+  await click('2 numbers 1 to 2 digits Finished 3 Liked 1')
   expect(window.location.search).toBe('?published=1')
   await click('Play')
   await type(5)
   await type(42)
   expect(actions()).toEqual(['started', 'completed'])
   screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
-  await click('Like')
+  await click('Like this deck')
   screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 2')
-  await click('Like')
+  await click('Like this deck')
   await click('Save deck')
   expect(actions()).toEqual(['started', 'completed', 'liked', 'unliked', 'saved'])
   expect(new Set(sent.map(({ id }) => id))).toEqual(new Set([ID]))
@@ -115,6 +119,27 @@ test('a published deck is counted once, from the popular decks to a like', async
   await click('Remove from My decks')
   await click('Really? Press again')
   expect(actions()).toEqual(['unsaved'])
+})
+
+test('a daily deck can be liked once it’s played, and the server only hears its day', async () => {
+  const day = '2026-12-28'
+  const deck = dailyDeck(day, 'englishGermanRules')
+  await open(deckLink('', deck, 'practice', 0))
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
+  await click('Play')
+  for (let i = 0; i < 10; i++) await type(challengeAt(deck, i)!.value)
+  expect(asked).toEqual([`?day=${day}`])
+  screen.getByText('7 likes')
+  await click('Like this deck')
+  screen.getByText('8 likes')
+  expect(sent).toEqual([{ action: 'liked', day }])
+
+  // It's remembered, so this browser only counts once, but can take it back.
+  await open(deckLink('', deck, 'practice', 0))
+  const button = screen.getByRole('button', { name: 'Like this deck' })
+  expect(button.getAttribute('aria-pressed')).toBe('true')
+  await click('Like this deck')
+  expect(sent.at(-1)).toEqual({ action: 'unliked', day })
 })
 
 test('starting twice without an answer counts once, and quitting isn’t finishing', async () => {
@@ -134,7 +159,7 @@ test('a published deck can’t change until its maker takes it down, and their o
   screen.getByText('Started 4 · Finished 3 · Saved 2 · Liked 1')
   expect(screen.queryByRole('button', { name: 'Remove 5' })).toBeNull()
   expect(screen.queryByLabelText('Add a number')).toBeNull()
-  expect(screen.queryByRole('button', { name: 'Like' })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
   await click('Play')
   await click('Quit')
   expect(actions()).toEqual(['publish'])

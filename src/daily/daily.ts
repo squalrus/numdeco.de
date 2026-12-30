@@ -38,8 +38,12 @@ export function dayOfDeck(deck: Deck): Day | undefined {
   const parts = /^(20\d\d)(\d\d)(\d\d)$/.exec(String(deck.seed))
   if (!parts) return undefined
   const day = `${parts[1]}-${parts[2]}-${parts[3]}`
+  return isDay(day) ? day : undefined
+}
+
+export function isDay(text: string): text is Day {
   // Impossible dates such as February 30 roll over to another day.
-  return dayOf(toDate(day)) === day ? day : undefined
+  return /^20\d\d-\d\d-\d\d$/.test(text) && dayOf(toDate(text)) === text
 }
 
 /** For example "December 28", with the year when it isn't today's. */
@@ -81,6 +85,9 @@ export function dailyScore(day: Day): number | undefined {
   const score = readScores()[day]
   return typeof score === 'number' ? score : undefined
 }
+
+/** Every day with a score. */
+export const daysPlayed = (): Day[] => Object.keys(readScores())
 
 /** Saves a day's score. Only the first one counts, so later ones are ignored. */
 export function saveDailyScore(day: Day, score: number): void {

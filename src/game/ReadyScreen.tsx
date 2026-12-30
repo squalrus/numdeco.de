@@ -1,4 +1,5 @@
 import { ignoreHeldKey } from '../entry/entryKeys'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import '../share/Share.css'
 
@@ -28,9 +29,7 @@ export function ReadyScreen({ title, text, firstVisit, onPlay, onIntro, onDeclin
           {t.share.newHere}
         </button>
       )}
-      <button type="button" className="button text" onClick={onDecline}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onDecline} toStart />
     </div>
   )
 }

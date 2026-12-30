@@ -3,6 +3,7 @@ import { useText } from '../text/text'
 import type { Action } from '../usage/events'
 import { countUsage } from '../usage/usage'
 import { CopyByHand, copyText } from './copy'
+import { CheckIcon, ShareIcon } from '../shell/icons'
 
 interface ShareButtonProps {
   link: string
@@ -38,6 +39,7 @@ export function ShareButton({ link, message, children, className, counts = 'deck
   return (
     <>
       <button type="button" className={className} onClick={share}>
+        {result === 'copied' ? <CheckIcon /> : <ShareIcon />}
         {result === 'copied' ? t.share.copied : children}
       </button>
       <span role="status" className="visually-hidden">

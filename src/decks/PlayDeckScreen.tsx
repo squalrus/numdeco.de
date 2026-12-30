@@ -5,16 +5,15 @@ import { gameRules } from '../game/titles'
 import { readPasted, type Invitation } from '../share/links'
 import { ClockIcon, CrossIcon } from '../shell/icons'
 import { useText } from '../text/text'
+import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import './DeckId.css'
 
-interface PlayDeckScreenProps {
+interface PlayDeckScreenProps extends Pick<DecksHeadingProps, 'onOpen'> {
   onPlay: (invitation: Invitation) => void
-  onPopular: () => void
-  onBack: () => void
 }
 
 /** Lets a player type in a deck ID, or paste one or a shared link, to play that deck. */
-export function PlayDeckScreen({ onPlay, onPopular, onBack }: PlayDeckScreenProps) {
+export function PlayDeckScreen({ onPlay, onOpen }: PlayDeckScreenProps) {
   const t = useText()
   const today = useToday()
   const [text, setText] = useState('')
@@ -36,10 +35,11 @@ export function PlayDeckScreen({ onPlay, onPopular, onBack }: PlayDeckScreenProp
 
   return (
     <form className="column deck-form" onSubmit={submit}>
-      <h1 className="title">{t.playDeck.title}</h1>
+      <DecksHeading current="playDeck" onOpen={onOpen} />
       <label className="deck-field">
         {t.playDeck.field}
         <input
+          className="field"
           autoComplete="off"
           autoCapitalize="none"
           autoCorrect="off"
@@ -73,12 +73,6 @@ export function PlayDeckScreen({ onPlay, onPopular, onBack }: PlayDeckScreenProp
       </div>
       <button type="submit" className="button primary" aria-disabled={!ready}>
         {t.play}
-      </button>
-      <button type="button" className="button" onClick={onPopular}>
-        {t.published.title}
-      </button>
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
       </button>
     </form>
   )

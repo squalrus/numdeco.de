@@ -1,8 +1,11 @@
 import { ALPHABET } from '../src/decks/ids'
 import {
+  isOpenDay,
   MAX_DECK_REQUEST,
+  parseDayRequest,
   parseDeckRequest,
   publishableDeck,
+  type DayCounts,
   type DeckCounts,
   type PopularDeck,
 } from '../src/decks/publishing'
@@ -29,8 +32,10 @@ const MAX_BODY_LENGTH = 1_000
  *   GET  /lobbies/<code>?v=2 connects to one by WebSocket
  *   POST /usage              adds one to this hour's total of an event
  *   GET  /decks?language=en  lists the popular decks in a language
+ *   GET  /decks?day=<day>    returns a daily deck's likes
  *   GET  /decks/<id>         returns a published deck's counts
- *   POST /decks              publishes a deck, takes it down, or changes one of its counts
+ *   POST /decks              publishes a deck, takes it down, or changes one of its counts.
+ *                            Also likes a daily deck
  *
  * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
  * Only the live site's own pages are counted, or can change published decks.
@@ -96,7 +101,10 @@ async function readDecks(request: Request, env: Env, id: string | undefined): Pr
   if (!(await env.DECKS_LIMIT.limit({ key: visitor })).success) return answer(429)
   const decks = env.DECKS.getByName('all')
   if (id === undefined) {
-    const asked = new URL(request.url).searchParams.get('language')
+    const { searchParams } = new URL(request.url)
+    const day = searchParams.get('day')
+    if (day !== null) return isOpenDay(day, new Date()) ? answer(200, await decks.countsOfDay(day)) : answer(400)
+    const asked = searchParams.get('language')
     const language = LANGUAGES.find((language) => language === asked)
     return language ? answer(200, await decks.popular(language)) : answer(400)
   }
@@ -111,10 +119,17 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   if (isDeployed && request.headers.get('Origin') !== `https://${LIVE_HOST}`) return answer(403)
   const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown'
   if (!(await env.DECKS_LIMIT.limit({ key: visitor })).success) return answer(429)
-  const change = parseDeckRequest(await readBody(request, MAX_DECK_REQUEST))
+  const body = await readBody(request, MAX_DECK_REQUEST)
+  const decks = env.DECKS.getByName('all')
+  const like = parseDayRequest(body, new Date())
+  if (like) {
+    if (!(await env.DECK_REPEAT_LIMIT.limit({ key: `${visitor} ${like.day}` })).success) return answer(429)
+    await decks.likeDay(like)
+    return answer(204)
+  }
+  const change = parseDeckRequest(body)
   if (!change) return answer(400)
   const { action, id } = change
-  const decks = env.DECKS.getByName('all')
   // Always possible, however much the visitor has sent.
   if (action === 'takeDown') return answer((await decks.takeDown(id, change.key)) ? 204 : 403)
   const repeated = action === 'publish' ? visitor : `${visitor} ${id}`
@@ -139,7 +154,7 @@ function randomCode(): string {
   return Array.from(bytes, (byte) => ALPHABET[byte % ALPHABET.length]).join('')
 }
 
-function answer(status: number, body?: CreatedLobby | DeckCounts | PopularDeck[]): Response {
+function answer(status: number, body?: CreatedLobby | DayCounts | DeckCounts | PopularDeck[]): Response {
   return new Response(body && JSON.stringify(body), {
     status,
     headers: {

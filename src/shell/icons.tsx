@@ -63,9 +63,9 @@ export const RightIcon = ({ size = 18 }: IconProps) => (
   </Icon>
 )
 
-export const PlayIcon = ({ size }: IconProps) => (
+export const HomeIcon = ({ size = 22 }: IconProps) => (
   <Icon size={size}>
-    <path d="M8 5v14l11-7z" />
+    <path d="M4 11l8-7 8 7M6 10v10h12V10" />
   </Icon>
 )
 
@@ -125,5 +125,40 @@ export const ClockIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>
     <circle cx="12" cy="12" r="9" />
     <path d="M12 7v5l3 2" />
+  </Icon>
+)
+
+/** Half dark, half light. */
+export const ThemeIcon = ({ size = 22 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" stroke="none" />
+  </Icon>
+)
+
+export const ReplayIcon = ({ size = 18 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5M20 4v4.5h-4.5" />
+  </Icon>
+)
+
+export const ShareIcon = ({ size = 18 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="6" cy="12" r="2.5" />
+    <circle cx="17.5" cy="5.5" r="2.5" />
+    <circle cx="17.5" cy="18.5" r="2.5" />
+    <path d="M8.2 10.8l7.1-4M8.2 13.2l7.1 4" />
+  </Icon>
+)
+
+export const SaveIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <path d="M6 4h12v16l-6-4.5L6 20z" />
+  </Icon>
+)
+
+export const QuitIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4" />
   </Icon>
 )

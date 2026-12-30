@@ -2,18 +2,18 @@ import { useEffect, useState } from 'react'
 import type { Invitation } from '../share/links'
 import { useText } from '../text/text'
 import type { PickedDeck } from './deck'
+import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import { parseDeckId } from './ids'
 import { popularDecks } from './publishedDecks'
 import type { PopularDeck } from './publishing'
 import './MyDecks.css'
 
-interface PopularDecksScreenProps {
+interface PopularDecksScreenProps extends Pick<DecksHeadingProps, 'onOpen'> {
   onOpenDeck: (invitation: Invitation) => void
-  onBack: () => void
 }
 
 /** Lists the published decks in the page's language, most popular first. */
-export function PopularDecksScreen({ onOpenDeck, onBack }: PopularDecksScreenProps) {
+export function PopularDecksScreen({ onOpenDeck, onOpen }: PopularDecksScreenProps) {
   const t = useText()
   const [decks, setDecks] = useState<PopularDeck[] | 'failed'>()
   const [attempt, setAttempt] = useState(0)
@@ -30,7 +30,7 @@ export function PopularDecksScreen({ onOpenDeck, onBack }: PopularDecksScreenPro
 
   return (
     <div className="column my-decks">
-      <h1 className="title">{t.published.title}</h1>
+      <DecksHeading current="popularDecks" onOpen={onOpen} />
       <div role="status">
         {decks === undefined && <p className="quiet">{t.published.loading}</p>}
         {decks === 'failed' && <p>{t.published.noList}</p>}
@@ -61,16 +61,17 @@ export function PopularDecksScreen({ onOpenDeck, onBack }: PopularDecksScreenPro
                     <br />
                     <small>{t.published.digits(...digitRange(game.deck))}</small>
                   </span>{' '}
-                  <small>{t.published.shortCounts(counts)}</small>
+                  <small className="counts">
+                    {t.published.shortCounts(counts).map((count) => (
+                      <span key={count}>{count} </span>
+                    ))}
+                  </small>
                 </button>
               </li>
             )
           })}
         </ul>
       )}
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
-      </button>
     </div>
   )
 }

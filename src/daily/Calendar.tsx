@@ -3,6 +3,7 @@ import { LeftIcon, RightIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { dailyScore, dayOf, dayState, type Day } from './daily'
 import { useToday } from './useToday'
+import { BackButton } from '../shell/BackButton'
 import './Calendar.css'
 
 /** The daily deck started in December 2026, so there is nothing to show before that. */
@@ -81,9 +82,7 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
       <button type="button" className="button primary" autoFocus onClick={() => onOpen(today)}>
         {dailyScore(today) === undefined ? t.calendar.playToday : t.calendar.seeToday}
       </button>
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
-      </button>
+      <BackButton onClick={onBack} />
     </div>
   )
 }

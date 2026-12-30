@@ -48,7 +48,7 @@ const openHistory = () => {
   cleanup()
   window.history.replaceState(null, '', '/')
   render(<App />)
-  click('History')
+  fireEvent.click(screen.getByRole('link', { name: 'History' }))
 }
 
 test('keeps every finished game with its deck, newest first', () => {
@@ -98,7 +98,7 @@ test('an empty history offers a game', () => {
 
 test('a finished game and its replay are listed once each, with details and a way to play again', () => {
   render(<App />)
-  click(/^(Play today|Daily deck .*)$/)
+  click(/^(Play today.*|Daily deck .*)$/)
   click('Play')
   playDaily()
   act(() => vi.advanceTimersByTime(1_000))

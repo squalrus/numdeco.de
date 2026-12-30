@@ -5,11 +5,12 @@ import { RunPattern } from '../results/RunPattern'
 import { AddNumbers } from '../decks/AddNumbers'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { MyDeck } from '../decks/myDecks'
-import { PublishedCounts } from '../decks/PublishedDeck'
+import { LikeDeck } from '../decks/LikeDeck'
 import { SaveDeck } from '../decks/SaveDeck'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
+import { ReplayIcon } from '../shell/icons'
 import { playSound } from '../sound/sounds'
 import { decimal, useText, type Text } from '../text/text'
 import { accuracy, playedChallenges, type Game } from './game'
@@ -48,7 +49,7 @@ export function ResultScreen({
   const t = useText()
   const finishedAt = game.finishedAt ?? game.startedAt
   const sharedScore = recorded?.score ?? game.score
-  const sharedMarks = recorded ? recorded.details?.marks : game.marks
+  const shared = recorded ? recorded.details : game
   const site = window.location.origin
   const grade = gradeOf(game)
 
@@ -92,7 +93,6 @@ export function ResultScreen({
         </dl>
         <RunPattern marks={game.marks} />
         <DeckIdLabel deck={game.deck} modeId={modeId} />
-        <PublishedCounts deck={game.deck} modeId={modeId} canLike />
       </div>
       <div className="actions">
         <button
@@ -106,15 +106,17 @@ export function ResultScreen({
             if (event.repeat) event.preventDefault()
           }}
         >
+          <ReplayIcon />
           {t.result.playAgain}
         </button>
         <ShareButton
           className="button"
           link={deckLink(site, game.deck, modeId, sharedScore)}
-          message={shareText(t, game.deck, modeId, sharedScore, sharedMarks)}
+          message={shareText(t, game.deck, modeId, sharedScore, shared)}
         >
           {t.result.share}
         </ShareButton>
+        <LikeDeck deck={game.deck} modeId={modeId} />
         {game.round > 0 && (
           <AddNumbers challenges={playedChallenges(game)} marks={game.marks} onOpenDeck={onOpenDeck} />
         )}

@@ -59,7 +59,7 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
     <>
       <button
         type="button"
-        className="ruleset-button"
+        className="header-button"
         aria-haspopup="dialog"
         aria-label={t.picker.button(name)}
         onClick={() => {
@@ -87,6 +87,7 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
             </button>
           </div>
           <input
+            className="field"
             aria-label={t.picker.find}
             placeholder={t.picker.find}
             value={filter}

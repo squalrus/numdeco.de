@@ -2,6 +2,31 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.22.0] — 2026-12-29
+
+### Added
+
+- **Navigation.** Start, Decks, History and Friends are one tap away on every screen except while playing: at the bottom of the window on phones, and in the header on wide screens. While you're in a lobby, it leads back there from any other screen, or lets you leave after asking. (Ref R58; `src/shell/SiteNav.tsx`, `src/shell/PageLink.tsx`, `src/live/leaveLobby.ts`, `src/live/membership.ts`, `src/App.tsx`)
+- **Likes for daily decks.** Once you've played a daily deck you can like it, and the start screen shows how many people like today's. The browser sends only the day, and the server keeps one total per day. (`src/daily/dayLikes.ts`, `src/decks/LikeDeck.tsx`, `src/decks/publishing.ts`, `server/`)
+- **Personal bests for daily decks.** Daily decks have their own row in History and no longer count towards Practice. Bests from earlier games are sorted out once, from the games your browser saved. (Ref R63; `src/results/stats.ts`, `src/results/HistoryScreen.tsx`)
+- **Grades in History and shared games.** They also cover games played before grades existed. Personal bests show the best grade. (Ref R80; `src/game/grade.ts`, `src/results/`, `src/share/shareText.ts`)
+- **App icons.** The site can be added to a phone's home screen with its own icon. (`public/`, `index.html`)
+
+### Changed
+
+- **A more inviting start screen.** Today's daily deck and the three game modes are in focus. An example, such as "twoandforty → 42", changes with each visit. Phones show it until the first game. (Ref R81; `src/game/StartScreen.tsx`, `src/game/Start.css`, `src/game/example.ts`, `src/daily/DailyPanel.tsx`)
+- **New logo.** The name in two lines, with a matching favicon and link preview. (`src/shell/Logo.tsx`, `public/`)
+- **Decks in one place.** My decks, Popular and Play, for a deck's ID or link, are three tabs under Decks. Play a deck is no longer in the header. (`src/decks/DecksHeading.tsx`, `src/decks/PlayDeckScreen.tsx`)
+- **Simpler header.** It has no line below it, and the sound button is now on the start screen on phones too. (`src/shell/Shell.css`)
+- **What a deck is.** We keep the word "deck", and My decks and Play now explain it. (Ref R67; `src/text/`)
+- **Page descriptions and share messages.** They cover grades, duels and lobbies, and the home page's description shows a 65-letter number. (Ref R68; `src/text/`, `src/share/shareText.ts`)
+- **Icons in buttons.** Buttons such as Play again, Share, Save deck, Quit and Back have a symbol beside the word. (Ref R69; `src/shell/icons.tsx`, `src/shell/BackButton.tsx`)
+- **More space below the keypad.** (Ref R73; `src/entry/DigitEntry.css`, `src/game/Play.css`)
+- **Colours for Quit and the deck ID.** Their borders have a tint of red and blue. (Ref R74; `src/shell/Shell.css`)
+- **Shared styles.** Header buttons, text fields and small buttons each have one style, text up to 1.5rem uses six sizes, and shared styles and icons are in one place. (Ref R76, Ref R77, Ref R78, Ref R79; `src/index.css`, `src/shell/`, `src/style/`)
+- **Privacy page.** Explains likes for daily decks, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+- **README, CLAUDE.md and backlog.** Cover the navigation and likes for daily decks. The backlog adds likes for any deck, with filters for popular ones (Ref R82). (`README.md`, `CLAUDE.md`, `BACKLOG.md`)
+
 ## [0.21.0] — 2026-12-29
 
 ### Added

@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { App } from '../App'
+import { saveDailyScore } from '../daily/daily'
 import { challengeAt, generateDeck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
@@ -9,7 +10,11 @@ import { pastGames } from '../results/history'
 import { deckLink } from '../share/links'
 import { readRoute } from './route'
 
-beforeEach(() => localStorage.setItem('introSeen', '1'))
+beforeEach(() => {
+  localStorage.setItem('introSeen', '1')
+  // Before the first game, the start screen has no past days.
+  saveDailyScore('2026-12-28', 500)
+})
 
 afterEach(() => {
   cleanup()
@@ -25,6 +30,7 @@ const open = (address: string) => {
   render(<App />)
 }
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const openPage = (name: string) => fireEvent.click(screen.getByRole('link', { name }))
 const back = () => act(() => window.history.back())
 const forward = () => act(() => window.history.forward())
 const heading = (name: string | RegExp) => screen.getByRole('heading', { name })
@@ -39,13 +45,12 @@ test.each([
   ['Endless', '/endless', 'Endless'],
   ['Play today', '/daily', /^Daily deck · /],
   ['All past days', '/past-days', 'Daily decks'],
-  ['Play a deck', '/play-deck', 'Play a deck'],
-  ['My decks', '/my-decks', 'My decks'],
+  ['Decks', '/my-decks', 'Decks'],
   ['History', '/history', 'History'],
   ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
   open('/')
-  click(button)
+  fireEvent.click(screen.queryByRole('button', { name: button }) ?? screen.getByRole('link', { name: button }))
   expect(address()).toBe(path)
   heading(title)
   back()
@@ -82,16 +87,34 @@ test('the game waits until the player is ready, and going back quits it', () => 
 
 test('buttons that lead back use the entry that is already there', () => {
   open('/')
-  click('My decks')
+  openPage('Decks')
   click('New deck')
   click('Back')
-  click('Back')
+  openPage('Num Decode, start')
   heading('Num Decode')
   // Forward still leads to the list, so Back went back instead of adding entries.
   forward()
-  heading('My decks')
+  heading('Decks')
   forward()
   expect(address()).toBe('/my-decks/new')
+})
+
+test('the navigation is on every screen except while playing, and shows where you are', () => {
+  const current = () => screen.queryByRole('navigation', { name: 'Main' })?.querySelector('[aria-current]')?.textContent
+  open('/history')
+  expect(current()).toBe('History')
+  openPage('Decks')
+  expect(current()).toBe('Decks')
+  openPage('Popular')
+  expect(address()).toBe('/popular-decks')
+  expect(current()).toBe('Decks')
+  openPage('Start')
+  expect(current()).toBe('Start')
+  click('Practice')
+  screen.getByRole('navigation', { name: 'Main' })
+  expect(current()).toBeUndefined()
+  click('Play')
+  expect(screen.queryByRole('navigation', { name: 'Main' })).toBeNull()
 })
 
 test('replaying from History starts at once, and leads back there', () => {

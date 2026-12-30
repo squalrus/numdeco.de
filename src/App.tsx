@@ -32,7 +32,7 @@ import { Privacy } from './pages/Privacy'
 import { readRoute } from './pages/route'
 import { addDuelToHistory, addToHistory } from './results/history'
 import { HistoryScreen } from './results/HistoryScreen'
-import { addPlay, countPlay } from './results/plays'
+import { addPlay, countPlay, typeOf } from './results/plays'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
@@ -42,6 +42,7 @@ import { BrokenLink } from './share/BrokenLink'
 import { InvitationScreen } from './share/InvitationScreen'
 import { deckLanguage, deckLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
+import type { Section } from './shell/SiteNav'
 import type { Language } from './numbers/numberToWords'
 import { TextContext, TEXTS } from './text/text'
 import type { Play } from './usage/events'
@@ -56,7 +57,7 @@ interface Session {
   scoreToBeat?: number
   /** The deck's result from before this game, if it had one. */
   recorded?: RecordedResult
-  /** The best score in this mode and ruleset from before this game. */
+  /** The best score in this type of game and ruleset from before this game. */
   best?: number
   /** Whether starting it added an entry to the browser's history, so quitting goes back. */
   added: boolean
@@ -147,8 +148,9 @@ export function App() {
 
   /** Saves a game that is over. Does nothing for one still being played. */
   function record(session: Session) {
-    recordResult(session.game, session.modeId)
+    // First, because it may still have to work out older bests from the saved games.
     addToStats(session.game, session.modeId, session.recorded !== undefined)
+    recordResult(session.game, session.modeId)
     addPlay(session.game, session.modeId)
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }
@@ -195,6 +197,7 @@ export function App() {
 
   function play({ deck, modeId, scoreToBeat }: Invitation, repeats: boolean, added = session?.added ?? false) {
     const recorded = recordedResult(deck, modeId)
+    const type = typeOf({ deck, modeId })
     setLastMode(modeId)
     countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
     if (!recorded) tellDeck(deckId(deck, modeId), 'started')
@@ -204,7 +207,7 @@ export function App() {
       modeId,
       scoreToBeat,
       recorded,
-      best: deck.kind === 'generated' ? statsFor(modeId, deck.rulesetId)?.score : undefined,
+      best: type === 'picked' ? undefined : statsFor(type, challengeAt(deck, 0)!.rulesetId)?.score,
       added,
       repeats,
     })
@@ -263,7 +266,6 @@ export function App() {
   }
 
   const goToStart = () => leaveTo(start)
-  const openPopular = () => go(pageAddress('popularDecks', language))
   const goToMyDecks = () => leaveTo(pageAddress('myDecks', language))
 
   function markIntroSeen() {
@@ -346,7 +348,7 @@ export function App() {
             setIntroStep(DONE_STEP)
           }}
         />,
-        <button type="button" className="play-tool" onClick={closeIntro}>
+        <button type="button" className="header-button" onClick={closeIntro}>
           {t.intro.gotIt}
         </button>,
       )
@@ -373,13 +375,12 @@ export function App() {
   /** Puts the header and footer around a screen. See Frame. */
   function framed(content: ReactNode, playTools?: ReactNode) {
     const onIntro = !session && introStep !== undefined
-    const onStart = !session && !onIntro && route.page === 'start'
     return (
       <Shell
-        showName={!onStart}
         playTools={playTools}
-        onPlayDeck={onStart ? () => go(pageAddress('playDeck', language)) : undefined}
-        onHome={goToStart}
+        section={onIntro || session ? undefined : section()}
+        shownLobby={route.page === 'lobbyRoom' ? route.code : undefined}
+        onOpen={leaveTo}
         language={
           // A game keeps its language, and the intro always uses English words.
           onIntro || playTools ? undefined : (
@@ -397,6 +398,26 @@ export function App() {
         {content}
       </Shell>
     )
+  }
+
+  /** Where the page is in the navigation. */
+  function section(): Section | undefined {
+    if (myDeckKey !== undefined) return 'decks'
+    switch (route.page) {
+      case 'start':
+        return 'start'
+      case 'playDeck':
+      case 'popularDecks':
+      case 'myDecks':
+        return 'decks'
+      case 'history':
+        return 'history'
+      case 'lobby':
+      case 'lobbyRoom':
+        return 'friends'
+      default:
+        return undefined
+    }
   }
 
   /** This page in another language, or the start for one that has none, such as a deck. */
@@ -487,22 +508,22 @@ export function App() {
       case 'brokenLink':
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
       case 'playDeck':
-        return <PlayDeckScreen onPlay={openDeck} onPopular={openPopular} onBack={goToStart} />
+        return <PlayDeckScreen onPlay={openDeck} onOpen={leaveTo} />
       case 'popularDecks':
-        return <PopularDecksScreen key={language} onOpenDeck={openDeck} onBack={goToStart} />
+        return <PopularDecksScreen key={language} onOpenDeck={openDeck} onOpen={leaveTo} />
       case 'myDecks':
-        return <MyDecksScreen onOpenDeck={openMyDeck} onPopular={openPopular} onBack={goToStart} />
+        return <MyDecksScreen onOpenDeck={openMyDeck} onOpen={leaveTo} />
       case 'pastDays':
         return <Calendar onOpen={openDay} onBack={goToStart} />
       case 'history':
-        return <HistoryScreen onReplay={replay} onPractice={() => openMode('practice')} onBack={goToStart} />
+        return <HistoryScreen onReplay={replay} onPractice={() => openMode('practice')} />
       default:
         return (
           <StartScreen
             preferred={lastMode}
             onStart={openMode}
             onOpenDay={openDay}
-            onOpen={(page) => go(pageAddress(page, language))}
+            onPastDays={() => go(pageAddress('pastDays', language))}
             onHowItWorks={hasIntro ? openIntro : undefined}
           />
         )

@@ -3,8 +3,10 @@ import { SegmentDisplay } from '../display/SegmentDisplay'
 import { factsText, type RecordedResult } from '../results/results'
 import { RunPattern } from '../results/RunPattern'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
-import { PublishedCounts } from '../decks/PublishedDeck'
+import { LikeDeck } from '../decks/LikeDeck'
 import { SaveDeck } from '../decks/SaveDeck'
+import { BackButton } from '../shell/BackButton'
+import { ReplayIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { deckLink, type Invitation } from './links'
 import { ShareButton } from './ShareButton'
@@ -42,7 +44,6 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
         {scoreToBeat !== undefined && <p className="facts">{t.share.toBeat(scoreToBeat)}</p>}
         {details && <RunPattern marks={details.marks} />}
         <DeckIdLabel deck={deck} modeId={modeId} />
-        <PublishedCounts deck={deck} modeId={modeId} canLike />
       </div>
       <p className="lead">
         {t.share.stays[0]}
@@ -50,19 +51,19 @@ export function AlreadyPlayed({ invitation, recorded, onPlay, onDecline }: Alrea
         {t.share.stays[1]}
       </p>
       <button type="button" className="button primary" autoFocus onClick={onPlay}>
+        <ReplayIcon />
         {t.playForFun}
       </button>
       <ShareButton
         className="button share"
         link={deckLink(window.location.origin, deck, modeId, score)}
-        message={shareText(t, deck, modeId, score, details?.marks)}
+        message={shareText(t, deck, modeId, score, details)}
       >
         {t.share.shareScore}
       </ShareButton>
+      <LikeDeck deck={deck} modeId={modeId} />
       <SaveDeck deck={deck} modeId={modeId} />
-      <button type="button" className="button text" onClick={onDecline}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onDecline} toStart />
     </div>
   )
 }

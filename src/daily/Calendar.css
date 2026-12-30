@@ -14,7 +14,7 @@
 }
 
 .calendar-month h2 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 
 .calendar-month .button {
@@ -34,7 +34,7 @@
 }
 
 .weekday {
-  font-size: 0.8125rem;
+  font-size: var(--text-s);
   font-weight: 600;
   text-align: center;
   color: var(--quiet);
@@ -49,7 +49,7 @@
   height: 3.25rem;
   padding: 0;
   border-radius: 4px;
-  font-size: 0.75rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
 }
@@ -59,12 +59,12 @@
 }
 
 .calendar-days .future {
-  font-size: 0.875rem;
+  font-size: var(--text-s);
   color: var(--quiet);
 }
 
 .calendar-days b {
-  font-size: 1rem;
+  font-size: var(--text-m);
   font-weight: 600;
 }
 
@@ -94,7 +94,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.375rem 0.875rem;
-  font-size: 0.875rem;
+  font-size: var(--text-s);
   color: var(--quiet);
 }
 

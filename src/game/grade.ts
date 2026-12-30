@@ -1,5 +1,7 @@
-import type { Challenge } from '../decks/deck'
+import { challengeAt, type Challenge } from '../decks/deck'
+import type { DeckInMode } from '../decks/ids'
 import { playedChallenges, pointsFor, type Game } from './game'
+import { MODES } from './modes'
 
 /** Each grade with the least share of the highest possible score it takes, as a percentage. */
 const LIMITS = [
@@ -26,13 +28,36 @@ export function highestScore(challenges: readonly Challenge[]): number {
 }
 
 /**
- * How good a finished game was for its deck. Games with a clock have no highest score, so they
- * get none. Work it out again instead of saving it, so a change to the limits regrades old games.
+ * How much of its deck's highest score a finished game got, in percent and unrounded. Games with a
+ * clock have no highest score, so they get none.
  */
-export function gradeOf(game: Game): Grade | undefined {
+export function percentOf(game: Game): number | undefined {
   if (game.finishedAt === undefined || game.quit || game.timeLimit !== undefined) return undefined
-  if (game.round < FEWEST_NUMBERS) return undefined
-  const highest = highestScore(playedChallenges(game))
-  // Whole numbers, so a score exactly at a limit reaches it.
-  return LIMITS.find(([, percent]) => game.score * 100 >= percent * highest)?.[0]
+  return percent(game.score, playedChallenges(game))
+}
+
+/** What was saved about a finished game. */
+interface SavedGame extends DeckInMode {
+  score: number
+  marks: readonly unknown[]
+  quit?: boolean
+}
+
+/** The same for a saved game. */
+export function savedPercent({ deck, modeId, score, marks, quit }: SavedGame): number | undefined {
+  if (quit || 'timeLimit' in MODES[modeId].limits) return undefined
+  // A replay's order is different, but its highest score is the same.
+  return percent(score, Array.from({ length: marks.length }, (_, i) => challengeAt(deck, i)!))
+}
+
+/** Work the grade out again instead of saving it, so a change to the limits regrades old games. */
+export function gradeFor(percent: number | undefined): Grade | undefined {
+  return percent === undefined ? undefined : LIMITS.find(([, least]) => percent >= least)?.[0]
+}
+
+/** How good a finished game was for its deck. */
+export const gradeOf = (game: Game): Grade | undefined => gradeFor(percentOf(game))
+
+function percent(score: number, challenges: readonly Challenge[]): number | undefined {
+  return challenges.length < FEWEST_NUMBERS ? undefined : (score * 100) / highestScore(challenges)
 }

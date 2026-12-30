@@ -1,4 +1,4 @@
-import { dayOf, dayOfDeck, lastDays, type Day } from '../daily/daily'
+import { dayOf, dayOfDeck, daysPlayed, lastDays, type Day } from '../daily/daily'
 import type { DeckInMode } from '../decks/ids'
 import type { Game } from '../game/game'
 import type { ModeId } from '../game/modes'
@@ -46,6 +46,11 @@ export function countPlay(type: PlayType): void {
 export function recentPlays(today: Day): DayPlays[] {
   const days = readPlays()
   return lastDays(today, DAYS_COUNTED).map((day) => ({ day, counts: days[day] ?? NONE }))
+}
+
+/** Whether anyone has played in this browser, even if only for one answer. */
+export function hasPlayed(): boolean {
+  return pastGames().length > 0 || pastDuels().length > 0 || daysPlayed().length > 0
 }
 
 export const totalOf = (counts: Counts) => counts.reduce((sum, count) => sum + count, 0)

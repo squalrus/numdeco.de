@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Game } from '../game/game'
 import type { ModeId } from '../game/modes'
+import { BackButton } from '../shell/BackButton'
 import type { Frame } from '../shell/Shell'
 import { useText, type Text } from '../text/text'
 import type { PublicDuel } from './duel'
@@ -57,9 +58,7 @@ export function LobbyScreen({ code, frame, onRecord, onRecordDuel, onOpen, onNew
             {t.lobby.another}
           </button>
         )}
-        <button type="button" className="button text" onClick={onHome}>
-          {t.backToStart}
-        </button>
+        <BackButton onClick={onHome} toStart />
       </div>,
     )
   }

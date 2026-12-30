@@ -81,6 +81,23 @@ test('refuses generated decks, broken requests, and changes from other sites', a
   expect(await send(publish, { site })).toBe(204)
 })
 
+test('counts a daily deck’s likes by its day, and nothing else about it', async () => {
+  const day = '2026-12-05'
+  const likes = async () => (await get(`?day=${day}`)).json()
+  expect(await likes()).toEqual({ likes: 0 })
+  for (const action of ['liked', 'liked', 'unliked']) expect(await send({ action, day })).toBe(204)
+  expect(await likes()).toEqual({ likes: 1 })
+  for (const action of ['unliked', 'unliked']) await send({ action, day })
+  expect(await likes()).toEqual({ likes: 0 })
+  const later = `${new Date().getUTCFullYear() + 1}-12-31`
+  for (const wrong of [{ action: 'started', day }, { action: 'liked', day: later }, { action: 'liked', day: '2026-02-30' }]) {
+    expect(await send(wrong)).toBe(400)
+  }
+  expect((await get(`?day=${later}`)).status).toBe(400)
+  const site = 'https://live.numdecode.workers.dev'
+  expect(await send({ action: 'liked', day }, { site, origin: 'https://example.com' })).toBe(403)
+})
+
 test('takes the longest deck there can be', async () => {
   const id = idOf(Array.from({ length: 100 }, (_, i) => 999_999_999_999 - i))
   expect(await send({ action: 'publish', id, key: KEY })).toBe(204)

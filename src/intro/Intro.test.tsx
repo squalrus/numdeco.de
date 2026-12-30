@@ -46,7 +46,7 @@ test('a first visit shows the usual start screen, and How it works leads to a pr
   render(<App />)
   expect(isOnStart()).toBe(true)
   expect(screen.queryByText('Start with a normal number')).toBeNull()
-  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play today' }))
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Play today’s deck' }))
 
   click('How it works')
   screen.getByText('forty-seven thousand five hundred eighty-three')
