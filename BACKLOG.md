@@ -9,7 +9,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 9 | R88 | [Audit test relevance and value](#audit-test-relevance-and-value) | Platform | M | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
@@ -36,7 +35,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 9 | R88 | [Audit test relevance and value](#audit-test-relevance-and-value) | cleanup | M | M | — | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | limitation | M | L | — | — |
 
 ---
@@ -74,14 +72,6 @@ No open items.
 **Depends:** —
 **Why** — The browser keeps only the last 200 games in local storage, so older games drop out of history and personal bests can't be checked against them. IndexedDB can hold far more, and reads and writes without blocking the page.
 **Notes:** A decision before it is a feature: does keeping games longer matter to players, or is 200 enough? The records are read in many places through the synchronous settings helpers (`src/results/history.ts`, `results.ts`, `stats.ts`, `plays.ts`), so moving them means async reads and a one-time copy from local storage. Existing saved records must survive the move, and the privacy page's list of what the browser saves would stay the same, since the data is the same.
-
-#### Audit test relevance and value
-
-**Ref:** R88
-**Type:** cleanup
-**Depends:** —
-**Why** — The suite has over 400 tests and takes about half a minute, and some tests check exact wording or repeat what another test already covers. Tests that break on harmless changes slow every change down, and tests that protect nothing give false confidence.
-**Notes:** Go through each test file and ask what it protects and whether another test already does. Look for tests that only match text, duplicate checks across the site and server, and tests that would still pass if the feature broke. Remove or merge the weak ones and keep the ones that catch real bugs, such as the scoring, deck ID and counting rules. Record what was removed and why, so the reasons stay visible.
 
 ---
 

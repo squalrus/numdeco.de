@@ -6,7 +6,6 @@ import { generateDeck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { deckLink } from '../share/links'
-import { TEXTS } from '../text/text'
 import { EXAMPLE, SLIDES, TRY_OUT, WORDS } from './slides'
 
 beforeEach(() => {
@@ -31,10 +30,6 @@ const openShared = () => {
   window.history.replaceState(null, '', deckLink('', deck, 'practice', 747))
   render(<App />)
 }
-
-test('every slide has its own title', () => {
-  expect(new Set(TEXTS.en.intro.slides.map(({ title }) => title)).size).toBe(SLIDES.length)
-})
 
 test('the example follows the real rules', () => {
   const words = (slide: number) => SLIDES[slide]!.words.map((id) => WORDS[id].text).join('')

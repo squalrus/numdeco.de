@@ -119,9 +119,10 @@ test('while the theme dialog is open, keys don’t reach the game', () => {
   expect(answer()).not.toBe(empty)
 })
 
-test.each(['light', 'dark'] as const)('the %s themes are %s, and get more expensive', (group) => {
+test.each(['light', 'dark'] as const)('the %s themes have that colour scheme, and get more expensive', (group) => {
   for (const id of THEME_GROUPS[group].slice(1)) {
-    expect(STYLESHEETS['themes/themes.css']).toContain(`[data-theme='${id}'] {\n  color-scheme: ${group};`)
+    // Windows may check the file out with other line ends.
+    expect(STYLESHEETS['themes/themes.css']).toMatch(new RegExp(`\\[data-theme='${id}'\\] \\{\\s+color-scheme: ${group};`))
   }
   const prices = THEME_GROUPS[group].map((id) => THEME_PRICES[id])
   expect(prices).toEqual([...prices].sort((a, b) => a - b))

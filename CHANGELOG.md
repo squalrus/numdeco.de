@@ -2,6 +2,32 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.26.1] — 2026-12-30
+
+Nothing changes for players.
+
+### Changed
+
+- **Tests that say more.** Every test file was reviewed, and most tests earn their place. (Ref R88)
+  - The style test no longer fixes which files use a colour or size, and the changelog test no longer fixes an entry's wording. (`src/style/style.test.tsx`, `src/changelog/changelog.test.tsx`)
+  - The check that the server accepts what the site sends now runs after every usage test. (`src/usage/usage.test.tsx`)
+  - The old single-challenge ID is now in the list of rejected IDs. (`src/decks/ids.test.ts`)
+- **Faster tests.** Lobby tests reconnect after 20 ms instead of 3 s, and the usage limit test sends its requests at once. (Ref R88; `src/live/live.test.tsx`, `server/usage.test.ts`)
+
+### Fixed
+
+- **Theme tests on Windows.** Two failed because of line ends. (Ref R88; `src/themes/themes.test.tsx`)
+- **Tests that couldn't fail.** The lobby test for final closings ended before a reconnection could happen, and the sharing test accepted any result instead of checking the score in the link. (Ref R88; `src/live/live.test.tsx`, `src/share/sharing.test.tsx`)
+
+### Removed
+
+- **Four tests that added nothing.** (Ref R88)
+  - "gives the same challenges in any order": the replay tests read decks out of order. (`src/decks/deck.test.ts`)
+  - "a new deck gets its own seed": the test of random seeds covers it. (`src/decks/deck.test.ts`)
+  - "playing goes on past ten numbers": a replay test plays 25. (`src/decks/myDecks.test.tsx`)
+  - "every slide has its own title": it only compared wording. (`src/intro/Intro.test.tsx`)
+- **Leftovers.** A title for Popular decks that nothing showed, and an icon that no page used. (`src/text/`, `public/favicon-32.png`)
+
 ## [0.26.0] — 2026-12-30
 
 ### Added

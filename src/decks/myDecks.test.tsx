@@ -246,15 +246,6 @@ test('of two decks with the same numbers, the chosen one opens', () => {
   screen.getByRole('heading', { name: 'One' })
 })
 
-test('playing goes on past ten numbers', () => {
-  build('Long', picked(Array.from({ length: 12 }, (_, i) => 100 + i)))
-  open('/')
-  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
-  click('Long 12 numbers')
-  click('Play')
-  screen.getByText('1 / 12')
-})
-
 test('the list has every deck, newest first, and a deck leads back to it', () => {
   build('Old', picked([21]))
   saveMyDeck({ key: 2, name: 'New', deck: picked([7, 8]), modeId: 'practice', built: false })

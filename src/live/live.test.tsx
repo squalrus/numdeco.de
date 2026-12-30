@@ -12,6 +12,20 @@ import type { PublicDuel } from './duel'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
 import { progressOf, raceGame, type PublicRace, type Standing } from './race'
 
+const RECONNECT_MS = 20
+
+// Reconnects in a moment instead of after three seconds, so tests don't have to wait for it.
+vi.mock('partysocket/ws', async (importActual) => {
+  const { default: Actual } = await importActual<typeof import('partysocket/ws')>()
+  return {
+    default: class extends Actual {
+      constructor(...[url, protocols, options]: ConstructorParameters<typeof Actual>) {
+        super(url, protocols, { ...options, minReconnectionDelay: RECONNECT_MS })
+      }
+    },
+  }
+})
+
 /** Stands in for the browser's WebSocket, so a test can play the server. */
 class FakeSocket extends EventTarget {
   static CONNECTING = 0
@@ -83,7 +97,7 @@ const ANNA = member('a', 'Anna')
 
 /** Waits for a new connection, since the library opens it a moment later. */
 async function socket(count = 1): Promise<FakeSocket> {
-  await waitFor(() => expect(FakeSocket.all).toHaveLength(count), { timeout: 8_000 })
+  await waitFor(() => expect(FakeSocket.all).toHaveLength(count))
   return FakeSocket.all[count - 1]!
 }
 
@@ -180,7 +194,7 @@ test('after losing the connection, it takes the same place again', async () => {
   expect(next.messages()).toEqual([{ type: 'join', name: 'Anna', role: 'player', key: 'secret' }])
   act(() => next.receive({ type: 'lobby', lobby: { code: 'k7pq', hostId: 'h', members: [HOST, ANNA] } }))
   expect(screen.queryByText('Connection lost. Reconnecting…')).toBeNull()
-}, 15_000)
+})
 
 test('a reload takes the same place again', async () => {
   await enter('a')
@@ -200,6 +214,8 @@ test.each([
   act(() => connection.end(code))
   screen.getByRole('heading', { name: title })
   expect(sessionStorage.getItem('lobby') !== null).toBe(keepsPlace)
+  // Long enough for a new connection, if it made one.
+  await act(() => new Promise((resolve) => setTimeout(resolve, RECONNECT_MS * 5)))
   expect(FakeSocket.all).toHaveLength(1)
 })
 
@@ -246,7 +262,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   expect(last.messages().at(-1)).toEqual({ type: 'leave' })
   act(() => last.end(CLOSED.left))
   expect(sessionStorage.getItem('lobby')).toBeNull()
-}, 15_000)
+})
 
 const DECK_ID = deckId(generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 5), 'practice')
 const DECK = parseDeckId(DECK_ID)!
@@ -320,7 +336,7 @@ test('answers are judged at once, and lost ones are sent again', async () => {
   })
   screen.getByText('3 / 10')
   expect(answers(next)).toEqual([[1, '1'], [2, answerTo(1)]])
-}, 15_000)
+})
 
 test('a finished race is saved once, and shows everyone’s result', async () => {
   const connection = await enterRace()
@@ -510,7 +526,7 @@ test('after losing the connection in a duel, it sends the answer again', async (
     next.receive(duel({ value: 321, elapsed: 2_000 }))
   })
   expect(guesses(next)).toHaveLength(1)
-}, 15_000)
+})
 
 test('quitting or leaving a duel is saved as quit, and one without a winner is not saved', async () => {
   const connection = await enter('a', { duel: DUEL })

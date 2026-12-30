@@ -17,9 +17,11 @@ test('every colour has a purpose, and every purpose a colour', () => {
 })
 
 test('finds where colours and text sizes are used', () => {
-  expect(filesUsing('gold')).toEqual(['results/StatsScreen.css'])
+  // Only checks that they're found, so a colour or size can be used in more places.
+  expect(filesUsing('gold')).toContain('results/StatsScreen.css')
+  expect(filesUsing('no-such-colour')).toEqual([])
   const sizes = textSizes()
-  expect(sizes.find(({ rem }) => rem === 1.875)?.files).toContain('index.css')
+  expect(sizes.some(({ files }) => files.includes('index.css'))).toBe(true)
   expect(sizes.map(({ rem }) => rem)).toEqual(sizes.map(({ rem }) => rem).sort((a, b) => a - b))
 })
 
