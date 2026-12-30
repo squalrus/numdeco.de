@@ -92,14 +92,17 @@ test('refuses generated decks, broken requests, and changes from other sites', a
   expect(await send(publish, { site })).toBe(204)
 })
 
-test('counts a daily deck’s likes by its day, and nothing else about it', async () => {
+test('counts a daily deck’s likes and finished games by its day, and nothing else about it', async () => {
   const day = '2026-12-05'
-  const likes = async () => (await get(`?day=${day}`)).json()
-  expect(await likes()).toEqual({ likes: 0 })
-  for (const action of ['liked', 'liked', 'unliked']) expect(await send({ action, day })).toBe(204)
-  expect(await likes()).toEqual({ likes: 1 })
+  const counts = async () => (await get(`?day=${day}`)).json()
+  expect(await counts()).toEqual({ completed: 0, likes: 0 })
+  for (const action of ['completed', 'liked', 'liked', 'completed', 'unliked']) expect(await send({ action, day })).toBe(204)
+  expect(await counts()).toEqual({ completed: 2, likes: 1 })
+  expect(await popular('type=daily')).toContainEqual({ day, completed: 2, likes: 1 })
   for (const action of ['unliked', 'unliked']) await send({ action, day })
-  expect(await likes()).toEqual({ likes: 0 })
+  expect(await counts()).toEqual({ completed: 2, likes: 0 })
+  // Only liked days are listed.
+  expect((await popular('type=daily')).map(({ day }) => day)).not.toContain(day)
   const later = `${new Date().getUTCFullYear() + 1}-12-31`
   for (const wrong of [{ action: 'started', day }, { action: 'liked', day: later }, { action: 'liked', day: '2026-02-30' }]) {
     expect(await send(wrong)).toBe(400)
@@ -163,7 +166,7 @@ test('narrows the popular decks down to a type and a period', async () => {
   expect(await popular('type=endless&period=today')).toEqual([
     { id: endless, started: 0, completed: 0, saves: 0, likes: 2, recent: 2 },
   ])
-  expect(await popular('type=daily&period=week')).toContainEqual({ day, likes: 1, recent: 1 })
+  expect(await popular('type=daily&period=week')).toContainEqual({ day, completed: 0, likes: 1, recent: 1 })
   const names = async (query: string) => (await popular(query)).map(({ id, day }) => id ?? day)
   const all = [practice, endless, picked, day]
   expect(await names('type=all')).toEqual(expect.arrayContaining(all))
@@ -199,15 +202,22 @@ test('limits how many decks one visitor can list, but not their other likes', as
   expect(await send({ action: 'liked', id: listed }, { visitor })).toBe(204)
 })
 
-test('keeps the decks published before there were types', async () => {
-  const rows = await runInDurableObject(env.DECKS.getByName('older'), (_, { storage: { sql } }) => {
+test('keeps the decks and days from before there were types and finished daily decks', async () => {
+  const { decks, days } = await runInDurableObject(env.DECKS.getByName('older'), (_, { storage: { sql } }) => {
     sql.exec('DROP TABLE decks')
     sql.exec(`CREATE TABLE decks (id TEXT PRIMARY KEY, language TEXT NOT NULL, key TEXT NOT NULL, published_at INTEGER NOT NULL,
       started INTEGER NOT NULL DEFAULT 0, completed INTEGER NOT NULL DEFAULT 0, saves INTEGER NOT NULL DEFAULT 0, likes INTEGER NOT NULL DEFAULT 0)`)
     sql.exec(`INSERT INTO decks (id, language, key, published_at, likes) VALUES ('p1', 'en', 'k', 1, 5)`)
+    sql.exec('DROP TABLE days')
+    sql.exec('CREATE TABLE days (day TEXT PRIMARY KEY, likes INTEGER NOT NULL)')
+    sql.exec(`INSERT INTO days VALUES ('2026-12-05', 3)`)
     setUpTables(sql)
     setUpTables(sql)
-    return sql.exec('SELECT id, type, key, likes FROM decks').toArray()
+    return {
+      decks: sql.exec('SELECT id, type, key, likes FROM decks').toArray(),
+      days: sql.exec('SELECT day, completed, likes FROM days').toArray(),
+    }
   })
-  expect(rows).toEqual([{ id: 'p1', type: 'picked', key: 'k', likes: 5 }])
+  expect(decks).toEqual([{ id: 'p1', type: 'picked', key: 'k', likes: 5 }])
+  expect(days).toEqual([{ day: '2026-12-05', completed: 0, likes: 3 }])
 })

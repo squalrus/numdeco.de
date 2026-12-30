@@ -97,7 +97,7 @@ test('a published deck is counted once, from the popular decks to a like', async
   await act(async () => {})
   expect(window.location.pathname).toBe('/popular-decks')
   expect(asked).toEqual(['?language=en&type=all&period=all'])
-  await click('2 numbers 1 to 2 digits Finished 3 Liked 1')
+  await click(/^Built by players p\w{3}… · 2 numbers 1 like Finished 3$/)
   expect(window.location.search).toBe('?published=1')
   await click('Play')
   await type(5)
@@ -136,7 +136,10 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   screen.getByText('7 likes')
   await click('Like this deck')
   screen.getByText('8 likes')
-  expect(sent).toEqual([{ action: 'liked', day }])
+  expect(sent).toEqual([
+    { action: 'completed', day },
+    { action: 'liked', day },
+  ])
 
   // It's remembered, so this browser only counts once, but can take it back.
   await open(deckLink('', deck, 'practice', 0))
@@ -144,6 +147,11 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   expect(button.getAttribute('aria-pressed')).toBe('true')
   await click('Like this deck')
   expect(sent.at(-1)).toEqual({ action: 'unliked', day })
+
+  // A replay doesn't count as finished again.
+  await click('Play again for fun')
+  for (let i = 0; i < 10; i++) await type(challengeAt(deck, i)!.value)
+  expect(actions()).toEqual(['completed', 'liked', 'unliked'])
 })
 
 test('starting twice without an answer counts once, and quitting isn’t finishing', async () => {
@@ -226,7 +234,7 @@ test('says when the popular decks can’t be loaded, and tries again', async () 
   screen.getByText(/^Couldn’t load the popular decks/)
   status = 200
   await click('Try again')
-  screen.getByRole('button', { name: /^2 numbers/ })
+  screen.getByRole('button', { name: /^Built by players .* 2 numbers/ })
 })
 
 const GENERATED = generateDeck({ ...MODES.practice.settings, rulesetId: 'englishGermanRules' }, 7)
@@ -284,12 +292,51 @@ test('narrows the popular decks down, and opens generated and daily ones', async
   expect(asked).toEqual(['all&period=all', 'practice&period=all', 'practice&period=week'].map((rest) => `?language=en&type=${rest}`))
   screen.getByRole('button', { name: /^Practice .* 2 likes$/ })
   // One from a time zone that's ahead isn't open here yet.
-  expect(screen.getAllByRole('listitem').filter((item) => item.textContent?.startsWith('Daily deck'))).toHaveLength(1)
-  await click(/^Daily deck · .* 1 like$/)
+  expect(screen.getAllByRole('listitem').filter((item) => item.textContent?.includes('Daily deck'))).toHaveLength(1)
+  await click(/^Daily deck \w{4}-\w{4} · 5 Dec 1 like$/)
   expect(window.location.pathname).toBe(`/d/${deckId(dailyDeck('2026-12-05', 'englishGermanRules'), 'practice')}`)
   await open('/popular-decks')
   await click(/^Practice .* 2 likes$/)
   expect(window.location.pathname + window.location.search).toBe(`/d/${GENERATED_ID}?published=1`)
+})
+
+test('mixes all types into one top ten, each marked with its type, and shows more of one type', async () => {
+  const day = (date: number) => ({ day: `2026-12-${String(date).padStart(2, '0')}`, completed: 6, likes: 2 })
+  popular = [{ id: ID, ...COUNTS }, { id: 'from-later', ...COUNTS }, { id: GENERATED_ID, ...COUNTS }, ...Array.from({ length: 10 }, (_, i) => day(i + 1))]
+  await open('/popular-decks')
+  const items = () => [...document.querySelectorAll('.popular-list li')]
+  expect(items()).toHaveLength(10)
+  expect(items().slice(0, 3).map((item) => item.querySelector('.type-corner')!.classList[1])).toEqual(['picked', 'practice', 'daily'])
+  screen.getByRole('button', { name: /^Practice \w{4}-\w{4} 1 like Finished 3$/ })
+  screen.getByRole('button', { name: /^Daily deck \w{4}-\w{4} · 1 Dec 2 likes Finished 6$/ })
+  popular = Array.from({ length: 12 }, (_, i) => day(i + 1))
+  await click('Daily deck')
+  expect(items()).toHaveLength(12)
+})
+
+test('cards are as wide as their decks are popular, down to one least width from 15th place', async () => {
+  const days = (likes: number[]) => likes.map((likes, i) => ({ day: `2026-12-${String(i + 1).padStart(2, '0')}`, completed: 0, likes }))
+  const expansions = () =>
+    [...document.querySelectorAll<HTMLElement>('.popular-list li')].map((item) => Number(item.style.getPropertyValue('--expansion')))
+  popular = days([110, 60, 35, ...Array.from({ length: 12 }, () => 10), 9, 1])
+  await open('/popular-decks')
+  // Measured from 15th place, even though only ten show.
+  expect(expansions()).toEqual([1, 0.5, 0.25, 0, 0, 0, 0, 0, 0, 0])
+  await click('Daily deck')
+  expect(expansions()).toHaveLength(17)
+  expect(expansions().slice(14)).toEqual([0, 0, 0])
+  // Without a 15th place, from zero.
+  popular = days([8, 8, 2])
+  await click('Practice')
+  expect(expansions()).toEqual([1, 1, 0.25])
+})
+
+test('large counts have separators, as each language writes them', async () => {
+  popular = [{ id: ID, started: 20_000, completed: 12_000, saves: 0, likes: 3_001 }]
+  await open('/popular-decks')
+  screen.getByRole('button', { name: /3,001 likes Finished 12,000$/ })
+  await open('/de/popular-decks')
+  screen.getByRole('button', { name: /Gefällt: 3\.001 Geschafft: 12\.000$/ })
 })
 
 test('a result offers to publish a deck the player built', async () => {

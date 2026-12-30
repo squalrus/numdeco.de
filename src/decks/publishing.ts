@@ -5,8 +5,8 @@ import { challengeAt } from './deck'
 import { deckId, parseDeckId } from './ids'
 
 /*
- * What the site and the server say to each other about listed decks, and about likes for daily
- * decks. Both use this file. It has no room for anything about a player. Update the privacy page before adding anything.
+ * What the site and the server say to each other about listed decks, and about daily decks'
+ * likes and finished first tries. Both use this file. It has no room for anything about a player. Update the privacy page before adding anything.
  *
  * A deck is listed if its maker published it or, for a generated one, while someone likes it. A
  * generated deck's ID is only a random seed. A hand-picked one's holds numbers someone typed,
@@ -40,16 +40,16 @@ export type Period = (typeof PERIODS)[number]
 const DECK_EVENTS = ['started', 'completed', 'saved', 'liked', 'unsaved', 'unliked'] as const
 export type DeckEvent = (typeof DECK_EVENTS)[number]
 
-/** A daily deck's public total. Its day is enough: the numbers are the same in every ruleset. */
-export type DayCounts = { likes: number }
+/** A daily deck's public totals. Its day is enough: the numbers are the same in every ruleset. */
+export type DayCounts = Pick<DeckCounts, 'completed' | 'likes'>
 
-export type DayRequest = { action: 'liked' | 'unliked'; day: Day }
+export type DayRequest = { action: 'completed' | 'liked' | 'unliked'; day: Day }
 
-/** Reads a request to like a daily deck, or take a like back. */
+/** Reads a request to count a finished daily deck, like one, or take a like back. */
 export function parseDayRequest(value: unknown, now: Date): DayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const { action, day } = value as Record<string, unknown>
-  if ((action !== 'liked' && action !== 'unliked') || !isOpenDay(day, now)) return undefined
+  if ((action !== 'completed' && action !== 'liked' && action !== 'unliked') || !isOpenDay(day, now)) return undefined
   return { action, day }
 }
 

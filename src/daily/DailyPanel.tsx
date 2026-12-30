@@ -76,7 +76,7 @@ export function DailyPanel({ today, isNew, preferred, onOpenDay, onPastDays }: D
               onClick={toggle}
             >
               <LikeIcon size={18} />
-              {likes > 0 && likes}
+              {likes > 0 && likes.toLocaleString(t.locale)}
             </button>
           </div>
         </>

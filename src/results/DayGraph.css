@@ -1,5 +1,7 @@
 /* Colours that stay apart for colour-blind players too, in this order. */
-.graph {
+.graph,
+.popular-list,
+.deck-filter {
   --daily: light-dark(#257de0, #338ced);
   --practice: light-dark(#f47230, #e76624);
   --time-attack: light-dark(#00b894, #00a888);
@@ -8,23 +10,23 @@
   --duel: light-dark(#7a5cd6, #8f74e8);
 }
 
-.graph .daily {
+:is(.graph, .popular-list, .deck-filter) .daily {
   background: var(--daily);
 }
 
-.graph .practice {
+:is(.graph, .popular-list, .deck-filter) .practice {
   background: var(--practice);
 }
 
-.graph .timeAttack {
+:is(.graph, .popular-list, .deck-filter) .timeAttack {
   background: var(--time-attack);
 }
 
-.graph .endless {
+:is(.graph, .popular-list, .deck-filter) .endless {
   background: var(--endless);
 }
 
-.graph .picked {
+:is(.graph, .popular-list, .deck-filter) .picked {
   background: var(--picked);
 }
 
