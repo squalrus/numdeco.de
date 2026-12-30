@@ -1,6 +1,15 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react'
 import { MarkIcon } from '../results/RunPattern'
 import * as icons from '../shell/icons'
+import { SoundIcon } from '../shell/icons'
+import { playDemo } from '../sound/sounds'
+import { SOUND_PRICES, SOUND_STYLES } from '../sound/soundStyles'
+import { addCoins } from '../store/coins'
+import { ThemeGroups } from '../store/ThemeGroups'
+import { ThemeTile, Tile } from '../store/Tile'
+import { TEXTS } from '../text/text'
+import { previewTheme } from '../themes/currentTheme'
+import { THEME_PRICES } from '../themes/themes'
 import { BUTTONS, COLOUR_PURPOSES, FIELDS, GRAPH_COLOUR_PURPOSES, ICON_PURPOSES, TEXT_STYLES } from './patterns'
 import { coloursIn, filesUsing, textSizes, type Colour } from './readCss'
 import './StylePage.css'
@@ -24,6 +33,37 @@ export default function StylePage() {
       <section>
         <h2>Colours</h2>
         <Colours colours={coloursIn('index.css')} purposes={COLOUR_PURPOSES} />
+      </section>
+
+      <section>
+        <h2>Themes</h2>
+        <p className="quiet">
+          Each in its own colours, with its price. Press one to preview it on the whole site until the page is loaded again.
+        </p>
+        <ThemeGroups
+          has={() => true}
+          tile={(id) => (
+            <ThemeTile id={id} onClick={() => previewTheme(id)}>
+              {THEME_PRICES[id] === 0 ? 'Free' : `${THEME_PRICES[id]} coins`}
+            </ThemeTile>
+          )}
+        />
+        <h2>Sounds</h2>
+        <p className="quiet">Press one to hear a key twice, a right answer, a wrong answer and the end of a game.</p>
+        <ul className="tiles">
+          {SOUND_STYLES.map((id) => (
+            <li key={id}>
+              <Tile icon={<SoundIcon size={32} on />} name={TEXTS.en.sound.names[id]} onClick={() => playDemo(id)}>
+                {SOUND_PRICES[id] === 0 ? 'Free' : `${SOUND_PRICES[id]} coins`}
+              </Tile>
+            </li>
+          ))}
+        </ul>
+        {import.meta.env.DEV && (
+          <button type="button" className="button" onClick={() => addCoins(100)}>
+            Add 100 coins (only in development)
+          </button>
+        )}
       </section>
 
       <section>

@@ -45,6 +45,7 @@ import { deckLanguage, deckLink, type Invitation } from './share/links'
 import { Shell } from './shell/Shell'
 import type { Section } from './shell/SiteNav'
 import type { Language } from './numbers/numberToWords'
+import { earnCoin } from './store/coins'
 import { TextContext, TEXTS } from './text/text'
 import type { Play } from './usage/events'
 import { countGame, countUsage } from './usage/usage'
@@ -156,6 +157,7 @@ export function App() {
     addToStats(session.game, session.modeId, session.recorded !== undefined)
     recordResult(session.game, session.modeId)
     addPlay(session.game, session.modeId)
+    if (session.game.finishedAt !== undefined && !session.game.quit) earnCoin()
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }
 
@@ -173,6 +175,7 @@ export function App() {
     countUsage({ event, game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
     if (!hasQuit && !isDecided) return
     countPlay('duel')
+    if (!hasQuit) earnCoin()
     addDuelToHistory(duel, youId)
   }
 

@@ -1,5 +1,7 @@
 import type { DeckCounts } from '../decks/publishing'
 import type { Language } from '../numbers/numberToWords'
+import type { SoundChoice } from '../sound/soundStyles'
+import type { ThemeId } from '../themes/themes'
 
 /** For counts that can get large, such as "12,000". */
 const large = (count: number) => count.toLocaleString('en')
@@ -120,8 +122,61 @@ export const en = {
     whatsNew: 'What’s new',
     stars: 'Stars on GitHub',
   },
-  theme: { light: 'Switch to light mode', dark: 'Switch to dark mode' },
-  sound: { on: 'Turn sound on', off: 'Turn sound off' },
+  theme: {
+    light: 'Switch to light mode',
+    dark: 'Switch to dark mode',
+    choose: 'Choose a theme',
+    groups: { light: 'Light themes', dark: 'Dark themes' },
+    names: {
+      light: 'Light',
+      dark: 'Dark',
+      mint: 'Mint',
+      ocean: 'Ocean',
+      grayscale: 'Grayscale',
+      sepia: 'Sepia',
+      forest: 'Forest',
+      rose: 'Rose',
+      sunset: 'Sunset',
+      vaporwave: 'Vaporwave',
+      lime: 'Lime',
+      cyberpunk: 'Cyberpunk',
+      amber: 'Amber',
+      outrun: 'Outrun',
+      eighties: '80s',
+      neon: 'Neon',
+      darkwave: 'Darkwave',
+    } satisfies Record<ThemeId, string>,
+  },
+  store: {
+    title: 'Store',
+    sounds: 'Sounds',
+    /** On the button in the header, which has little room. */
+    amount: (count: number) => (count > 999 ? '999+' : String(count)),
+    coins: (count: number) => (count === 1 ? '1 coin' : `${large(count)} coins`),
+    balance: (count: number) => (count === 1 ? 'You have 1 coin.' : `You have ${large(count)} coins.`),
+    help: 'Every game you finish earns one coin.',
+    owned: 'Yours',
+  },
+  sound: {
+    on: 'Turn sound on',
+    off: 'Turn sound off',
+    choose: 'Choose a sound',
+    listen: (name: string) => `Listen to ${name}`,
+    names: {
+      off: 'Off',
+      on: 'On',
+      marimba: 'Marimba',
+      bells: 'Bells',
+      frog: 'Frog',
+      alarmClock: 'Alarm',
+      duck: 'Duck',
+      arcade: 'Arcade',
+      toot: 'Toot',
+      synth: 'Synth',
+      cartoon: 'Cartoon',
+      ufo: 'UFO',
+    } satisfies Record<SoundChoice, string>,
+  },
   picker: {
     title: 'Number language',
     button: (name: string) => `Number language: ${name}`,
@@ -571,7 +626,8 @@ export const en = {
     browser: 'What your browser saves',
     saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on popular decks and likes describes:',
     savedItems: [
-      'your settings: light or dark mode, and sound',
+      'your settings: theme and sound',
+      'your coins and the themes and sounds you bought with them',
       'whether you’ve seen How it works',
       'your scores, personal bests, history, including how your duels ended, and how many games you play each day',
       'the decks you build or save, with their names',
@@ -580,12 +636,12 @@ export const en = {
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
     ],
-    clear: 'They stay until you delete this site’s data in your browser’s settings. That deletes your scores too.',
+    clear: 'They stay until you delete this site’s data in your browser’s settings. That deletes your scores, your coins and what you bought too.',
     emails: 'If you write to us',
     emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
     basis: 'Legal basis and data transfers',
     legalBasis:
-      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing popular decks and how popular they and daily decks are, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing popular decks and how popular they and daily decks are, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings, scores and coins.',
     transfer:
       'Netlify, GitHub and Cloudflare process data in the United States. All three state that they follow the EU-U.S. Data Privacy Framework.',
     rights: 'Your rights',

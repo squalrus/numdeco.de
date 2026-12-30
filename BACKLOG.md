@@ -10,7 +10,6 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R88 | [Audit test relevance and value](#audit-test-relevance-and-value) | Platform | M | M | — |
-| 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | Interface | L | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
@@ -31,7 +30,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
-| 7 | R83 | [More themes, bought with coins from games played](#more-themes-bought-with-coins-from-games-played) | feature | L | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -58,15 +56,6 @@ No open items.
 **Depends:** —
 **Why** — German law requires many business websites to have a legal notice (Impressum) with a postal address and a quick way to reach the publisher. The pages under `/de/` are clearly aimed at Germany, so the site may need one, and a missing one can lead to a formal legal warning.
 **Notes:** A decision before it is a feature: does the site need one, given that the publisher is a US company? That needs legal advice, and an address Chad is willing to publish. If yes, it's a page at `/de/impressum`, linked from the footer on German pages, with its title and description under `pages` in `src/text/de.ts` and its address in `src/pages/address.ts`, `netlify.toml` and `public/sitemap.xml`. The postal address must be one where legal mail arrives, so a PO box isn't enough, and it must not be published without asking Chad. Check the privacy page's wording on the contact address at the same time.
-
-#### More themes, bought with coins from games played
-
-**Ref:** R83
-**Type:** feature
-**Depends:** —
-**Why** — Playing is the only thing that changes the look of the game, so there's little reason to keep playing once the default look is familiar. Earning coins from games and spending them on new themes gives a reason to keep playing, without any payment or account.
-**Notes:** Open questions: how many coins a game earns (by game type, or by number of games played, or by score), whether a theme is only colours or also a font or sound, and whether coins are kept per browser, as scores are. Coins and owned themes would be saved in the browser like other settings, so the privacy page's list of what the browser saves would need a line for them, in both languages. Themes must still work in light and dark mode.
-
 
 #### Move the privacy page to Markdown
 

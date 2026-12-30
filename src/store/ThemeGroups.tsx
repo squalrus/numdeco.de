@@ -1,0 +1,26 @@
+import type { ReactNode } from 'react'
+import { useText } from '../text/text'
+import { THEME_GROUPS, type ThemeId } from '../themes/themes'
+
+interface ThemeGroupsProps {
+  /** Which themes to show. */
+  has: (id: ThemeId) => boolean
+  tile: (id: ThemeId) => ReactNode
+  /** Holds small tiles. */
+  isSmall?: boolean
+}
+
+/** Tiles for themes, the light ones and the dark ones each under a heading. */
+export function ThemeGroups({ has, tile, isSmall }: ThemeGroupsProps) {
+  const t = useText()
+  return (['light', 'dark'] as const).map((group) => (
+    <section key={group} className="tile-group">
+      <h3>{t.theme.groups[group]}</h3>
+      <ul className={isSmall ? 'tiles small' : 'tiles'}>
+        {THEME_GROUPS[group].filter(has).map((id) => (
+          <li key={id}>{tile(id)}</li>
+        ))}
+      </ul>
+    </section>
+  ))
+}

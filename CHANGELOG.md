@@ -2,6 +2,22 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [0.26.0] — 2026-12-30
+
+### Added
+
+- **Coins.** Every finished game earns one coin, including replays, races and duels. A game that was quit earns none. From the first one on, a button in the header shows them, except while playing. Finished games still in the browser's history count too. Coins stay in the browser and can't be bought. (Ref R83; `src/store/coins.ts`, `src/store/CoinButton.tsx`, `src/App.tsx`)
+- **Store.** Coins buy themes and sounds, and buying one also switches to it. (Ref R83; `src/store/`)
+- **15 themes.** Eight light and seven dark ones, from 5 to 50 coins. A test checks that each has enough contrast. After the first purchase, the theme button opens a choice of all the player's themes instead of switching between light and dark. (Ref R83; `src/themes/`)
+- **Ten sounds.** From a marimba to a UFO, for 5 to 60 coins. Each can be heard before it's bought. After the first purchase, the sound button opens a choice of off, on and the player's sounds. (Ref R83; `src/sound/`)
+- **Previews for designers.** `/style` shows every theme and plays every sound. On the local dev server, it can also add coins. (`src/style/StylePage.tsx`)
+
+### Changed
+
+- **Dialogs share one component.** The language picker uses it too, and dialogs are only on the page while they're open. While one is open during a game, keys no longer reach the answer. (`src/shell/Dialog.tsx`, `src/settings/RulesetPicker.tsx`, `src/entry/DigitEntry.tsx`)
+- **Privacy page.** Lists coins and purchases among what the browser saves, in both languages. (`src/text/`, `src/pages/Privacy.tsx`)
+- **README.** Describes coins, the store, themes and sounds, and defines the terms. (`README.md`)
+
 ## [0.25.0] — 2026-12-30
 
 ### Added

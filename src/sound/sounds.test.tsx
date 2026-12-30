@@ -4,12 +4,15 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { challengeAt } from '../decks/deck'
 import { parseDeckId } from '../decks/ids'
+import { playDemo } from './sounds'
+import { SOUND_STYLES } from './soundStyles'
 
 /** The pitch of every tone played, in order. */
 let played: number[] = []
 
 class FakeNode {
   gain = { setValueAtTime() {}, linearRampToValueAtTime() {} }
+  frequency = { setValueAtTime() {}, exponentialRampToValueAtTime() {} }
   connect = (next: unknown) => next
   stop() {}
 }
@@ -65,6 +68,42 @@ test('keys, answers and the end of a game each have a sound', () => {
   expect(press(...rest[0]!).slice(-2)).toEqual([660, 990])
   for (const keys of rest.slice(1)) press(...keys)
   expect(played.slice(-3)).toEqual([523, 659, 784])
+})
+
+test('a sound can be heard before it’s bought, then chosen like on and off', () => {
+  localStorage.setItem('coins', '{"format":1,"coins":5,"themes":[],"sounds":[]}')
+  localStorage.setItem('sound', 'off')
+  render(<App />)
+  click('Store: 5 coins')
+  click('Listen to Synth')
+  expect(played.length).toBeGreaterThan(4)
+  click('Synth: 40 coins')
+  expect(localStorage.getItem('sound')).toBe('off')
+  click('Marimba: 5 coins')
+  expect(localStorage.getItem('sound')).toBe('marimba')
+  click('Marimba: Yours')
+  click('Close')
+
+  click('Choose a sound')
+  const names = [...document.querySelectorAll('dialog[open] .tile b')].map(({ textContent }) => textContent)
+  expect(names).toEqual(['Off', 'On', 'Marimba'])
+  played = []
+  click('Off')
+  expect(played).toEqual([])
+  expect(localStorage.getItem('sound')).toBe('off')
+  click('Choose a sound')
+  click('Marimba')
+  expect(played).toEqual([523, 784])
+  expect(document.querySelector('dialog[open]')).toBeNull()
+})
+
+test('every sound for sale can be played', () => {
+  for (const style of SOUND_STYLES) {
+    played = []
+    playDemo(style)
+    // Two keys, a right and a wrong answer, and the end.
+    expect(played.length, style).toBeGreaterThanOrEqual(5)
+  }
 })
 
 test('turning sound off is remembered', () => {

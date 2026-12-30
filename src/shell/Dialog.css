@@ -1,0 +1,38 @@
+.dialog {
+  width: min(30rem, 100vw - 1.5rem);
+  max-height: calc(100dvh - 1.5rem);
+  padding: 0;
+  border: 2px solid var(--edge);
+  border-radius: 8px;
+  color: var(--ink);
+  background: var(--surface);
+}
+
+.dialog.wide {
+  width: min(76rem, 100vw - 1.5rem);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.4);
+}
+
+.dialog-content {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem;
+}
+
+.dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dialog-heading h2 {
+  font-size: var(--text-xl);
+}
+
+.dialog-heading .button {
+  padding-inline: 0.25rem;
+  font-size: var(--text-m);
+}

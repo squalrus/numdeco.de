@@ -1,5 +1,6 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { numberToWords, RULESETS, type Language, type RulesetId } from '../numbers/numberToWords'
+import { Dialog } from '../shell/Dialog'
 import { CheckIcon, DownIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import './RulesetPicker.css'
@@ -25,13 +26,13 @@ interface RulesetPickerProps {
 /** Chooses the language of the numbers, and of the interface with it, in a dialog, which has room for many more. */
 export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProps) {
   const t = useText()
-  const dialog = useRef<HTMLDialogElement>(null)
+  const [isOpen, setIsOpen] = useState(false)
   const [filter, setFilter] = useState('')
   const matches = (name: string) => name.toLowerCase().includes(filter.trim().toLowerCase())
   const offered = OFFERED.filter((id) => matches(RULESETS[id].name))
   const { name } = RULESETS[value]
 
-  function option(id: RulesetId, content: ReactNode) {
+  function option(id: RulesetId, content: ReactNode, close: () => void) {
     const { language } = RULESETS[id]
     if (language !== t.locale) {
       return (
@@ -45,7 +46,7 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
         type="button"
         aria-current={id === value}
         onClick={() => {
-          dialog.current?.close()
+          close()
           onChange(id)
         }}
       >
@@ -59,57 +60,48 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
     <>
       <button
         type="button"
-        className="header-button"
+        className="header-button ruleset-button"
         aria-haspopup="dialog"
         aria-label={t.picker.button(name)}
         onClick={() => {
           setFilter('')
-          dialog.current?.showModal()
+          setIsOpen(true)
         }}
       >
         {name}
         <DownIcon />
       </button>
-      <dialog
-        ref={dialog}
-        className="ruleset-dialog"
-        aria-label={t.picker.title}
-        onClick={(event) => {
-          // The dialog's own area is covered by its content, so this is a click beside it.
-          if (event.target === event.currentTarget) event.currentTarget.close()
-        }}
-      >
-        <div className="ruleset-content">
-          <div className="ruleset-heading">
-            <h2>{t.picker.title}</h2>
-            <button type="button" className="button text" onClick={() => dialog.current?.close()}>
-              {t.close}
-            </button>
-          </div>
-          <input
-            className="field"
-            aria-label={t.picker.find}
-            placeholder={t.picker.find}
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          />
-          <ul>
-            {offered.map((id) => (
-              <li key={id}>
-                {option(
-                  id,
-                  <span>
-                    <b>{RULESETS[id].name}</b>{' '}
-                    <span lang={RULESETS[id].language}>{numberToWords(EXAMPLE, RULESETS[id])}</span> ={' '}
-                    {EXAMPLE}
-                  </span>,
-                )}
-              </li>
-            ))}
-            {offered.length === 0 && <li className="no-language">{t.picker.none}</li>}
-          </ul>
-        </div>
-      </dialog>
+      {isOpen && (
+        <Dialog title={t.picker.title} onClosed={() => setIsOpen(false)}>
+          {(close) => (
+            <>
+              <input
+                className="field"
+                aria-label={t.picker.find}
+                placeholder={t.picker.find}
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+              />
+              <ul className="ruleset-list">
+                {offered.map((id) => (
+                  <li key={id}>
+                    {option(
+                      id,
+                      <span>
+                        <b>{RULESETS[id].name}</b>{' '}
+                        <span lang={RULESETS[id].language}>{numberToWords(EXAMPLE, RULESETS[id])}</span> ={' '}
+                        {EXAMPLE}
+                      </span>,
+                      close,
+                    )}
+                  </li>
+                ))}
+                {offered.length === 0 && <li className="no-language">{t.picker.none}</li>}
+              </ul>
+            </>
+          )}
+        </Dialog>
+      )}
     </>
   )
 }

@@ -1,4 +1,7 @@
+import { useSyncExternalStore } from 'react'
+import { onSettingChange } from '../settings/onSettingChange'
 import { readSetting, saveSetting } from '../settings/storage'
+import { isSoundChoice, type SoundChoice, type SoundStyle } from './soundStyles'
 
 export type Sound = 'key' | 'right' | 'wrong' | 'end'
 
@@ -9,52 +12,248 @@ interface Tone {
   seconds: number
   shape: OscillatorType
   volume: number
+  /** The pitch it slides to. */
+  to?: number
+  /** Shakes the pitch up and down by this much, this many times a second. */
+  wobble?: { hertz: number; depth: number }
 }
 
 /** Made in the browser, so there are no audio files to load. */
-const SOUNDS: Record<Sound, readonly Tone[]> = {
-  key: [{ hertz: 520, at: 0, seconds: 0.03, shape: 'triangle', volume: 0.08 }],
-  right: [
-    { hertz: 660, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
-    { hertz: 990, at: 0.07, seconds: 0.13, shape: 'sine', volume: 0.14 },
-  ],
-  wrong: [{ hertz: 160, at: 0, seconds: 0.2, shape: 'square', volume: 0.06 }],
-  end: [
-    { hertz: 523, at: 0.12, seconds: 0.12, shape: 'triangle', volume: 0.14 },
-    { hertz: 659, at: 0.24, seconds: 0.12, shape: 'triangle', volume: 0.14 },
-    { hertz: 784, at: 0.36, seconds: 0.3, shape: 'triangle', volume: 0.14 },
-  ],
+const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
+  on: {
+    key: [{ hertz: 520, at: 0, seconds: 0.03, shape: 'triangle', volume: 0.08 }],
+    right: [
+      { hertz: 660, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
+      { hertz: 990, at: 0.07, seconds: 0.13, shape: 'sine', volume: 0.14 },
+    ],
+    wrong: [{ hertz: 160, at: 0, seconds: 0.2, shape: 'square', volume: 0.06 }],
+    end: [
+      { hertz: 523, at: 0.12, seconds: 0.12, shape: 'triangle', volume: 0.14 },
+      { hertz: 659, at: 0.24, seconds: 0.12, shape: 'triangle', volume: 0.14 },
+      { hertz: 784, at: 0.36, seconds: 0.3, shape: 'triangle', volume: 0.14 },
+    ],
+  },
+  marimba: {
+    key: [{ hertz: 392, at: 0, seconds: 0.05, shape: 'sine', volume: 0.13 }],
+    right: [
+      { hertz: 523, at: 0, seconds: 0.14, shape: 'sine', volume: 0.16 },
+      { hertz: 784, at: 0.08, seconds: 0.2, shape: 'sine', volume: 0.16 },
+    ],
+    wrong: [
+      { hertz: 196, at: 0, seconds: 0.12, shape: 'sine', volume: 0.18 },
+      { hertz: 185, at: 0.1, seconds: 0.2, shape: 'sine', volume: 0.18 },
+    ],
+    end: [
+      { hertz: 392, at: 0.12, seconds: 0.15, shape: 'sine', volume: 0.16 },
+      { hertz: 523, at: 0.22, seconds: 0.15, shape: 'sine', volume: 0.16 },
+      { hertz: 659, at: 0.32, seconds: 0.15, shape: 'sine', volume: 0.16 },
+      { hertz: 1047, at: 0.42, seconds: 0.35, shape: 'sine', volume: 0.16 },
+    ],
+  },
+  /* The quiet higher tone makes each one ring. */
+  bells: {
+    key: [{ hertz: 1568, at: 0, seconds: 0.05, shape: 'sine', volume: 0.05 }],
+    right: [
+      { hertz: 1047, at: 0, seconds: 0.35, shape: 'sine', volume: 0.1 },
+      { hertz: 2093, at: 0, seconds: 0.2, shape: 'sine', volume: 0.03 },
+      { hertz: 1568, at: 0.09, seconds: 0.45, shape: 'sine', volume: 0.1 },
+    ],
+    wrong: [
+      { hertz: 311, at: 0, seconds: 0.4, shape: 'sine', volume: 0.13 },
+      { hertz: 330, at: 0, seconds: 0.4, shape: 'sine', volume: 0.13 },
+    ],
+    end: [
+      { hertz: 1047, at: 0.12, seconds: 0.5, shape: 'sine', volume: 0.1 },
+      { hertz: 1319, at: 0.3, seconds: 0.5, shape: 'sine', volume: 0.1 },
+      { hertz: 1568, at: 0.48, seconds: 0.5, shape: 'sine', volume: 0.1 },
+      { hertz: 2093, at: 0.66, seconds: 0.9, shape: 'sine', volume: 0.08 },
+    ],
+  },
+  alarmClock: {
+    key: [{ hertz: 2000, at: 0, seconds: 0.015, shape: 'square', volume: 0.03 }],
+    right: [
+      { hertz: 2000, at: 0, seconds: 0.06, shape: 'square', volume: 0.035 },
+      { hertz: 2000, at: 0.1, seconds: 0.06, shape: 'square', volume: 0.035 },
+    ],
+    wrong: [{ hertz: 440, at: 0, seconds: 0.3, shape: 'square', volume: 0.05 }],
+    end: [
+      { hertz: 2000, at: 0.12, seconds: 0.07, shape: 'square', volume: 0.035 },
+      { hertz: 2000, at: 0.24, seconds: 0.07, shape: 'square', volume: 0.035 },
+      { hertz: 2000, at: 0.36, seconds: 0.07, shape: 'square', volume: 0.035 },
+      { hertz: 2000, at: 0.48, seconds: 0.07, shape: 'square', volume: 0.035 },
+    ],
+  },
+  arcade: {
+    key: [{ hertz: 880, at: 0, seconds: 0.025, shape: 'square', volume: 0.03 }],
+    right: [
+      { hertz: 988, at: 0, seconds: 0.07, shape: 'square', volume: 0.045 },
+      { hertz: 1319, at: 0.07, seconds: 0.2, shape: 'square', volume: 0.045 },
+    ],
+    wrong: [
+      { hertz: 220, at: 0, seconds: 0.08, shape: 'square', volume: 0.05 },
+      { hertz: 165, at: 0.08, seconds: 0.08, shape: 'square', volume: 0.05 },
+      { hertz: 110, at: 0.16, seconds: 0.16, shape: 'square', volume: 0.06 },
+    ],
+    end: [
+      { hertz: 523, at: 0.12, seconds: 0.08, shape: 'square', volume: 0.045 },
+      { hertz: 659, at: 0.2, seconds: 0.08, shape: 'square', volume: 0.045 },
+      { hertz: 784, at: 0.28, seconds: 0.08, shape: 'square', volume: 0.045 },
+      { hertz: 1047, at: 0.36, seconds: 0.08, shape: 'square', volume: 0.045 },
+      { hertz: 784, at: 0.44, seconds: 0.08, shape: 'square', volume: 0.045 },
+      { hertz: 1047, at: 0.52, seconds: 0.3, shape: 'square', volume: 0.045 },
+    ],
+  },
+  /* Two saws slightly out of tune, as in the 80s. */
+  synth: {
+    key: [{ hertz: 330, at: 0, seconds: 0.04, shape: 'sawtooth', volume: 0.04 }],
+    right: [
+      { hertz: 440, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
+      { hertz: 443, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
+      { hertz: 659, at: 0.09, seconds: 0.25, shape: 'sawtooth', volume: 0.04 },
+      { hertz: 663, at: 0.09, seconds: 0.25, shape: 'sawtooth', volume: 0.04 },
+    ],
+    wrong: [
+      { hertz: 110, at: 0, seconds: 0.3, shape: 'sawtooth', volume: 0.06 },
+      { hertz: 116, at: 0, seconds: 0.3, shape: 'sawtooth', volume: 0.06 },
+    ],
+    end: [
+      { hertz: 220, at: 0.12, seconds: 0.9, shape: 'sawtooth', volume: 0.03 },
+      { hertz: 330, at: 0.24, seconds: 0.78, shape: 'sawtooth', volume: 0.03 },
+      { hertz: 440, at: 0.36, seconds: 0.66, shape: 'sawtooth', volume: 0.03 },
+      { hertz: 554, at: 0.48, seconds: 0.54, shape: 'sawtooth', volume: 0.03 },
+      { hertz: 557, at: 0.48, seconds: 0.54, shape: 'sawtooth', volume: 0.03 },
+    ],
+  },
+  /* Croaks: a low buzz that shakes fast. */
+  frog: {
+    key: [{ hertz: 190, at: 0, seconds: 0.06, shape: 'sawtooth', volume: 0.06, to: 240 }],
+    right: [
+      { hertz: 170, at: 0, seconds: 0.14, shape: 'sawtooth', volume: 0.08, to: 230, wobble: { hertz: 28, depth: 60 } },
+      { hertz: 210, at: 0.18, seconds: 0.2, shape: 'sawtooth', volume: 0.08, to: 300, wobble: { hertz: 28, depth: 70 } },
+    ],
+    wrong: [{ hertz: 150, at: 0, seconds: 0.45, shape: 'sawtooth', volume: 0.09, to: 85, wobble: { hertz: 20, depth: 45 } }],
+    end: [
+      { hertz: 170, at: 0.12, seconds: 0.14, shape: 'sawtooth', volume: 0.08, to: 230, wobble: { hertz: 28, depth: 60 } },
+      { hertz: 170, at: 0.36, seconds: 0.14, shape: 'sawtooth', volume: 0.08, to: 230, wobble: { hertz: 28, depth: 60 } },
+      { hertz: 210, at: 0.6, seconds: 0.45, shape: 'sawtooth', volume: 0.08, to: 330, wobble: { hertz: 24, depth: 80 } },
+    ],
+  },
+  /* Squeezed and let go. */
+  duck: {
+    key: [{ hertz: 1100, at: 0, seconds: 0.05, shape: 'triangle', volume: 0.09, to: 1700 }],
+    right: [
+      { hertz: 900, at: 0, seconds: 0.08, shape: 'triangle', volume: 0.13, to: 1900 },
+      { hertz: 1900, at: 0.08, seconds: 0.07, shape: 'triangle', volume: 0.13, to: 1000 },
+      { hertz: 1000, at: 0.18, seconds: 0.09, shape: 'triangle', volume: 0.13, to: 2300 },
+    ],
+    wrong: [{ hertz: 1300, at: 0, seconds: 0.4, shape: 'triangle', volume: 0.13, to: 350, wobble: { hertz: 14, depth: 70 } }],
+    end: [
+      { hertz: 900, at: 0.12, seconds: 0.1, shape: 'triangle', volume: 0.13, to: 1900 },
+      { hertz: 900, at: 0.28, seconds: 0.1, shape: 'triangle', volume: 0.13, to: 1900 },
+      { hertz: 900, at: 0.44, seconds: 0.1, shape: 'triangle', volume: 0.13, to: 1900 },
+      { hertz: 1200, at: 0.6, seconds: 0.35, shape: 'triangle', volume: 0.13, to: 2600, wobble: { hertz: 18, depth: 150 } },
+    ],
+  },
+  /* A whoopee cushion. */
+  toot: {
+    key: [{ hertz: 210, at: 0, seconds: 0.05, shape: 'sawtooth', volume: 0.07, to: 150 }],
+    right: [
+      { hertz: 180, at: 0, seconds: 0.1, shape: 'sawtooth', volume: 0.09, to: 260, wobble: { hertz: 40, depth: 50 } },
+      { hertz: 260, at: 0.12, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 380, wobble: { hertz: 45, depth: 60 } },
+    ],
+    wrong: [{ hertz: 190, at: 0, seconds: 0.7, shape: 'sawtooth', volume: 0.1, to: 75, wobble: { hertz: 32, depth: 55 } }],
+    end: [
+      { hertz: 160, at: 0.12, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 200, wobble: { hertz: 38, depth: 45 } },
+      { hertz: 160, at: 0.3, seconds: 0.12, shape: 'sawtooth', volume: 0.09, to: 200, wobble: { hertz: 38, depth: 45 } },
+      { hertz: 230, at: 0.5, seconds: 0.8, shape: 'sawtooth', volume: 0.1, to: 90, wobble: { hertz: 30, depth: 70 } },
+      { hertz: 300, at: 1.36, seconds: 0.12, shape: 'sawtooth', volume: 0.08, to: 460, wobble: { hertz: 45, depth: 60 } },
+    ],
+  },
+  /* A slide whistle, and a spring at the end. */
+  cartoon: {
+    key: [{ hertz: 300, at: 0, seconds: 0.05, shape: 'sine', volume: 0.13, to: 650 }],
+    right: [{ hertz: 400, at: 0, seconds: 0.28, shape: 'sine', volume: 0.14, to: 1700 }],
+    wrong: [{ hertz: 1200, at: 0, seconds: 0.5, shape: 'sine', volume: 0.14, to: 130 }],
+    end: [
+      { hertz: 350, at: 0.12, seconds: 0.3, shape: 'sine', volume: 0.14, to: 1500 },
+      { hertz: 1500, at: 0.42, seconds: 0.3, shape: 'sine', volume: 0.14, to: 350 },
+      { hertz: 180, at: 0.76, seconds: 0.6, shape: 'triangle', volume: 0.16, to: 420, wobble: { hertz: 13, depth: 110 } },
+    ],
+  },
+  /* A wavering hum that lands or takes off. */
+  ufo: {
+    key: [{ hertz: 1400, at: 0, seconds: 0.06, shape: 'sine', volume: 0.08, to: 700 }],
+    right: [{ hertz: 500, at: 0, seconds: 0.35, shape: 'sine', volume: 0.12, to: 1300, wobble: { hertz: 16, depth: 140 } }],
+    wrong: [{ hertz: 700, at: 0, seconds: 0.55, shape: 'sine', volume: 0.13, to: 160, wobble: { hertz: 9, depth: 110 } }],
+    end: [
+      { hertz: 300, at: 0.12, seconds: 0.7, shape: 'sine', volume: 0.12, to: 800, wobble: { hertz: 7, depth: 120 } },
+      { hertz: 800, at: 0.82, seconds: 0.6, shape: 'sine', volume: 0.12, to: 2600, wobble: { hertz: 20, depth: 300 } },
+    ],
+  },
 }
 
 const SOUND_KEY = 'sound'
 
 let context: AudioContext | undefined
 
-export function isSoundOn(): boolean {
-  return readSetting(SOUND_KEY) !== 'off'
+function currentSound(): SoundChoice {
+  const saved = readSetting(SOUND_KEY)
+  return isSoundChoice(saved) ? saved : 'on'
 }
 
-export function saveSoundOn(on: boolean): void {
-  saveSetting(SOUND_KEY, on ? 'on' : 'off')
+export function chooseSound(choice: SoundChoice): void {
+  saveSetting(SOUND_KEY, choice)
 }
 
-/** Plays a sound unless the player turned sound off. The game never depends on it working. */
+export const useSound = () => useSyncExternalStore(onSettingChange, currentSound)
+
+/** Plays a sound in the player's style, unless they turned sound off. */
 export function playSound(sound: Sound): void {
-  if (!isSoundOn() || typeof AudioContext === 'undefined') return
+  const choice = currentSound()
+  if (choice !== 'off') playTones(SOUNDS[choice][sound])
+}
+
+/** When each sound of a demo starts, in seconds. */
+const DEMO: readonly [sound: Sound, at: number][] = [
+  ['key', 0],
+  ['key', 0.15],
+  ['right', 0.35],
+  ['wrong', 1],
+  ['end', 1.4],
+]
+
+/** Plays every sound of a style, even while sound is off, because the player asked for it. */
+export function playDemo(style: SoundStyle): void {
+  playTones(DEMO.flatMap(([sound, at]) => SOUNDS[style][sound].map((tone) => ({ ...tone, at: at + tone.at }))))
+}
+
+/** The game never depends on this working. */
+function playTones(tones: readonly Tone[]): void {
+  if (typeof AudioContext === 'undefined') return
   try {
     // Browsers only allow sound after a press, so this waits for the first one.
     context ??= new AudioContext()
     if (context.state === 'suspended') void context.resume().catch(() => {})
-    for (const tone of SOUNDS[sound]) playTone(context, tone)
+    for (const tone of tones) playTone(context, tone)
   } catch {
     // No audio device, for example.
   }
 }
 
-function playTone(context: AudioContext, { hertz, at, seconds, shape, volume }: Tone): void {
+function playTone(context: AudioContext, { hertz, at, seconds, shape, volume, to, wobble }: Tone): void {
   const start = context.currentTime + at
   const oscillator = new OscillatorNode(context, { type: shape, frequency: hertz })
   const gain = new GainNode(context, { gain: 0 })
+  if (to !== undefined) {
+    oscillator.frequency.setValueAtTime(hertz, start)
+    oscillator.frequency.exponentialRampToValueAtTime(to, start + seconds)
+  }
+  if (wobble) {
+    const shake = new OscillatorNode(context, { frequency: wobble.hertz })
+    shake.connect(new GainNode(context, { gain: wobble.depth })).connect(oscillator.frequency)
+    shake.start(start)
+    shake.stop(start + seconds)
+  }
   // Fading in and out avoids clicks.
   gain.gain.setValueAtTime(0, start)
   gain.gain.linearRampToValueAtTime(volume, start + 0.005)
