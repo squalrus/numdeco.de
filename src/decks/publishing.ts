@@ -1,13 +1,19 @@
-import { dayOf, isDay, type Day } from '../daily/daily'
+import { dayOf, dayOfDeck, isDay, type Day } from '../daily/daily'
+import type { ModeId } from '../game/modes'
 import { RULESETS, type Language } from '../numbers/numberToWords'
+import { challengeAt } from './deck'
 import { deckId, parseDeckId } from './ids'
 
 /*
- * What the site and the server say to each other about published decks, and about likes for daily
+ * What the site and the server say to each other about listed decks, and about likes for daily
  * decks. Both use this file. It has no room for anything about a player. Update the privacy page before adding anything.
+ *
+ * A deck is listed if its maker published it or, for a generated one, while someone likes it. A
+ * generated deck's ID is only a random seed. A hand-picked one's holds numbers someone typed,
+ * which could be private, so a like never lists it.
  */
 
-/** A published deck's totals, which everyone can see. */
+/** A listed deck's totals, which everyone can see. */
 export type DeckCounts = {
   /** First tries only, like completed. */
   started: number
@@ -16,7 +22,19 @@ export type DeckCounts = {
   likes: number
 }
 
-export type PopularDeck = DeckCounts & { id: string }
+/** Likes given in the period asked for. Left out when that's all time. */
+type Recent = { recent?: number }
+export type PopularDeck = DeckCounts & Recent & { id: string }
+/** A daily deck among the popular ones. */
+export type PopularDay = DayCounts & Recent & { day: Day }
+
+export type ListedType = ModeId | 'picked'
+/** What the popular decks can be narrowed down to, in the order the page shows them. */
+export const POPULAR_TYPES = ['all', 'daily', 'practice', 'timeAttack', 'endless', 'picked'] as const
+export type PopularType = (typeof POPULAR_TYPES)[number]
+/** Days are in UTC. A week is the last seven days, including today. */
+export const PERIODS = ['today', 'week', 'all'] as const
+export type Period = (typeof PERIODS)[number]
 
 /** What can change a count. The last two take back an earlier one. */
 const DECK_EVENTS = ['started', 'completed', 'saved', 'liked', 'unsaved', 'unliked'] as const
@@ -49,30 +67,38 @@ export type DeckRequest =
   /** The key is random, and only its browser knows it. It's needed to take the deck down. */
   | { action: 'publish'; id: string; language: Language; key: string }
   | { action: 'takeDown'; id: string; key: string }
-  | { action: DeckEvent; id: string }
+  | ({ action: DeckEvent } & ListableDeck)
 
 /** More than the longest deck ID and a key need. */
 export const MAX_DECK_REQUEST = 2_000
 
-/** Reads a request to change a published deck. Leaves out anything that doesn't belong to it. */
+/** Reads a request to change a listed deck, or list one with a like. Leaves out anything that doesn't belong to it. */
 export function parseDeckRequest(value: unknown): DeckRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const { action, id: sentId, key } = value as Record<string, unknown>
-  const deck = typeof sentId === 'string' ? publishableDeck(sentId) : undefined
+  const deck = typeof sentId === 'string' ? listableDeck(sentId) : undefined
   if (!deck) return undefined
-  const { id, language } = deck
+  const { id, language, type } = deck
   if (action === 'publish' || action === 'takeDown') {
-    if (typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return undefined
+    if (type !== 'picked' || typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return undefined
     return action === 'publish' ? { action, id, language, key } : { action, id, key }
   }
   const event = DECK_EVENTS.find((event) => event === action)
-  return event && { action: event, id }
+  return event && { action: event, ...deck }
 }
 
-/** The ID as we store it, and its language, if it's a hand-picked deck's. Only those can be published. */
-export function publishableDeck(id: string): { id: string; language: Language } | undefined {
+/** The ID as we store it, with what the list needs to know about the deck. */
+export type ListableDeck = { id: string; language: Language; type: ListedType }
+
+/** Undefined for a broken ID, and for a daily deck, which only ever goes by its day. */
+export function listableDeck(id: string): ListableDeck | undefined {
   const game = parseDeckId(id)
-  if (game?.deck.kind !== 'picked') return undefined
-  const { rulesetId } = game.deck.challenges[0]!
-  return { id: deckId(game.deck, game.modeId), language: RULESETS[rulesetId].language }
+  if (!game) return undefined
+  const { deck, modeId } = game
+  if (modeId === 'practice' && dayOfDeck(deck) !== undefined) return undefined
+  return {
+    id: deckId(deck, modeId),
+    language: RULESETS[challengeAt(deck, 0)!.rulesetId].language,
+    type: deck.kind === 'picked' ? 'picked' : modeId,
+  }
 }

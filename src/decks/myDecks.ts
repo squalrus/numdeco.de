@@ -58,6 +58,10 @@ export function findMyDeck({ deck, modeId, scoreToBeat }: Invitation, key?: numb
   return same.find((mine) => mine.key === key) ?? (scoreToBeat === undefined ? same.find(({ built }) => built) : undefined)
 }
 
+/** Whether the player built the deck with this ID in this browser. */
+export const hasBuilt = (id: string): boolean =>
+  myDecks().some(({ deck, modeId, built }) => built && deckId(deck, modeId) === id)
+
 /** The numbers of a deck the player built. Empty for one they only saved. */
 export function builtChallenges({ deck, built }: MyDeck): readonly Challenge[] {
   return built && deck.kind === 'picked' ? deck.challenges : []

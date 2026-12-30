@@ -19,7 +19,7 @@ The lobby server in `server/` deploys to Cloudflare, also from `main`, with its 
 
 `src/usage/events.ts` lists everything that may be counted. Before adding an event, update the privacy page in both languages. Never count anything that identifies a player, a deck or a score.
 
-The one exception is a deck its maker published, which has public counts of its own: `src/decks/publishing.ts` and `server/DecksObject.ts`. Never send the ID of any other deck there. For a like on a daily deck, send only its day.
+The one exception is a listed deck, which has public counts of its own: `src/decks/publishing.ts` and `server/DecksObject.ts`. A deck is listed when its maker publishes it or, for a generated deck, when someone likes it. Never send the ID of any other deck there: a hand-picked deck's ID holds numbers someone typed, so a like must never list one. For a like on a daily deck, send only its day.
 
 ## Working with the backlog
 

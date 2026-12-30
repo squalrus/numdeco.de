@@ -343,6 +343,13 @@ test('a finished race is saved once, and shows everyone’s result', async () =>
   )
   screen.getByRole('heading', { name: 'You win!' })
   expect(pastGames()).toHaveLength(1)
+  const sent: unknown[] = []
+  vi.stubGlobal('fetch', async (_: string, init?: RequestInit) => {
+    if (init?.method === 'POST') sent.push(JSON.parse(init.body as string))
+    return new Response(null, { status: 500 })
+  })
+  click('Like this deck')
+  expect(sent).toEqual([{ action: 'liked', id: DECK_ID }])
   click('Back to the lobby')
   screen.getByRole('heading', { name: 'Players (2)' })
 })

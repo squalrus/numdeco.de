@@ -1,8 +1,21 @@
 import { DurableObject } from 'cloudflare:workers'
-import type { DayCounts, DayRequest, DeckCounts, DeckEvent, PopularDeck } from '../src/decks/publishing'
+import type {
+  DayCounts,
+  DayRequest,
+  DeckCounts,
+  DeckEvent,
+  ListableDeck,
+  Period,
+  PopularDay,
+  PopularDeck,
+  PopularType,
+} from '../src/decks/publishing'
 import type { Language } from '../src/numbers/numberToWords'
 
 const MAX_POPULAR = 50
+const DAY_MS = 86_400_000
+/** How many days each period covers, including today. */
+const DAYS_IN = { today: 1, week: 7 }
 
 /** Fixed, because column names can't be filled in like values. */
 const CHANGES: Record<DeckEvent, string> = {
@@ -14,38 +27,23 @@ const CHANGES: Record<DeckEvent, string> = {
   unliked: 'likes = MAX(likes - 1, 0)',
 }
 
+/** A generated deck has no maker, and so no key. No request can have an empty one. */
+const NO_KEY = ''
+
 /**
- * The decks their makers published, with public totals, and nothing about who caused them. There is
- * one of these, named "all". Decks that aren't published are never stored here. For daily decks,
- * it has each day's likes.
+ * The listed decks, with public totals, and nothing about who caused them: hand-picked decks
+ * their makers published, and generated decks someone likes. There is one of these, named "all".
+ * Other decks are never stored here. For daily decks, it has each day's likes.
  */
 export class DecksObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env)
-    ctx.storage.sql.exec(`
-      CREATE TABLE IF NOT EXISTS decks (
-        id TEXT PRIMARY KEY,
-        language TEXT NOT NULL,
-        key TEXT NOT NULL,
-        published_at INTEGER NOT NULL,
-        started INTEGER NOT NULL DEFAULT 0,
-        completed INTEGER NOT NULL DEFAULT 0,
-        saves INTEGER NOT NULL DEFAULT 0,
-        likes INTEGER NOT NULL DEFAULT 0
-      )
-    `)
-    ctx.storage.sql.exec('CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, likes INTEGER NOT NULL)')
+    setUpTables(ctx.storage.sql)
   }
 
   /** Returns false if someone else has published it. The same key can try again, in case an answer got lost. */
   publish(id: string, language: Language, key: string): boolean {
-    this.ctx.storage.sql.exec(
-      'INSERT INTO decks (id, language, key, published_at) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING',
-      id,
-      language,
-      key,
-      Date.now(),
-    )
+    this.#add({ id, language, type: 'picked' }, key)
     return this.#keyOf(id) === key
   }
 
@@ -53,13 +51,29 @@ export class DecksObject extends DurableObject<Env> {
   takeDown(id: string, key: string): boolean {
     const known = this.#keyOf(id)
     if (known !== undefined && known !== key) return false
-    this.ctx.storage.sql.exec('DELETE FROM decks WHERE id = ?', id)
+    this.#remove(id)
     return true
   }
 
-  /** Returns false if the deck isn't published. */
-  count(id: string, event: DeckEvent): boolean {
-    return this.ctx.storage.sql.exec(`UPDATE decks SET ${CHANGES[event]} WHERE id = ? RETURNING id`, id).toArray().length > 0
+  isListed(id: string): boolean {
+    return this.#keyOf(id) !== undefined
+  }
+
+  /**
+   * Returns false if the deck isn't listed. A like lists a generated deck, and taking back its
+   * last one removes it, because nobody else could.
+   */
+  count(deck: ListableDeck, event: DeckEvent): boolean {
+    const { id, type } = deck
+    const isGenerated = type !== 'picked'
+    if (isGenerated && event === 'liked') this.#add(deck, NO_KEY)
+    const before = this.countsOf(id)
+    if (!before) return false
+    this.ctx.storage.sql.exec(`UPDATE decks SET ${CHANGES[event]} WHERE id = ?`, id)
+    if (event === 'liked') this.#addRecent(id)
+    if (event === 'unliked' && before.likes > 0) this.#takeRecent(id)
+    if (isGenerated && event === 'unliked' && before.likes <= 1) this.#remove(id)
+    return true
   }
 
   countsOf(id: string): DeckCounts | undefined {
@@ -69,12 +83,15 @@ export class DecksObject extends DurableObject<Env> {
   }
 
   likeDay({ action, day }: DayRequest): void {
-    if (action === 'unliked') this.ctx.storage.sql.exec('UPDATE days SET likes = MAX(likes - 1, 0) WHERE day = ?', day)
-    else {
+    if (action === 'liked') {
       this.ctx.storage.sql.exec(
         'INSERT INTO days (day, likes) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET likes = likes + 1',
         day,
       )
+      this.#addRecent(day)
+    } else if (this.countsOfDay(day).likes > 0) {
+      this.ctx.storage.sql.exec('UPDATE days SET likes = likes - 1 WHERE day = ?', day)
+      this.#takeRecent(day)
     }
   }
 
@@ -82,19 +99,114 @@ export class DecksObject extends DurableObject<Env> {
     return this.ctx.storage.sql.exec<DayCounts>('SELECT likes FROM days WHERE day = ?', day).toArray()[0] ?? { likes: 0 }
   }
 
-  /** Of equally popular decks, the newest comes first, so a new one gets a chance. */
-  popular(language: Language): PopularDeck[] {
-    return this.ctx.storage.sql
-      .exec<PopularDeck>(
-        `SELECT id, started, completed, saves, likes FROM decks WHERE language = ?
-         ORDER BY completed + saves + likes DESC, published_at DESC LIMIT ?`,
+  /**
+   * For all time, by first tries finished, saves and likes. For a shorter period, only decks liked
+   * in it, by those likes. Of equally popular decks, the newest comes first, so a new one gets a
+   * chance. Daily decks are the same in every language.
+   */
+  popular(language: Language, type: PopularType, period: Period): (PopularDeck | PopularDay)[] {
+    const isAllTime = period === 'all'
+    const rows = this.ctx.storage.sql
+      .exec<DeckCounts & { id: string; type: string; recent: number }>(
+        `WITH
+           listed AS (
+             SELECT id, type, started, completed, saves, likes, published_at AS since FROM decks WHERE language = ?
+             UNION ALL
+             SELECT day, 'daily', 0, 0, 0, likes, unixepoch(day) * 1000 FROM days WHERE likes > 0
+           ),
+           lately AS (SELECT id, SUM(likes) AS recent FROM recent_likes WHERE day >= ? GROUP BY id)
+         SELECT id, type, started, completed, saves, likes, COALESCE(recent, 0) AS recent
+         FROM listed LEFT JOIN lately USING (id)
+         WHERE ? IN ('all', type) AND (? OR recent > 0)
+         ORDER BY ${isAllTime ? '' : 'recent DESC,'} completed + saves + likes DESC, since DESC
+         LIMIT ?`,
         language,
+        firstDayOf(isAllTime ? 'today' : period),
+        type,
+        isAllTime ? 1 : 0,
         MAX_POPULAR,
       )
       .toArray()
+    return rows.map(({ id, type, recent, ...counts }) => {
+      const lately = isAllTime ? {} : { recent }
+      return type === 'daily' ? { day: id, likes: counts.likes, ...lately } : { id, ...counts, ...lately }
+    })
+  }
+
+  /** Does nothing if it's there already. */
+  #add({ id, language, type }: ListableDeck, key: string): void {
+    this.ctx.storage.sql.exec(
+      'INSERT INTO decks (id, language, type, key, published_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
+      id,
+      language,
+      type,
+      key,
+      Date.now(),
+    )
+  }
+
+  #remove(id: string): void {
+    this.ctx.storage.sql.exec('DELETE FROM decks WHERE id = ?', id)
+    this.ctx.storage.sql.exec('DELETE FROM recent_likes WHERE id = ?', id)
+  }
+
+  /** Also forgets days that no period covers any more. */
+  #addRecent(id: string): void {
+    this.ctx.storage.sql.exec('DELETE FROM recent_likes WHERE day < ?', firstDayOf('week'))
+    this.ctx.storage.sql.exec(
+      'INSERT INTO recent_likes (id, day, likes) VALUES (?, ?, 1) ON CONFLICT (id, day) DO UPDATE SET likes = likes + 1',
+      id,
+      firstDayOf('today'),
+    )
+  }
+
+  /** Nobody says when they gave the like, so it comes off the latest day that has one. Most are taken back at once. */
+  #takeRecent(id: string): void {
+    this.ctx.storage.sql.exec(
+      `UPDATE recent_likes SET likes = likes - 1
+       WHERE id = ? AND day = (SELECT MAX(day) FROM recent_likes WHERE id = ? AND likes > 0)`,
+      id,
+      id,
+    )
   }
 
   #keyOf(id: string): string | undefined {
     return this.ctx.storage.sql.exec<{ key: string }>('SELECT key FROM decks WHERE id = ?', id).toArray()[0]?.key
   }
+}
+
+/** Creates the tables, or updates older ones. */
+export function setUpTables(sql: SqlStorage): void {
+  sql.exec(`
+    CREATE TABLE IF NOT EXISTS decks (
+      id TEXT PRIMARY KEY,
+      language TEXT NOT NULL,
+      key TEXT NOT NULL,
+      published_at INTEGER NOT NULL,
+      started INTEGER NOT NULL DEFAULT 0,
+      completed INTEGER NOT NULL DEFAULT 0,
+      saves INTEGER NOT NULL DEFAULT 0,
+      likes INTEGER NOT NULL DEFAULT 0
+    )
+  `)
+  // Until 0.22.0 there were only hand-picked decks.
+  const columns = sql.exec<{ name: string }>('PRAGMA table_info(decks)').toArray()
+  if (!columns.some(({ name }) => name === 'type')) {
+    sql.exec(`ALTER TABLE decks ADD COLUMN type TEXT NOT NULL DEFAULT 'picked'`)
+  }
+  sql.exec('CREATE TABLE IF NOT EXISTS days (day TEXT PRIMARY KEY, likes INTEGER NOT NULL)')
+  // The ID is a deck's, or a daily deck's day. The day is when the likes were given.
+  sql.exec(`
+    CREATE TABLE IF NOT EXISTS recent_likes (
+      id TEXT NOT NULL,
+      day TEXT NOT NULL,
+      likes INTEGER NOT NULL,
+      PRIMARY KEY (id, day)
+    )
+  `)
+}
+
+/** The first day of a period that ends today, in UTC. */
+function firstDayOf(period: keyof typeof DAYS_IN): string {
+  return new Date(Date.now() - (DAYS_IN[period] - 1) * DAY_MS).toISOString().slice(0, 10)
 }

@@ -1,11 +1,11 @@
 import { liveServer } from '../live/server'
 import type { Language } from '../numbers/numberToWords'
 import { readSetting, saveSetting } from '../settings/storage'
-import type { DayRequest, DeckCounts, DeckEvent, DeckRequest, PopularDeck } from './publishing'
+import type { DayRequest, DeckCounts, DeckEvent, Period, PopularDay, PopularDeck, PopularType } from './publishing'
 
 /*
- * The published decks this browser knows of: from a link that says so, from the popular decks, or
- * because the player published them. Only these are ever sent to our server.
+ * The listed decks this browser knows of: from a link that says so, from the popular decks, or
+ * because the player published them or liked a generated one. Only these are ever sent to our server.
  */
 
 interface KnownDeck {
@@ -23,13 +23,13 @@ const PUBLISHED_KEY = 'publishedDecks'
 const FORMAT = 1
 const MAX_OTHERS = 200
 
-export const isPublished = (id: string): boolean => published(id) !== undefined
+export const isListed = (id: string): boolean => listed(id) !== undefined
 /** Whether the player published it in this browser. */
-export const isOwnPublished = (id: string): boolean => published(id)?.key !== undefined
-export const hasTold = (id: string, event: DeckEvent): boolean => published(id)?.told.includes(event) ?? false
+export const isOwnPublished = (id: string): boolean => listed(id)?.key !== undefined
+export const hasTold = (id: string, event: DeckEvent): boolean => listed(id)?.told.includes(event) ?? false
 
-/** Notes that a deck is published, so it can be counted. */
-export function rememberPublished(id: string): void {
+/** Notes that a deck is listed, so it can be counted. */
+export function rememberListed(id: string): void {
   // Never replaces the player's own, even an unconfirmed one: its key would be lost.
   if (!find(id)) save({ id, told: [] })
 }
@@ -37,16 +37,25 @@ export function rememberPublished(id: string): void {
 /** The last request, so counts asked for after it include it. */
 let sending: Promise<unknown> = Promise.resolve()
 
-/** Tells the server something happened to a published deck, once. Does nothing for others, or the player's own. */
-export function tellDeck(id: string, event: DeckEvent): void {
-  const deck = published(id)
-  if (!deck || deck.key !== undefined) return
+/**
+ * Tells the server something happened to a listed deck, once. Does nothing for others, or the
+ * player's own. Returns false if it was a like and the server had too many from here, so it can be given again.
+ */
+export async function tellDeck(id: string, event: DeckEvent): Promise<boolean> {
+  const deck = listed(id)
+  if (!deck || deck.key !== undefined) return true
   const undone = event === 'unsaved' ? 'saved' : event === 'unliked' ? 'liked' : undefined
-  if (undone ? !deck.told.includes(undone) : deck.told.includes(event)) return
+  if (undone ? !deck.told.includes(undone) : deck.told.includes(event)) return true
   save({ ...deck, told: undone ? deck.told.filter((told) => told !== undone) : [...deck.told, event] })
-  sending = change({ action: event, id }).then((status) => {
+  const answered = change({ action: event, id }).then((status) => {
     if (status === 404) forget(id)
+    if (status !== 429 || event !== 'liked') return true
+    const refused = find(id)
+    if (refused) save({ ...refused, told: refused.told.filter((told) => told !== 'liked') })
+    return false
   })
+  sending = answered
+  return answered
 }
 
 export type PublishProblem = 'taken' | 'tooMany' | 'failed'
@@ -72,7 +81,7 @@ export async function takeDownDeck(id: string): Promise<boolean> {
   return true
 }
 
-/** Returns 'gone' if the deck is no longer published, or undefined if the server can't be reached. */
+/** Returns 'gone' if the deck isn't listed any more, or undefined if the server can't be reached. */
 export async function deckCounts(id: string): Promise<DeckCounts | 'gone' | undefined> {
   // A result shows its counts just before the game is counted, so wait for that to start.
   await Promise.resolve()
@@ -86,14 +95,18 @@ export async function deckCounts(id: string): Promise<DeckCounts | 'gone' | unde
 }
 
 /** Returns undefined if the server can't be reached. */
-export async function popularDecks(language: Language): Promise<PopularDeck[] | undefined> {
+export async function popularDecks(
+  language: Language,
+  type: PopularType,
+  period: Period,
+): Promise<(PopularDeck | PopularDay)[] | undefined> {
   await sending
-  const response = await request(`?language=${language}`)
-  return response?.ok ? ((await response.json()) as PopularDeck[]) : undefined
+  const response = await request(`?language=${language}&type=${type}&period=${period}`)
+  return response?.ok ? ((await response.json()) as (PopularDeck | PopularDay)[]) : undefined
 }
 
-/** The server reads the language from the deck. */
-type SentRequest = Exclude<DeckRequest, { action: 'publish' }> | { action: 'publish'; id: string; key: string }
+/** The server reads the rest from the deck's ID. */
+type SentRequest = { action: DeckEvent; id: string } | { action: 'publish' | 'takeDown'; id: string; key: string }
 
 export async function change(body: SentRequest | DayRequest): Promise<number | undefined> {
   // Still arrives when the page is closing.
@@ -115,7 +128,7 @@ function randomKey(): string {
 
 const find = (id: string) => readKnown().find((deck) => deck.id === id)
 
-function published(id: string): KnownDeck | undefined {
+function listed(id: string): KnownDeck | undefined {
   const deck = find(id)
   return deck?.pending ? undefined : deck
 }

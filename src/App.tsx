@@ -10,7 +10,7 @@ import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
 import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { PopularDecksScreen } from './decks/PopularDecksScreen'
-import { rememberPublished, tellDeck } from './decks/publishedDecks'
+import { rememberListed, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -74,9 +74,9 @@ function countEnd(game: Game, modeId: ModeId, play: Play) {
   if (play === 'first' && !game.quit) tellDeck(deckId(game.deck, modeId), 'completed')
 }
 
-/** Remembers that a deck is published, if its link or the list says so. */
-function noteIfPublished({ deck, modeId, isPublished }: Invitation) {
-  if (isPublished) rememberPublished(deckId(deck, modeId))
+/** Remembers that a deck is listed, if its link or the list says so. */
+function noteIfListed({ deck, modeId, isListed }: Invitation) {
+  if (isListed) rememberListed(deckId(deck, modeId))
 }
 
 export function App() {
@@ -86,8 +86,8 @@ export function App() {
   const { introStep, opened, mine } = entry.state
   const route = useMemo(() => {
     const route = readRoute(path, search)
-    // Before anything is drawn, because the screens look up whether their deck is published.
-    if (route.page === 'deck') noteIfPublished(route.invitation)
+    // Before anything is drawn, because the screens look up whether their deck is listed.
+    if (route.page === 'deck') noteIfListed(route.invitation)
     return route
   }, [path, search])
   const today = useToday()
@@ -240,7 +240,7 @@ export function App() {
 
   function openDeck(invitation: Invitation) {
     const { deck, modeId, scoreToBeat } = invitation
-    noteIfPublished(invitation)
+    noteIfListed(invitation)
     go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
   }
 
@@ -510,7 +510,7 @@ export function App() {
       case 'playDeck':
         return <PlayDeckScreen onPlay={openDeck} onOpen={leaveTo} />
       case 'popularDecks':
-        return <PopularDecksScreen key={language} onOpenDeck={openDeck} onOpen={leaveTo} />
+        return <PopularDecksScreen key={language} today={today} onOpenDeck={openDeck} onOpenDay={openDay} onOpen={leaveTo} />
       case 'myDecks':
         return <MyDecksScreen onOpenDeck={openMyDeck} onOpen={leaveTo} />
       case 'pastDays':

@@ -106,13 +106,17 @@ GROUP BY hour, game, play
 ORDER BY hour DESC;
 ```
 
-## Published Decks
+## Listed Decks
 
-`DecksObject` on our server keeps the published decks with their counts, apart from the usage counter. [src/decks/publishing.ts](./src/decks/publishing.ts) has everything the site may send it. It stores no players, scores or names.
+`DecksObject` on our server keeps the listed decks with their counts, apart from the usage counter. [src/decks/publishing.ts](./src/decks/publishing.ts) has everything the site may send it. It stores no players, scores or names.
 
-The browser only asks about or counts a deck it knows is published, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, or from the list. Each browser counts each thing once, and never for its own decks. Replays and races don't count. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
+A hand-picked deck is listed only when its maker publishes it, because its ID holds the numbers someone typed. A generated deck's ID is only a random seed, so anyone who has played it, alone or in a race, can list it with a like. It's removed when nobody likes it any more. One visitor can list three a minute.
+
+The browser only asks about or counts a deck it knows is listed, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, from the list, or from the player's own like. Each browser counts each thing once, and never for its own decks. Replays and races don't count as started or finished. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 
 Daily decks have likes too. The browser sends only the day, never the deck's ID, and one total covers every ruleset.
+
+For what's popular today and this week, the server also keeps each deck's likes per day, in UTC, for the last seven days. Likes from before 0.23.0 count only for all time.
 
 A random key in the maker's browser lets them take a deck down. To remove one yourself, open the `DecksObject` namespace in Cloudflare's Data Studio, and the object named `all`: `DELETE FROM decks WHERE id = '…'`.
 
@@ -130,9 +134,10 @@ Use these words the same way in the code, the interface and the docs.
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. |
 | **My decks** | The decks a player built or saved, kept with their names in this browser. |
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
-| **Popular decks** | The list of published decks in one language, those with the most finished first tries, saves and likes first. |
-| **Deck counts** | A published deck's public totals: first tries started, first tries finished, saves and likes. |
-| **Like** | A thumbs up for a daily deck or a published one, from someone who has played it. There is no thumbs down. |
+| **Listed deck** | A deck that can appear under Popular decks and has counts: a published one, or a generated one while someone likes it. Used in the code only. |
+| **Popular decks** | The listed decks in one language and the liked daily decks, by type of game. For all time, those with the most finished first tries, saves and likes come first; for today or this week, those with the most likes in that time. |
+| **Deck counts** | A listed deck's public totals: first tries started, first tries finished, saves and likes. |
+| **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can only be liked once they're published. There is no thumbs down. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
@@ -164,6 +169,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
 - **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
 - **Save any deck**, such as one a friend sent, and give it a name. **My decks**, under **Decks** in the navigation, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
+- **Like a deck** after playing it, alone or in a race, so others find it under **Popular decks** and can play the same numbers. Choose a type of game there, and today, this week or all time.
 - **Publish a deck** you built, so others can find it under **Popular decks**. Everyone can see how often it was started, finished, saved and liked. Its name stays in your browser. To change or delete a published deck, take it down first, which deletes its counts.
 
 ## Playing With Friends
@@ -202,6 +208,6 @@ Cloudflare hosts the lobby server at `live.numdecode.workers.dev`, and deploys i
 
 ## Status & Backlog
 
-Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. Only lobbies and published decks need the server, which also keeps the usage counter.
+Practice, Time Attack and Endless are playable, alone or as a race with friends, and Duel with friends. Playing alone runs entirely in the browser. Only lobbies and popular decks need the server, which also keeps the usage counter.
 
 See [BACKLOG.md](./BACKLOG.md) for planned work and what's next.

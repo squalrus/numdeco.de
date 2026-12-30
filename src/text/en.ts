@@ -70,7 +70,7 @@ export const en = {
     popularDecks: {
       title: 'Popular Decks – Num Decode',
       description:
-        'Decks of spelled-out numbers that other players built and published, the most popular first.',
+        'Decks of spelled-out numbers that other players liked or published, the most popular first.',
     },
     myDecks: {
       title: 'My Decks – Num Decode',
@@ -238,13 +238,19 @@ export const en = {
     reallyDelete: 'Really? Press again',
   },
 
-  /** For decks their makers published. */
+  /** For listed decks: those their makers published, and generated ones someone likes. */
   published: {
     title: 'Popular decks',
     /** Beside "My decks", under the title "Decks". */
     short: 'Popular',
     loading: 'Loading…',
-    none: 'No decks here yet. Build one under My decks and publish it.',
+    none: 'No decks here yet. Like one after you’ve played it, or build one under My decks and publish it.',
+    /** The groups of buttons that narrow the list down. */
+    type: 'Type of game',
+    period: 'Time',
+    allTypes: 'All',
+    builtDecks: 'Built by players',
+    periods: { today: 'Today', week: 'This week', all: 'All time' },
     noList: 'Couldn’t load the popular decks. Check your connection and try again.',
     digits: (fewest: number, most: number) =>
       fewest === most ? (most === 1 ? '1 digit' : `${most} digits`) : `${fewest} to ${most} digits`,
@@ -253,7 +259,7 @@ export const en = {
     /** For the list, which has less room. */
     shortCounts: ({ completed, likes }: DeckCounts) => [`Finished ${completed}`, `Liked ${likes}`],
     like: 'Like this deck',
-    /** Below a daily deck's button. */
+    /** Below a daily deck's button, and in the list. */
     dayLikes: (count: number) => (count === 1 ? '1 like' : `${count} likes`),
     publish: 'Publish this deck',
     publishHelp:
@@ -509,7 +515,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     summary:
-      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. If you publish a deck, everyone can see it and how popular it is. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
+      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. If you publish a deck, or like one the game made, everyone can see it and how popular it is, but not that it was you. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
     who: 'Who is responsible',
     /** Goes before the publisher's name, between it and the email address, and after that. */
     publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
@@ -517,7 +523,7 @@ export const en = {
     netlify:
       'Netlify, Inc. in the United States delivers the site. Like any web server, it receives your IP address, the address of the page you open, the time, and what your browser says about itself. Without that, it couldn’t send you the page or protect the site from attacks.',
     links:
-      'The address of a shared deck contains the deck’s ID and usually the sender’s score, and whether the deck is published, but no name.',
+      'The address of a shared deck contains the deck’s ID and usually the sender’s score, and whether the deck is under Popular decks, but no name.',
     netlifyPolicy: 'Netlify’s privacy policy',
     stars: 'Star count: GitHub',
     github:
@@ -534,21 +540,25 @@ export const en = {
       'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share or save a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
-    published: 'Published decks and likes',
+    published: 'Popular decks and likes',
     publishing:
       'If you publish a deck you built, our server at Cloudflare stores its deck ID, which contains its numbers, the time, and a random key that lets your browser take it down. Everyone can see the deck and its counts, but not its name or who made it. It stays until you take it down, which deletes its counts too.',
     deckCounts:
-      'When you start, finish, save or like a deck your browser knows is published, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. Decks that aren’t published are never part of this.',
+      'When you start, finish, save or like a deck your browser knows is under Popular decks, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send, and how many decks they can add. A deck someone built is never part of this unless its maker published it, even if you share or save it.',
+    likedDecks:
+      'If you like a deck the game made for Practice, Time Attack or Endless, your browser sends the server its deck ID, a random code that says nothing about you. The server stores it with the time, and everyone can then find the deck under Popular decks. If you take your like back and nobody else likes the deck, the server deletes it and its counts.',
     dayLikes:
       'If you like a daily deck, your browser tells the server which day it’s for, and the server adds one to that day’s public total. Your browser asks for a day’s total to show it, on the start screen and after you’ve played that day’s deck. The server stores only the totals.',
+    recentLikes:
+      'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on published decks and likes describes:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on popular decks and likes describes:',
     savedItems: [
       'your settings: light or dark mode, and sound',
       'whether you’ve seen How it works',
       'your scores, personal bests, history, including how your duels ended, and how many games you play each day',
       'the decks you build or save, with their names',
-      'which published decks you’ve come across, whether you’ve started, finished, saved or liked them, and the keys to your own',
+      'which decks under Popular decks you’ve come across, whether you’ve started, finished, saved or liked them, and the keys to your own',
       'which daily decks you liked',
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
@@ -558,7 +568,7 @@ export const en = {
     emailUse: 'We use your email address and message only to answer you, and delete them when they’re no longer needed.',
     basis: 'Legal basis and data transfers',
     legalBasis:
-      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing published decks and how popular they and daily decks are, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
+      'Under the EU’s data protection law (GDPR), we rely on our legitimate interest in running a secure, working site and game server, knowing which parts of it are used, showing popular decks and how popular they and daily decks are, showing the project’s star count and answering messages (Article 6(1)(f)). What your browser saves is needed for the game to remember your settings and scores.',
     transfer:
       'Netlify, GitHub and Cloudflare process data in the United States. All three state that they follow the EU-U.S. Data Privacy Framework.',
     rights: 'Your rights',
