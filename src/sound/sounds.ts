@@ -18,10 +18,13 @@ interface Tone {
   wobble?: { hertz: number; depth: number }
 }
 
-/** Made in the browser, so there are no audio files to load. */
+/**
+ * Made in the browser, so there are no audio files to load. The one for a key has a single tone,
+ * loud enough for a phone's small speaker, which plays little below 500 hertz.
+ */
 const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   on: {
-    key: [{ hertz: 520, at: 0, seconds: 0.03, shape: 'triangle', volume: 0.08 }],
+    key: [{ hertz: 520, at: 0, seconds: 0.06, shape: 'triangle', volume: 0.2 }],
     right: [
       { hertz: 660, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
       { hertz: 990, at: 0.07, seconds: 0.13, shape: 'sine', volume: 0.14 },
@@ -34,7 +37,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
     ],
   },
   marimba: {
-    key: [{ hertz: 392, at: 0, seconds: 0.05, shape: 'sine', volume: 0.13 }],
+    key: [{ hertz: 392, at: 0, seconds: 0.08, shape: 'sine', volume: 0.28 }],
     right: [
       { hertz: 523, at: 0, seconds: 0.14, shape: 'sine', volume: 0.16 },
       { hertz: 784, at: 0.08, seconds: 0.2, shape: 'sine', volume: 0.16 },
@@ -52,7 +55,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* The quiet higher tone makes each one ring. */
   bells: {
-    key: [{ hertz: 1568, at: 0, seconds: 0.05, shape: 'sine', volume: 0.05 }],
+    key: [{ hertz: 1568, at: 0, seconds: 0.1, shape: 'sine', volume: 0.12 }],
     right: [
       { hertz: 1047, at: 0, seconds: 0.35, shape: 'sine', volume: 0.1 },
       { hertz: 2093, at: 0, seconds: 0.2, shape: 'sine', volume: 0.03 },
@@ -70,7 +73,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
     ],
   },
   alarmClock: {
-    key: [{ hertz: 2000, at: 0, seconds: 0.015, shape: 'square', volume: 0.03 }],
+    key: [{ hertz: 2000, at: 0, seconds: 0.035, shape: 'square', volume: 0.05 }],
     right: [
       { hertz: 2000, at: 0, seconds: 0.06, shape: 'square', volume: 0.035 },
       { hertz: 2000, at: 0.1, seconds: 0.06, shape: 'square', volume: 0.035 },
@@ -84,7 +87,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
     ],
   },
   arcade: {
-    key: [{ hertz: 880, at: 0, seconds: 0.025, shape: 'square', volume: 0.03 }],
+    key: [{ hertz: 880, at: 0, seconds: 0.05, shape: 'square', volume: 0.06 }],
     right: [
       { hertz: 988, at: 0, seconds: 0.07, shape: 'square', volume: 0.045 },
       { hertz: 1319, at: 0.07, seconds: 0.2, shape: 'square', volume: 0.045 },
@@ -105,7 +108,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* Two saws slightly out of tune, as in the 80s. */
   synth: {
-    key: [{ hertz: 330, at: 0, seconds: 0.04, shape: 'sawtooth', volume: 0.04 }],
+    key: [{ hertz: 330, at: 0, seconds: 0.07, shape: 'sawtooth', volume: 0.09 }],
     right: [
       { hertz: 440, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
       { hertz: 443, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
@@ -126,7 +129,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* Croaks: a low buzz that shakes fast. */
   frog: {
-    key: [{ hertz: 190, at: 0, seconds: 0.06, shape: 'sawtooth', volume: 0.06, to: 240 }],
+    key: [{ hertz: 190, at: 0, seconds: 0.08, shape: 'sawtooth', volume: 0.12, to: 240 }],
     right: [
       { hertz: 170, at: 0, seconds: 0.14, shape: 'sawtooth', volume: 0.08, to: 230, wobble: { hertz: 28, depth: 60 } },
       { hertz: 210, at: 0.18, seconds: 0.2, shape: 'sawtooth', volume: 0.08, to: 300, wobble: { hertz: 28, depth: 70 } },
@@ -140,7 +143,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* Squeezed and let go. */
   duck: {
-    key: [{ hertz: 1100, at: 0, seconds: 0.05, shape: 'triangle', volume: 0.09, to: 1700 }],
+    key: [{ hertz: 1100, at: 0, seconds: 0.07, shape: 'triangle', volume: 0.16, to: 1700 }],
     right: [
       { hertz: 900, at: 0, seconds: 0.08, shape: 'triangle', volume: 0.13, to: 1900 },
       { hertz: 1900, at: 0.08, seconds: 0.07, shape: 'triangle', volume: 0.13, to: 1000 },
@@ -156,7 +159,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* A harp and, at the end of a game, a fanfare that is far too long on purpose. */
   fantasy: {
-    key: [{ hertz: 587, at: 0, seconds: 0.09, shape: 'triangle', volume: 0.1 }],
+    key: [{ hertz: 587, at: 0, seconds: 0.1, shape: 'triangle', volume: 0.2 }],
     right: [
       { hertz: 587, at: 0, seconds: 0.2, shape: 'triangle', volume: 0.1 },
       { hertz: 880, at: 0.07, seconds: 0.2, shape: 'triangle', volume: 0.1 },
@@ -208,7 +211,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* A slide whistle, and a spring at the end. */
   cartoon: {
-    key: [{ hertz: 300, at: 0, seconds: 0.05, shape: 'sine', volume: 0.13, to: 650 }],
+    key: [{ hertz: 300, at: 0, seconds: 0.08, shape: 'sine', volume: 0.24, to: 650 }],
     right: [{ hertz: 400, at: 0, seconds: 0.28, shape: 'sine', volume: 0.14, to: 1700 }],
     wrong: [{ hertz: 1200, at: 0, seconds: 0.5, shape: 'sine', volume: 0.14, to: 130 }],
     end: [
@@ -219,7 +222,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* A wavering hum that lands or takes off. */
   ufo: {
-    key: [{ hertz: 1400, at: 0, seconds: 0.06, shape: 'sine', volume: 0.08, to: 700 }],
+    key: [{ hertz: 1400, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14, to: 700 }],
     right: [{ hertz: 500, at: 0, seconds: 0.35, shape: 'sine', volume: 0.12, to: 1300, wobble: { hertz: 16, depth: 140 } }],
     wrong: [{ hertz: 700, at: 0, seconds: 0.55, shape: 'sine', volume: 0.13, to: 160, wobble: { hertz: 9, depth: 110 } }],
     end: [
@@ -247,6 +250,8 @@ export function chooseSound(choice: SoundChoice): void {
   }
 }
 
+export const isSoundOn = () => currentSound() !== 'off'
+
 export const useSound = () => useSyncExternalStore(onSettingChange, currentSound)
 
 /** Plays a sound in the player's style, unless they turned sound off. */
@@ -265,7 +270,7 @@ export function playDemo(style: SoundStyle): void {
  * would hold up the first digit of a game. Browsers also only allow sound after a press.
  */
 export function prepareSound(): void {
-  if (currentSound() !== 'off') playTones([])
+  if (isSoundOn()) playTones([])
 }
 
 /** The game never depends on this working. */

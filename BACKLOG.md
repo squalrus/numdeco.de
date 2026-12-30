@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | Gameplay | S | M | — |
 | 11 | R91 | [Fix or remove the squares in shared messages](#fix-or-remove-the-squares-in-shared-messages) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R92 | [Show each day's pattern in the calendar](#show-each-days-pattern-in-the-calendar) | Interface | M | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
+| 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
 ---
 
@@ -24,9 +24,7 @@ No open items.
 
 ### Gameplay
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R90 | [Vibrate on keypad presses](#vibrate-on-keypad-presses) | feature | S | M | — | — |
+No open items.
 
 ### Interface
 
@@ -50,15 +48,6 @@ No open items.
 ### Number engine
 
 ### Gameplay
-
-#### Vibrate on keypad presses
-
-**Ref:** R90
-**Type:** feature
-**Depends:** —
-**Issue:** [#39](https://github.com/squalrus/numdeco.de/issues/39) (part)
-**Why** — A short vibration confirms a press on the on-screen keypad without looking away from the number.
-**Notes:** `press` in `src/entry/DigitEntry.tsx` also handles the physical keyboard, so vibrate only for the on-screen keys. Check browser support for `navigator.vibrate` first: Safari on iPhone is believed not to have it, so this may only work on Android. Open question: does it follow the sound setting or need one of its own? A new saved setting means updating the privacy page.
 
 ### Interface
 

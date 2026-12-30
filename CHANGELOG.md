@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.4] — 2026-12-30
+
+### Added
+
+- **Vibration.** Touching the keypad gives a short vibration on phones that support it, which iPhones don't. Turning sound off also turns this off. (Ref R90, issue #39; `src/entry/vibrate.ts`, `src/entry/DigitEntry.tsx`)
+
+### Changed
+
+- **Key sounds you can hear.** The sound of a key is louder and longer in every style, those in the store included. Before, they were easy to miss on a phone's speaker. (Ref R90; `src/sound/sounds.ts`)
+
 ## [1.0.3] — 2026-12-30
 
 ### Fixed

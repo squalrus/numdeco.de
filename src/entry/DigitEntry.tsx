@@ -3,6 +3,7 @@ import { playSound } from '../sound/sounds'
 import { useText } from '../text/text'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { vibrate } from './vibrate'
 import './DigitEntry.css'
 
 const KEYS: readonly EntryKey[] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'clear', '0', 'submit']
@@ -109,7 +110,9 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
             className={highlighted.has(key) ? 'pressed' : undefined}
             // A tap that slides, or overlaps with another finger's, never becomes a click.
             onPointerDown={(event) => {
-              if (event.pointerType === 'touch') press(key)
+              if (event.pointerType !== 'touch') return
+              vibrate()
+              press(key)
             }}
             // For the mouse, a pen, and screen readers.
             onClick={() => press(key)}

@@ -3,7 +3,11 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { DigitEntry } from './DigitEntry'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+  localStorage.clear()
+})
 
 function setup() {
   const onSubmit = vi.fn()
@@ -61,6 +65,21 @@ test('a touch counts when it starts, even if it slides or overlaps with another'
   expect(onSubmit.mock.calls).toEqual([['46']])
   cleanup()
   expect(fireEvent.touchEnd(key)).toBe(false)
+})
+
+test('only touches vibrate, and not while sound is off', () => {
+  const vibrate = vi.fn()
+  vi.stubGlobal('navigator', Object.create(navigator, { vibrate: { value: vibrate } }))
+  setup()
+  const touch = () => fireEvent.pointerDown(screen.getByRole('button', { name: '4' }), { pointerType: 'touch' })
+  touch()
+  expect(vibrate).toHaveBeenCalledTimes(1)
+  tap('4')
+  type('4')
+  localStorage.setItem('sound', 'off')
+  touch()
+  expect(vibrate).toHaveBeenCalledTimes(1)
+  expect(digits()).toBe('4444')
 })
 
 test('a mouse press counts once', () => {
