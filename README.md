@@ -23,7 +23,7 @@ A dialog switches ruleset, which is only possible outside a game. A button in th
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from History also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too. On phones, the start screen has no room for it.
+Key presses, right and wrong answers, and the end of a game have short sounds. A button in the header, beside the one for light and dark mode, turns them off, and the browser remembers that too.
 
 ## Addresses
 
@@ -44,7 +44,7 @@ A game waits for a press of Play, because its clock starts at once. Quitting ret
 
 **How it works** teaches English speakers the two rules with one fixed example: no spaces, and swapped tens and ones. It ends with three numbers to try, of 3, 4 and 5 digits. It has no score, clock or share link, and its numbers always use English (German rules).
 
-The **How it works** button is on the start screen and on the screens before a game, where it stands out until the browser remembers that it has been seen. Its slides cover the page, and **Got it** closes them at any step. The start screen looks the same on every visit. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
+The **How it works** button is on the start screen and on the screens before a game, where it stands out until the browser remembers that it has been seen. Its slides cover the page, and **Got it** closes them at any step. Until the first game, the start screen also shows an example, a random number from 21 to 98 in words and digits, and leaves out past days. Wide screens always show the example. Someone who opens a friend's link sees the shared game first and can look at How it works, which leads back to that game. It's hidden while the interface is in German, because it teaches with English words.
 
 ## Game Modes
 
@@ -52,11 +52,11 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The start screen shows how many people like today's deck, your score and grade once you've played it, and your scores of the last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first.
 
-**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for each game mode and ruleset: score, accuracy, and time or numbers solved. Only the first try of a generated deck counts towards them.
+**History** starts with a few numbers about your last 200 games, which is how many the browser stores. A graph shows how many games of each type you played on each of the last 30 days, and the total. Another shows each day's best score for one type of game at a time, from the stored games. Like personal bests, it leaves out replays and games you quit; everything else counts them. Below, it lists the stored games. Choosing one shows how each number went, with buttons to replay, share or save its deck. Duels are listed too, with the points and who won, but there's no deck to play again, and the numbers at the top leave them out. It also shows your **personal bests** for daily decks and for each game mode, in each ruleset: score, grade, accuracy, and time or numbers solved. A daily deck counts as Daily whenever it's played, and never as Practice. Only the first try of a generated deck counts towards them.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
 - **Duel:** Two or more players see each number at the same moment, and the first right answer wins the point. The host sets how many points win.
@@ -78,11 +78,11 @@ A finished game without a clock and with at least 5 numbers also gets a **grade*
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 90% | 85% | 75% | 65% | 57% | 50% | 45% | 40% | 35% | less |
 
-A game without mistakes always gets at least a B, however slow. The limits are in [src/game/grade.ts](./src/game/grade.ts). Grades are never saved, so changing the limits regrades every game.
+A game without mistakes always gets at least a B, however slow. The limits are in [src/game/grade.ts](./src/game/grade.ts). Grades are never saved, so changing the limits regrades every game. Personal bests save the best percentage instead, which may come from another game than the best score.
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the language picker, the footer and the background, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. All text is in [src/text/](./src/text/), one file per language. Colours are defined at the top of [src/index.css](./src/index.css). The page at `/style` shows every colour, button, icon and text style, with what each is for. It's for designers, only in English, and nothing links to it. Text up to 1.5rem uses the six sizes defined there, such as `--text-m`, and a test fails for any other. Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails. The playing screen keeps the header, with the deck ID and Quit in it, but leaves out the navigation, the language picker, the footer and the background, so little distracts from the number.
 
 ## Search & Link Previews
 
@@ -112,6 +112,8 @@ ORDER BY hour DESC;
 
 The browser only asks about or counts a deck it knows is published, so the IDs of other decks never reach this part of the server. It knows from the link, which has `published` in it, or from the list. Each browser counts each thing once, and never for its own decks. Replays and races don't count. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 
+Daily decks have likes too. The browser sends only the day, never the deck's ID, and one total covers every ruleset.
+
 A random key in the maker's browser lets them take a deck down. To remove one yourself, open the `DecksObject` namespace in Cloudflare's Data Studio, and the object named `all`: `DELETE FROM decks WHERE id = '…'`.
 
 To try it locally, run `npm run server` and `npm run dev`. Site previews can show the live server's decks, but not change them.
@@ -130,14 +132,14 @@ Use these words the same way in the code, the interface and the docs.
 | **Published deck** | A deck its maker made public, so it can appear under Popular decks and has counts. Its numbers can't change while it's published. |
 | **Popular decks** | The list of published decks in one language, those with the most finished first tries, saves and likes first. |
 | **Deck counts** | A published deck's public totals: first tries started, first tries finished, saves and likes. |
-| **Like** | A thumbs up for a published deck. There is no thumbs down. |
+| **Like** | A thumbs up for a daily deck or a published one, from someone who has played it. There is no thumbs down. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |
 | **Game mode** | The rules a game is played by: Practice, Duel, Time Attack or Endless. |
 | **Intro** | The slides and three try-out numbers behind "How it works". Not a game mode. |
 | **Recorded score** | The score of the first try of a deck in one game mode, finished or quit. It never changes. |
-| **Personal best** | The best result so far in one game mode and ruleset, from first tries of generated decks. |
+| **Personal best** | The best result so far in one game mode or in daily decks, in one ruleset, from first tries of generated decks. |
 | **Grade** | A letter from S+ to F for a finished game, from its score as a share of the most its deck allows. Only for games without a clock and with at least 5 numbers. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **History** | The games saved in this browser, including replays and games that were quit. |
@@ -158,15 +160,15 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 
 ## Sharing & Competing
 
-- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat and your pattern. Anyone can edit a link, so that score isn't proof.
-- **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link. A future daily deck's ID is refused until its day.
+- **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. Anyone can edit a link, so that score isn't proof.
+- **Copy a deck's ID** by tapping it, or **play a deck** by typing in its ID or pasting a link, under **Decks**. A future daily deck's ID is refused until its day.
 - **Build a deck** under **My decks** by typing any numbers, or add numbers from the result screen. It holds up to 100 in one language, and you can reorder, play and share it.
-- **Save any deck**, such as one a friend sent, and give it a name. **My decks**, on the start screen, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
+- **Save any deck**, such as one a friend sent, and give it a name. **My decks**, under **Decks** in the navigation, lists every deck you built or saved. Names stay in your browser. A deck you saved but didn't build shows its numbers only after your first try, so it isn't spoiled.
 - **Publish a deck** you built, so others can find it under **Popular decks**. Everyone can see how often it was started, finished, saved and liked. Its name stays in your browser. To change or delete a published deck, take it down first, which deletes its counts.
 
 ## Playing With Friends
 
-**Play with friends** creates a lobby, or joins one by its code, link or QR code. Everyone gives a name, and nobody needs an account. There is no list of open lobbies.
+**Play with friends** creates a lobby, or joins one by its code, link or QR code. Everyone gives a name, and nobody needs an account. There is no list of open lobbies. While you're in one, the navigation on every other screen leads back to it, or lets you leave.
 
 - **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
 - **Race:** the host picks any deck and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.

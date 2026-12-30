@@ -1,5 +1,6 @@
 import { formatDay } from '../daily/daily'
 import { useToday } from '../daily/useToday'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import './Changelog.css'
 import { CHANGELOG_ENTRIES } from './entries'
@@ -21,9 +22,7 @@ export function Changelog({ onBack }: { onBack: () => void }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="button text" onClick={onBack}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onBack} toStart />
     </div>
   )
 }

@@ -5,34 +5,35 @@ import { challengeAt } from '../decks/deck'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { DeckInMode } from '../decks/ids'
 import { SaveDeck } from '../decks/SaveDeck'
+import { gradeFor, savedPercent, type Grade } from '../game/grade'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
 import { deckLink } from '../share/links'
 import { ShareButton } from '../share/ShareButton'
 import { shareText } from '../share/shareText'
-import { DownIcon } from '../shell/icons'
+import { DownIcon, ReplayIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { pastDuels, pastGames, type PastDuel, type PastGame } from './history'
 import './HistoryScreen.css'
+import { typeOf } from './plays'
 import { PlaysGraph } from './PlaysGraph'
 import { factsText } from './results'
 import { fitsInRow, PatternKey, RunPattern, RunPatternRow } from './RunPattern'
 import { ScoresGraph } from './ScoresGraph'
 import { StatCards } from './StatCards'
-import { allStats, statsText, type StatsInMode } from './stats'
+import { allStats, statsText, type StatsOfType } from './stats'
 
 interface HistoryScreenProps {
   /** Plays a deck again at once. */
   onReplay: (game: DeckInMode) => void
   onPractice: () => void
-  onBack: () => void
 }
 
 /**
  * Shows personal bests and the games finished in this browser. Choosing one shows more below it.
  * Narrow screens leave most of a game to that.
  */
-export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenProps) {
+export function HistoryScreen({ onReplay, onPractice }: HistoryScreenProps) {
   const t = useText()
   const today = useToday()
   const [games] = useState(pastGames)
@@ -68,11 +69,12 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
           <ul>
             {bests.map((stats) => {
               const game = bestGame(games, stats)
-              return row(`best:${stats.modeId}:${stats.rulesetId}`, {
-                title: t.modes[stats.modeId],
+              return row(`best:${stats.type}:${stats.rulesetId}`, {
+                title: stats.type === 'daily' ? t.dailyDeck : t.modes[stats.type],
                 ruleset: RULESETS[stats.rulesetId].name,
                 facts: statsText(t, stats),
                 score: stats.score,
+                grade: gradeFor(stats.percent),
                 game,
                 // The facts above are the best of every game, not only of this one.
                 note: game && t.share.played(shortDay(t, dayOf(new Date(game.at)), true), factsText(t, game.modeId, game)),
@@ -105,6 +107,7 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
                     ruleset: RULESETS[challengeAt(game.deck, 0)!.rulesetId].name,
                     facts: factsText(t, game.modeId, game),
                     score: game.score,
+                    grade: gradeFor(savedPercent(game)),
                     game,
                   })
                 ),
@@ -113,9 +116,6 @@ export function HistoryScreen({ onReplay, onPractice, onBack }: HistoryScreenPro
           </section>
         ))
       )}
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
-      </button>
     </div>
   )
 }
@@ -147,6 +147,7 @@ interface GameRowProps {
   ruleset: string
   facts: string
   score: number
+  grade?: Grade
   /** Left out for a personal best whose game is no longer in the history. */
   game?: PastGame
   /** Tells a personal best's own game apart. */
@@ -156,7 +157,7 @@ interface GameRowProps {
   onReplay: (game: DeckInMode) => void
 }
 
-function GameRow({ title, ruleset, facts, score, game, note, isExpanded, onToggle, onReplay }: GameRowProps) {
+function GameRow({ title, ruleset, facts, score, grade, game, note, isExpanded, onToggle, onReplay }: GameRowProps) {
   const t = useText()
   const content = (
     <>
@@ -176,6 +177,12 @@ function GameRow({ title, ruleset, facts, score, game, note, isExpanded, onToggl
         )}
       </small>{' '}
       <span className="past-score">
+        {grade && (
+          <span className="past-grade">
+            <span className="visually-hidden">{t.result.grade} </span>
+            {grade}
+          </span>
+        )}{' '}
         {score}
         <span className="visually-hidden"> {t.pointsUnit}</span>
         {game && <DownIcon />}
@@ -199,7 +206,7 @@ interface PastGameDetailsProps extends Pick<GameRowProps, 'ruleset' | 'note' | '
 
 function PastGameDetails({ game, ruleset, note, onReplay }: PastGameDetailsProps) {
   const t = useText()
-  const { deck, modeId, score, marks, replay } = game
+  const { deck, modeId, score, marks, replay, quit } = game
   return (
     <div className={fitsInRow(marks) ? 'past-details' : 'past-details long'}>
       <p className="narrow-only quiet">{ruleset}</p>
@@ -207,6 +214,7 @@ function PastGameDetails({ game, ruleset, note, onReplay }: PastGameDetailsProps
       <RunPattern marks={marks} />
       <DeckIdLabel deck={deck} modeId={modeId} />
       <button type="button" className="button primary" onClick={() => onReplay({ deck, modeId })}>
+        <ReplayIcon />
         {t.playForFun}
       </button>
       {/* Only the first try counts, so that's the one to share. */}
@@ -214,7 +222,7 @@ function PastGameDetails({ game, ruleset, note, onReplay }: PastGameDetailsProps
         <ShareButton
           className="button"
           link={deckLink(window.location.origin, deck, modeId, score)}
-          message={shareText(t, deck, modeId, score, marks)}
+          message={shareText(t, deck, modeId, score, { marks, quit })}
         >
           {t.share.shareScore}
         </ShareButton>
@@ -225,13 +233,12 @@ function PastGameDetails({ game, ruleset, note, onReplay }: PastGameDetailsProps
 }
 
 /** The game that set the best score, if it's still in the history. The newest, if several tied. */
-function bestGame(games: readonly PastGame[], { modeId, rulesetId, score }: StatsInMode): PastGame | undefined {
+function bestGame(games: readonly PastGame[], { type, rulesetId, score }: StatsOfType): PastGame | undefined {
   return games.find(
     (game) =>
       game.score === score &&
-      game.modeId === modeId &&
-      game.deck.kind === 'generated' &&
-      game.deck.rulesetId === rulesetId &&
+      typeOf(game) === type &&
+      challengeAt(game.deck, 0)!.rulesetId === rulesetId &&
       !game.replay &&
       !game.quit,
   )

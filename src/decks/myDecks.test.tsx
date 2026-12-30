@@ -92,7 +92,7 @@ test('a full deck takes no more numbers', () => {
 test('a deck can be renamed, reordered, shared and played', async () => {
   build('Mine', picked([21, 342, 5]))
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click('Mine 3 numbers')
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Hard ones' } })
   fireEvent.change(screen.getByLabelText('Name'), { target: { value: '  ' } })
@@ -121,7 +121,7 @@ const typeIn = (text: string) => {
 
 test('a deck can be built by typing numbers', () => {
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click('New deck')
   expect(screen.queryByRole('button', { name: 'Play' })).toBeNull()
   fireEvent.change(screen.getByLabelText('Add a number'), { target: { value: '100010' } })
@@ -165,7 +165,7 @@ test("a friend's deck can be saved and named, and shows its numbers only once pl
   expect(screen.queryByRole('button', { name: 'Save deck' })).toBeNull()
 
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click('From Ana Saved · 2 numbers')
   expect(screen.queryByText('342')).toBeNull()
   screen.getByText('Its numbers show here once you’ve played it.')
@@ -192,7 +192,7 @@ test('a generated deck keeps its mode when saved, and takes no added numbers', (
   expect(screen.queryByRole('option')).toBeNull()
 
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click(`${name} Saved · Time Attack`)
   click('Remove from My decks')
   click('Really? Press again')
@@ -249,7 +249,7 @@ test('of two decks with the same numbers, the chosen one opens', () => {
 test('playing goes on past ten numbers', () => {
   build('Long', picked(Array.from({ length: 12 }, (_, i) => 100 + i)))
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click('Long 12 numbers')
   click('Play')
   screen.getByText('1 / 12')
@@ -259,27 +259,27 @@ test('the list has every deck, newest first, and a deck leads back to it', () =>
   build('Old', picked([21]))
   saveMyDeck({ key: 2, name: 'New', deck: picked([7, 8]), modeId: 'practice', built: false })
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
     'New Saved · 2 numbers',
     'Old 1 number',
   ])
   click(/^Old/)
   click('Back')
-  screen.getByRole('heading', { name: 'My decks' })
+  expect(window.location.pathname).toBe('/my-decks')
 })
 
 test('deleting asks first, and a German deck opens in German', () => {
   build('Zahlen', picked([21], 'german'))
   open('/')
-  click('My decks')
+  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
   click('Zahlen 1 number')
   expect(window.location.pathname).toBe(deckLink('', picked([21], 'german'), 'practice', 0))
   click('Deck löschen')
   expect(saved()).toHaveLength(1)
   click('Wirklich? Noch mal drücken')
   expect(saved()).toEqual([])
-  screen.getByText(/^Baue ein Deck/)
+  screen.getByText(/^Ein Deck ist eine Liste/)
 })
 
 test.each(['nonsense', 'null', '[]', '{"format":1,"decks":[1,["a","b","c"],[1,"x","nope"]]}'])(

@@ -10,7 +10,7 @@
 }
 
 .style-page h2 {
-  font-size: 1.5rem;
+  font-size: var(--text-xxl);
 }
 
 .style-page :is(code, small) {
@@ -18,13 +18,13 @@
 }
 
 .style-page code {
-  font-size: 0.9375rem;
+  font-size: var(--text-m);
   font-weight: 600;
 }
 
 .style-page small {
   display: block;
-  font-size: 0.875rem;
+  font-size: var(--text-s);
   color: var(--quiet);
 }
 

@@ -5,6 +5,7 @@ import { Verdict } from '../game/Verdict'
 import { Prompt } from '../numbers/Prompt'
 import { RULESETS } from '../numbers/numberToWords'
 import type { Frame } from '../shell/Shell'
+import { QuitIcon } from '../shell/icons'
 import { playSound } from '../sound/sounds'
 import { decimal, useText, type Text } from '../text/text'
 import { answerLimitMs, isDueling, MIN_DUELISTS, rankedDuelists, type DuelSettings, type NumberResult } from './duel'
@@ -52,7 +53,8 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
     </p>
   )
   const tools = isPlaying ? (
-    <button type="button" className="play-tool" onClick={quitDuel}>
+    <button type="button" className="header-button leave" onClick={quitDuel}>
+      <QuitIcon />
       {t.game.quit}
     </button>
   ) : undefined

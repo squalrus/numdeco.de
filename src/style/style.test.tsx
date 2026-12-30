@@ -23,6 +23,13 @@ test('finds where colours and text sizes are used', () => {
   expect(sizes.map(({ rem }) => rem)).toEqual(sizes.map(({ rem }) => rem).sort((a, b) => a - b))
 })
 
+test('text up to 1.5rem only uses the named sizes', () => {
+  const unnamed = textSizes().filter(({ rem, name }) => rem <= 1.5 && name === undefined)
+  expect(unnamed).toEqual([])
+  // One nothing uses isn't needed.
+  expect(textSizes().filter(({ count }) => count === 0)).toEqual([])
+})
+
 test('the page opens at its address, and only in English', async () => {
   window.history.replaceState(null, '', '/style')
   render(<App />)

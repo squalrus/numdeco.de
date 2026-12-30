@@ -62,7 +62,7 @@ test('a shared game can be played, compared and passed on', async () => {
 
   await click('Share this game')
   screen.getByText(/^Copied/, { selector: '[role=status]' })
-  expect(copied()).toMatch(/^Num Decode · Practice\n\d+ points\n■■■■■ ■■■■■\nhttp/)
+  expect(copied()).toMatch(/^Num Decode · Practice\n\d+ points · Grade S\+\n■■■■■ ■■■■■\nCan you beat me on the same numbers\?\nhttp/)
   localStorage.clear()
   open(copiedLink())
   await click('Play')

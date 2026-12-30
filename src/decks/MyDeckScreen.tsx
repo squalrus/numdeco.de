@@ -10,6 +10,7 @@ import { useText } from '../text/text'
 import { NumberText } from './AddNumbers'
 import { MODES } from '../game/modes'
 import { recordedResult } from '../results/results'
+import { BackButton } from '../shell/BackButton'
 import { challengeAt, MAX_PICKED, type Challenge } from './deck'
 import { DeckIdLabel } from './DeckIdLabel'
 import { deckId, type DeckInMode } from './ids'
@@ -197,9 +198,7 @@ export function MyDeckScreen({ deckKey, rulesetId, onChange, onPlay, onBack }: M
           </button>
         </>
       )}
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
-      </button>
+      <BackButton onClick={onBack} />
     </div>
   )
 }

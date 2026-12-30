@@ -7,6 +7,9 @@ import { deckId } from '../decks/ids'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES } from '../game/modes'
 import type { RulesetId } from '../numbers/numberToWords'
+import { dailyDeck, saveDailyScore } from '../daily/daily'
+import { addToHistory } from './history'
+import { recordResult } from './results'
 import { addToStats, allStats, statsFor } from './stats'
 
 const deckOf = (seed: number, rulesetId: RulesetId = 'german') =>
@@ -54,19 +57,69 @@ test('forgets bests from before Practice and Time Attack got harder, but keeps E
   const old = [3, 900, 100, 9_000, 10]
   const stats = { 'practice:german': old, 'timeAttack:german': old, 'endless:german': old }
   localStorage.setItem('stats', JSON.stringify({ format: 1, stats }))
-  expect(allStats().map(({ modeId }) => modeId)).toEqual(['endless'])
+  expect(allStats().map(({ type }) => type)).toEqual(['endless'])
   addToStats(finish(deckOf(1), 1_000), 'practice', false)
   expect(statsFor('practice', 'german')).toMatchObject({ decks: 1, ms: 1_000 })
   expect(statsFor('endless', 'german')).toMatchObject({ decks: 3, score: 900 })
 })
 
-test.each(['nonsense', 'null', '{"format":3,"stats":{}}', '{"format":2,"stats":{"practice:german":[1]}}'])(
+test.each(['nonsense', 'null', '{"format":4,"stats":{}}', '{"format":2,"stats":{"practice:german":[1]}}'])(
   'survives saved stats of %s',
   (saved) => {
     localStorage.setItem('stats', saved)
     expect(allStats()).toEqual([])
   },
 )
+
+/** Plays a whole deck of ten numbers, always this slow. */
+function finishAll(deck: Deck, ms: number, mistakes = 0): Game {
+  let game = startGame(deck, { rounds: 10 }, 0)
+  for (let i = 0; i < 10; i++) {
+    if (i < mistakes) game = submitAnswer(game, '1', i * ms)
+    game = submitAnswer(game, String(challengeAt(deck, i)!.value), (i + 1) * ms)
+  }
+  return game
+}
+
+test('a daily deck counts as Daily, on its day or later, and not as Practice', () => {
+  const daily = finishAll(dailyDeck('2026-12-01', 'german'), 1_000)
+  addToStats(daily, 'practice', false)
+  expect(statsFor('practice', 'german')).toBeUndefined()
+  expect(statsFor('daily', 'german')).toMatchObject({ decks: 1, score: daily.score })
+  expect(statsFor('daily', 'german')!.percent).toBeGreaterThan(75)
+})
+
+test('takes earlier daily decks out of Practice’s bests, once', () => {
+  const daily = finishAll(dailyDeck('2026-12-01', 'german'), 500)
+  const practice = finishAll(deckOf(1), 2_000, 1)
+  for (const game of [daily, practice]) {
+    // The history alone is enough, even without the daily scores.
+    addToHistory(game, 'practice', false)
+  }
+  // Both games as version 2 saved them, plus one that isn't in the history any more.
+  const best = [3, daily.score, 100, 5_000, 10]
+  localStorage.setItem('stats', JSON.stringify({ format: 2, stats: { 'practice:german': best } }))
+  const check = () => {
+    expect(statsFor('daily', 'german')).toMatchObject({ decks: 1, score: daily.score, ms: 5_000, accuracy: 100 })
+    expect(statsFor('practice', 'german')).toMatchObject({ decks: 2, score: practice.score, ms: 20_000, accuracy: 91 })
+  }
+  check()
+
+  // The next game saves the new form, and doesn't count anything twice.
+  addToStats(finishAll(dailyDeck('2026-12-02', 'german'), 3_000, 2), 'practice', false)
+  expect(statsFor('daily', 'german')).toMatchObject({ decks: 2, score: daily.score })
+  localStorage.removeItem('history')
+  expect(statsFor('daily', 'german')).toMatchObject({ decks: 2, score: daily.score })
+  expect(statsFor('practice', 'german')).toMatchObject({ decks: 2, score: practice.score })
+})
+
+test('leaves out earlier daily decks that were quit, or whose details are gone', () => {
+  saveDailyScore('2026-12-01', 900)
+  recordResult({ ...finishAll(dailyDeck('2026-12-02', 'german'), 500), quit: true }, 'practice')
+  const best = [4, 700, 90, 5_000, 10]
+  localStorage.setItem('stats', JSON.stringify({ format: 2, stats: { 'practice:german': best } }))
+  expect(allStats()).toMatchObject([{ type: 'practice', decks: 4, score: 700 }])
+})
 
 test('the result compares with the best so far, and History shows it', () => {
   const play = (seed: number, mistakes: number) => {
@@ -91,7 +144,7 @@ test('the result compares with the best so far, and History shows it', () => {
   screen.getByText(/^Personal best: \d+$/)
 
   fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
-  fireEvent.click(screen.getByRole('button', { name: 'History' }))
+  fireEvent.click(screen.getByRole('link', { name: 'History' }))
   screen.getByRole('heading', { name: 'Personal bests' })
   screen.getByText(/^3 decks · .* s · 100%$/)
   // The best game was the one without mistakes. It opens, and only one row is open at a time.

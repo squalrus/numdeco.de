@@ -11,7 +11,7 @@
 .changelog small {
   display: block;
   margin-top: 0.125rem;
-  font-size: 0.875rem;
+  font-size: var(--text-s);
   font-variant-numeric: tabular-nums;
   color: var(--quiet);
 }

@@ -1,7 +1,7 @@
 import { liveServer } from '../live/server'
 import type { Language } from '../numbers/numberToWords'
 import { readSetting, saveSetting } from '../settings/storage'
-import type { DeckCounts, DeckEvent, DeckRequest, PopularDeck } from './publishing'
+import type { DayRequest, DeckCounts, DeckEvent, DeckRequest, PopularDeck } from './publishing'
 
 /*
  * The published decks this browser knows of: from a link that says so, from the popular decks, or
@@ -95,12 +95,13 @@ export async function popularDecks(language: Language): Promise<PopularDeck[] | 
 /** The server reads the language from the deck. */
 type SentRequest = Exclude<DeckRequest, { action: 'publish' }> | { action: 'publish'; id: string; key: string }
 
-async function change(body: SentRequest): Promise<number | undefined> {
+export async function change(body: SentRequest | DayRequest): Promise<number | undefined> {
   // Still arrives when the page is closing.
   return (await request('', { method: 'POST', body: JSON.stringify(body), keepalive: true }))?.status
 }
 
-async function request(path: string, init?: RequestInit): Promise<Response | undefined> {
+/** Asks our server about decks. Returns undefined if it can't be reached. */
+export async function request(path: string, init?: RequestInit): Promise<Response | undefined> {
   try {
     return await fetch(`${liveServer()}/decks${path}`, { credentials: 'omit', ...init })
   } catch {

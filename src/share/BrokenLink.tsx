@@ -1,4 +1,5 @@
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import './Share.css'
 
@@ -22,9 +23,7 @@ export function BrokenLink({ onPlay, onDecline }: BrokenLinkProps) {
       <button type="button" className="button primary" autoFocus onClick={onPlay}>
         {t.share.newGame}
       </button>
-      <button type="button" className="button text" onClick={onDecline}>
-        {t.backToStart}
-      </button>
+      <BackButton onClick={onDecline} toStart />
     </div>
   )
 }

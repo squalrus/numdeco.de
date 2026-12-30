@@ -70,6 +70,7 @@ export function Privacy() {
         <h2>{privacy.published}</h2>
         <p>{privacy.publishing}</p>
         <p>{privacy.deckCounts}</p>
+        <p>{privacy.dayLikes}</p>
       </section>
       <section>
         <h2>{privacy.browser}</h2>

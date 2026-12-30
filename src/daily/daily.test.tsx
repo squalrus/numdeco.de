@@ -25,6 +25,7 @@ afterEach(() => {
 })
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const openPage = (name: string) => fireEvent.click(screen.getByRole('link', { name }))
 const answer = (value: number) => {
   for (const key of [...String(value), 'Enter']) fireEvent.keyDown(document.body, { key })
 }
@@ -79,7 +80,7 @@ test.each(['nonsense', 'null', '[]', '{"2026-12-28":"lots"}'])('survives saved s
 
 test('the first try counts, and a replay does not change it', () => {
   render(<App />)
-  click('Play today')
+  click(/^Play today/)
   click('Play')
   // Nothing was answered, so this doesn't count yet.
   click('Quit')
@@ -100,8 +101,11 @@ test('the first try counts, and a replay does not change it', () => {
   screen.getByText(String(first), { selector: 'b' })
   expect(dailyScore(TODAY)).toBe(first)
   click('Change mode')
-  screen.getByText('Your score:', { exact: false })
-  click('See today’s result')
+  screen.getByText('Your score')
+  screen.getByText(`Your score ${first}`)
+  // The pattern is from the first try, so the grade is too.
+  expect(document.querySelector('.daily-grade')!.textContent).toMatch(/^[SABCDF]\+? Grade$/)
+  click('See result')
   screen.getByText('You’ve played this deck')
   click('Play again for fun')
   screen.getByText('1 / 10')
@@ -112,7 +116,7 @@ test.each([
   ['leaving the page', () => act(() => void window.dispatchEvent(new Event('pagehide')))],
 ])('%s after an answer uses up the first try', (_, leave) => {
   render(<App />)
-  click('Play today')
+  click(/^Play today/)
   click('Play')
   answer(values(DECK)[0]!)
   leave()
@@ -127,7 +131,7 @@ test.each([
   expect(dailyScore(TODAY)).toBe(score)
 
   click('Change mode')
-  click('History')
+  openPage('History')
   expect(screen.getAllByText(/ · Quit$/)).toHaveLength(1)
   // Neither the quit game nor the replay is a personal best.
   expect(screen.queryByText('Personal bests')).toBeNull()
@@ -135,30 +139,30 @@ test.each([
 
 test('leaving the page after a finished game does not save it twice', () => {
   render(<App />)
-  click('Play today')
+  click(/^Play today/)
   click('Play')
   playAll(DECK)
   act(() => void window.dispatchEvent(new Event('pagehide')))
   click('Change mode')
-  click('History')
+  openPage('History')
   expect(screen.getAllByRole('button', { name: /^Daily deck · / })).toHaveLength(1)
 })
 
 test('a page left open overnight offers the new day', () => {
   saveDailyScore(TODAY, 500)
   render(<App />)
-  screen.getByRole('button', { name: 'See today’s result' })
+  screen.getByRole('button', { name: 'See result' })
   screen.getByRole('button', { name: 'December 28, score 500' })
   wait(120_000)
   act(() => void window.dispatchEvent(new Event('focus')))
-  screen.getByRole('button', { name: 'Play today' })
+  screen.getByRole('button', { name: /^Play today/ })
   screen.getByRole('button', { name: 'December 28, score 500' })
   screen.getByRole('button', { name: 'December 29, not played yet' })
 })
 
 test('a game finished after midnight counts for the day it started', () => {
   render(<App />)
-  click('Play today')
+  click(/^Play today/)
   click('Play')
   wait(120_000)
   playAll(DECK)
@@ -217,6 +221,7 @@ test('the start screen shows the last five days, and plays the ones you missed',
 
 test('the calendar moves between months, starting with the first', () => {
   vi.setSystemTime(new Date(2027, 1, 3))
+  saveDailyScore('2026-12-30', 702)
   render(<App />)
   click('All past days')
   screen.getByRole('heading', { name: 'February 2027' })

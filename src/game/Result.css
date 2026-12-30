@@ -13,7 +13,7 @@
 }
 
 .outcome h1 {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
 }
 
 .score {
@@ -21,7 +21,7 @@
 }
 
 .grade {
-  font-size: 1.125rem;
+  font-size: var(--text-l);
   color: var(--quiet);
 }
 
@@ -32,7 +32,7 @@
 }
 
 .compared {
-  font-size: 1.25rem;
+  font-size: var(--text-xl);
   font-weight: 700;
   color: var(--accent);
 }
@@ -47,12 +47,12 @@
   padding: 0.5rem 0.75rem;
   border: 2px solid var(--edge);
   border-radius: 4px;
-  font-size: 1.125rem;
+  font-size: var(--text-l);
   background: var(--surface);
 }
 
 .replay .quiet {
-  font-size: 0.875rem;
+  font-size: var(--text-s);
 }
 
 .outcome dl {
@@ -68,12 +68,12 @@
 }
 
 .outcome dt {
-  font-size: 0.8125rem;
+  font-size: var(--text-s);
   color: var(--quiet);
 }
 
 .outcome dd {
-  font-size: 1.1875rem;
+  font-size: var(--text-l);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }

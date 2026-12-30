@@ -13,7 +13,7 @@ export function CopyByHand({ text, label }: { text: string; label: string }) {
   return (
     <label className="copy-by-hand">
       {label}
-      <input readOnly value={text} onFocus={(event) => event.target.select()} />
+      <input className="field" readOnly value={text} onFocus={(event) => event.target.select()} />
     </label>
   )
 }

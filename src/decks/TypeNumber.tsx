@@ -36,6 +36,7 @@ export function TypeNumber({ rulesetId, challenges, onAdd }: TypeNumberProps) {
       <div>
         <input
           id="type-number"
+          className="field"
           inputMode="numeric"
           autoComplete="off"
           value={text}

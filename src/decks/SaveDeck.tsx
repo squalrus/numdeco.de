@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { gameTitle } from '../game/titles'
+import { SaveIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import { countUsage } from '../usage/usage'
 import { deckId, formatDeckId, type DeckInMode } from './ids'
@@ -28,6 +29,7 @@ export function SaveDeck({ deck, modeId }: DeckInMode) {
     <DeckName mine={mine} label={t.myDecks.savedAs} onChange={setMine} />
   ) : (
     <button type="button" className="button text" onClick={save}>
+      <SaveIcon />
       {t.myDecks.save}
     </button>
   )
@@ -48,6 +50,7 @@ export function DeckName({ mine, label, onChange }: DeckNameProps) {
       <label>
         {label}
         <input
+          className="field"
           value={name}
           maxLength={MAX_NAME}
           autoComplete="off"

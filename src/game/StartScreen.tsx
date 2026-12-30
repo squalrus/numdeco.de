@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { dailyScore, type Day } from '../daily/daily'
 import { DailyPanel } from '../daily/DailyPanel'
 import { useToday } from '../daily/useToday'
 import { SegmentDisplay } from '../display/SegmentDisplay'
-import { DeckIcon, EndlessIcon, FriendsIcon, HelpIcon, HistoryIcon } from '../shell/icons'
-import { SiteAddress } from '../shell/Logo'
+import { numberToWords, RULESETS } from '../numbers/numberToWords'
+import { hasPlayed } from '../results/plays'
+import { rulesetFor } from '../settings/RulesetPicker'
+import { EndlessIcon, HelpIcon } from '../shell/icons'
 import { useText } from '../text/text'
+import { randomExample } from './example'
 import { MODE_IDS, MODES, type ModeId } from './modes'
 import './Start.css'
 
@@ -13,36 +17,57 @@ interface StartScreenProps {
   preferred?: ModeId
   onStart: (id: ModeId) => void
   onOpenDay: (day: Day) => void
-  onOpen: (page: 'myDecks' | 'pastDays' | 'history' | 'lobby') => void
+  onPastDays: () => void
   /** Left out where there is no intro. */
   onHowItWorks?: () => void
 }
 
-export function StartScreen({ preferred, onStart, onOpenDay, onOpen, onHowItWorks }: StartScreenProps) {
+/** Today's deck and the game modes. Before the first game, phones also show what the game is about. */
+export function StartScreen({ preferred, onStart, onOpenDay, onPastDays, onHowItWorks }: StartScreenProps) {
   const t = useText()
   const today = useToday()
+  const [isNew] = useState(() => !hasPlayed())
+  const [example] = useState(() => randomExample())
   const score = dailyScore(today)
   const focused = preferred ?? (score === undefined ? 'daily' : 'practice')
 
   return (
-    <div className="start">
+    <div className={isNew ? 'start is-new' : 'start'}>
       <div className="start-name">
-        <h1>Num Decode</h1>
+        {/* Said as one word, however it's split up. */}
+        <h1 aria-label="Num Decode">
+          Num{' '}
+          <span>
+            Deco<span className="accent">de</span>
+          </span>
+        </h1>
         <p className="address">
-          <SiteAddress />
+          numdeco<span className="accent">.de</span>
         </p>
         <p className="tagline">{t.start.tagline}</p>
-      </div>
-      <div className="emblem">
-        <SegmentDisplay digits="23" />
-        <p lang="de">dreiundzwanzig</p>
+        <p className="example">
+          <span lang={t.locale}>{numberToWords(example, RULESETS[rulesetFor(t.locale)])}</span>
+          <span className="quiet" aria-hidden="true">
+            →
+          </span>
+          <SegmentDisplay digits={String(example)} />
+        </p>
+        {onHowItWorks && (
+          <button type="button" className="how-link" onClick={onHowItWorks}>
+            <HelpIcon size={18} />
+            <span>{t.start.howItWorks}</span>
+          </button>
+        )}
       </div>
       <div className="choices">
         <DailyPanel
+          // The likes and the score are of one day.
+          key={today}
           today={today}
+          isNew={isNew}
           preferred={focused === 'daily'}
           onOpenDay={onOpenDay}
-          onPastDays={() => onOpen('pastDays')}
+          onPastDays={onPastDays}
         />
         <div className="modes" role="group" aria-label={t.start.modes}>
           {MODE_IDS.map((id) => (
@@ -63,26 +88,6 @@ export function StartScreen({ preferred, onStart, onOpenDay, onOpen, onHowItWork
             </button>
           ))}
         </div>
-        <button type="button" className="button friends-row" onClick={() => onOpen('lobby')}>
-          <FriendsIcon />
-          {t.lobby.title}
-        </button>
-        <nav className="more" aria-label={t.start.more}>
-          <button type="button" className="button" onClick={() => onOpen('myDecks')}>
-            <DeckIcon />
-            {t.myDecks.title}
-          </button>
-          {onHowItWorks && (
-            <button type="button" className="button" onClick={onHowItWorks}>
-              <HelpIcon />
-              {t.start.howItWorks}
-            </button>
-          )}
-          <button type="button" className="button" onClick={() => onOpen('history')}>
-            <HistoryIcon />
-            {t.start.history}
-          </button>
-        </nav>
       </div>
     </div>
   )

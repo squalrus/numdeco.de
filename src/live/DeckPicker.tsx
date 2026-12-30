@@ -110,6 +110,7 @@ export function DeckPicker({ current, duel, onPick, onPickDuel }: DeckPickerProp
           <label className="lobby-field">
             {t.playDeck.field}
             <input
+              className="field"
               autoComplete="off"
               autoCapitalize="none"
               autoCorrect="off"

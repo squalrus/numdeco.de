@@ -1,7 +1,7 @@
 import type { ComponentType, CSSProperties, ReactNode } from 'react'
 import { MarkIcon } from '../results/RunPattern'
 import * as icons from '../shell/icons'
-import { BUTTONS, COLOUR_PURPOSES, GRAPH_COLOUR_PURPOSES, ICON_PURPOSES, TEXT_STYLES } from './patterns'
+import { BUTTONS, COLOUR_PURPOSES, FIELDS, GRAPH_COLOUR_PURPOSES, ICON_PURPOSES, TEXT_STYLES } from './patterns'
 import { coloursIn, filesUsing, textSizes, type Colour } from './readCss'
 import './StylePage.css'
 
@@ -53,6 +53,23 @@ export default function StylePage() {
       </section>
 
       <section>
+        <h2>Text fields</h2>
+        <ul>
+          {FIELDS.map(({ label, value, purpose, invalid }) => (
+            <li key={label} className="style-row">
+              <Themes>
+                <input className="field" aria-label={label} aria-invalid={invalid} defaultValue={value} />
+              </Themes>
+              <div>
+                <code>.field{invalid && '[aria-invalid]'}</code>
+                <p>{purpose}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section>
         <h2>Text styles</h2>
         <ul>
           {TEXT_STYLES.map(({ className, sample, purpose }) => (
@@ -71,13 +88,13 @@ export default function StylePage() {
 
       <section>
         <h2>Text sizes</h2>
-        <p className="quiet">Sizes that follow the window or their parent aren’t listed.</p>
+        <p className="quiet">The named ones are the only sizes up to 24px. Sizes that follow the window or their parent aren’t listed.</p>
         <ul>
-          {textSizes().map(({ rem, count, files }) => (
+          {textSizes().map(({ rem, name, count, files }) => (
             <li key={rem} className="style-size">
               <span style={{ fontSize: `${Math.min(rem, LARGEST_SAMPLE_REM)}rem` }}>21</span>
               <div>
-                <code>{rem}rem</code> {rem * 16}px, used {count === 1 ? 'once' : `${count} times`}
+                <code>{name ? `--${name}` : `${rem}rem`}</code> {rem * 16}px, used {count === 1 ? 'once' : `${count} times`}
                 {rem > LARGEST_SAMPLE_REM && ', shown smaller here'}
                 <small>{files.join(', ')}</small>
               </div>

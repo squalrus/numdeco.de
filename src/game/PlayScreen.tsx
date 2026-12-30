@@ -3,6 +3,7 @@ import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
 import { DeckIdLabel } from '../decks/DeckIdLabel'
 import type { Deck } from '../decks/deck'
+import { QuitIcon } from '../shell/icons'
 import { playSound } from '../sound/sounds'
 import { decimal, useText } from '../text/text'
 import { Countdown, ENDING_SECONDS } from './Countdown'
@@ -31,7 +32,8 @@ export function PlayTools({ deck, modeId, onQuit }: PlayToolsProps) {
   return (
     <>
       <DeckIdLabel deck={deck} modeId={modeId} />
-      <button type="button" className="play-tool" onClick={onQuit}>
+      <button type="button" className="header-button leave" onClick={onQuit}>
+        <QuitIcon />
         {t.game.quit}
       </button>
     </>

@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { currentChallenge, quitGame, startGame, submitAnswer, type Game } from './game'
-import { gradeOf, highestScore } from './grade'
+import { gradeFor, gradeOf, highestScore, percentOf, savedPercent } from './grade'
 import { MODES } from './modes'
 
 const PRACTICE = generateDeck({ ...MODES.practice.settings, rulesetId: 'german' }, 5)
@@ -46,6 +46,22 @@ test.each([
 test('missing every number gets an F, and one miss halfway still leaves a perfect game an A', () => {
   expect(gradeOf(play(PRACTICE, 0, ALL))).toBe('F')
   expect(gradeOf(play(PRACTICE, 0, [5]))).toBe('A')
+})
+
+test('a saved game gets the same grade as when it was played, also a replay', () => {
+  for (const shuffle of [undefined, 7]) {
+    const game = play(PRACTICE, 700, [3], shuffle)
+    const saved = { deck: PRACTICE, modeId: 'practice', score: game.score, marks: game.marks } as const
+    expect(savedPercent(saved)).toBe(percentOf(game))
+    expect(gradeFor(savedPercent(saved))).toBe(gradeOf(game))
+    expect(savedPercent({ ...saved, quit: true })).toBeUndefined()
+    expect(savedPercent({ ...saved, modeId: 'timeAttack' })).toBeUndefined()
+  }
+})
+
+test('a score exactly at a limit reaches it', () => {
+  expect(gradeFor(75)).toBe('A+')
+  expect(gradeFor(74.99)).toBe('A')
 })
 
 test('hand-picked decks need five numbers', () => {

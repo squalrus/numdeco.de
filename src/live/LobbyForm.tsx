@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { readSetting, saveSetting } from '../settings/storage'
+import { BackButton } from '../shell/BackButton'
 import { useText } from '../text/text'
 import { countUsage } from '../usage/usage'
 import type { Membership } from './membership'
@@ -70,6 +71,7 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
       <label className="lobby-field">
         {t.lobby.name}
         <input
+          className="field"
           autoComplete="nickname"
           autoFocus
           maxLength={MAX_NAME_LENGTH}
@@ -109,7 +111,7 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
             <label className="lobby-field">
               {t.lobby.haveCode}
               <input
-                className="code-input"
+                className="field code-input"
                 autoComplete="off"
                 autoCapitalize="characters"
                 autoCorrect="off"
@@ -130,9 +132,8 @@ export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) 
           </div>
         </>
       )}
-      <button type="button" className="button text" onClick={onBack}>
-        {t.back}
-      </button>
+      {/* The navigation leads away from the page itself, but someone invited came from outside. */}
+      {invitedTo !== undefined && <BackButton onClick={onBack} toStart />}
     </form>
   )
 }

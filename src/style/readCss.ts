@@ -25,17 +25,27 @@ export function filesUsing(colour: string): string[] {
 
 export interface TextSize {
   rem: number
+  /** Its variable's name, such as "text-m". The large sizes have none. */
+  name?: string
   /** How many rules set it. */
   count: number
   files: string[]
 }
 
+/** The named sizes that index.css defines, by name. */
+export function textScale(): Map<string, number> {
+  const found = (STYLESHEETS['index.css'] ?? '').matchAll(/--(text-\w+): ([\d.]+)rem;/g)
+  return new Map([...found].map(([, name, rem]) => [name!, Number(rem)]))
+}
+
 /** Every fixed text size, smallest first. Leaves out those that follow the window or their parent. */
 export function textSizes(): TextSize[] {
-  const sizes = new Map<number, TextSize>()
+  const scale = textScale()
+  const sizes = new Map<number, TextSize>([...scale].map(([name, rem]) => [rem, { rem, name, count: 0, files: [] }]))
   for (const [path, css] of Object.entries(STYLESHEETS)) {
-    for (const [, value] of css.matchAll(/font-size: ([\d.]+)rem;/g)) {
-      const rem = Number(value)
+    for (const [, value, name] of css.matchAll(/font-size: (?:([\d.]+)rem|var\(--(text-\w+)\));/g)) {
+      const rem = name === undefined ? Number(value) : scale.get(name)
+      if (rem === undefined) continue
       const size = sizes.get(rem) ?? { rem, count: 0, files: [] }
       sizes.set(rem, size)
       size.count++

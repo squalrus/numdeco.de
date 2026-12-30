@@ -57,6 +57,7 @@ export function AddNumbers({ challenges, marks, onOpenDeck }: AddNumbersProps) {
         <label className="add-to">
           {t.myDecks.addTo}
           <select
+            className="field"
             value={target?.key ?? ''}
             onChange={(event) => setChosen(event.target.value === '' ? undefined : Number(event.target.value))}
           >

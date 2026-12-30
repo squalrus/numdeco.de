@@ -81,7 +81,7 @@
 
 /* Clear and Enter are words, so they are smaller than the digits. */
 .keypad button:is(:nth-child(10), :nth-child(12)) {
-  font-size: 1.0625rem;
+  font-size: var(--text-l);
 }
 
 .keypad button:nth-child(10) {
