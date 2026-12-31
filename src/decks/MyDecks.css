@@ -205,8 +205,11 @@
   line-height: calc(var(--text-m) * 1.45);
 }
 
-.popular-list .like-count {
+.popular-list :is(.like-count, .finished-count) {
   justify-content: flex-end;
+}
+
+.popular-list .like-count {
   color: var(--good);
 }
 

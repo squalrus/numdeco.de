@@ -127,7 +127,7 @@ No open items.
 **Type:** feature
 **Depends:** R99
 **Why** — Players can see how many liked a day's deck, but not how many finished it. Showing both on each day makes the calendar a view of the community, not only of the player.
-**Notes:** The server already keeps `completed` and `likes` per day, in the `days` table of `server/DecksObject.ts`, and `GET /decks?day=` returns both. The site asks only for likes (`dayLikes` in `src/daily/dayLikes.ts`), so have it read both and show them on each day in the calendar and on today's deck. Finished counts only first tries, alone or in a race, once per browser. Add the text to `en.ts` and `de.ts`.
+**Notes:** The server already keeps `completed` and `likes` per day, in the `days` table of `server/DecksObject.ts`, and `GET /decks?day=` returns both. The site asks only for likes (`dayLikes` in `src/daily/dayLikes.ts`), so have it read both and show them on each day in the calendar and on today's deck. Finished counts only first tries, alone or in a race, once per browser. Show it with `FinishedCount` in `src/decks/Likes.tsx`, a tick in a circle beside the number, and keep a zero as it is: days from before finishes were counted have likes but none finished. Add the text to `en.ts` and `de.ts`.
 
 #### Retire the popular decks leaderboard
 

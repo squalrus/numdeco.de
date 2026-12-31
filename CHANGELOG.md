@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.12] — 2026-12-31
+
+### Changed
+
+- **An icon for finished.** Popular decks show how many finished a deck as a tick in a circle and a number, like the thumbs up for likes. Screen readers still get the word. (Ref R108; `src/shell/icons.tsx`, `src/decks/Likes.tsx`, `src/decks/PopularDecksScreen.tsx`)
+
 ## [1.0.11] — 2026-12-31
 
 ### Fixed

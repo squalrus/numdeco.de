@@ -7,7 +7,7 @@ import { useText, type Text } from '../text/text'
 import { dailyDeck, shortDay, type Day } from '../daily/daily'
 import { DecksHeading, type DecksHeadingProps } from './DecksHeading'
 import { deckId, formatDeckId, parseDeckId } from './ids'
-import { LikeCount } from './Likes'
+import { FinishedCount, LikeCount } from './Likes'
 import { popularDecks } from './publishedDecks'
 import {
   LIKE_WEIGHT,
@@ -250,7 +250,7 @@ function Item({ place, expansion, type, id, detail, counts: { completed, likes }
         </span>{' '}
         <span className="counts">
           <LikeCount likes={likes} />{' '}
-          {completed !== undefined && <small>{t.published.finished(completed)}</small>}
+          {completed !== undefined && <FinishedCount finished={completed} />}
         </span>
       </button>
     </li>
