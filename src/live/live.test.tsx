@@ -392,6 +392,33 @@ test('a finished race is saved once, and shows everyone’s result', async () =>
   screen.getByRole('heading', { name: 'Players (2)' })
 })
 
+test.each([
+  { name: 'a daily deck finished first in a race counts as finished, once', played: false, quits: false, finished: 1 },
+  { name: 'one played before doesn’t count again in a race', played: true, quits: false, finished: 0 },
+  { name: 'a race that is quit doesn’t count as finished', played: false, quits: true, finished: 0 },
+])('$name', async ({ played, quits, finished }) => {
+  const day = '2026-12-05'
+  const deck = dailyDeck(day, 'englishGermanRules')
+  const id = deckId(deck, 'practice')
+  if (played) localStorage.setItem('dailyScores', JSON.stringify({ [day]: 100 }))
+  const sent: { action: string; day: string }[] = []
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    if (!url.endsWith('/decks')) throw new Error('No network in tests')
+    sent.push(JSON.parse(init!.body as string))
+    return new Response(null, { status: 204 })
+  })
+  const connection = await enter('a', { deckId: id })
+  act(() => {
+    connection.receive(race({ deckId: id }))
+    connection.receive({ type: 'yourGame', number: 1, progress: progressOf(raceGame(id)) })
+  })
+  for (let round = 0; round < (quits ? 1 : 10); round++) typeDigits(String(challengeAt(deck, round)!.value))
+  if (quits) click('Quit')
+  expect(pastGames()).toHaveLength(1)
+  await act(async () => {})
+  expect(sent.map(({ action, day }) => [action, day])).toEqual(Array(finished).fill(['completed', day]))
+})
+
 test('quitting a race saves it as quit and keeps you in the lobby', async () => {
   const connection = await enterRace()
   typeDigits(answerTo(0))

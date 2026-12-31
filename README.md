@@ -145,6 +145,8 @@ ORDER BY hour DESC;
 - **Generated decks** are listed while someone who has played them likes them. Their ID is only a random seed. One visitor can list three a minute.
 - **Daily decks** have totals of finished first tries and likes, for all rulesets together. The browser sends only the day, never the deck's ID.
 
+A first try counts whether it's played alone or in a race, once per browser.
+
 The browser only asks about or counts a deck it knows is listed: from a link with `published` in it, from the list, or from the player's own like. Each browser counts each thing once, never for its own decks, and not for replays or races. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 
 For what's popular today and this week, the server also keeps each deck's likes per day, in UTC, for the last seven days.

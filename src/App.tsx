@@ -68,12 +68,16 @@ interface Session {
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
-function countEnd(game: Game, modeId: ModeId, play: Play) {
+/** Counts a game that is over. The public counts are for finished first tries, alone or in a race. */
+function countEnd(game: Game, modeId: ModeId, play: Play, isFirstTry: boolean) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
-  if (play !== 'first' || game.quit) return
+  if (!isFirstTry || game.quit) return
   const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
-  if (day === undefined) tellDeck(deckId(game.deck, modeId), 'completed')
-  else tellDayFinished(day)
+  if (day !== undefined) return tellDayFinished(day)
+  const id = deckId(game.deck, modeId)
+  // A race doesn't say so when it starts. Alone, it's known already, and only counts once.
+  void tellDeck(id, 'started')
+  void tellDeck(id, 'completed')
 }
 
 /** Remembers that a deck is listed, if its link or the list says so. */
@@ -127,7 +131,7 @@ export function App() {
   useEffect(() => {
     if (!session) return
     record(session)
-    if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session))
+    if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session), !session.recorded)
   }, [session])
 
   // Opening one's own deck, or playing a mode's new one, isn't a visit: the game itself is counted.
@@ -159,8 +163,9 @@ export function App() {
 
   /** Saves a race like any other game: the first try of a deck is the one that counts. */
   function recordRace(game: Game, modeId: ModeId) {
-    record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
-    countEnd(game, modeId, 'race')
+    const recorded = recordedResult(game.deck, modeId)
+    record({ game, modeId, recorded, added: false, repeats: false })
+    countEnd(game, modeId, 'race', !recorded)
   }
 
   /** Saves a duel as won, lost or quit. One that ended without a winner was none of these. */
@@ -187,7 +192,7 @@ export function App() {
       const ended = quitGame(game, performance.now())
       if (game.round + game.wrongAnswers > 0) {
         record({ ...session, game: ended })
-        countEnd(ended, session.modeId, playOf(session))
+        countEnd(ended, session.modeId, playOf(session), !session.recorded)
       }
     }
     setSession(undefined)

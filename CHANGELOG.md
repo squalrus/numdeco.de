@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.10] — 2026-12-31
+
+### Changed
+
+- **Races count as finished.** Someone whose first try of a daily or listed deck is in a race now adds to how many finished it, once per browser. Before, the race used up their first try without counting. Races finished before this version aren't added. (Ref R106; `src/App.tsx`)
+- **Privacy page.** Says that races count too, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+
 ## [1.0.9] — 2026-12-31
 
 ### Changed
