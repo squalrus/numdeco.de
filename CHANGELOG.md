@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.11] — 2026-12-31
+
+### Fixed
+
+- **Finished games and likes that got lost.** If one doesn't reach the server, the browser keeps it and sends it again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once. (Ref R107; `src/decks/unsent.ts`, `src/decks/publishedDecks.ts`, `src/daily/dayLikes.ts`, `src/decks/publishing.ts`, `server/DecksObject.ts`)
+
+### Changed
+
+- **Privacy page.** Explains what the browser keeps to send again, and the random codes, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+
 ## [1.0.10] — 2026-12-31
 
 ### Changed

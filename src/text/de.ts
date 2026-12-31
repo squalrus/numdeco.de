@@ -565,6 +565,8 @@ export const de: Text = {
       'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
     recentLikes:
       'Um zu zeigen, was heute und diese Woche beliebt ist, speichert der Server auch, wie oft ein Deck an jedem der letzten sieben Tage mit „Gefällt mir“ markiert wurde. Ältere Tage löscht er, sobald das nächste „Gefällt mir“ eintrifft.',
+    resending:
+      'Kommt eine dieser Meldungen nicht an, behält dein Browser sie und versucht es bis zu 30 Tage lang erneut. Jede hat einen eigenen zufälligen Code, damit der Server sie nicht doppelt zählt. Der Server speichert den Code und wann er eintraf, aber nicht, worum es ging, und löscht ihn nach 30 Tagen, sobald die nächste Meldung eintrifft. Kein Code wird für eine zweite Meldung verwendet. Sie verraten also nicht, welche Meldungen von derselben Person stammen.',
     browser: 'Was dein Browser speichert',
     saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über beliebte Decks und „Gefällt mir“ beschreibt:',
     savedItems: [
@@ -574,6 +576,7 @@ export const de: Text = {
       'die Decks, die du baust, mit ihren Namen',
       'welche Decks unter Beliebte Decks du kennst, ob du sie gestartet, geschafft oder mit „Gefällt mir“ markiert hast, und die Schlüssel zu deinen eigenen',
       'welche Tagesdecks dir gefallen',
+      'geschaffte Spiele und „Gefällt mir“, die der Server noch nicht bestätigt hat',
       'den Namen, den du zuletzt in einer Lobby benutzt hast, und deinen Platz darin, bis du den Tab schließt',
       'die Zahl der Sterne auf GitHub',
     ],

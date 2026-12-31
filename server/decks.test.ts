@@ -117,6 +117,23 @@ test('counts a daily deck’s likes and finished games by its day, and nothing e
   expect(await send({ action: 'liked', day }, { site, origin: 'https://example.com' })).toBe(403)
 })
 
+test('counts a message that arrives again only once', async () => {
+  const day = '2026-12-06'
+  const once = 'c'.repeat(32)
+  for (let i = 0; i < 2; i++) expect(await send({ action: 'completed', day, once })).toBe(204)
+  expect(await send({ action: 'completed', day, once: 'd'.repeat(32) })).toBe(204)
+  expect(await (await get(`?day=${day}`)).json()).toEqual({ completed: 2, likes: 0 })
+  expect(await send({ action: 'completed', day, once: 'someone' })).toBe(400)
+
+  const id = idOf([606, 616])
+  const like = { action: 'liked', id, once: 'e'.repeat(32) }
+  // One that couldn't be counted isn't remembered.
+  expect(await send(like)).toBe(404)
+  await send({ action: 'publish', id, key: KEY })
+  for (let i = 0; i < 2; i++) expect(await send(like)).toBe(204)
+  expect(await countsOf(id)).toMatchObject({ likes: 1 })
+})
+
 test('takes the longest deck there can be', async () => {
   const id = idOf(Array.from({ length: 100 }, (_, i) => 999_999_999_999 - i))
   expect(await send({ action: 'publish', id, key: KEY })).toBe(204)

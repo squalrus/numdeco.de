@@ -1,4 +1,4 @@
-import { change, request } from '../decks/publishedDecks'
+import { countsSent, request, sendCount } from '../decks/publishedDecks'
 import type { DayCounts } from '../decks/publishing'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isDay, type Day } from './daily'
@@ -9,25 +9,22 @@ const LIKED_KEY = 'likedDays'
 
 export const hasLikedDay = (day: Day): boolean => likedDays().includes(day)
 
-/** The last request, so a total asked for after it includes it. */
-let sending: Promise<unknown> = Promise.resolve()
-
 /** Likes a day's deck or takes that back, and remembers it, so this browser counts once. */
 export function setLikedDay(day: Day, liked: boolean): void {
   if (hasLikedDay(day) === liked) return
   const others = likedDays().filter((other) => other !== day)
   saveSetting(LIKED_KEY, JSON.stringify(liked ? [...others, day] : others))
-  sending = change({ action: liked ? 'liked' : 'unliked', day })
+  void sendCount({ action: liked ? 'liked' : 'unliked', day })
 }
 
 /** Counts a finished first try. */
 export function tellDayFinished(day: Day): void {
-  sending = change({ action: 'completed', day })
+  void sendCount({ action: 'completed', day })
 }
 
 /** How many liked it, or undefined if the server can't be reached. */
 export async function dayLikes(day: Day): Promise<number | undefined> {
-  await sending
+  await countsSent()
   const response = await request(`?day=${day}`)
   return response?.ok ? ((await response.json()) as DayCounts).likes : undefined
 }

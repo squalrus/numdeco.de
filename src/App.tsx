@@ -12,7 +12,7 @@ import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
 import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { PopularDecksScreen } from './decks/PopularDecksScreen'
-import { rememberListed, tellDeck } from './decks/publishedDecks'
+import { rememberListed, sendUnsent, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -149,6 +149,14 @@ export function App() {
     const leave = () => onLeave()
     window.addEventListener('pagehide', leave)
     return () => window.removeEventListener('pagehide', leave)
+  }, [])
+
+  // Finished games and likes that didn't reach the server last time.
+  useEffect(() => {
+    const send = () => void sendUnsent()
+    send()
+    window.addEventListener('online', send)
+    return () => window.removeEventListener('online', send)
   }, [])
 
   /** Saves a game that is over. Does nothing for one still being played. */

@@ -73,6 +73,7 @@ export function Privacy() {
         <p>{privacy.likedDecks}</p>
         <p>{privacy.dayLikes}</p>
         <p>{privacy.recentLikes}</p>
+        <p>{privacy.resending}</p>
       </section>
       <section>
         <h2>{privacy.browser}</h2>

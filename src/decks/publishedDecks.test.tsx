@@ -23,6 +23,8 @@ const COUNTS: DeckCounts = { started: 4, completed: 3, likes: 1 }
 /** Everything sent about decks: the changes, and the addresses asked for. */
 let sent: { action: string; id: string }[] = []
 let asked: string[] = []
+/** The random code of each message in sent. */
+let codes: unknown[] = []
 /** The status for the next requests. Undefined means no connection. */
 let status: number | undefined
 /** What the list of popular decks holds. */
@@ -31,6 +33,7 @@ let popular: unknown[]
 beforeEach(() => {
   sent = []
   asked = []
+  codes = []
   status = 200
   popular = [{ id: ID, ...COUNTS }]
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
@@ -40,7 +43,9 @@ beforeEach(() => {
       const body = JSON.parse(init.body as string)
       // The server has to understand whatever the site sends.
       expect(parseDeckRequest(body) ?? parseDayRequest(body, new Date())).toMatchObject(body)
-      sent.push(body)
+      const { once, ...rest } = body
+      codes.push(once)
+      sent.push(rest)
       return new Response(null, { status: status === 200 ? 204 : status })
     }
     asked.push(path)
@@ -155,6 +160,50 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   await click('Play again for fun')
   for (let i = 0; i < 10; i++) await type(challengeAt(deck, i)!.value)
   expect(actions()).toEqual(['completed', 'liked', 'unliked'])
+})
+
+const DAY = '2026-12-28'
+const DAILY = dailyDeck(DAY, 'englishGermanRules')
+const finishDaily = async () => {
+  await open(deckLink('', DAILY, 'practice', 0))
+  await click('Play')
+  for (let i = 0; i < 10; i++) await type(challengeAt(DAILY, i)!.value)
+}
+
+test.each([500, 429])('a finished game and a like the server answers with %s are sent again, in order and with the same codes', async (problem) => {
+  status = problem
+  await finishDaily()
+  await click('Like this deck')
+  // The like waits for the finished game, which is tried again first.
+  expect(actions()).toEqual(['completed', 'completed'])
+  expect(codes[1]).toBe(codes[0])
+  status = 200
+  await open('/')
+  expect(actions().slice(2)).toEqual(['completed', 'liked'])
+  expect(codes[2]).toBe(codes[0])
+  expect(codes[3]).not.toBe(codes[0])
+  await open('/')
+  expect(sent).toHaveLength(4)
+})
+
+test('a game finished offline is sent once the connection is back', async () => {
+  status = undefined
+  await finishDaily()
+  expect(sent).toEqual([])
+  status = 200
+  window.dispatchEvent(new Event('online'))
+  await settle()
+  expect(sent).toEqual([{ action: 'completed', day: DAY }])
+  window.dispatchEvent(new Event('online'))
+  await settle()
+  expect(sent).toHaveLength(1)
+})
+
+test('gives up on a message once the server may have forgotten its code', async () => {
+  const message = (once: string, days: number) => ({ once: once.repeat(32), at: Date.now() - days * 86_400_000, body: { action: 'completed', day: DAY } })
+  localStorage.setItem('unsent', JSON.stringify([message('a', 31), message('b', 29), 'nonsense']))
+  await open('/')
+  expect(codes).toEqual(['b'.repeat(32)])
 })
 
 test('starting twice without an answer counts once, and quitting isn’t finishing', async () => {

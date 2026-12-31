@@ -145,7 +145,7 @@ ORDER BY hour DESC;
 - **Generated decks** are listed while someone who has played them likes them. Their ID is only a random seed. One visitor can list three a minute.
 - **Daily decks** have totals of finished first tries and likes, for all rulesets together. The browser sends only the day, never the deck's ID.
 
-A first try counts whether it's played alone or in a race, once per browser.
+A first try counts whether it's played alone or in a race, once per browser. Finished games and likes that don't reach the server are kept in the browser and sent again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once.
 
 The browser only asks about or counts a deck it knows is listed: from a link with `published` in it, from the list, or from the player's own like. Each browser counts each thing once, never for its own decks, and not for replays or races. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players.
 

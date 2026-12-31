@@ -630,6 +630,8 @@ export const en = {
       'When you finish a daily deck on your first try, alone or in a race, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the home screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
     recentLikes:
       'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
+    resending:
+      'If one of these messages doesn’t get through, your browser keeps it and tries again for up to 30 days. Each has a random code of its own, so the server doesn’t count it twice. The server stores the code and when it arrived, but not what it was for, and deletes it after 30 days, when the next message arrives. No code is used for a second message, so they can’t show which messages came from the same person.',
     browser: 'What your browser saves',
     saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on popular decks and likes describes:',
     savedItems: [
@@ -639,6 +641,7 @@ export const en = {
       'the decks you build, with their names',
       'which decks under Popular decks you’ve come across, whether you’ve started, finished or liked them, and the keys to your own',
       'which daily decks you liked',
+      'finished games and likes the server hasn’t confirmed yet',
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
     ],

@@ -45,15 +45,25 @@ export type DeckEvent = (typeof DECK_EVENTS)[number]
 /** A daily deck's public totals. Its day is enough: the numbers are the same in every ruleset. */
 export type DayCounts = Pick<DeckCounts, 'completed' | 'likes'>
 
-export type DayRequest = { action: 'completed' | 'liked' | 'unliked'; day: Day }
+/**
+ * A random code, new for each message, so one that is sent again counts once. It says nothing about
+ * who sent it. Older sites send none.
+ */
+type Once = { once?: string }
+
+export type DayRequest = { action: 'completed' | 'liked' | 'unliked'; day: Day } & Once
 
 /** Reads a request to count a finished daily deck, like one, or take a like back. */
 export function parseDayRequest(value: unknown, now: Date): DayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
-  const { action, day } = value as Record<string, unknown>
+  const { action, day, once } = value as Record<string, unknown>
   if ((action !== 'completed' && action !== 'liked' && action !== 'unliked') || !isOpenDay(day, now)) return undefined
-  return { action, day }
+  if (!isOnce(once)) return undefined
+  return { action, day, once }
 }
+
+const isRandomKey = (value: unknown): value is string => typeof value === 'string' && /^[0-9a-f]{32}$/.test(value)
+const isOnce = (value: unknown): value is string | undefined => value === undefined || isRandomKey(value)
 
 const DAY_MS = 86_400_000
 
@@ -69,7 +79,7 @@ export type DeckRequest =
   /** The key is random, and only its browser knows it. It's needed to take the deck down. */
   | { action: 'publish'; id: string; language: Language; key: string }
   | { action: 'takeDown'; id: string; key: string }
-  | ({ action: DeckEvent } & ListableDeck)
+  | ({ action: DeckEvent } & ListableDeck & Once)
 
 /** More than the longest deck ID and a key need. */
 export const MAX_DECK_REQUEST = 2_000
@@ -77,16 +87,16 @@ export const MAX_DECK_REQUEST = 2_000
 /** Reads a request to change a listed deck, or list one with a like. Leaves out anything that doesn't belong to it. */
 export function parseDeckRequest(value: unknown): DeckRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
-  const { action, id: sentId, key } = value as Record<string, unknown>
+  const { action, id: sentId, key, once } = value as Record<string, unknown>
   const deck = typeof sentId === 'string' ? listableDeck(sentId) : undefined
   if (!deck) return undefined
   const { id, language, type } = deck
   if (action === 'publish' || action === 'takeDown') {
-    if (type !== 'picked' || typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) return undefined
+    if (type !== 'picked' || !isRandomKey(key)) return undefined
     return action === 'publish' ? { action, id, language, key } : { action, id, key }
   }
   const event = DECK_EVENTS.find((event) => event === action)
-  return event && { action: event, ...deck }
+  return event && isOnce(once) ? { action: event, ...deck, once } : undefined
 }
 
 /** The ID as we store it, with what the list needs to know about the deck. */
