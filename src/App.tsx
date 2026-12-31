@@ -177,7 +177,7 @@ export function App() {
 
   /**
    * Ends the current game, finished or not. It counts once a number has been answered, so nobody
-   * can look at a deck's numbers first and then play it for a score.
+   * can look at a deck's numbers first and then play it for a score. Before that, it's only cancelled.
    */
   function stop() {
     if (!session) return
@@ -185,8 +185,10 @@ export function App() {
     if (game.finishedAt === undefined) {
       // Not left to the effect, which never runs when the page is closing.
       const ended = quitGame(game, performance.now())
-      if (game.round + game.wrongAnswers > 0) record({ ...session, game: ended })
-      countEnd(ended, session.modeId, playOf(session))
+      if (game.round + game.wrongAnswers > 0) {
+        record({ ...session, game: ended })
+        countEnd(ended, session.modeId, playOf(session))
+      }
     }
     setSession(undefined)
   }

@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.9] — 2026-12-31
+
+### Changed
+
+- **Quitting before the first answer.** It now only cancels the game: the usage counter no longer counts it as quit. As before, nothing is saved, and the first try is still there. After one answer, even a wrong one, it's a try and saved as quit. (Ref R105; `src/App.tsx`)
+- **Backlog.** Adds the replays' order (Ref R93), sounds for the countdown (Ref R94), a clearer button after a game (Ref R95), syncing devices (Ref R96), turning Decks into Daily (Ref R97 to Ref R101), Practice in the totals (Ref R102), a chart of the usage counter (Ref R103) and a longer countdown before duels (Ref R104). (`BACKLOG.md`)
+
 ## [1.0.8] — 2026-12-30
 
 ### Changed
