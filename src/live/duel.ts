@@ -30,6 +30,8 @@ export interface DuelStanding {
   marks: readonly Mark[]
   /** Whether they have answered the current number. Whether they were right stays secret until the reveal. */
   hasAnswered?: boolean
+  /** Whether they have answered any number, right or wrong. */
+  hasPlayed?: boolean
   /** Whether they stopped before the end, or left. */
   quit?: boolean
 }

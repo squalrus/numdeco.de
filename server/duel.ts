@@ -29,6 +29,8 @@ export interface Duelist {
   name: string
   points: number
   marks: readonly Mark[]
+  /** Whether they have answered any number, right or wrong. */
+  hasPlayed?: boolean
   quit?: boolean
 }
 
@@ -120,7 +122,12 @@ export function answerInDuel(
   const ms = Math.min(elapsed, Math.max(claimed, elapsed - allowance))
   if (ms > ANSWER_LIMIT_MS) return lobby
   const answer = { id, ms, isRight: digits === String(open.value) }
-  return withOpen(lobby, { ...open, answers: [...open.answers, answer] })
+  const next = withOpen(lobby, { ...open, answers: [...open.answers, answer] })
+  const { duel } = next
+  if (!duel) return next
+  // Kept, because a wrong answer and a missing one look the same later.
+  const duelists = duel.duelists.map((duelist) => (duelist.id === id ? { ...duelist, hasPlayed: true } : duelist))
+  return { ...next, duel: { ...duel, duelists } }
 }
 
 /** Takes one player out of the duel, or ends it for everyone without a winner. */

@@ -616,20 +616,22 @@ export const en = {
     cloudflarePolicy: 'Cloudflare’s privacy policy',
     usage: 'Counting visits and games',
     counted:
-      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
+      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, cancel one before your first answer, open or finish How it works, share a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     published: 'Popular decks and likes',
     publishing:
       'If you publish a deck you built, our server at Cloudflare stores its deck ID, which contains its numbers, the time, and a random key that lets your browser take it down. Everyone can see the deck and its counts, but not its name or who made it. It stays until you take it down, which deletes its counts too.',
     deckCounts:
-      'When you start, finish or like a deck your browser knows is under Popular decks, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send, and how many decks they can add. A deck someone built is never part of this unless its maker published it, even if you share it.',
+      'When you start, finish or like a deck your browser knows is under Popular decks, alone or in a race, it tells the server, which adds one to that deck’s public total. Your browser also asks for these totals to show them. The server stores nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send, and how many decks they can add. A deck someone built is never part of this unless its maker published it, even if you share it.',
     likedDecks:
       'If you like a deck the game made for Practice, Time Attack or Endless, your browser sends the server its deck ID, a random code that says nothing about you. The server stores it with the time, and everyone can then find the deck under Popular decks. If you take your like back and nobody else likes the deck, the server deletes it and its counts.',
     dayLikes:
-      'When you finish a daily deck for the first time, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the home screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
+      'When you finish a daily deck on your first try, alone or in a race, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the home screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
     recentLikes:
       'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
+    resending:
+      'If one of these messages doesn’t get through, your browser keeps it and tries again for up to 30 days. Each has a random code of its own, so the server doesn’t count it twice. The server stores the code and when it arrived, but not what it was for, and deletes it after 30 days, when the next message arrives. No code is used for a second message, so they can’t show which messages came from the same person.',
     browser: 'What your browser saves',
     saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on popular decks and likes describes:',
     savedItems: [
@@ -639,6 +641,7 @@ export const en = {
       'the decks you build, with their names',
       'which decks under Popular decks you’ve come across, whether you’ve started, finished or liked them, and the keys to your own',
       'which daily decks you liked',
+      'finished games and likes the server hasn’t confirmed yet',
       'the name you last used in a lobby and, until you close the tab, your place in it',
       'the GitHub star count',
     ],

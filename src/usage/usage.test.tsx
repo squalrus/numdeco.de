@@ -65,11 +65,27 @@ test('counts visits and a finished game once each, then a new one that is quit',
   // The button ignores the first moment, so a held key can't press it.
   act(() => vi.advanceTimersByTime(1_000))
   click('Play again')
+  type(1)
   act(() => void window.dispatchEvent(new Event('pagehide')))
   expect(counted).toEqual([
     { event: 'gameStarted', ...game },
     { event: 'gameQuit', ...game },
   ])
+})
+
+test('a game quit before its first answer is only cancelled', () => {
+  open('https://numdeco.de/daily')
+  click('Play')
+  click('Quit')
+  expect(counted.map((sent) => (sent as { event: string }).event).filter((event) => event !== 'visit')).toEqual(['gameStarted', 'gameCancelled'])
+  expect(localStorage.getItem('results')).toBeNull()
+  expect(localStorage.getItem('history')).toBeNull()
+  // A wrong answer is enough to make it count.
+  click('Play')
+  type(1)
+  click('Quit')
+  expect(counted.filter((sent) => (sent as { event: string }).event === 'gameQuit')).toHaveLength(1)
+  expect(localStorage.getItem('results')).not.toBeNull()
 })
 
 test('tells daily decks, replays and friends’ links apart, without their IDs', () => {

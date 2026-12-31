@@ -551,20 +551,22 @@ export const de: Text = {
     cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
     usage: 'Besuche und Spiele zählen',
     counted:
-      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest oder abbrichst, „How it works“ öffnest oder abschließt, ein Deck teilst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
+      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest, abbrichst oder schon vor deiner ersten Antwort verlässt, „How it works“ öffnest oder abschließt, ein Deck teilst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
     notCounted:
       'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
     published: 'Beliebte Decks und „Gefällt mir“',
     publishing:
       'Wenn du ein selbst gebautes Deck veröffentlichst, speichert unser Server bei Cloudflare seine Deck-ID, die seine Zahlen enthält, den Zeitpunkt und einen zufälligen Schlüssel, mit dem dein Browser die Veröffentlichung beenden kann. Alle können das Deck und seine Zähler sehen, aber nicht seinen Namen oder von wem es ist. Es bleibt, bis du die Veröffentlichung beendest. Dann werden auch seine Zähler gelöscht.',
     deckCounts:
-      'Wenn du ein Deck, von dem dein Browser weiß, dass es unter Beliebte Decks steht, startest, schaffst oder mit „Gefällt mir“ markierst, meldet er das dem Server. Der erhöht dann die öffentliche Summe dieses Decks um eins. Dein Browser fragt diese Summen auch ab, um sie anzuzeigen. Der Server speichert nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden und wie viele Decks jemand hinzufügen kann. Ein selbst gebautes Deck ist davon nie betroffen, solange es nicht veröffentlicht wurde, auch wenn du es teilst.',
+      'Wenn du ein Deck, von dem dein Browser weiß, dass es unter Beliebte Decks steht, allein oder in einem Rennen startest oder schaffst oder es mit „Gefällt mir“ markierst, meldet er das dem Server. Der erhöht dann die öffentliche Summe dieses Decks um eins. Dein Browser fragt diese Summen auch ab, um sie anzuzeigen. Der Server speichert nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden und wie viele Decks jemand hinzufügen kann. Ein selbst gebautes Deck ist davon nie betroffen, solange es nicht veröffentlicht wurde, auch wenn du es teilst.',
     likedDecks:
       'Wenn du ein Deck, das das Spiel für Training, Gegen die Zeit oder Endlos erstellt hat, mit „Gefällt mir“ markierst, sendet dein Browser dem Server seine Deck-ID, einen zufälligen Code, der nichts über dich verrät. Der Server speichert sie mit dem Zeitpunkt, und alle können das Deck dann unter Beliebte Decks finden. Nimmst du das zurück und gefällt das Deck sonst niemandem, löscht der Server es samt seinen Zählern.',
     dayLikes:
-      'Wenn du ein Tagesdeck zum ersten Mal schaffst oder mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
+      'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
     recentLikes:
       'Um zu zeigen, was heute und diese Woche beliebt ist, speichert der Server auch, wie oft ein Deck an jedem der letzten sieben Tage mit „Gefällt mir“ markiert wurde. Ältere Tage löscht er, sobald das nächste „Gefällt mir“ eintrifft.',
+    resending:
+      'Kommt eine dieser Meldungen nicht an, behält dein Browser sie und versucht es bis zu 30 Tage lang erneut. Jede hat einen eigenen zufälligen Code, damit der Server sie nicht doppelt zählt. Der Server speichert den Code und wann er eintraf, aber nicht, worum es ging, und löscht ihn nach 30 Tagen, sobald die nächste Meldung eintrifft. Kein Code wird für eine zweite Meldung verwendet. Sie verraten also nicht, welche Meldungen von derselben Person stammen.',
     browser: 'Was dein Browser speichert',
     saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über beliebte Decks und „Gefällt mir“ beschreibt:',
     savedItems: [
@@ -574,6 +576,7 @@ export const de: Text = {
       'die Decks, die du baust, mit ihren Namen',
       'welche Decks unter Beliebte Decks du kennst, ob du sie gestartet, geschafft oder mit „Gefällt mir“ markiert hast, und die Schlüssel zu deinen eigenen',
       'welche Tagesdecks dir gefallen',
+      'geschaffte Spiele und „Gefällt mir“, die der Server noch nicht bestätigt hat',
       'den Namen, den du zuletzt in einer Lobby benutzt hast, und deinen Platz darin, bis du den Tab schließt',
       'die Zahl der Sterne auf GitHub',
     ],

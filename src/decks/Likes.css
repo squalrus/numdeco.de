@@ -1,4 +1,5 @@
-.like-count {
+.like-count,
+.finished-count {
   display: flex;
   flex: none;
   align-items: center;
@@ -7,6 +8,10 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--good);
+}
+
+.finished-count {
+  color: var(--quiet);
 }
 
 /* Filled in once it's liked. */

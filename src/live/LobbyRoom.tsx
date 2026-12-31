@@ -20,7 +20,7 @@ import type { Membership } from './membership'
 import type { PublicMember, Role } from './protocol'
 import { QrCode } from './QrCode'
 import { RaceScreen } from './RaceScreen'
-import { useLobby } from './useLobby'
+import { useLobby, type DuelState } from './useLobby'
 import './Live.css'
 
 interface LobbyRoomProps {
@@ -30,9 +30,14 @@ interface LobbyRoomProps {
   /** Saves this player's finished game, like any other. */
   onRecord: (game: Game, modeId: ModeId) => void
   /** Saves how a duel went for this player. */
-  onRecordDuel: (duel: PublicDuel, youId: string) => void
+  onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean) => void
   /** With one of the CLOSED codes. */
   onClosed: (reason: number) => void
+}
+
+/** Whether someone has answered any number of a duel. Their last answer may not have reached the server yet. */
+function hasPlayed({ standings, ownGuess }: DuelState, youId: string): boolean {
+  return ownGuess !== undefined || standings.some((standing) => standing.id === youId && standing.hasPlayed)
 }
 
 /** Where everyone waits for the game: who is here, what they'll play, and how to invite others. */
@@ -101,25 +106,25 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
   useEffect(() => {
     if (freshDuel !== undefined) countDuelStart()
   }, [freshDuel])
-  const recordDuel = useEffectEvent((duel: PublicDuel) => {
+  const recordDuel = useEffectEvent((duel: DuelState) => {
     if (recorded.current === duel.number || youId === undefined) return
     recorded.current = duel.number
-    onRecordDuel(duel, youId)
+    onRecordDuel(duel, youId, hasPlayed(duel, youId))
   })
   useEffect(() => {
     if (finishedDuel) recordDuel(finishedDuel)
   }, [finishedDuel])
 
   const deckInLobby = lobby?.deckId
-  const hasPlayed = you?.played
+  const knowsDeck = you?.played
   const tellPlayed = useEffectEvent((id: string) => {
     const chosen = parseDeckId(id)
     if (chosen && recordedResult(chosen.deck, chosen.modeId)) send({ type: 'played', deckId: id })
   })
   // After saving a finished race, so it notices that the deck is known now.
   useEffect(() => {
-    if (deckInLobby !== undefined && hasPlayed === false) tellPlayed(deckInLobby)
-  }, [deckInLobby, hasPlayed, finished])
+    if (deckInLobby !== undefined && knowsDeck === false) tellPlayed(deckInLobby)
+  }, [deckInLobby, knowsDeck, finished])
 
   // Leaving in the middle of a race or duel counts as quitting, as it does alone.
   const latest = useRef<() => void>(undefined)
@@ -128,9 +133,9 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
       if (duel && youId !== undefined && isDueling(duel, youId) && recorded.current !== duel.number) {
         recorded.current = duel.number
         const standings = duel.standings.map((one) => (one.id === youId ? { ...one, quit: true } : one))
-        onRecordDuel({ ...duel, standings }, youId)
+        onRecordDuel({ ...duel, standings }, youId, hasPlayed(duel, youId))
       }
-      if (!race || !ownGame || ownGame.finishedAt !== undefined || ownGame.round + ownGame.wrongAnswers === 0) return
+      if (!race || !ownGame || ownGame.finishedAt !== undefined) return
       const modeId = parseDeckId(race.deckId)?.modeId
       if (recorded.current === race.number || !modeId) return
       recorded.current = race.number

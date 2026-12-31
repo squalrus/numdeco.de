@@ -8,6 +8,11 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.0.13', date: '2026-12-31', summary: 'Leave a race or duel before your first answer, and it isn’t saved as quit' },
+  { version: '1.0.12', date: '2026-12-31', summary: 'Popular decks show how many finished with a small tick' },
+  { version: '1.0.11', date: '2026-12-31', summary: 'Finished games and likes now count even if your connection drops' },
+  { version: '1.0.10', date: '2026-12-31', summary: 'Finish a deck for the first time in a race, and it counts as finished' },
+  { version: '1.0.9', date: '2026-12-31', summary: 'A game you quit before your first answer no longer counts as quit' },
   { version: '1.0.8', date: '2026-12-30', summary: 'Popular decks show more daily decks, and likes count for more' },
   { version: '1.0.7', date: '2026-12-30', summary: 'Recent daily decks also show how each of your numbers went' },
   { version: '1.0.6', date: '2026-12-30', summary: 'The calendar of daily decks shows how each of your numbers went' },

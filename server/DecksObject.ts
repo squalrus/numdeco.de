@@ -17,6 +17,8 @@ const MAX_POPULAR = 50
 const DAY_MS = 86_400_000
 /** How many days each period covers, including today. */
 const DAYS_IN = { today: 1, week: 7 }
+/** How long a message's code is remembered. Browsers give up sending one after the same time. */
+const REMEMBER_MS = 30 * DAY_MS
 
 /** Fixed, because column names can't be filled in like values. */
 const CHANGES: Record<DeckEvent, string> = {
@@ -63,14 +65,16 @@ export class DecksObject extends DurableObject<Env> {
 
   /**
    * Returns false if the deck isn't listed. A like lists a generated deck, and taking back its
-   * last one removes it, because nobody else could.
+   * last one removes it, because nobody else could. A message that arrives again changes nothing.
    */
-  count(deck: ListableDeck, event: DeckEvent): boolean {
+  count(deck: ListableDeck, event: DeckEvent, once?: string): boolean {
+    if (this.#hasReceived(once)) return true
     const { id, type } = deck
     const isGenerated = type !== 'picked'
     if (isGenerated && event === 'liked') this.#add(deck, NO_KEY)
     const before = this.countsOf(id)
     if (!before) return false
+    this.#remember(once)
     this.ctx.storage.sql.exec(`UPDATE decks SET ${CHANGES[event]} WHERE id = ?`, id)
     if (event === 'liked') this.#addRecent(id)
     if (event === 'unliked' && before.likes > 0) this.#takeRecent(id)
@@ -84,7 +88,10 @@ export class DecksObject extends DurableObject<Env> {
       .toArray()[0]
   }
 
-  changeDay({ action, day }: DayRequest): void {
+  /** A message that arrives again changes nothing. */
+  changeDay({ action, day, once }: DayRequest): void {
+    if (this.#hasReceived(once)) return
+    this.#remember(once)
     if (action === 'completed') {
       this.ctx.storage.sql.exec(
         'INSERT INTO days (day, likes, completed) VALUES (?, 0, 1) ON CONFLICT (day) DO UPDATE SET completed = completed + 1',
@@ -149,6 +156,17 @@ export class DecksObject extends DurableObject<Env> {
       const lately = isAllTime ? {} : { recent }
       return type === 'daily' ? { day: id, completed: counts.completed, likes: counts.likes, ...lately } : { id, ...counts, ...lately }
     })
+  }
+
+  #hasReceived(once: string | undefined): boolean {
+    return once !== undefined && this.ctx.storage.sql.exec('SELECT 1 FROM received WHERE once = ?', once).toArray().length > 0
+  }
+
+  /** Keeps only the code and when it came, not what it was for. Also forgets old ones. */
+  #remember(once: string | undefined): void {
+    if (once === undefined) return
+    this.ctx.storage.sql.exec('DELETE FROM received WHERE at < ?', Date.now() - REMEMBER_MS)
+    this.ctx.storage.sql.exec('INSERT INTO received (once, at) VALUES (?, ?)', once, Date.now())
   }
 
   /** Does nothing if it's there already. */
@@ -227,6 +245,8 @@ export function setUpTables(sql: SqlStorage): void {
       PRIMARY KEY (id, day)
     )
   `)
+  sql.exec('CREATE TABLE IF NOT EXISTS received (once TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID')
+  sql.exec('CREATE INDEX IF NOT EXISTS received_at ON received (at)')
 }
 
 /** The first day of a period that ends today, in UTC. */

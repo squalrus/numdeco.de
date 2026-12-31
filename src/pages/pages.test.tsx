@@ -87,7 +87,7 @@ test('the privacy page covers everything the browser saves, and every other site
   ).join('\n')
   const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
   expect(keys.sort()).toEqual(
-    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'myDecks', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme'],
+    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'myDecks', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme', 'unsent'],
   )
   expect(sources.match(/\bfetch\(/g)).toHaveLength(4)
   // Live games use a WebSocket, made in one place.

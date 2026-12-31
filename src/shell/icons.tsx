@@ -122,6 +122,14 @@ export const LikeIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
+/** A tick in a circle, so it isn't taken for the plain one, which says that something is right or done. */
+export const FinishedIcon = ({ size }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M7.5 12.5l3 3 6-7" />
+  </Icon>
+)
+
 export const SoundIcon = ({ size = 20, on }: IconProps & { on: boolean }) => (
   <Icon size={size}>
     <path d="M4 9h4l5-4v14l-5-4H4z" />

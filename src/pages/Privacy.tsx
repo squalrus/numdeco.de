@@ -5,7 +5,7 @@ import './Pages.css'
 
 const EMAIL = 'games@squalr.us'
 /** Change this whenever the page's meaning changes. */
-const UPDATED = '2026-12-30'
+const UPDATED = '2026-12-31'
 const POLICIES = {
   netlify: 'https://www.netlify.com/privacy/',
   cloudflare: 'https://www.cloudflare.com/privacypolicy/',
@@ -73,6 +73,7 @@ export function Privacy() {
         <p>{privacy.likedDecks}</p>
         <p>{privacy.dayLikes}</p>
         <p>{privacy.recentLikes}</p>
+        <p>{privacy.resending}</p>
       </section>
       <section>
         <h2>{privacy.browser}</h2>

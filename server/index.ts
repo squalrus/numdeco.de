@@ -142,10 +142,10 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   const repeated = action === 'publish' ? visitor : `${visitor} ${id}`
   if (!(await env.DECK_REPEAT_LIMIT.limit({ key: repeated })).success) return answer(429)
   if (action === 'publish') return answer((await decks.publish(id, change.language, change.key)) ? 204 : 409)
-  const { language, type } = change
+  const { language, type, once } = change
   const lists = action === 'liked' && type !== 'picked' && !(await decks.isListed(id))
   if (lists && !(await env.DECK_LIST_LIMIT.limit({ key: visitor })).success) return answer(429)
-  return answer((await decks.count({ id, language, type }, action)) ? 204 : 404)
+  return answer((await decks.count({ id, language, type }, action, once)) ? 204 : 404)
 }
 
 /** The JSON in a request, or undefined if it's too long or broken. */

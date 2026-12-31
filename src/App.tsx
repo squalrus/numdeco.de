@@ -12,7 +12,7 @@ import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
 import { MyDecksScreen } from './decks/MyDecksScreen'
 import { PlayDeckScreen } from './decks/PlayDeckScreen'
 import { PopularDecksScreen } from './decks/PopularDecksScreen'
-import { rememberListed, tellDeck } from './decks/publishedDecks'
+import { rememberListed, sendUnsent, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -26,6 +26,7 @@ import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import type { PublicDuel } from './live/duel'
 import { LobbyScreen } from './live/LobbyScreen'
+import { answerCount } from './live/race'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
 import { addressIn, lobbyAddress, pageAddress, pageLanguages, readAddress } from './pages/address'
@@ -68,12 +69,16 @@ interface Session {
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
-function countEnd(game: Game, modeId: ModeId, play: Play) {
+/** Counts a game that is over. The public counts are for finished first tries, alone or in a race. */
+function countEnd(game: Game, modeId: ModeId, play: Play, isFirstTry: boolean) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
-  if (play !== 'first' || game.quit) return
+  if (!isFirstTry || game.quit) return
   const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
-  if (day === undefined) tellDeck(deckId(game.deck, modeId), 'completed')
-  else tellDayFinished(day)
+  if (day !== undefined) return tellDayFinished(day)
+  const id = deckId(game.deck, modeId)
+  // A race doesn't say so when it starts. Alone, it's known already, and only counts once.
+  void tellDeck(id, 'started')
+  void tellDeck(id, 'completed')
 }
 
 /** Remembers that a deck is listed, if its link or the list says so. */
@@ -127,7 +132,7 @@ export function App() {
   useEffect(() => {
     if (!session) return
     record(session)
-    if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session))
+    if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session), !session.recorded)
   }, [session])
 
   // Opening one's own deck, or playing a mode's new one, isn't a visit: the game itself is counted.
@@ -147,6 +152,14 @@ export function App() {
     return () => window.removeEventListener('pagehide', leave)
   }, [])
 
+  // Finished games and likes that didn't reach the server last time.
+  useEffect(() => {
+    const send = () => void sendUnsent()
+    send()
+    window.addEventListener('online', send)
+    return () => window.removeEventListener('online', send)
+  }, [])
+
   /** Saves a game that is over. Does nothing for one still being played. */
   function record(session: Session) {
     // First, because it may still have to work out older bests from the saved games.
@@ -157,19 +170,28 @@ export function App() {
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }
 
-  /** Saves a race like any other game: the first try of a deck is the one that counts. */
+  /**
+   * Saves a race like any other game: the first try of a deck is the one that counts. One stopped
+   * before the first answer is only cancelled.
+   */
   function recordRace(game: Game, modeId: ModeId) {
-    record({ game, modeId, recorded: recordedResult(game.deck, modeId), added: false, repeats: false })
-    countEnd(game, modeId, 'race')
+    if (game.quit && answerCount(game) === 0) return countGame('gameCancelled', game.deck, modeId, 'race')
+    const recorded = recordedResult(game.deck, modeId)
+    record({ game, modeId, recorded, added: false, repeats: false })
+    countEnd(game, modeId, 'race', !recorded)
   }
 
-  /** Saves a duel as won, lost or quit. One that ended without a winner was none of these. */
-  function recordDuel(duel: PublicDuel, youId: string) {
+  /**
+   * Saves a duel as won, lost or quit. One that ended without a winner was none of these, and one
+   * the player left before their first answer is only cancelled.
+   */
+  function recordDuel(duel: PublicDuel, youId: string, hasPlayed: boolean) {
     const hasQuit = duel.standings.some(({ id, quit }) => id === youId && quit)
     const isDecided = duel.winnerId !== undefined
-    const event = hasQuit || !isDecided ? 'gameQuit' : 'gameFinished'
+    const hasStopped = hasQuit || !isDecided
+    const event = !hasStopped ? 'gameFinished' : hasPlayed ? 'gameQuit' : 'gameCancelled'
     countUsage({ event, game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
-    if (!hasQuit && !isDecided) return
+    if (event === 'gameCancelled' || (!hasQuit && !isDecided)) return
     countPlay('duel')
     if (!hasQuit) earnCoin()
     addDuelToHistory(duel, youId)
@@ -177,7 +199,7 @@ export function App() {
 
   /**
    * Ends the current game, finished or not. It counts once a number has been answered, so nobody
-   * can look at a deck's numbers first and then play it for a score.
+   * can look at a deck's numbers first and then play it for a score. Before that, it's only cancelled.
    */
   function stop() {
     if (!session) return
@@ -185,8 +207,11 @@ export function App() {
     if (game.finishedAt === undefined) {
       // Not left to the effect, which never runs when the page is closing.
       const ended = quitGame(game, performance.now())
-      if (game.round + game.wrongAnswers > 0) record({ ...session, game: ended })
-      countEnd(ended, session.modeId, playOf(session))
+      if (answerCount(game) === 0) countGame('gameCancelled', game.deck, session.modeId, playOf(session))
+      else {
+        record({ ...session, game: ended })
+        countEnd(ended, session.modeId, playOf(session), !session.recorded)
+      }
     }
     setSession(undefined)
   }

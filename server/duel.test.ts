@@ -106,6 +106,17 @@ test('others see that someone answered, but not whether it was right', () => {
   expect(looksSame(start.duel, seen(start, 'Anna', 20).duel!)).toBe(true)
 })
 
+test('remembers who has answered, even wrongly, but not who only let the time run out', () => {
+  const answered = (lobby: Lobby) => publicDuel(lobby.duel!, OPEN).standings.map(({ hasPlayed }) => hasPlayed)
+  const start = duelOf('Anna')
+  expect(answered(start)).toEqual([undefined, undefined])
+  const after = answer(start, 'Anna', 2_000, { isRight: false })
+  expect(answered(after)).toEqual([undefined, true])
+  const over = next(after)
+  expect(over.duel!.open).toBeUndefined()
+  expect(answered(over)).toEqual([undefined, true])
+})
+
 test('nobody can claim more time than their connection explains', () => {
   const start = seen(seen(duelOf('Anna'), 'Host', 100), 'Anna', 5_000)
   const timeOf = (lobby: Lobby) => lobby.duel!.open!.answers[0]!.ms

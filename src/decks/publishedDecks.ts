@@ -1,7 +1,8 @@
 import { liveServer } from '../live/server'
 import type { Language } from '../numbers/numberToWords'
 import { readSetting, saveSetting } from '../settings/storage'
-import type { DayRequest, DeckCounts, DeckEvent, Period, PopularDay, PopularDeck, PopularType } from './publishing'
+import type { DeckCounts, DeckEvent, Period, PopularDay, PopularDeck, PopularType } from './publishing'
+import { addUnsent, randomKey, readUnsent, removeUnsent, type CountRequest } from './unsent'
 
 /*
  * The listed decks this browser knows of: from a link that says so, from the popular decks, or
@@ -34,8 +35,42 @@ export function rememberListed(id: string): void {
   if (!find(id)) save({ id, told: [] })
 }
 
-/** The last request, so counts asked for after it include it. */
-let sending: Promise<unknown> = Promise.resolve()
+/** Set while messages are on their way, so counts asked for meanwhile include them. */
+let sending: Promise<void> | undefined
+
+/** Tells the server to change a count. It's kept and sent again later if that doesn't work now. */
+export function sendCount(body: CountRequest): Promise<void> {
+  addUnsent(body)
+  return sendUnsent()
+}
+
+/** Sends what the server hasn't confirmed yet, one after another. Stops at the first that can't be counted now. */
+export function sendUnsent(): Promise<void> {
+  if (!sending && readUnsent().length > 0) sending = deliver()
+  return sending ?? Promise.resolve()
+}
+
+async function deliver(): Promise<void> {
+  for (let next = readUnsent()[0]; next; next = readUnsent()[0]) {
+    const { body, once } = next
+    const status = await change({ ...body, once })
+    // A refused like isn't kept, because the player is told and can give it again.
+    const isRefusedLike = status === 429 && 'id' in body && body.action === 'liked'
+    if (status === undefined || status >= 500 || (status === 429 && !isRefusedLike)) break
+    removeUnsent(next)
+    if (!('id' in body)) continue
+    if (status === 404) forget(body.id)
+    const refused = isRefusedLike && find(body.id)
+    if (refused) save({ ...refused, told: refused.told.filter((told) => told !== 'liked') })
+  }
+  sending = undefined
+}
+
+/** Waits for what is being sent. A result asks for its counts just before the game is counted, so that gets to start first. */
+export async function countsSent(): Promise<void> {
+  await Promise.resolve()
+  await sending
+}
 
 /**
  * Tells the server something happened to a listed deck, once. Does nothing for others, or the
@@ -47,15 +82,8 @@ export async function tellDeck(id: string, event: DeckEvent): Promise<boolean> {
   const undone = event === 'unliked' ? 'liked' : undefined
   if (undone ? !deck.told.includes(undone) : deck.told.includes(event)) return true
   save({ ...deck, told: undone ? deck.told.filter((told) => told !== undone) : [...deck.told, event] })
-  const answered = change({ action: event, id }).then((status) => {
-    if (status === 404) forget(id)
-    if (status !== 429 || event !== 'liked') return true
-    const refused = find(id)
-    if (refused) save({ ...refused, told: refused.told.filter((told) => told !== 'liked') })
-    return false
-  })
-  sending = answered
-  return answered
+  await sendCount({ action: event, id })
+  return event !== 'liked' || (find(id)?.told.includes('liked') ?? true)
 }
 
 export type PublishProblem = 'taken' | 'tooMany' | 'failed'
@@ -83,9 +111,7 @@ export async function takeDownDeck(id: string): Promise<boolean> {
 
 /** Returns 'gone' if the deck isn't listed any more, or undefined if the server can't be reached. */
 export async function deckCounts(id: string): Promise<DeckCounts | 'gone' | undefined> {
-  // A result shows its counts just before the game is counted, so wait for that to start.
-  await Promise.resolve()
-  await sending
+  await countsSent()
   const response = await request(`/${id}`)
   if (response?.status === 404) {
     forget(id)
@@ -100,15 +126,15 @@ export async function popularDecks(
   type: PopularType,
   period: Period,
 ): Promise<(PopularDeck | PopularDay)[] | undefined> {
-  await sending
+  await countsSent()
   const response = await request(`?language=${language}&type=${type}&period=${period}`)
   return response?.ok ? ((await response.json()) as (PopularDeck | PopularDay)[]) : undefined
 }
 
 /** The server reads the rest from the deck's ID. */
-type SentRequest = { action: DeckEvent; id: string } | { action: 'publish' | 'takeDown'; id: string; key: string }
+type SentRequest = CountRequest | { action: 'publish' | 'takeDown'; id: string; key: string }
 
-export async function change(body: SentRequest | DayRequest): Promise<number | undefined> {
+async function change(body: SentRequest): Promise<number | undefined> {
   // Still arrives when the page is closing.
   return (await request('', { method: 'POST', body: JSON.stringify(body), keepalive: true }))?.status
 }
@@ -120,10 +146,6 @@ export async function request(path: string, init?: RequestInit): Promise<Respons
   } catch {
     return undefined
   }
-}
-
-function randomKey(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 
 const find = (id: string) => readKnown().find((deck) => deck.id === id)

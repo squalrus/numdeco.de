@@ -1,4 +1,4 @@
-import { LikeIcon } from '../shell/icons'
+import { FinishedIcon, LikeIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import type { Likes } from './useLikes'
 import './Likes.css'
@@ -12,6 +12,18 @@ export function LikeCount({ likes = 0 }: { likes?: number }) {
       <LikeIcon size={14} />
       <span aria-hidden="true">{likes.toLocaleString(t.locale)}</span>
       <span className="visually-hidden">{t.published.dayLikes(likes)}</span>
+    </small>
+  )
+}
+
+/** How many finished a deck on their first try. Unlike likes, it also shows none. */
+export function FinishedCount({ finished }: { finished: number }) {
+  const t = useText()
+  return (
+    <small className="finished-count">
+      <FinishedIcon size={14} />
+      <span aria-hidden="true">{finished.toLocaleString(t.locale)}</span>
+      <span className="visually-hidden">{t.published.finished(finished)}</span>
     </small>
   )
 }

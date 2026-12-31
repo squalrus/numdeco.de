@@ -2,6 +2,46 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.13] — 2026-12-31
+
+### Added
+
+- **Cancelled games in the usage counter.** They have a total of their own, `gameCancelled`, beside games started, finished and quit. The privacy page says so in both languages. (Ref R109; `src/usage/events.ts`, `src/App.tsx`, `src/text/`)
+
+### Changed
+
+- **Races and duels can be cancelled too.** Stopping one before your first answer is no longer saved as quit, and a race doesn't use up the first try of its deck. After one answer, even a wrong one, it's quit, as in games alone. (Ref R109; `src/App.tsx`, `src/live/LobbyRoom.tsx`, `server/duel.ts`)
+
+## [1.0.12] — 2026-12-31
+
+### Changed
+
+- **An icon for finished.** Popular decks show how many finished a deck as a tick in a circle and a number, like the thumbs up for likes. Screen readers still get the word. (Ref R108; `src/shell/icons.tsx`, `src/decks/Likes.tsx`, `src/decks/PopularDecksScreen.tsx`)
+
+## [1.0.11] — 2026-12-31
+
+### Fixed
+
+- **Finished games and likes that got lost.** If one doesn't reach the server, the browser keeps it and sends it again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once. (Ref R107; `src/decks/unsent.ts`, `src/decks/publishedDecks.ts`, `src/daily/dayLikes.ts`, `src/decks/publishing.ts`, `server/DecksObject.ts`)
+
+### Changed
+
+- **Privacy page.** Explains what the browser keeps to send again, and the random codes, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+
+## [1.0.10] — 2026-12-31
+
+### Changed
+
+- **Races count as finished.** Someone whose first try of a daily or listed deck is in a race now adds to how many finished it, once per browser. Before, the race used up their first try without counting. Races finished before this version aren't added. (Ref R106; `src/App.tsx`)
+- **Privacy page.** Says that races count too, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
+
+## [1.0.9] — 2026-12-31
+
+### Changed
+
+- **Quitting before the first answer.** It now only cancels the game: the usage counter no longer counts it as quit. As before, nothing is saved, and the first try is still there. After one answer, even a wrong one, it's a try and saved as quit. (Ref R105; `src/App.tsx`)
+- **Backlog.** Adds the replays' order (Ref R93), sounds for the countdown (Ref R94), a clearer button after a game (Ref R95), syncing devices (Ref R96), turning Decks into Daily (Ref R97 to Ref R101), Practice in the totals (Ref R102), a chart of the usage counter (Ref R103) and a longer countdown before duels (Ref R104). (`BACKLOG.md`)
+
 ## [1.0.8] — 2026-12-30
 
 ### Changed
