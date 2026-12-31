@@ -27,7 +27,7 @@ Every finished game earns one **coin**, whatever its type, including replays, ra
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck by its ID or from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, right and wrong answers, and the end of a game have short sounds. On phones that support it, which iPhones don't, touching the keypad also vibrates. A button in the header, beside the one for light and dark mode, turns the sounds and the vibration off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
+Key presses, the 3, 2, 1 before a game, right and wrong answers, and the end of a game have short sounds. On phones that support it, which iPhones don't, touching the keypad also vibrates. A button in the header, beside the one for light and dark mode, turns the sounds and the vibration off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
 
 ## Addresses
 

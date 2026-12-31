@@ -1,6 +1,7 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import type { DeckInMode } from '../decks/ids'
 import { SegmentDisplay } from '../display/SegmentDisplay'
+import { playSound } from '../sound/sounds'
 import { useText } from '../text/text'
 import { gameRules } from './titles'
 import { useSecondsTo } from './useSecondsTo'
@@ -10,8 +11,14 @@ interface GetReadyProps extends DeckInMode {
   seconds: number
 }
 
-/** The large digits of a countdown. */
+/** The seconds that have a sound, however long the countdown is. */
+const SECONDS_HEARD = 3
+
+/** The large digits of a countdown, with a sound for 3, 2 and 1. */
 export function SecondsToStart({ seconds }: { seconds: number }) {
+  useEffect(() => {
+    if (seconds > 0 && seconds <= SECONDS_HEARD) playSound('count')
+  }, [seconds])
   return (
     <div className="get-ready-seconds" role="timer">
       <SegmentDisplay digits={String(seconds)} />

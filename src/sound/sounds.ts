@@ -3,7 +3,8 @@ import { onSettingChange } from '../settings/onSettingChange'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isSoundChoice, replacementFor, type SoundChoice, type SoundStyle } from './soundStyles'
 
-export type Sound = 'key' | 'right' | 'wrong' | 'end'
+/** 'count' is for each of the last seconds before a game. */
+export type Sound = 'key' | 'count' | 'right' | 'wrong' | 'end'
 
 interface Tone {
   hertz: number
@@ -25,6 +26,7 @@ interface Tone {
 const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   on: {
     key: [{ hertz: 520, at: 0, seconds: 0.06, shape: 'triangle', volume: 0.2 }],
+    count: [{ hertz: 740, at: 0, seconds: 0.12, shape: 'triangle', volume: 0.18 }],
     right: [
       { hertz: 660, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
       { hertz: 990, at: 0.07, seconds: 0.13, shape: 'sine', volume: 0.14 },
@@ -38,6 +40,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   marimba: {
     key: [{ hertz: 392, at: 0, seconds: 0.08, shape: 'sine', volume: 0.28 }],
+    count: [{ hertz: 587, at: 0, seconds: 0.18, shape: 'sine', volume: 0.26 }],
     right: [
       { hertz: 523, at: 0, seconds: 0.14, shape: 'sine', volume: 0.16 },
       { hertz: 784, at: 0.08, seconds: 0.2, shape: 'sine', volume: 0.16 },
@@ -56,6 +59,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* The quiet higher tone makes each one ring. */
   bells: {
     key: [{ hertz: 1568, at: 0, seconds: 0.1, shape: 'sine', volume: 0.12 }],
+    count: [{ hertz: 784, at: 0, seconds: 0.35, shape: 'sine', volume: 0.13 }],
     right: [
       { hertz: 1047, at: 0, seconds: 0.35, shape: 'sine', volume: 0.1 },
       { hertz: 2093, at: 0, seconds: 0.2, shape: 'sine', volume: 0.03 },
@@ -74,6 +78,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   alarmClock: {
     key: [{ hertz: 2000, at: 0, seconds: 0.035, shape: 'square', volume: 0.05 }],
+    count: [{ hertz: 1000, at: 0, seconds: 0.1, shape: 'square', volume: 0.045 }],
     right: [
       { hertz: 2000, at: 0, seconds: 0.06, shape: 'square', volume: 0.035 },
       { hertz: 2000, at: 0.1, seconds: 0.06, shape: 'square', volume: 0.035 },
@@ -88,6 +93,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   arcade: {
     key: [{ hertz: 880, at: 0, seconds: 0.05, shape: 'square', volume: 0.06 }],
+    count: [{ hertz: 440, at: 0, seconds: 0.12, shape: 'square', volume: 0.055 }],
     right: [
       { hertz: 988, at: 0, seconds: 0.07, shape: 'square', volume: 0.045 },
       { hertz: 1319, at: 0.07, seconds: 0.2, shape: 'square', volume: 0.045 },
@@ -109,6 +115,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* Two saws slightly out of tune, as in the 80s. */
   synth: {
     key: [{ hertz: 330, at: 0, seconds: 0.07, shape: 'sawtooth', volume: 0.09 }],
+    count: [{ hertz: 220, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.08 }],
     right: [
       { hertz: 440, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
       { hertz: 443, at: 0, seconds: 0.18, shape: 'sawtooth', volume: 0.04 },
@@ -130,6 +137,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* Croaks: a low buzz that shakes fast. */
   frog: {
     key: [{ hertz: 190, at: 0, seconds: 0.08, shape: 'sawtooth', volume: 0.12, to: 240 }],
+    count: [{ hertz: 150, at: 0, seconds: 0.16, shape: 'sawtooth', volume: 0.1, to: 200, wobble: { hertz: 28, depth: 50 } }],
     right: [
       { hertz: 170, at: 0, seconds: 0.14, shape: 'sawtooth', volume: 0.08, to: 230, wobble: { hertz: 28, depth: 60 } },
       { hertz: 210, at: 0.18, seconds: 0.2, shape: 'sawtooth', volume: 0.08, to: 300, wobble: { hertz: 28, depth: 70 } },
@@ -144,6 +152,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* Squeezed and let go. */
   duck: {
     key: [{ hertz: 1100, at: 0, seconds: 0.07, shape: 'triangle', volume: 0.16, to: 1700 }],
+    count: [{ hertz: 800, at: 0, seconds: 0.12, shape: 'triangle', volume: 0.15, to: 1300 }],
     right: [
       { hertz: 900, at: 0, seconds: 0.08, shape: 'triangle', volume: 0.13, to: 1900 },
       { hertz: 1900, at: 0.08, seconds: 0.07, shape: 'triangle', volume: 0.13, to: 1000 },
@@ -160,6 +169,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* A harp and, at the end of a game, a fanfare that is far too long on purpose. */
   fantasy: {
     key: [{ hertz: 587, at: 0, seconds: 0.1, shape: 'triangle', volume: 0.2 }],
+    count: [{ hertz: 784, at: 0, seconds: 0.2, shape: 'triangle', volume: 0.17 }],
     right: [
       { hertz: 587, at: 0, seconds: 0.2, shape: 'triangle', volume: 0.1 },
       { hertz: 880, at: 0.07, seconds: 0.2, shape: 'triangle', volume: 0.1 },
@@ -212,6 +222,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* A slide whistle, and a spring at the end. */
   cartoon: {
     key: [{ hertz: 300, at: 0, seconds: 0.08, shape: 'sine', volume: 0.24, to: 650 }],
+    count: [{ hertz: 1000, at: 0, seconds: 0.14, shape: 'sine', volume: 0.2, to: 550 }],
     right: [{ hertz: 400, at: 0, seconds: 0.28, shape: 'sine', volume: 0.14, to: 1700 }],
     wrong: [{ hertz: 1200, at: 0, seconds: 0.5, shape: 'sine', volume: 0.14, to: 130 }],
     end: [
@@ -223,6 +234,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   /* A wavering hum that lands or takes off. */
   ufo: {
     key: [{ hertz: 1400, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14, to: 700 }],
+    count: [{ hertz: 600, at: 0, seconds: 0.2, shape: 'sine', volume: 0.14, to: 900, wobble: { hertz: 16, depth: 80 } }],
     right: [{ hertz: 500, at: 0, seconds: 0.35, shape: 'sine', volume: 0.12, to: 1300, wobble: { hertz: 16, depth: 140 } }],
     wrong: [{ hertz: 700, at: 0, seconds: 0.55, shape: 'sine', volume: 0.13, to: 160, wobble: { hertz: 9, depth: 110 } }],
     end: [
@@ -233,6 +245,8 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
 }
 
 const SOUND_KEY = 'sound'
+/** A sound that can't start within this many milliseconds isn't played at all. */
+const LATEST_MS = 500
 
 let context: AudioContext | undefined
 
@@ -278,9 +292,18 @@ function playTones(tones: readonly Tone[]): void {
   if (typeof AudioContext === 'undefined') return
   try {
     context ??= new AudioContext()
-    // It's suspended before the first press, and phones interrupt it for a call, for example.
-    if (context.state !== 'running') void context.resume().catch(() => {})
-    for (const tone of tones) playTone(context, tone)
+    const current = context
+    const play = () => tones.forEach((tone) => playTone(current, tone))
+    if (current.state === 'running') return play()
+    // It's suspended before the first press, and phones interrupt it for a call, for example. Its clock
+    // stands still until then, so without a limit, a countdown's sounds would all play at once later.
+    const asked = performance.now()
+    void current
+      .resume()
+      .then(() => {
+        if (current === context && performance.now() - asked < LATEST_MS) play()
+      })
+      .catch(() => {})
   } catch {
     // No audio device, for example.
   }

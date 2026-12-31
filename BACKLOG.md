@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R94 | [Play a sound for 3, 2, 1 before a game](#play-a-sound-for-3-2-1-before-a-game) | Gameplay | S | M | — |
 | 11 | R110 | [Clean up the home screen](#clean-up-the-home-screen) | Interface | S | M | — |
 | 11 | R111 | [Reword the descriptions: no "free", and a plainer name for the game](#reword-the-descriptions-no-free-and-a-plainer-name-for-the-game) | Interface | S | M | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | Interface | M | M | — |
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | Interface | M | M | — |
+| 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 
 ---
 
@@ -26,7 +26,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R94 | [Play a sound for 3, 2, 1 before a game](#play-a-sound-for-3-2-1-before-a-game) | feature | S | M | — | — |
 | 7 | R104 | [Make the countdown before a duel 10 seconds](#make-the-countdown-before-a-duel-10-seconds) | improvement | S | L | — | — |
 
 ### Interface
@@ -61,15 +60,6 @@ No open items.
 ### Number engine
 
 ### Gameplay
-
-#### Play a sound for 3, 2, 1 before a game
-
-**Ref:** R94
-**Type:** feature
-**Depends:** —
-**Issue:** [#42](https://github.com/squalrus/numdeco.de/issues/42)
-**Why** — The countdown before a game is silent. A sound for each second would build anticipation and help players start on time without watching the digits.
-**Notes:** Add a countdown sound to every sound style in `src/sound/sounds.ts`, and play it as each second appears in `src/game/GetReady.tsx`. Races use the same screen, so they'd get it too. It must stay silent when sound is off. Open questions: whether the start itself gets a different sound, and whether duels, which show the same digits through `SecondsToStart`, should have it. A browser may block sound until the player has touched the page, such as when a race starts after a reload.
 
 #### Make the countdown before a duel 10 seconds
 

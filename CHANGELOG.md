@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.0] — 2026-12-31
+
+### Added
+
+- **A sound for 3, 2, 1.** Each of the last three seconds before a game has a short sound, in every sound style, so you can start on time without watching the digits. Races and duels have it too. It's silent while sound is off. (Ref R94, issue #42; `src/sound/sounds.ts`, `src/game/GetReady.tsx`)
+
+### Fixed
+
+- **No late sounds.** If the browser holds sound back, such as after a reload, sounds that would come more than half a second late are skipped instead of all playing at the next press. (`src/sound/sounds.ts`)
+
 ## [1.0.14] — 2026-12-31
 
 ### Changed
