@@ -77,7 +77,7 @@ test('a game quit before its first answer is only cancelled', () => {
   open('https://numdeco.de/daily')
   click('Play')
   click('Quit')
-  expect(counted.map((sent) => (sent as { event: string }).event)).not.toContain('gameQuit')
+  expect(counted.map((sent) => (sent as { event: string }).event).filter((event) => event !== 'visit')).toEqual(['gameStarted', 'gameCancelled'])
   expect(localStorage.getItem('results')).toBeNull()
   expect(localStorage.getItem('history')).toBeNull()
   // A wrong answer is enough to make it count.

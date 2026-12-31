@@ -551,7 +551,7 @@ export const de: Text = {
     cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
     usage: 'Besuche und Spiele zählen',
     counted:
-      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest oder abbrichst, „How it works“ öffnest oder abschließt, ein Deck teilst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
+      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest, abbrichst oder schon vor deiner ersten Antwort verlässt, „How it works“ öffnest oder abschließt, ein Deck teilst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
     notCounted:
       'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
     published: 'Beliebte Decks und „Gefällt mir“',

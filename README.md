@@ -35,7 +35,7 @@ Every screen has its own address, so it can be shared or bookmarked, and the bro
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that. A deck you built opens at its link too, where you can change it and others can play it. Its address follows every change, and a link sent earlier keeps the numbers it had.
 
-A game waits for a press of Play, then counts down three seconds before the first number appears and the clock starts. Quitting returns to where it was started, and going back or following the logo during a game counts as quitting.
+A game waits for a press of Play, then counts down three seconds before the first number appears and the clock starts. Quitting returns to where it was started, and going back or following the logo during a game counts as quitting. Before the first answer, any of these only cancels the game.
 
 ## Keypad & Input Rules
 
@@ -58,7 +58,7 @@ Practice, Time Attack and Endless are played alone or as a race with friends. Du
 
 The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
 
-For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first. Quitting before the first answer only cancels the game: nothing is saved or counted as quit.
+For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. A replay shuffles numbers of the same length, so you can't learn the order by heart. The first try has the same order for everyone. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first. Before the first answer, it's only a cancelled game.
 
 **Stats** shows, from top to bottom:
 
@@ -125,7 +125,7 @@ The page at `/privacy` and `/de/privacy` says what happens to visitors' data. Up
 
 ## Usage Counter
 
-The live site tells our server when someone opens a page, starts, finishes or quits a game, opens or finishes How it works, shares a deck, copies a deck ID, or invites to or creates a lobby. The server adds one to that hour's total and stores nothing else: no visitor IDs, IP addresses, deck IDs, numbers or scores. Every possible event is listed in [src/usage/events.ts](./src/usage/events.ts), and the server refuses anything else. Previews and local copies aren't counted. Blockers and lost connections make the totals a little low.
+The live site tells our server when someone opens a page, starts, finishes or quits a game, cancels one before the first answer, opens or finishes How it works, shares a deck, copies a deck ID, or invites to or creates a lobby. The server adds one to that hour's total and stores nothing else: no visitor IDs, IP addresses, deck IDs, numbers or scores. Every possible event is listed in [src/usage/events.ts](./src/usage/events.ts), and the server refuses anything else. Previews and local copies aren't counted. Blockers and lost connections make the totals a little low.
 
 To read them, open the `UsageObject` namespace in Cloudflare's dashboard under Durable Objects, choose Data Studio, and open the object named `all`. Hours are in UTC. For example, games per hour in the last day, shown in UTC-8:
 
@@ -180,6 +180,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Grade** | A letter from S+ to F for a finished game, from its score as a share of the most its deck allows. Only for games without a clock and with at least 5 numbers. |
 | **Replay** | Any later try of a deck that already has a recorded score. |
 | **Stats** | The page with a player's numbers, graphs, personal bests and history. |
+| **Cancelled game** | A game someone stopped before their first answer, alone, in a race or in a duel. It isn't saved, and the first try is still there. The usage counter keeps it apart from games that were quit. |
 | **History** | The games saved in this browser, including replays and games that were quit. Players see it as "Games" in Stats. |
 | **Pattern** | The row of symbols showing how each number went: fast (■), slow (◧) or retried (□). Shared messages use 🟩, ⬜ and ❌ instead, which have the same size in every font. In a duel, they stand for the fastest right answer, a slower one, and a wrong or missing one. |
 | **Round** | One attempt at one challenge. |

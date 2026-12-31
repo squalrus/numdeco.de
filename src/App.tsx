@@ -26,6 +26,7 @@ import { DONE_STEP, TRY_OUT_STEP } from './intro/slides'
 import { TryOut } from './intro/TryOut'
 import type { PublicDuel } from './live/duel'
 import { LobbyScreen } from './live/LobbyScreen'
+import { answerCount } from './live/race'
 import { About } from './pages/About'
 import { NotFound } from './pages/NotFound'
 import { addressIn, lobbyAddress, pageAddress, pageLanguages, readAddress } from './pages/address'
@@ -169,20 +170,28 @@ export function App() {
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
   }
 
-  /** Saves a race like any other game: the first try of a deck is the one that counts. */
+  /**
+   * Saves a race like any other game: the first try of a deck is the one that counts. One stopped
+   * before the first answer is only cancelled.
+   */
   function recordRace(game: Game, modeId: ModeId) {
+    if (game.quit && answerCount(game) === 0) return countGame('gameCancelled', game.deck, modeId, 'race')
     const recorded = recordedResult(game.deck, modeId)
     record({ game, modeId, recorded, added: false, repeats: false })
     countEnd(game, modeId, 'race', !recorded)
   }
 
-  /** Saves a duel as won, lost or quit. One that ended without a winner was none of these. */
-  function recordDuel(duel: PublicDuel, youId: string) {
+  /**
+   * Saves a duel as won, lost or quit. One that ended without a winner was none of these, and one
+   * the player left before their first answer is only cancelled.
+   */
+  function recordDuel(duel: PublicDuel, youId: string, hasPlayed: boolean) {
     const hasQuit = duel.standings.some(({ id, quit }) => id === youId && quit)
     const isDecided = duel.winnerId !== undefined
-    const event = hasQuit || !isDecided ? 'gameQuit' : 'gameFinished'
+    const hasStopped = hasQuit || !isDecided
+    const event = !hasStopped ? 'gameFinished' : hasPlayed ? 'gameQuit' : 'gameCancelled'
     countUsage({ event, game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
-    if (!hasQuit && !isDecided) return
+    if (event === 'gameCancelled' || (!hasQuit && !isDecided)) return
     countPlay('duel')
     if (!hasQuit) earnCoin()
     addDuelToHistory(duel, youId)
@@ -198,7 +207,8 @@ export function App() {
     if (game.finishedAt === undefined) {
       // Not left to the effect, which never runs when the page is closing.
       const ended = quitGame(game, performance.now())
-      if (game.round + game.wrongAnswers > 0) {
+      if (answerCount(game) === 0) countGame('gameCancelled', game.deck, session.modeId, playOf(session))
+      else {
         record({ ...session, game: ended })
         countEnd(ended, session.modeId, playOf(session), !session.recorded)
       }

@@ -2,6 +2,16 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.13] — 2026-12-31
+
+### Added
+
+- **Cancelled games in the usage counter.** They have a total of their own, `gameCancelled`, beside games started, finished and quit. The privacy page says so in both languages. (Ref R109; `src/usage/events.ts`, `src/App.tsx`, `src/text/`)
+
+### Changed
+
+- **Races and duels can be cancelled too.** Stopping one before your first answer is no longer saved as quit, and a race doesn't use up the first try of its deck. After one answer, even a wrong one, it's quit, as in games alone. (Ref R109; `src/App.tsx`, `src/live/LobbyRoom.tsx`, `server/duel.ts`)
+
 ## [1.0.12] — 2026-12-31
 
 ### Changed

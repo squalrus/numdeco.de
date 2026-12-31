@@ -37,6 +37,8 @@ test('adds up the same event in one row per hour, and stores nothing else that w
     ])
   }
   expect(await totalOf('gameStarted')).toBe(3)
+  expect((await count({ ...GAME, event: 'gameCancelled' })).status).toBe(204)
+  expect(await totalOf('gameCancelled')).toBe(1)
 })
 
 test('the hours work with SQLite’s own dates, as in the README', async () => {

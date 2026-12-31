@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.0.13', date: '2026-12-31', summary: 'Leave a race or duel before your first answer, and it isn’t saved as quit' },
   { version: '1.0.12', date: '2026-12-31', summary: 'Popular decks show how many finished with a small tick' },
   { version: '1.0.11', date: '2026-12-31', summary: 'Finished games and likes now count even if your connection drops' },
   { version: '1.0.10', date: '2026-12-31', summary: 'Finish a deck for the first time in a race, and it counts as finished' },

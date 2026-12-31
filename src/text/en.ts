@@ -616,7 +616,7 @@ export const en = {
     cloudflarePolicy: 'Cloudflare’s privacy policy',
     usage: 'Counting visits and games',
     counted:
-      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, open or finish How it works, share a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
+      'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, cancel one before your first answer, open or finish How it works, share a deck, copy a deck’s ID, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     published: 'Popular decks and likes',

@@ -11,7 +11,8 @@ import { LANGUAGES, PAGES } from '../pages/address'
 export const LIVE_HOST = 'numdeco.de'
 
 const VISITED = [...PAGES, 'newDeck', 'deck', 'lobbyRoom', 'brokenLink', 'notFound'] as const
-const GAME_EVENTS = ['gameStarted', 'gameFinished', 'gameQuit'] as const
+/** A game stopped before its player's first answer is cancelled, and quit after that. */
+const GAME_EVENTS = ['gameStarted', 'gameFinished', 'gameQuit', 'gameCancelled'] as const
 const GAMES = ['daily', 'practice', 'timeAttack', 'endless', 'picked', 'duel'] as const
 const PLAYS = ['first', 'replay', 'race', 'duel'] as const
 const ACTIONS = [

@@ -428,6 +428,57 @@ test('quitting a race saves it as quit and keeps you in the lobby', async () => 
   screen.getByText('Waiting for everyone to finish.')
 })
 
+/** Every game event the usage counter gets while something is played on the live site. */
+async function countedGames(play: () => Promise<void>) {
+  const { happyDOM } = window as unknown as { happyDOM: { setURL: (url: string) => void } }
+  const home = window.location.href
+  const counted: string[] = []
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) => {
+    if (url.endsWith('/usage')) counted.push((JSON.parse(init!.body as string) as { event: string }).event)
+    return Promise.reject(new Error('No network in tests'))
+  })
+  happyDOM.setURL('https://numdeco.de/')
+  try {
+    await play()
+  } finally {
+    cleanup()
+    happyDOM.setURL(home)
+  }
+  return counted.filter((event) => event.startsWith('game'))
+}
+
+test.each(['Quit', 'leave', 'ended by the host'])('a race stopped before the first answer is only cancelled: %s', async (way) => {
+  const counted = await countedGames(async () => {
+    const connection = await enterRace()
+    if (way === 'Quit') click('Quit')
+    if (way === 'leave') cleanup()
+    if (way === 'ended by the host') {
+      const standings = [standing('h', 'Host', { quit: true, finishedAt: 900 }), standing('a', 'Anna', { quit: true, finishedAt: 900 })]
+      act(() => connection.receive(race({ isOver: true, standings })))
+    }
+  })
+  expect(counted).toEqual(['gameStarted', 'gameCancelled'])
+  expect(pastGames()).toEqual([])
+  expect(localStorage.getItem('results')).toBeNull()
+})
+
+test.each([
+  { name: 'quit before the first answer', event: 'gameCancelled', saved: 0, play: () => click('Quit'), own: { quit: true } },
+  { name: 'quit after a wrong answer', event: 'gameQuit', saved: 1, play: () => click('Quit'), own: { quit: true, hasPlayed: true } },
+  { name: 'left before the first answer', event: 'gameCancelled', saved: 0, play: () => cleanup() },
+  { name: 'left right after an answer', event: 'gameQuit', saved: 1, play: () => (typeDigits('54'), cleanup()) },
+])('a duel $name counts as $event', async ({ event, saved, play, own }) => {
+  const counted = await countedGames(async () => {
+    const connection = await enter('a', { duel: DUEL })
+    act(() => connection.receive(duel()))
+    act(() => connection.receive(duel({ value: 321, elapsed: 0 })))
+    play()
+    if (own) act(() => connection.receive(duel({ value: 321, standings: points(0, 0, own) })))
+  })
+  expect(counted).toEqual(['gameStarted', event])
+  expect(pastDuels()).toHaveLength(saved)
+})
+
 test('the usage counter counts a race once when it starts and once when it ends', async () => {
   const { happyDOM } = window as unknown as { happyDOM: { setURL: (url: string) => void } }
   const home = window.location.href
@@ -614,12 +665,12 @@ test('after losing the connection in a duel, it sends the answer again', async (
   expect(guesses(next)).toHaveLength(1)
 })
 
-test('quitting or leaving a duel is saved as quit, and one without a winner is not saved', async () => {
+test('quitting or leaving a duel after an answer is saved as quit, and one without a winner is not saved', async () => {
   const connection = await enter('a', { duel: DUEL })
   act(() => connection.receive(duel({ value: 321, elapsed: 0 })))
   click('Quit')
   expect(connection.messages().at(-1)).toEqual({ type: 'quit' })
-  act(() => connection.receive(duel({ value: 321, standings: points(0, 0, { quit: true }) })))
+  act(() => connection.receive(duel({ value: 321, standings: points(0, 0, { quit: true, hasPlayed: true }) })))
   expect(pastDuels()).toMatchObject([{ won: false, quit: true }])
 
   act(() => connection.receive(duel({ number: 2 })))
@@ -627,7 +678,7 @@ test('quitting or leaving a duel is saved as quit, and one without a winner is n
   screen.getByRole('heading', { name: 'Duel over' })
   expect(pastDuels()).toHaveLength(1)
 
-  act(() => connection.receive(duel({ number: 3 })))
+  act(() => connection.receive(duel({ number: 3, standings: points(0, 0, { hasPlayed: true }) })))
   cleanup()
   expect(connection.messages().at(-1)).toEqual({ type: 'quit' })
   expect(pastDuels()).toHaveLength(2)
