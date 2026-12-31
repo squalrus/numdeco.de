@@ -41,14 +41,6 @@ const type = (value: number) => {
 const playAll = (deck: Deck) => {
   for (let i = 0; i < 10; i++) type(challengeAt(deck, i)!.value)
 }
-/** A replay is shuffled, so this reads each number from the screen. */
-const playReplay = (deck: Deck) => {
-  for (let i = 0; i < 10; i++) {
-    const words = document.querySelector('.prompt')!.textContent
-    const challenges = Array.from({ length: 10 }, (_, j) => challengeAt(deck, j)!)
-    type(challenges.find(({ value, rulesetId }) => numberToWords(value, RULESETS[rulesetId]) === words)!.value)
-  }
-}
 const language = () =>
   screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
 /** The last copied text, which ends with the link. */
@@ -140,7 +132,7 @@ test('a deck played before shows its recorded score, and replays never change it
   screen.getByRole('button', { name: 'Play again for fun' })
   screen.getByText(`Your score ${score}`)
   await click('Play again for fun')
-  playReplay(DECK)
+  playAll(DECK)
   screen.getByText('Replay finished')
   // Sharing passes on the score that counts.
   await click('Share this game')

@@ -230,8 +230,7 @@ export function App() {
     countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
     if (!recorded) tellDeck(deckId(deck, modeId), 'started')
     setSession({
-      // The first try has the same order for everyone, so recorded scores stay comparable.
-      game: startGame(deck, MODES[modeId].limits, performance.now() + GET_READY_MS, recorded && Math.floor(Math.random() * 2 ** 32)),
+      game: startGame(deck, MODES[modeId].limits, performance.now() + GET_READY_MS),
       modeId,
       scoreToBeat,
       recorded,

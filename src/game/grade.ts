@@ -46,7 +46,6 @@ interface SavedGame extends DeckInMode {
 /** The same for a saved game. */
 export function savedPercent({ deck, modeId, score, marks, quit }: SavedGame): number | undefined {
   if (quit || 'timeLimit' in MODES[modeId].limits) return undefined
-  // A replay's order is different, but its highest score is the same.
   return percent(score, Array.from({ length: marks.length }, (_, i) => challengeAt(deck, i)!))
 }
 

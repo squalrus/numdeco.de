@@ -11,8 +11,8 @@ const picked = (...values: number[]): Deck => ({
 })
 
 /** Plays to the end, always this slow, with a wrong answer first in the rounds given. */
-function play(deck: Deck, msPerDigit: number, missedRounds: number[] = [], shuffle?: number): Game {
-  let game = startGame(deck, MODES.practice.limits, 0, shuffle)
+function play(deck: Deck, msPerDigit: number, missedRounds: number[] = []): Game {
+  let game = startGame(deck, MODES.practice.limits, 0)
   let now = 0
   for (let next = currentChallenge(game); next; next = currentChallenge(game)) {
     const digits = String(next.value)
@@ -24,10 +24,9 @@ function play(deck: Deck, msPerDigit: number, missedRounds: number[] = [], shuff
 }
 const ALL = Array.from({ length: 10 }, (_, i) => i)
 
-test('the highest score is for instant answers without a mistake, also in a replay', () => {
+test('the highest score is for instant answers without a mistake', () => {
   const challenges = ALL.map((i) => challengeAt(PRACTICE, i)!)
   expect(play(PRACTICE, 0).score).toBe(highestScore(challenges))
-  expect(play(PRACTICE, 0, [], 7).score).toBe(highestScore(challenges))
 })
 
 test.each([
@@ -48,15 +47,13 @@ test('missing every number gets an F, and one miss halfway still leaves a perfec
   expect(gradeOf(play(PRACTICE, 0, [5]))).toBe('A')
 })
 
-test('a saved game gets the same grade as when it was played, also a replay', () => {
-  for (const shuffle of [undefined, 7]) {
-    const game = play(PRACTICE, 700, [3], shuffle)
-    const saved = { deck: PRACTICE, modeId: 'practice', score: game.score, marks: game.marks } as const
-    expect(savedPercent(saved)).toBe(percentOf(game))
-    expect(gradeFor(savedPercent(saved))).toBe(gradeOf(game))
-    expect(savedPercent({ ...saved, quit: true })).toBeUndefined()
-    expect(savedPercent({ ...saved, modeId: 'timeAttack' })).toBeUndefined()
-  }
+test('a saved game gets the same grade as when it was played', () => {
+  const game = play(PRACTICE, 700, [3])
+  const saved = { deck: PRACTICE, modeId: 'practice', score: game.score, marks: game.marks } as const
+  expect(savedPercent(saved)).toBe(percentOf(game))
+  expect(gradeFor(savedPercent(saved))).toBe(gradeOf(game))
+  expect(savedPercent({ ...saved, quit: true })).toBeUndefined()
+  expect(savedPercent({ ...saved, modeId: 'timeAttack' })).toBeUndefined()
 })
 
 test('a score exactly at a limit reaches it', () => {

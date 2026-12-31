@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.0.14] — 2026-12-31
+
+### Changed
+
+- **Replays keep the deck's order.** Playing a deck again shows its numbers in the same order as the first try. Before, a replay shuffled numbers of the same length. Daily decks, races and duels already gave every player the same numbers in the same order, so now every game of a deck is equal for everyone. The first try is still the only one that counts. (Ref R93, issue #41; `src/App.tsx`, `src/game/game.ts`, `src/decks/replay.ts`)
+- **Backlog.** Adds a cleaner home screen (Ref R110), plainer descriptions (Ref R111) and a review of the menu and footer (Ref R112). (`BACKLOG.md`)
+
 ## [1.0.13] — 2026-12-31
 
 ### Added
