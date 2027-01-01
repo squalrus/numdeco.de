@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.4] — 2026-12-31
+
+### Changed
+
+- **Back to home.** The button at the end of a game was called "Change mode" ("Modus wechseln" in German). It always led to the home screen, and now says so, like the same button elsewhere. (Ref R95, issue #43; `src/game/ResultScreen.tsx`, `src/text/`)
+
 ## [1.2.3] — 2026-12-31
 
 ### Changed

@@ -27,7 +27,7 @@ interface ResultScreenProps {
   /** The best score in this mode and ruleset from before this game. */
   best?: number
   onPlayAgain: () => void
-  onChangeMode: () => void
+  onHome: () => void
 }
 
 /** Shows how a finished game went. */
@@ -38,7 +38,7 @@ export function ResultScreen({
   recorded,
   best,
   onPlayAgain,
-  onChangeMode,
+  onHome,
 }: ResultScreenProps) {
   const t = useText()
   const finishedAt = game.finishedAt ?? game.startedAt
@@ -126,8 +126,8 @@ export function ResultScreen({
           </ShareButton>
           <LikeButton likes={likes} />
         </div>
-        <button type="button" className="button text" onClick={onChangeMode}>
-          {t.result.changeMode}
+        <button type="button" className="button text" onClick={onHome}>
+          {t.backToHome}
         </button>
       </div>
     </div>

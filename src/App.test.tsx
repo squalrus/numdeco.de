@@ -169,11 +169,11 @@ test('an Enter pressed just as time runs out does not skip the result', () => {
   expect(screen.getByRole('timer').textContent).toBe('90 s')
 })
 
-test('changing mode returns to the start with the last mode ready', () => {
+test('going home from a result returns to the start with the last mode ready', () => {
   render(<App />)
   start('Time Attack')
   wait(90_000)
-  click('Change mode')
+  click('Back to home')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Time Attack' }))
 })
 

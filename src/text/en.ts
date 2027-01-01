@@ -219,7 +219,6 @@ export const en = {
     toBeat: 'To beat',
     playAgain: 'Play again',
     share: 'Share this game',
-    changeMode: 'Change mode',
     beat: (score: number) => `You beat ${score}!`,
     tied: (score: number) => `You tied with ${score}`,
     stillToBeat: (score: number) => `${score} still to beat`,

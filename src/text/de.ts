@@ -208,7 +208,6 @@ export const de: Text = {
     toBeat: 'Zu schlagen',
     playAgain: 'Noch mal spielen',
     share: 'Spiel teilen',
-    changeMode: 'Modus wechseln',
     beat: (score) => `Du hast ${score} geschlagen!`,
     tied: (score) => `Gleichstand mit ${score}`,
     stillToBeat: (score) => `${score} noch nicht geschlagen`,

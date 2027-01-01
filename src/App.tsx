@@ -399,7 +399,7 @@ export function App() {
           recorded={recorded}
           best={best}
           onPlayAgain={() => (repeats ? play({ deck: game.deck, modeId, scoreToBeat }, true) : playMode(modeId))}
-          onChangeMode={goToStart}
+          onHome={goToStart}
         />
       )
     }

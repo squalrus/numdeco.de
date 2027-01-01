@@ -12,7 +12,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | Interface | S | L | — |
+| 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
 
 ---
 
@@ -34,7 +34,6 @@ No open items.
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | improvement | M | M | — | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | improvement | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
-| 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | improvement | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -76,15 +75,6 @@ No open items.
 - **Races.** In a lobby, someone may already have played the chosen deck, and the lobby marks them. Either races stay the one exception, as today: saved in the history as a replay, with a coin, but without changing the first score or personal bests. Or such a race counts as Practice, which could then set a Practice best with numbers the player has seen.
 
 Replays already in the history need to keep their tag, and the statistics must keep leaving them out. Also affected: `recorded` on the result screen, the `replay` value in `src/usage/events.ts` with the privacy page's wording in both languages, and README.md (the coins, first tries, the Stats table and the term **Replay**).
-
-#### Rename "Change mode" to "Back to home"
-
-**Ref:** R95
-**Type:** improvement
-**Depends:** —
-**Issue:** [#43](https://github.com/squalrus/numdeco.de/issues/43)
-**Why** — The "Change mode" button on the result screen goes to the home page, so its label should say so.
-**Notes:** Only the label changes. "Back to home" already exists as `backToHome` in `src/text/en.ts` and `de.ts` ("Zum Start"), so use it in `src/game/ResultScreen.tsx` and remove `result.changeMode`. Rename the `onChangeMode` prop to match, and update the tests that click "Change mode".
 
 #### Review the Stats page as a whole
 
