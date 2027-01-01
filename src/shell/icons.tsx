@@ -163,6 +163,56 @@ export const MenuIcon = ({ size = 20 }: IconProps) => (
   </Icon>
 )
 
+/** A globe. */
+export const LanguageIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18" />
+  </Icon>
+)
+
+export const InfoIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M12 11v6M12 7v2" />
+  </Icon>
+)
+
+/** A sparkle. */
+export const NewsIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />
+  </Icon>
+)
+
+/** A padlock. */
+export const PrivacyIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <rect x="5" y="11" width="14" height="9" rx="1" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </Icon>
+)
+
+/** A flag. */
+export const ReportIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M5 21V4h13l-3 4.5 3 4.5H5" />
+  </Icon>
+)
+
+export const CodeIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14" />
+  </Icon>
+)
+
+export const GamepadIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <rect x="2.5" y="7" width="19" height="11" rx="4" />
+    <path d="M8 10v5M5.5 12.5h5M15 14h2M16.5 11h2" />
+  </Icon>
+)
+
 export const QuitIcon = ({ size }: IconProps) => (
   <Icon size={size}>
     <path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4" />

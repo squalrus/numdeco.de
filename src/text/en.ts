@@ -97,9 +97,6 @@ export const en = {
   shell: {
     home: 'Num Decode, home',
     menu: 'Menu',
-    settings: 'Settings',
-    /** Above the menu's links. */
-    more: 'More',
     /** Leads to GitHub, where people choose between a bug and a suggestion. */
     reportIssue: 'Report an issue',
     about: 'About',
@@ -108,8 +105,6 @@ export const en = {
     stars: 'Stars on GitHub',
   },
   theme: {
-    /** In the menu, before the theme's name. */
-    title: 'Theme',
     light: 'Switch to light mode',
     dark: 'Switch to dark mode',
     choose: 'Choose a theme',
@@ -145,8 +140,6 @@ export const en = {
     owned: 'Yours',
   },
   sound: {
-    /** In the menu, before "On", "Off" or the sound's name. */
-    title: 'Sound',
     on: 'Turn sound on',
     off: 'Turn sound off',
     choose: 'Choose a sound',

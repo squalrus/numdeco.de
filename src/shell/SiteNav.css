@@ -133,7 +133,7 @@
     scroll-padding-bottom: 7.75rem;
   }
 
-  /* Fills the window, so the footer only shows after scrolling. */
+  /* Fills the window above the bar. */
   #root:has(.nav) .page {
     min-height: calc(100svh - 4.125rem - var(--nav-height));
   }

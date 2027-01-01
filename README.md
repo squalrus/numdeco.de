@@ -21,13 +21,13 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 **English (Standard)**, without the swap, is no longer offered for new games. Old links, history and personal bests that use it still work.
 
-A dialog switches ruleset, which is only possible outside a game. **Theme** in the menu switches between light and dark mode, and the browser remembers it. While playing, a button in the header does the same. Once a player has bought a theme, it opens a dialog with all of their themes instead.
+**Number language** in the menu switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it. Once a player has bought a theme, it opens a dialog with all of their themes instead.
 
-Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the menu shows the coins and opens the **store**, which sells themes and sounds. A sound's first tone can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
+Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the theme button shows the coins and opens the **store**, which sells themes and sounds. A sound's first tone can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
 
 The address alone decides the language, for the numbers and the interface together: `/` is always English, and `/de/` is always German. Nobody is redirected because of their browser or an earlier choice. Choosing a ruleset in the other language goes to that language's address. Shared decks work the same way: a German deck's link starts with `/de/d/`, and an English one's with `/d/`. Opening a German deck from Stats also moves to `/de/`. What's new exists only in English, at `/changelog`.
 
-Key presses, the 3, 2, 1 before a game, right and wrong answers, and the end of a game have short sounds. On phones that support it, which iPhones don't, touching the keypad also vibrates. **Sound** in the menu turns the sounds and the vibration off, and the browser remembers that too. While playing, it's a button in the header, beside the one for light and dark mode. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
+Key presses, the 3, 2, 1 before a game, right and wrong answers, and the end of a game have short sounds. On phones that support it, which iPhones don't, touching the keypad also vibrates. A button in the header, beside the one for light and dark mode, turns the sounds and the vibration off, and the browser remembers that too. Once a player has bought a sound, it opens a dialog with off, on and their sounds instead.
 
 ## Addresses
 
@@ -105,7 +105,7 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has the navigation, the language, the coins and a menu, which holds the settings, About, What's new, Privacy and the links to GitHub. Privacy is in the footer too, with the publisher and the version. While playing, the header keeps only what a game needs, and the navigation, footer and background are hidden, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has sound, theme, the coins and a menu, which holds the language, About, What's new with the version, Privacy, and the links to GitHub and the publisher. There is no footer, so phones have more room. While playing, the header keeps only what a game needs, and the navigation, menu and background are hidden, so little distracts from the number.
 
 `/style` shows every colour, theme, sound, button, icon, text style and played card, with what each is for. It's for designers, only in English, and nothing links to it.
 

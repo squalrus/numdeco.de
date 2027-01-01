@@ -94,8 +94,6 @@ export const de: Text = {
   shell: {
     home: 'Num Decode, Start',
     menu: 'Menü',
-    settings: 'Einstellungen',
-    more: 'Mehr',
     reportIssue: 'Problem melden',
     about: 'Über',
     privacy: 'Datenschutz',
@@ -103,7 +101,6 @@ export const de: Text = {
     stars: 'Sterne auf GitHub',
   },
   theme: {
-    title: 'Design',
     light: 'Zum hellen Design wechseln',
     dark: 'Zum dunklen Design wechseln',
     choose: 'Design auswählen',
@@ -138,7 +135,6 @@ export const de: Text = {
     owned: 'Gehört dir',
   },
   sound: {
-    title: 'Ton',
     on: 'Ton einschalten',
     off: 'Ton ausschalten',
     choose: 'Ton auswählen',

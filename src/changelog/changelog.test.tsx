@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, test } from 'vitest'
 import changelog from '../../CHANGELOG.md?raw'
 import packageJson from '../../package.json'
@@ -31,9 +31,10 @@ test('lines are short', () => {
   for (const { summary } of CHANGELOG_ENTRIES) expect(summary.length).toBeLessThan(75)
 })
 
-test('the version in the footer leads to the changelog', () => {
+test('the version in the menu leads to the changelog', () => {
   render(<App />)
-  const link = screen.getByRole<HTMLAnchorElement>('link', { name: /^v\d/ })
+  fireEvent.click(screen.getByRole('button', { name: 'Menu' }))
+  const link = screen.getByRole<HTMLAnchorElement>('link', { name: /^What’s new v\d/ })
   cleanup()
   window.history.replaceState(null, '', link.getAttribute('href'))
   render(<App />)

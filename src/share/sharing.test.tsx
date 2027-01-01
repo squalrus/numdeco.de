@@ -41,8 +41,13 @@ const type = (value: number) => {
 const playAll = (deck: Deck) => {
   for (let i = 0; i < 10; i++) type(challengeAt(deck, i)!.value)
 }
-const language = () =>
-  screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
+/** The menu says it. */
+const language = () => {
+  fireEvent.click(screen.getByRole('button', { name: /^Men[uü]$/ }))
+  const label = screen.getByRole('button', { name: /^Number language/ }).getAttribute('aria-label')
+  act(() => document.querySelector('dialog')!.close())
+  return label
+}
 /** The last copied text, which ends with the link. */
 const copied = () => writeText.mock.calls.at(-1)![0]
 const copiedLink = () => copied().split('\n').at(-1)!

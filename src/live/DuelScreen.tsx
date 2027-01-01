@@ -30,7 +30,7 @@ interface DuelScreenProps extends Pick<LobbyActions, 'send' | 'guess' | 'quitDue
   you: PublicMember
   duel: DuelState
   isLost: boolean
-  /** The site's header and footer. */
+  /** The site's header and navigation. */
   frame: Frame
   onDone: () => void
 }
@@ -99,7 +99,7 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
     )
   }
 
-  // Playing hides the footer and more, so keep it that way between numbers, or the page would jump.
+  // Playing hides the navigation and more, so keep it that way between numbers, or the page would jump.
   return frame(
     <div className={you.role === 'spectator' ? 'race-board duel-board big' : 'race-board duel-board'}>
       {lost}

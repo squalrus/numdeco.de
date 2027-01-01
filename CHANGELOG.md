@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.6] — 2026-12-31
+
+### Changed
+
+- **Everything secondary is in the menu.** It now has the number language, About, What's new with the version, Privacy, reporting an issue, GitHub and the publisher, each with an icon. Sound and theme are back in the header on every screen, beside the coins. (Ref R112; `src/shell/MenuButton.tsx`, `src/shell/Shell.tsx`, `src/settings/RulesetPicker.tsx`, `src/shell/icons.tsx`)
+- **Backlog.** Adds more vertical spacing on the duel screen between numbers (Ref R114). It doesn't ship here. (`BACKLOG.md`)
+
+### Removed
+
+- **The footer.** Its links are in the menu, which leaves more room on phones. (Ref R112; `src/shell/Shell.tsx`, `src/shell/Shell.css`)
+
 ## [1.2.5] — 2026-12-31
 
 ### Added

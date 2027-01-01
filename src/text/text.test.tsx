@@ -28,12 +28,14 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 test('the address alone decides the language', () => {
   open('/')
   screen.getByRole('button', { name: 'Practice' })
+  click('Menu')
   screen.getByRole('button', { name: 'Number language: English' })
   expect(language()).toBe('en')
 
   for (const address of ['/de/', '/de']) {
     open(address)
     screen.getByRole('button', { name: 'Training' })
+    click('Menü')
     screen.getByRole('button', { name: 'Sprache der Zahlen: Deutsch' })
     expect(language()).toBe('de')
   }
@@ -45,9 +47,11 @@ test.each([
   ['/privacy', '/de/privacy'],
 ])('the picker links %s and %s to each other', (english, german) => {
   open(english)
+  click('Menu')
   click(/^Number language/)
   expect(linkTo(/^Deutsch/)).toBe(german)
   open(german)
+  click('Menü')
   click(/^Sprache der Zahlen/)
   expect(linkTo(/^English/)).toBe(english)
 })
@@ -55,11 +59,10 @@ test.each([
 test('links on German pages stay German, except to the changelog', () => {
   open('/de/about')
   expect(linkTo(/^Num Decode/)).toBe('/de/')
-  expect(linkTo(/^Datenschutz$/)).toBe('/de/privacy')
-  expect(linkTo(/^v\d/)).toBe('/changelog')
   click('Menü')
+  expect(linkTo(/^Datenschutz$/)).toBe('/de/privacy')
   expect(linkTo(/^Über$/)).toBe('/de/about')
-  expect(linkTo(/^Neuigkeiten$/)).toBe('/changelog')
+  expect(linkTo(/^Neuigkeiten v\d/)).toBe('/changelog')
 })
 
 test('a missing German page is in German, and leads to the German start', () => {

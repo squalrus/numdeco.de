@@ -329,7 +329,7 @@ export function App() {
     return framed(screen())
   }
 
-  /** Puts the header and footer around a screen. See Frame. */
+  /** Puts the header and navigation around a screen. See Frame. */
   function framed(content: ReactNode, playTools?: ReactNode) {
     const onIntro = !session && introStep !== undefined
     return (
@@ -340,13 +340,15 @@ export function App() {
         onOpen={leaveTo}
         language={
           // A game keeps its language, and the intro always uses English words.
-          onIntro || playTools ? undefined : (
+          onIntro || playTools ? undefined : (close) => (
             <RulesetPicker
               value={rulesetId}
               addressFor={addressFor}
               onChange={(id) => {
                 // A game keeps one ruleset, so changing it goes back to the start.
-                if (id !== rulesetId && (session || waiting)) goToStart()
+                if (id === rulesetId || !(session || waiting)) return
+                close()
+                goToStart()
               }}
             />
           )

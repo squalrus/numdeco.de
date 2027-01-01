@@ -1,12 +1,9 @@
-.menu-list {
-  margin-top: 0.375rem;
-}
-
-.menu-list li {
+/* Only its own rows, not those of a dialog opened from one. */
+.menu-list > li {
   border-top: 1px solid var(--line);
 }
 
-.menu-list li > :is(a, button) {
+.menu-list > li > :is(a, button) {
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -23,23 +20,22 @@
   cursor: pointer;
 }
 
-/* As wide as each other, so the names line up. */
-.menu-list li > button > .icon {
-  width: 1.25rem;
+.menu-list > li > :is(a, button) > .icon {
+  flex: none;
 }
 
 /* Inside the list, an outer outline would be cut off. */
-.menu-list li > :is(a, button):focus-visible {
+.menu-list > li > :is(a, button):focus-visible {
   outline-offset: -3px;
 }
 
 @media (hover: hover) {
-  .menu-list li > :is(a, button):hover {
+  .menu-list > li > :is(a, button):hover {
     background: var(--key);
   }
 }
 
-/* What a setting is now, or how many stars. */
+/* What a setting is now, the version, or how many stars. */
 .menu-value {
   display: inline-flex;
   align-items: center;

@@ -25,7 +25,7 @@ import './Live.css'
 
 interface LobbyRoomProps {
   membership: Membership
-  /** The site's header and footer. */
+  /** The site's header and navigation. */
   frame: Frame
   /** Saves this player's finished game, like any other. */
   onRecord: (game: Game, modeId: ModeId) => void

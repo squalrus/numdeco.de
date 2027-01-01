@@ -6,29 +6,28 @@ import { useText } from '../text/text'
 import { ThemeButton } from '../themes/ThemeButton'
 import { Backdrop } from './Backdrop'
 import { Logo } from './Logo'
-import { MenuButton } from './MenuButton'
+import { MenuButton, type MenuProps } from './MenuButton'
 import { PageLink } from './PageLink'
 import { SiteNav, type SiteNavProps } from './SiteNav'
-import { VERSION } from './version'
 import './Shell.css'
 
 /**
- * Puts the header and footer around a screen. While playing, it also gets the game's own buttons
+ * Puts the header and navigation around a screen. While playing, it also gets the game's own buttons
  * for the header, and leaves out everything that could distract from the number, even the navigation.
  */
 export type Frame = (content: ReactNode, playTools?: ReactNode) => ReactNode
 
 interface ShellProps extends SiteNavProps {
-  /** The number language picker. Left out where the language can't change. */
-  language?: ReactNode
+  /** The number language picker for the menu. Left out where the language can't change. */
+  language?: MenuProps['language']
   /** The game's own buttons, such as Quit. Set only while playing. */
   playTools?: ReactNode
   children: ReactNode
 }
 
 /**
- * The header around every screen, and the navigation, footer and backdrop around every one except
- * playing. Sound and theme are in the menu, except while playing, when they're one press away.
+ * The header around every screen, and the navigation, menu and backdrop around every one except
+ * playing. Sound and theme are always one press away.
  */
 export function Shell({ language, playTools, children, ...nav }: ShellProps) {
   const t = useText()
@@ -49,31 +48,16 @@ export function Shell({ language, playTools, children, ...nav }: ShellProps) {
         </PageLink>
         {!isPlaying && <SiteNav {...nav} />}
         {playTools}
-        {language}
-        {isPlaying ? (
-          <>
-            <SoundButton />
-            <ThemeButton />
-          </>
-        ) : (
+        <SoundButton />
+        <ThemeButton />
+        {!isPlaying && (
           <>
             <CoinButton />
-            <MenuButton onOpen={nav.onOpen} />
+            <MenuButton language={language} onOpen={nav.onOpen} />
           </>
         )}
       </header>
       <main className={isPlaying ? 'play' : fromTop ? 'page from-top' : 'page'}>{children}</main>
-      {!isPlaying && (
-        <footer className="footer">
-          <a href={pageAddress('privacy', t.locale)}>{t.shell.privacy}</a>
-          <span className="copyright">
-            © {new Date().getFullYear()} <a href="https://games.squalr.us">Squalrus Games</a>
-          </span>
-          <a className="version" href={pageAddress('changelog', t.locale)} title={t.shell.whatsNew}>
-            v{VERSION}
-          </a>
-        </footer>
-      )}
     </>
   )
 }

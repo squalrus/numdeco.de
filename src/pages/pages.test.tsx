@@ -108,7 +108,6 @@ test('the privacy page covers everything the browser saves, and every other site
 test('the privacy page says who to contact', () => {
   window.history.replaceState(null, '', '/privacy')
   render(<App />)
-  // The footer names the publisher too.
   within(screen.getByRole('main')).getByText('Squalrus Games')
   expect(screen.getAllByRole('link', { name: 'games@squalr.us' })[0]!.getAttribute('href')).toBe('mailto:games@squalr.us')
 })
