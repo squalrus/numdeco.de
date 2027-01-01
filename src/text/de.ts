@@ -39,7 +39,7 @@ export const de: Text = {
     daily: {
       title: 'Tagesdeck: jeden Tag zehn Zahlen – Num Decode',
       description:
-        'Jeden Tag zehn neue Zahlwörter, für alle dieselben. Tippe sie in Ziffern, hol dir eine Bewertung und vergleiche dich mit Freunden.',
+        'Jeden Tag zehn neue Zahlwörter, für alle dieselben. Tippe sie in Ziffern, hol dir eine Bewertung und hole verpasste Tage nach.',
     },
     practice: {
       title: 'Zahlen schreiben ohne Zeitlimit – Num Decode',
@@ -55,26 +55,6 @@ export const de: Text = {
       title: 'Endlos: Halte die Uhr am Laufen – Num Decode',
       description:
         'Du startest mit 30 Sekunden. Jede richtige Zahl bringt Zeit, jeder Fehler kostet welche.',
-    },
-    pastDays: {
-      title: 'Frühere Tagesdecks – Num Decode',
-      description:
-        'Einen Tag verpasst? Spiel jedes frühere Tagesdeck mit zehn Zahlwörtern.',
-    },
-    playDeck: {
-      title: 'Deck spielen – Num Decode',
-      description:
-        'Spiel ein beliebiges Zahlendeck mit seiner ID oder seinem Link.',
-    },
-    popularDecks: {
-      title: 'Beliebte Decks – Num Decode',
-      description:
-        'Zahlendecks, die anderen gefallen oder die sie veröffentlicht haben, die beliebtesten zuerst.',
-    },
-    myDecks: {
-      title: 'Meine Decks – Num Decode',
-      description:
-        'Baue dein eigenes Zahlendeck zum Spielen und Teilen.',
     },
     history: {
       title: 'Statistik – Num Decode',
@@ -196,7 +176,7 @@ export const de: Text = {
   nav: {
     label: 'Hauptmenü',
     start: 'Start',
-    decks: 'Decks',
+    daily: 'Täglich',
     friends: 'Freunde',
     inLobby: (code) => `Mit Freunden spielen, in Lobby ${code}`,
     lobby: 'Lobby',
@@ -237,69 +217,13 @@ export const de: Text = {
   marksLabel: 'So lief jede Zahl',
 
   deckId: {
-    label: (id) => `Deck-ID ${id}. Kopieren`,
     deck: (id) => `Deck ${id}`,
-    copy: 'Deck-ID kopieren',
-    copied: 'Deck-ID kopiert',
-    failed: 'Kopieren fehlgeschlagen',
-    failedLong: 'Die Deck-ID konnte nicht kopiert werden',
-    byHand: 'Kopiere diese Deck-ID selbst:',
   },
   quitGame: 'Abgebrochen',
-  playDeck: {
-    short: 'Spielen',
-    field: 'Deck-ID oder Link',
-    wrong: 'Kein Deck hat diese ID. Prüfe sie auf Tippfehler.',
-    opensOn: (day) => `Dieses Tagesdeck öffnet am ${day}`,
-    help: 'Ein Deck ist eine Liste von Zahlen zum Spielen. Tippe seine ID ein, zum Beispiel wrb1-w7v9, oder füge eine längere ID oder einen Link ein.',
-  },
-
-  myDecks: {
-    title: 'Meine Decks',
-    none: 'Ein Deck ist eine Liste von Zahlen zum Spielen. Baue eins aus beliebigen Zahlen.',
-    newDeck: 'Neues Deck',
-    newName: (count) => `Mein Deck ${count}`,
-    addOne: 'Hinzufügen',
-    full: (most) => `Dieses Deck ist voll. Ein Deck fasst bis zu ${most} Zahlen.`,
-    typeNumber: 'Zahl hinzufügen',
-    typeHelp: (digits) => `Tippe sie in Ziffern, zum Beispiel 100010. Höchstens ${digits} Ziffern.`,
-    double: 'Diese Zahl ist schon im Deck.',
-    name: 'Name',
-    nameHelp: 'Den Namen siehst nur du. Er steht nicht im Link.',
-    moveUp: (value) => `${value} nach oben`,
-    moveDown: (value) => `${value} nach unten`,
-    remove: (value) => `${value} entfernen`,
-    share: 'Deck teilen',
-    delete: 'Deck löschen',
-    reallyDelete: 'Wirklich? Noch mal drücken',
-  },
-
-  published: {
-    short: 'Beliebt',
-    loading: 'Wird geladen …',
-    none: 'Hier gibt es noch keine Decks. Markiere eins nach dem Spielen mit „Gefällt mir“, oder baue eins unter Meine Decks und veröffentliche es.',
-    type: 'Art des Spiels',
-    period: 'Zeitraum',
-    allTypes: 'Alle',
-    builtDecks: 'Selbst gebaut',
-    periods: { today: 'Heute', week: 'Diese Woche', all: 'Insgesamt' },
-    noList: 'Die beliebten Decks konnten nicht geladen werden. Prüfe deine Verbindung und versuch es noch mal.',
-    counts: ({ started, completed, likes }) =>
-      `Gestartet: ${large(started)} · Geschafft: ${large(completed)} · Gefällt: ${large(likes)}`,
-    finished: (count) => `Geschafft: ${large(count)}`,
+  likes: {
+    played: (count) => `Gespielt: ${large(count)}`,
+    count: (count) => `Gefällt: ${large(count)}`,
     like: 'Gefällt mir',
-    dayLikes: (count) => `Gefällt: ${large(count)}`,
-    publish: 'Deck veröffentlichen',
-    publishHelp:
-      'Alle können es dann unter Beliebte Decks finden und spielen und sehen, wie oft es geschafft wurde und wie vielen es gefällt. Den Namen siehst weiter nur du.',
-    takeDown: 'Veröffentlichung beenden',
-    takeDownHelp: 'Dieses Deck ist veröffentlicht. Beendest du das, werden auch seine Zähler gelöscht.',
-    locked: 'Um die Zahlen zu ändern, beende zuerst die Veröffentlichung.',
-    problems: {
-      taken: 'Jemand hat schon ein Deck mit genau diesen Zahlen veröffentlicht.',
-      tooMany: 'Das war viel auf einmal. Warte eine Minute und versuch es noch mal.',
-      failed: 'Der Server ist nicht erreichbar. Prüfe deine Verbindung und versuch es noch mal.',
-    },
   },
 
   lobby: {
@@ -410,6 +334,7 @@ export const de: Text = {
     ready: 'Bereit?',
     firstTry: 'Dein erster Versuch zählt.',
     beat: (score) => `Schlag ${score} Punkte mit denselben Zahlen. Dein erster Versuch zählt.`,
+    newDeck: 'Neues Deck',
     played: 'So lief es',
     playedHelp: 'Dein erster Versuch zählt, aber du kannst so oft weiterspielen, wie du willst.',
     scoring: 'Schnelle Antworten hintereinander bringen die meisten Punkte.',
@@ -428,6 +353,7 @@ export const de: Text = {
     notPlayed: 'Noch nicht gespielt',
     playedOn: (day) => `Gespielt ${day}`,
     shareScore: 'Punktzahl teilen',
+    shareDeck: 'Deck teilen',
     broken: 'Dieser Link funktioniert nicht',
     brokenHelp: 'Vielleicht fehlt ein Teil. Lass ihn dir noch mal schicken oder wähle ein anderes Spiel.',
     newGame: 'Neues Spiel',
@@ -441,8 +367,9 @@ export const de: Text = {
     completed: 'Gespielt',
     missed: 'Verpasst',
     future: 'Kommt noch',
+    playedBy: 'So viele haben es gespielt',
+    likedBy: 'So vielen gefällt es',
     playToday: 'Heute spielen',
-    seeToday: 'Heutige Punktzahl ansehen',
     notOpen: ', noch nicht offen',
     day: (date, isToday, state) => `${date}., ${isToday ? 'heute, ' : ''}${state}`,
     dayScore: (score) => `${score} Punkte`,
@@ -530,14 +457,14 @@ export const de: Text = {
   privacy: {
     title: 'Datenschutz',
     summary:
-      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Veröffentlichst du ein Deck oder gefällt dir eins, das das Spiel erstellt hat, können alle es sehen und wie beliebt es ist, aber nicht, dass du es warst. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Alle können sehen, wie viele ein Tagesdeck gespielt haben und wie vielen es gefällt, aber nicht, dass du dabei warst. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
     who: 'Wer verantwortlich ist',
     publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
     hosting: 'Hosting: Netlify',
     netlify:
       'Netlify, Inc. in den USA liefert die Seite aus. Wie jeder Webserver erhält Netlify dabei deine IP-Adresse, die Adresse der geöffneten Seite, die Uhrzeit und die Angaben deines Browsers über sich selbst. Ohne sie könnte Netlify dir die Seite nicht schicken und sie nicht vor Angriffen schützen.',
     links:
-      'Die Adresse eines geteilten Decks enthält die Deck-ID, meist die Punktzahl des Absenders und ob das Deck unter Beliebte Decks steht, aber keinen Namen.',
+      'Die Adresse eines geteilten Decks enthält die Deck-ID und meist die Punktzahl des Absenders, aber keinen Namen.',
     netlifyPolicy: 'Datenschutzerklärung von Netlify (Englisch)',
     stars: 'Zahl der Sterne: GitHub',
     github:
@@ -551,30 +478,20 @@ export const de: Text = {
     cloudflarePolicy: 'Datenschutzerklärung von Cloudflare (Englisch)',
     usage: 'Besuche und Spiele zählen',
     counted:
-      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest, abbrichst oder schon vor deiner ersten Antwort verlässt, „How it works“ öffnest oder abschließt, ein Deck teilst, eine Deck-ID kopierst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
+      'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest, abbrichst oder schon vor deiner ersten Antwort verlässt, „How it works“ öffnest oder abschließt, ein Deck teilst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
     notCounted:
       'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
-    published: 'Beliebte Decks und „Gefällt mir“',
-    publishing:
-      'Wenn du ein selbst gebautes Deck veröffentlichst, speichert unser Server bei Cloudflare seine Deck-ID, die seine Zahlen enthält, den Zeitpunkt und einen zufälligen Schlüssel, mit dem dein Browser die Veröffentlichung beenden kann. Alle können das Deck und seine Zähler sehen, aber nicht seinen Namen oder von wem es ist. Es bleibt, bis du die Veröffentlichung beendest. Dann werden auch seine Zähler gelöscht.',
-    deckCounts:
-      'Wenn du ein Deck, von dem dein Browser weiß, dass es unter Beliebte Decks steht, allein oder in einem Rennen startest oder schaffst oder es mit „Gefällt mir“ markierst, meldet er das dem Server. Der erhöht dann die öffentliche Summe dieses Decks um eins. Dein Browser fragt diese Summen auch ab, um sie anzuzeigen. Der Server speichert nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden und wie viele Decks jemand hinzufügen kann. Ein selbst gebautes Deck ist davon nie betroffen, solange es nicht veröffentlicht wurde, auch wenn du es teilst.',
-    likedDecks:
-      'Wenn du ein Deck, das das Spiel für Training, Gegen die Zeit oder Endlos erstellt hat, mit „Gefällt mir“ markierst, sendet dein Browser dem Server seine Deck-ID, einen zufälligen Code, der nichts über dich verrät. Der Server speichert sie mit dem Zeitpunkt, und alle können das Deck dann unter Beliebte Decks finden. Nimmst du das zurück und gefällt das Deck sonst niemandem, löscht der Server es samt seinen Zählern.',
+    dailyCounts: 'Gespielte Tagesdecks und „Gefällt mir“',
     dayLikes:
-      'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
-    recentLikes:
-      'Um zu zeigen, was heute und diese Woche beliebt ist, speichert der Server auch, wie oft ein Deck an jedem der letzten sieben Tage mit „Gefällt mir“ markiert wurde. Ältere Tage löscht er, sobald das nächste „Gefällt mir“ eintrifft.',
+      'Wenn du ein Tagesdeck beim ersten Versuch schaffst oder nach deiner ersten Antwort abbrichst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der ersten Versuche oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für einen ganzen Monat unter Täglich. Alle können beide sehen. Der Server speichert nur die Summen: nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Von anderen Decks erfährt er nichts, außer wenn du sie mit Freunden spielst.',
     resending:
       'Kommt eine dieser Meldungen nicht an, behält dein Browser sie und versucht es bis zu 30 Tage lang erneut. Jede hat einen eigenen zufälligen Code, damit der Server sie nicht doppelt zählt. Der Server speichert den Code und wann er eintraf, aber nicht, worum es ging, und löscht ihn nach 30 Tagen, sobald die nächste Meldung eintrifft. Kein Code wird für eine zweite Meldung verwendet. Sie verraten also nicht, welche Meldungen von derselben Person stammen.',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über beliebte Decks und „Gefällt mir“ beschreibt:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über gespielte Tagesdecks und „Gefällt mir“ beschreibt:',
     savedItems: [
       'deine Einstellungen: Design und Ton',
       'deine Münzen und die Designs und Töne, die du damit gekauft hast',
       'deine Punkte, Bestleistungen, deinen Verlauf, auch wie deine Duelle liefen, und wie viele Spiele du pro Tag spielst',
-      'die Decks, die du baust, mit ihren Namen',
-      'welche Decks unter Beliebte Decks du kennst, ob du sie gestartet, geschafft oder mit „Gefällt mir“ markiert hast, und die Schlüssel zu deinen eigenen',
       'welche Tagesdecks dir gefallen',
       'geschaffte Spiele und „Gefällt mir“, die der Server noch nicht bestätigt hat',
       'den Namen, den du zuletzt in einer Lobby benutzt hast, und deinen Platz darin, bis du den Tab schließt',
@@ -587,7 +504,7 @@ export const de: Text = {
       'Wir nutzen deine E-Mail-Adresse und Nachricht nur, um dir zu antworten, und löschen sie, wenn wir sie nicht mehr brauchen.',
     basis: 'Rechtsgrundlage und Datenübermittlung',
     legalBasis:
-      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, zu wissen, welche Teile davon genutzt werden, beliebte Decks und die Beliebtheit von ihnen und den Tagesdecks zu zeigen, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen, Punkte und Münzen zu merken.',
+      'Rechtsgrundlage ist unser berechtigtes Interesse, eine sichere und funktionierende Seite mit Spielserver zu betreiben, zu wissen, welche Teile davon genutzt werden, die Beliebtheit der Tagesdecks zu zeigen, die Zahl der Sterne zu zeigen und Nachrichten zu beantworten (Art. 6 Abs. 1 lit. f DSGVO). Was dein Browser speichert, braucht das Spiel, um sich deine Einstellungen, Punkte und Münzen zu merken.',
     transfer:
       'Netlify, GitHub und Cloudflare verarbeiten Daten in den USA. Alle drei geben an, das EU-U.S. Data Privacy Framework einzuhalten.',
     rights: 'Deine Rechte',

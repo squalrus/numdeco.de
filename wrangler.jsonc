@@ -1,4 +1,4 @@
-// The lobby server, usage counter and published decks, which runs on Cloudflare. The site itself is on Netlify: see netlify.toml.
+// The lobby server, usage counter and daily decks' counts, which runs on Cloudflare. The site itself is on Netlify: see netlify.toml.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   // Part of the server's address, <name>.numdecode.workers.dev, so changing it breaks the site.
@@ -24,9 +24,7 @@
     { "name": "CONNECT_LIMIT", "namespace_id": "2", "simple": { "limit": 200, "period": 60 } },
     { "name": "USAGE_LIMIT", "namespace_id": "3", "simple": { "limit": 100, "period": 60 } },
     { "name": "DECKS_LIMIT", "namespace_id": "4", "simple": { "limit": 100, "period": 60 } },
-    // For publishing, and for counting the same deck again and again.
-    { "name": "DECK_REPEAT_LIMIT", "namespace_id": "5", "simple": { "limit": 10, "period": 60 } },
-    // For liking generated decks that aren't listed yet, so nobody floods the popular decks.
-    { "name": "DECK_LIST_LIMIT", "namespace_id": "6", "simple": { "limit": 3, "period": 60 } }
+    // For counting the same daily deck again and again.
+    { "name": "DECK_REPEAT_LIMIT", "namespace_id": "5", "simple": { "limit": 10, "period": 60 } }
   ]
 }

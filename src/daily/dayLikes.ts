@@ -1,7 +1,7 @@
-import { countsSent, request, sendCount } from '../decks/publishedDecks'
-import type { DayCounts } from '../decks/publishing'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isDay, type Day } from './daily'
+import type { CountedDay, DayCounts } from './dayCounts'
+import { countsSent, request, sendCount } from './sending'
 
 /* Public totals for daily decks. Our server only hears the day, never a deck's ID. */
 
@@ -17,16 +17,24 @@ export function setLikedDay(day: Day, liked: boolean): void {
   void sendCount({ action: liked ? 'liked' : 'unliked', day })
 }
 
-/** Counts a finished first try. */
-export function tellDayFinished(day: Day): void {
+/** Counts a first try, finished or quit. */
+export function tellDayPlayed(day: Day): void {
   void sendCount({ action: 'completed', day })
 }
 
-/** How many liked it, or undefined if the server can't be reached. */
-export async function dayLikes(day: Day): Promise<number | undefined> {
+/** How many played and liked it, or undefined if the server can't be reached. */
+export async function dayCounts(day: Day): Promise<DayCounts | undefined> {
   await countsSent()
   const response = await request(`?day=${day}`)
-  return response?.ok ? ((await response.json()) as DayCounts).likes : undefined
+  return response?.ok ? ((await response.json()) as DayCounts) : undefined
+}
+
+/** The same for each day of a month, such as "2026-12". A day that isn't in it has none. */
+export async function monthCounts(month: string): Promise<Map<Day, DayCounts> | undefined> {
+  await countsSent()
+  const response = await request(`?month=${month}`)
+  if (!response?.ok) return undefined
+  return new Map(((await response.json()) as CountedDay[]).map(({ day, ...counts }) => [day, counts]))
 }
 
 function likedDays(): Day[] {

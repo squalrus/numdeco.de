@@ -10,9 +10,9 @@ import { deckText, shareText } from '../share/shareText'
 import { BackButton } from '../shell/BackButton'
 import { ReplayIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { LikeButton } from './Likes'
+import { LikeButton } from '../daily/Likes'
 import { PageHeading } from './PageHeading'
-import { useLikes } from './useLikes'
+import { useLikes } from '../daily/useLikes'
 
 interface DeckScreenProps {
   invitation: Invitation
@@ -45,6 +45,7 @@ export function DeckScreen({ invitation, recorded, isInvited, onPlay, onIntro, o
         result={recorded}
         scoreToBeat={scoreToBeat}
         likes={likes.likes}
+        played={likes.played}
         action={
           <button type="button" className="button primary" autoFocus onClick={onPlay} onKeyDown={ignoreHeldKey}>
             {recorded && <ReplayIcon />}
@@ -72,7 +73,7 @@ export function DeckScreen({ invitation, recorded, isInvited, onPlay, onIntro, o
             </ShareButton>
           ) : (
             <ShareButton className="button" link={deckLink(site, deck, modeId, 0)} message={deckText(t, deck, modeId)}>
-              {t.myDecks.share}
+              {t.share.shareDeck}
             </ShareButton>
           )}
           {recorded && <LikeButton likes={likes} />}

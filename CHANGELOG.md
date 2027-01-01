@@ -2,6 +2,57 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.2] — 2026-12-31
+
+### Changed
+
+- **Quit daily decks count as played.** Quitting a daily deck after the first answer uses up the first try, so it now adds to the deck's public count too, once per browser, alone or in a race. A game cancelled before the first answer still counts nowhere. Games quit before this version aren't added. (`src/App.tsx`, `src/daily/dayLikes.ts`)
+- **Played instead of finished.** The calendar and daily deck cards now say how many played a deck. The privacy page explains what counts, in both languages. (`src/daily/`, `src/results/DeckCard.tsx`, `src/text/`)
+
+## [1.2.1] — 2026-12-31
+
+### Removed
+
+- **Popular decks.** The list is gone, because daily decks took most of its places and the calendar now shows their counts. `/popular-decks` leads to Daily. (Ref R101; `src/App.tsx`, `src/pages/address.ts`, `netlify.toml`, `src/results/DayGraph.css`)
+- **Likes for Practice, Time Attack and Endless decks.** Only daily decks can be liked now. Older links with `published` in them still open their deck, and the server refuses the ID of any deck. (Ref R101; `src/daily/useLikes.ts`, `src/share/links.ts`, `server/index.ts`, `wrangler.jsonc`)
+- **Stored likes and counts of those decks.** The server deletes them when it starts, with the likes per day behind "today" and "this week". The browser deletes its list of them the next time the site opens. Daily decks keep all their likes and finished counts. The privacy page is shorter in both languages. (Ref R101; `server/DecksObject.ts`, `src/daily/sending.ts`, `src/text/`)
+
+### Changed
+
+- **Code for daily decks' counts.** It's all in `src/daily/` now. (Ref R101; `src/daily/dayCounts.ts`, `src/daily/sending.ts`, `src/daily/unsent.ts`, `src/daily/Likes.tsx`)
+
+## [1.2.0] — 2026-12-31
+
+### Added
+
+- **Everyone's counts in the calendar.** Each day shows how many players finished its deck on their first try, and how many like it. The days are taller to make room. From 10,000 on, they show thousands, such as 12k. (Ref R100; `src/daily/Calendar.tsx`, `src/daily/DayTile.tsx`, `src/daily/dayLikes.ts`)
+- **Finished count on daily decks.** A daily deck's card shows how many finished it beside its likes, on the home screen, on Daily, on its own page and after a game. (Ref R100; `src/results/DeckCard.tsx`, `src/decks/useLikes.ts`)
+- **A month's counts in one request.** `GET /decks?month=2026-12` returns each day's totals. The privacy page mentions it in both languages. (Ref R100; `server/index.ts`, `server/DecksObject.ts`, `src/decks/publishing.ts`, `src/text/`)
+
+## [1.1.5] — 2026-12-31
+
+### Changed
+
+- **Daily in place of Decks.** The navigation now leads to Daily, which has today's deck at the top and the calendar below. It's at `/daily`, and `/past-days` leads there. **Play today** opens the deck's own page directly. Nothing links to Popular decks any more. (Ref R99; `src/daily/Calendar.tsx`, `src/shell/SiteNav.tsx`, `src/App.tsx`, `src/pages/address.ts`, `netlify.toml`, `public/sitemap.xml`)
+
+## [1.1.4] — 2026-12-31
+
+### Removed
+
+- **Building and publishing decks.** My decks is gone, and so is publishing a deck or taking it down, because few players used them. Links to hand-picked decks still work, and `/my-decks` leads to the home screen. Popular decks now has only daily decks and ones the game made. (Ref R98; `src/App.tsx`, `src/decks/`, `src/game/ResultScreen.tsx`, `netlify.toml`)
+- **Saved and published hand-picked decks.** The browser deletes the decks a player built the next time the site opens. The server deletes the published ones with their counts, and refuses the ID of any hand-picked deck. The privacy page says so in both languages. (Ref R98; `src/decks/publishedDecks.ts`, `src/decks/publishing.ts`, `server/DecksObject.ts`, `server/index.ts`, `src/text/`)
+
+### Changed
+
+- **Backlog.** Adds showing that a shared replay was a replay (Ref R113, issue #45). (`BACKLOG.md`)
+
+## [1.1.3] — 2026-12-31
+
+### Removed
+
+- **Playing a deck by its ID.** The page to type an ID or paste a link is gone, because few players needed it. Opening a shared link works as before, and `/play-deck` leads to the home screen. (Ref R97; `src/App.tsx`, `src/pages/address.ts`, `src/share/links.ts`, `netlify.toml`)
+- **Copying a deck's ID.** The button in the header while playing is gone, since an ID can't be entered anywhere now. Sharing a deck sends its link. The usage counter no longer counts copied IDs. (Ref R97; `src/game/PlayScreen.tsx`, `src/shell/Shell.css`, `src/usage/events.ts`)
+
 ## [1.1.2] — 2026-12-31
 
 ### Changed

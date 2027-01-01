@@ -52,7 +52,7 @@ export function RaceScreen(props: RaceScreenProps) {
         {lost}
         <Leaders standings={race.standings} youId={you.id} />
       </PlayScreen>,
-      <PlayTools deck={deck} modeId={modeId} onQuit={quitRace} />,
+      <PlayTools onQuit={quitRace} />,
     )
   }
 

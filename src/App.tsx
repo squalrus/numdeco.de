@@ -2,17 +2,10 @@ import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState, type Reac
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
-import { tellDayFinished } from './daily/dayLikes'
-import { useToday } from './daily/useToday'
+import { tellDayPlayed } from './daily/dayLikes'
+import { sendUnsent } from './daily/sending'
 import { challengeAt, generateDeck } from './decks/deck'
 import { DeckScreen } from './decks/DeckScreen'
-import { deckId } from './decks/ids'
-import { MyDeckScreen } from './decks/MyDeckScreen'
-import { findMyDeck, myDecks, newKey, type MyDeck } from './decks/myDecks'
-import { MyDecksScreen } from './decks/MyDecksScreen'
-import { PlayDeckScreen } from './decks/PlayDeckScreen'
-import { PopularDecksScreen } from './decks/PopularDecksScreen'
-import { rememberListed, sendUnsent, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -69,35 +62,20 @@ interface Session {
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
-/** Counts a game that is over. The public counts are for finished first tries, alone or in a race. */
+/** Counts a game that is over. A daily deck's public count is for first tries, alone or in a race, and includes one that was quit, because that is the recorded one. */
 function countEnd(game: Game, modeId: ModeId, play: Play, isFirstTry: boolean) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
-  if (!isFirstTry || game.quit) return
+  if (!isFirstTry) return
   const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
-  if (day !== undefined) return tellDayFinished(day)
-  const id = deckId(game.deck, modeId)
-  // A race doesn't say so when it starts. Alone, it's known already, and only counts once.
-  void tellDeck(id, 'started')
-  void tellDeck(id, 'completed')
-}
-
-/** Remembers that a deck is listed, if its link or the list says so. */
-function noteIfListed({ deck, modeId, isListed }: Invitation) {
-  if (isListed) rememberListed(deckId(deck, modeId))
+  if (day !== undefined) tellDayPlayed(day)
 }
 
 export function App() {
   const [session, setSession] = useState<Session>()
   const { entry, go, replace, leaveTo } = useNavigation(stop)
   const { path, search } = entry
-  const { introStep, opened, mine } = entry.state
-  const route = useMemo(() => {
-    const route = readRoute(path, search)
-    // Before anything is drawn, because the screens look up whether their deck is listed.
-    if (route.page === 'deck') noteIfListed(route.invitation)
-    return route
-  }, [path, search])
-  const today = useToday()
+  const { introStep, opened } = entry.state
+  const route = useMemo(() => readRoute(path, search), [path, search])
   const [lastMode, setLastMode] = useState<ModeId>()
 
   // The address and the language always match: English at the bare domain, German under /de/.
@@ -106,23 +84,12 @@ export function App() {
   const language = route.page === 'deck' ? deckLanguage(route.invitation.deck) : address.language
   const t = TEXTS[language]
   const start = pageAddress('start', language)
-  const newDeckAddress = `${pageAddress('myDecks', language)}/new`
 
-  /** A deck waiting to be played: a friend's, today's, or one of your own. */
-  const waiting: Invitation | undefined =
-    route.page === 'deck'
-      ? route.invitation
-      : route.page === 'daily'
-        ? { deck: dailyDeck(today, rulesetFor(language)), modeId: 'practice' }
-        : undefined
+  /** A deck waiting to be played: a friend's, or one chosen on the site. */
+  const waiting = route.page === 'deck' ? route.invitation : undefined
   // A deck brings its own ruleset, which may be one that new games no longer use.
   const deck = session?.game.deck ?? waiting?.deck
   const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? rulesetFor(language)
-  /** Set where the address is one of the player's own decks, or a new one. */
-  const myDeckKey = useMemo(() => {
-    if (route.page === 'deck') return findMyDeck(route.invitation, mine)?.key
-    return route.page === 'newDeck' ? (mine ?? newKey(myDecks())) : undefined
-  }, [route, mine])
 
   useEffect(() => {
     document.documentElement.lang = language
@@ -135,7 +102,7 @@ export function App() {
     if (session.game.finishedAt !== undefined) countEnd(session.game, session.modeId, playOf(session), !session.recorded)
   }, [session])
 
-  // Opening one's own deck, or playing a mode's new one, isn't a visit: the game itself is counted.
+  // Opening a deck on the site, or playing a mode's new one, isn't a visit: the game itself is counted.
   const visited = route.page === 'deck' && opened ? undefined : route.page
   useEffect(() => {
     if (visited) countUsage({ event: 'visit', page: visited, language })
@@ -152,7 +119,7 @@ export function App() {
     return () => window.removeEventListener('pagehide', leave)
   }, [])
 
-  // Finished games and likes that didn't reach the server last time.
+  // Played daily decks and likes that didn't reach the server last time.
   useEffect(() => {
     const send = () => void sendUnsent()
     send()
@@ -228,7 +195,6 @@ export function App() {
     const type = typeOf({ deck, modeId })
     setLastMode(modeId)
     countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
-    if (!recorded) tellDeck(deckId(deck, modeId), 'started')
     setSession({
       game: startGame(deck, MODES[modeId].limits, performance.now() + GET_READY_MS),
       modeId,
@@ -249,13 +215,6 @@ export function App() {
     play({ deck, modeId }, false, true)
   }
 
-  /** Starts the deck the page shows. */
-  function playWaiting(waiting: Invitation) {
-    const isMoving = route.page !== 'deck'
-    if (isMoving) openDeck(waiting)
-    play(waiting, true, isMoving)
-  }
-
   /** Shows a mode's own page, where the player starts when ready. */
   function openMode(modeId: ModeId) {
     const target = pageAddress(modeId, language)
@@ -267,28 +226,14 @@ export function App() {
 
   function openDeck(invitation: Invitation) {
     const { deck, modeId, scoreToBeat } = invitation
-    noteIfListed(invitation)
     go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
   }
 
   function openDay(day: Day) {
-    if (day === today) go(pageAddress('daily', language))
-    else openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
-  }
-
-  function openMyDeck(mine?: MyDeck) {
-    if (mine) go(deckLink('', mine.deck, mine.modeId, 0), { opened: true, mine: mine.key })
-    else go(newDeckAddress)
-  }
-
-  /** Follows a deck's ID as it changes. A link sent earlier keeps the numbers it had. */
-  function followMyDeck({ key, deck, modeId }: MyDeck) {
-    const isEmpty = deck.kind === 'picked' && deck.challenges.length === 0
-    replace(isEmpty ? newDeckAddress : deckLink('', deck, modeId, 0), { ...entry.state, opened: true, mine: key })
+    openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
   }
 
   const goToStart = () => leaveTo(start)
-  const goToMyDecks = () => leaveTo(pageAddress('myDecks', language))
 
   // It covers the page it was opened from, and has the same address.
   const setIntroStep = (step: number) => replace(addressOf(entry), { ...entry.state, introStep: step })
@@ -329,11 +274,8 @@ export function App() {
   function infoPage(): PageId {
     switch (route.page) {
       case 'deck':
-        if (myDeckKey !== undefined) return 'myDecks'
         // The title for a friend's link says you've been challenged.
         return opened ? 'start' : 'deck'
-      case 'newDeck':
-        return 'myDecks'
       case 'lobbyRoom':
         return 'lobby'
       case 'brokenLink':
@@ -352,7 +294,7 @@ export function App() {
         <AfterCountdown key={game.startedAt} startsAt={game.startedAt} deck={game.deck} modeId={modeId}>
           <PlayScreen game={game} onSubmit={submit} onTimeUp={checkTime} />
         </AfterCountdown>,
-        <PlayTools deck={game.deck} modeId={modeId} onQuit={quit} />,
+        <PlayTools onQuit={quit} />,
       )
     }
     if (!session && introStep === TRY_OUT_STEP) {
@@ -417,14 +359,11 @@ export function App() {
 
   /** Where the page is in the navigation. */
   function section(): Section | undefined {
-    if (myDeckKey !== undefined) return 'decks'
     switch (route.page) {
       case 'start':
         return 'start'
-      case 'playDeck':
-      case 'popularDecks':
-      case 'myDecks':
-        return 'decks'
+      case 'daily':
+        return 'daily'
       case 'history':
         return 'stats'
       case 'lobby':
@@ -437,11 +376,9 @@ export function App() {
 
   /** This page in another language, or the start for one that has none, such as a deck. */
   function addressFor(other: Language): string {
-    if (myDeckKey !== undefined) return pageAddress('myDecks', other)
     switch (route.page) {
       case 'lobbyRoom':
         return lobbyAddress(route.code, other)
-      case 'newDeck':
       case 'deck':
       case 'brokenLink':
       case 'notFound':
@@ -485,18 +422,6 @@ export function App() {
         />
       )
     }
-    if (myDeckKey !== undefined) {
-      return (
-        <MyDeckScreen
-          key={myDeckKey}
-          deckKey={myDeckKey}
-          rulesetId={rulesetFor(language)}
-          onChange={followMyDeck}
-          onPlay={(game) => play(game, true)}
-          onBack={goToMyDecks}
-        />
-      )
-    }
     if (waiting) return waitingScreen(waiting)
     switch (route.page) {
       case 'practice':
@@ -528,14 +453,8 @@ export function App() {
         return <NotFound onHome={goToStart} onPractice={() => openMode('practice')} />
       case 'brokenLink':
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
-      case 'playDeck':
-        return <PlayDeckScreen onPlay={openDeck} onOpen={leaveTo} />
-      case 'popularDecks':
-        return <PopularDecksScreen key={language} today={today} onOpenDeck={openDeck} onOpenDay={openDay} onOpen={leaveTo} />
-      case 'myDecks':
-        return <MyDecksScreen onOpenDeck={openMyDeck} onOpen={leaveTo} />
-      case 'pastDays':
-        return <Calendar onOpen={openDay} onBack={goToStart} />
+      case 'daily':
+        return <Calendar onOpen={openDay} />
       case 'history':
         return <StatsScreen onView={openDeck} onPractice={() => openMode('practice')} />
       default:
@@ -544,7 +463,7 @@ export function App() {
             preferred={lastMode}
             onStart={openMode}
             onOpenDay={openDay}
-            onPastDays={() => go(pageAddress('pastDays', language))}
+            onPastDays={() => go(pageAddress('daily', language))}
             onHowItWorks={hasIntro ? openIntro : undefined}
           />
         )
@@ -561,8 +480,8 @@ export function App() {
         key={deckLink('', deck, modeId, 0)}
         invitation={waiting}
         recorded={recordedResult(deck, modeId)}
-        isInvited={route.page === 'deck' && !opened}
-        onPlay={() => playWaiting(waiting)}
+        isInvited={!opened}
+        onPlay={() => play(waiting, true)}
         onIntro={hasIntro ? openIntro : undefined}
         onBack={isFromList ? () => window.history.back() : goToStart}
         toStart={!isFromList}

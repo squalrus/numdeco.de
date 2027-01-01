@@ -270,7 +270,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   act(() => again.open())
   expect(again.messages()).toEqual([{ type: 'join', name: 'Anna', role: 'player', key: 'secret' }])
 
-  fireEvent.click(link('Decks'))
+  fireEvent.click(link('Daily'))
   click('Leave')
   const question = screen.getByRole('alertdialog', { name: 'Leave lobby K7PQ?' })
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stay' }))
@@ -283,7 +283,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   fireEvent.click(screen.getAllByRole('button', { name: 'Leave' }).at(-1)!)
   // It's gone here at once, and the server hears of it.
   link('Play with friends')
-  expect(window.location.pathname).toBe('/popular-decks')
+  expect(window.location.pathname).toBe('/daily')
   expect(sessionStorage.getItem('lobby')).toBeNull()
   const last = await socket(3)
   act(() => last.open())
@@ -393,10 +393,11 @@ test('a finished race is saved once, and shows everyone’s result', async () =>
 })
 
 test.each([
-  { name: 'a daily deck finished first in a race counts as finished, once', played: false, quits: false, finished: 1 },
-  { name: 'one played before doesn’t count again in a race', played: true, quits: false, finished: 0 },
-  { name: 'a race that is quit doesn’t count as finished', played: false, quits: true, finished: 0 },
-])('$name', async ({ played, quits, finished }) => {
+  { name: 'a daily deck finished first in a race counts as played, once', played: false, answers: 10, counted: 1 },
+  { name: 'one played before doesn’t count again in a race', played: true, answers: 10, counted: 0 },
+  { name: 'a race that is quit after an answer counts as played', played: false, answers: 1, counted: 1 },
+  { name: 'a race that is cancelled before one doesn’t', played: false, answers: 0, counted: 0 },
+])('$name', async ({ played, answers, counted }) => {
   const day = '2026-12-05'
   const deck = dailyDeck(day, 'englishGermanRules')
   const id = deckId(deck, 'practice')
@@ -412,11 +413,11 @@ test.each([
     connection.receive(race({ deckId: id }))
     connection.receive({ type: 'yourGame', number: 1, progress: progressOf(raceGame(id)) })
   })
-  for (let round = 0; round < (quits ? 1 : 10); round++) typeDigits(String(challengeAt(deck, round)!.value))
-  if (quits) click('Quit')
-  expect(pastGames()).toHaveLength(1)
+  for (let round = 0; round < answers; round++) typeDigits(String(challengeAt(deck, round)!.value))
+  if (answers < 10) click('Quit')
+  expect(pastGames()).toHaveLength(answers > 0 ? 1 : 0)
   await act(async () => {})
-  expect(sent.map(({ action, day }) => [action, day])).toEqual(Array(finished).fill(['completed', day]))
+  expect(sent.map(({ action, day }) => [action, day])).toEqual(Array(counted).fill(['completed', day]))
 })
 
 test('quitting a race saves it as quit and keeps you in the lobby', async () => {

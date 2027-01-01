@@ -42,9 +42,8 @@ test.each([
   ['Practice', '/practice', 'Practice'],
   ['Time Attack', '/time-attack', 'Time Attack'],
   ['Endless', '/endless', 'Endless'],
-  ['Play today', '/daily', /^Daily deck · /],
-  ['All past days', '/past-days', 'Daily decks'],
-  ['Decks', '/popular-decks', 'Decks'],
+  ['All past days', '/daily', 'Daily decks'],
+  ['Daily', '/daily', 'Daily decks'],
   ['Stats', '/stats', 'Stats'],
   ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
@@ -86,29 +85,20 @@ test('the game waits until the player is ready, and going back quits it', () => 
 
 test('buttons that lead back use the entry that is already there', () => {
   open('/')
-  openPage('Decks')
+  openPage('Daily')
   openPage('Num Decode, home')
   heading('Read German-style numbers, type the digits')
   // Forward still leads on, so these went back instead of adding entries.
   forward()
-  heading('Decks')
-  openPage('My decks')
-  click('New deck')
-  click('Back')
-  expect(address()).toBe('/my-decks')
-  forward()
-  expect(address()).toBe('/my-decks/new')
+  heading('Daily decks')
 })
 
 test('the navigation is on every screen except while playing, and shows where you are', () => {
   const current = () => screen.queryByRole('navigation', { name: 'Main' })?.querySelector('[aria-current]')?.textContent
   open('/stats')
   expect(current()).toBe('Stats')
-  openPage('Decks')
-  expect(current()).toBe('Decks')
-  openPage('My decks')
-  expect(address()).toBe('/my-decks')
-  expect(current()).toBe('Decks')
+  openPage('Daily')
+  expect(current()).toBe('Daily')
   openPage('Home')
   expect(current()).toBe('Home')
   click('Practice')
@@ -165,15 +155,19 @@ test('a game moves to its deck’s address, so copying that gives the same numbe
   expect(address()).toBe('/practice')
 
   click('Back to home')
+  openPage('Daily')
   click('Play today')
-  expect(address()).toBe('/daily')
+  const today = address()
+  expect(today).toMatch(/^\/d\/\w{8}$/)
   click('Play')
-  expect(address()).toMatch(/^\/d\/\w{8}$/)
+  expect(address()).toBe(today)
   click('Quit')
+  expect(address()).toBe(today)
+  click('Back')
   expect(address()).toBe('/daily')
 })
 
-test('an unknown address under My decks is a missing page', () => {
-  open('/my-decks/nope')
+test('an unknown address is a missing page', () => {
+  open('/nope')
   heading('fourhundredfour')
 })

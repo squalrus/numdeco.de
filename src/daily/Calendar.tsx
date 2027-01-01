@@ -1,26 +1,29 @@
-import { useState } from 'react'
-import { LeftIcon, RightIcon } from '../shell/icons'
+import { useEffect, useState } from 'react'
+import type { DayCounts } from './dayCounts'
+import { FinishedIcon, LeftIcon, LikeIcon, RightIcon } from '../shell/icons'
 import { MARKS } from '../results/RunPattern'
 import { useText } from '../text/text'
-import { dailyScore, dayOf, type Day } from './daily'
+import { dayOf, type Day } from './daily'
+import { TodayCard } from './DailyCards'
+import { monthCounts } from './dayLikes'
 import { DayMarks, DayTile } from './DayTile'
 import { useToday } from './useToday'
-import { BackButton } from '../shell/BackButton'
 import './Calendar.css'
 
 /** The daily deck started in December 2026, so there is nothing to show before that. */
 const FIRST_MONTH = '2026-12'
+const NONE: DayCounts = { completed: 0, likes: 0 }
 
 interface CalendarProps {
   onOpen: (day: Day) => void
-  onBack: () => void
 }
 
-/** A month of daily decks. Any day up to today can be played. */
-export function Calendar({ onOpen, onBack }: CalendarProps) {
+/** Today's deck, and a month of daily decks. Any day up to today can be played. */
+export function Calendar({ onOpen }: CalendarProps) {
   const t = useText()
   const today = useToday()
   const [month, setMonth] = useState(today.slice(0, 7))
+  const counts = useMonthCounts(month)
   const first = new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1)
   const days = daysOf(first)
   // Weeks start on Monday, but getDay() counts from Sunday.
@@ -30,6 +33,8 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
   return (
     <div className="column calendar">
       <h1>{t.calendar.title}</h1>
+      {/* The likes and the score are of one day. */}
+      <TodayCard key={today} today={today} isNew={false} preferred onOpenDay={onOpen} />
       <div className="calendar-month">
         <button
           type="button"
@@ -63,6 +68,7 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
             day={day}
             today={today}
             column={i === 0 ? offset + 1 : undefined}
+            everyone={counts && (counts.get(day) ?? NONE)}
             onOpen={onOpen}
           />
         ))}
@@ -89,13 +95,34 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
             </li>
           ))}
         </ul>
+        {counts && (
+          <ul className="everyone">
+            <li>
+              <FinishedIcon size={14} /> {t.calendar.playedBy}
+            </li>
+            <li className="liked">
+              <LikeIcon size={14} /> {t.calendar.likedBy}
+            </li>
+          </ul>
+        )}
       </div>
-      <button type="button" className="button primary" autoFocus onClick={() => onOpen(today)}>
-        {dailyScore(today) === undefined ? t.calendar.playToday : t.calendar.seeToday}
-      </button>
-      <BackButton onClick={onBack} />
     </div>
   )
+}
+
+/** Everyone's counts for a month. Undefined until the server has answered, or if it can't be reached. */
+function useMonthCounts(month: string): Map<Day, DayCounts> | undefined {
+  const [found, setFound] = useState<{ month: string; counts?: Map<Day, DayCounts> }>()
+  useEffect(() => {
+    let isCurrent = true
+    void monthCounts(month).then((counts) => {
+      if (isCurrent) setFound({ month, counts })
+    })
+    return () => {
+      isCurrent = false
+    }
+  }, [month])
+  return found?.month === month ? found.counts : undefined
 }
 
 interface CalendarDayProps {
@@ -103,10 +130,11 @@ interface CalendarDayProps {
   today: Day
   /** Set for the first day, to put it under its weekday. */
   column?: number
+  everyone?: DayCounts
   onOpen: (day: Day) => void
 }
 
-function CalendarDay({ day, today, column, onOpen }: CalendarDayProps) {
+function CalendarDay({ day, today, column, everyone, onOpen }: CalendarDayProps) {
   const t = useText()
   const date = Number(day.slice(8))
   if (day > today) {
@@ -125,6 +153,7 @@ function CalendarDay({ day, today, column, onOpen }: CalendarDayProps) {
       unplayedToday={t.today}
       label={(state) => t.calendar.day(date, day === today, state)}
       column={column}
+      everyone={everyone}
       onOpen={onOpen}
     />
   )

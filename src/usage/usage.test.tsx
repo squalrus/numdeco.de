@@ -75,6 +75,7 @@ test('counts visits and a finished game once each, then a new one that is quit',
 
 test('a game quit before its first answer is only cancelled', () => {
   open('https://numdeco.de/daily')
+  click('Play today')
   click('Play')
   click('Quit')
   expect(counted.map((sent) => (sent as { event: string }).event).filter((event) => event !== 'visit')).toEqual(['gameStarted', 'gameCancelled'])
@@ -94,6 +95,7 @@ test('tells daily decks, replays and friends’ links apart, without their IDs',
   cleanup()
   counted = []
   open('https://numdeco.de/daily')
+  click('Play today')
   click('Play')
   type(1)
   click('Quit')

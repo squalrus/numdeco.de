@@ -67,12 +67,8 @@ export function Privacy() {
         <p>{privacy.notCounted}</p>
       </section>
       <section>
-        <h2>{privacy.published}</h2>
-        <p>{privacy.publishing}</p>
-        <p>{privacy.deckCounts}</p>
-        <p>{privacy.likedDecks}</p>
+        <h2>{privacy.dailyCounts}</h2>
         <p>{privacy.dayLikes}</p>
-        <p>{privacy.recentLikes}</p>
         <p>{privacy.resending}</p>
       </section>
       <section>

@@ -212,7 +212,7 @@ test('playing keeps the header, without what cannot change during a game', () =>
   screen.getByRole('link', { name: 'GitHub' })
   screen.getByRole('button', { name: /^Number language/ })
   start('Practice')
-  for (const name of ['Quit', 'Turn sound off', /^Deck ID/, /^Switch to/]) screen.getByRole('button', { name })
+  for (const name of ['Quit', 'Turn sound off', /^Switch to/]) screen.getByRole('button', { name })
   expect(screen.queryByRole('button', { name: /^Number language/ })).toBeNull()
   // Only the logo is left. Following it ends the game, which counts because a number was answered.
   answer(answers('englishGermanRules')[0]!)

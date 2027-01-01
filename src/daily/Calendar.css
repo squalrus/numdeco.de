@@ -33,6 +33,13 @@
   gap: 0.25rem;
 }
 
+/* Room for everyone's counts, also before they're known, so nothing moves. */
+.calendar-days .day-tile {
+  justify-content: flex-start;
+  height: 5.25rem;
+  padding: 0.375rem 0 0.25rem;
+}
+
 .weekday {
   font-size: var(--text-s);
   font-weight: 600;
@@ -43,6 +50,11 @@
 .calendar-days .future {
   font-size: var(--text-s);
   color: var(--quiet);
+}
+
+/* As in the days. */
+.calendar-legend .liked {
+  color: var(--good);
 }
 
 .calendar-legend,
@@ -58,7 +70,7 @@
 }
 
 /* The key to the squares, on the right. */
-.calendar-legend ul:last-child {
+.calendar-legend ul:nth-child(2) {
   margin-left: auto;
 }
 
@@ -78,10 +90,6 @@
 .calendar-legend .day-marks i {
   width: 0.5rem;
   height: 0.5rem;
-}
-
-.calendar .primary {
-  min-height: 3.5rem;
 }
 
 @media (max-width: 26.25rem) {

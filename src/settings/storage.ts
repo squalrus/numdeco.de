@@ -18,6 +18,14 @@ export function saveSetting(key: string, value: string): void {
   for (const listener of listeners) listener()
 }
 
+export function removeSetting(key: string): void {
+  try {
+    localStorage.removeItem(key)
+  } catch {
+    // Then there is nothing saved either.
+  }
+}
+
 /** Calls the listener after anything is saved on this page. The server's types include this file, so it can't use the window. */
 export function onSave(listener: () => void): () => void {
   listeners.add(listener)

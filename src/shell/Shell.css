@@ -27,8 +27,7 @@
   fill: var(--accent);
 }
 
-.header-button,
-.header .deck-id {
+.header-button {
   display: flex;
   flex: none;
   align-items: center;
@@ -65,23 +64,8 @@
   border-color: color-mix(in srgb, var(--warn) 50%, var(--edge));
 }
 
-.header .deck-id {
-  border-color: color-mix(in srgb, var(--accent) 50%, var(--edge));
-}
-
-.header .deck-id.copied {
-  border-color: var(--good);
-  color: var(--good);
-}
-
-.header .deck-id.failed {
-  border-color: var(--warn);
-  color: var(--warn);
-}
-
 @media (hover: hover) {
-  .header-button:not(.lobby-link):hover,
-  .header .deck-id:not(.copied, .failed):hover {
+  .header-button:not(.lobby-link):hover {
     border-color: var(--ink);
   }
 
@@ -94,26 +78,6 @@
 @media (max-width: 25.625rem) {
   .header-button {
     padding: 0 0.5rem;
-  }
-}
-
-/* Below the header, so it doesn't push the buttons aside. */
-.header .copy-by-hand {
-  position: absolute;
-  top: calc(100% + 0.25rem);
-  right: 1rem;
-  z-index: 1;
-  width: min(20rem, 100% - 2rem);
-}
-
-/* Only the symbol fits on phones. */
-@media (max-width: 29.9375rem) {
-  .header .deck-id-text {
-    display: none;
-  }
-
-  .header .deck-id {
-    padding: 0;
   }
 }
 

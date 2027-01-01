@@ -1,3 +1,5 @@
+import './copy.css'
+
 /** Resolves to whether it worked. Browsers can refuse to copy. */
 export async function copyText(text: string): Promise<boolean> {
   try {

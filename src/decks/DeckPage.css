@@ -56,15 +56,9 @@
 }
 
 /* Below the row of buttons. */
-.deck-actions :is(.problem, .copy-by-hand) {
+.deck-actions .copy-by-hand {
   order: 1;
   width: 100%;
-}
-
-.deck-actions .problem {
-  font-size: var(--text-s);
-  font-weight: 600;
-  color: var(--warn);
 }
 
 .deck-actions .problem:empty {

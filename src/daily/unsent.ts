@@ -1,14 +1,13 @@
 import { readSetting, saveSetting } from '../settings/storage'
-import type { DayRequest, DeckEvent } from './publishing'
+import type { DayRequest } from './dayCounts'
 
 /*
- * What the public counts still have to hear about: finished games and likes the server hasn't
+ * What the public counts still have to hear about: played daily decks and likes the server hasn't
  * confirmed yet. They're saved, so a lost connection or a closed page doesn't lose them.
  */
 
-export type CountRequest = { action: DeckEvent; id: string } | DayRequest
 /** The code is random and new for each message, so the server can tell when the same one arrives again. */
-export type Unsent = { once: string; at: number; body: CountRequest }
+export type Unsent = { once: string; at: number; body: DayRequest }
 
 const UNSENT_KEY = 'unsent'
 const MAX_UNSENT = 200
@@ -18,7 +17,7 @@ const GIVE_UP_MS = 30 * 86_400_000
 /** Holds them until the page closes if the browser blocks storage. */
 let unsaved: string | undefined
 
-export function addUnsent(body: CountRequest): void {
+export function addUnsent(body: DayRequest): void {
   write([...readUnsent(), { once: randomKey(), at: Date.now(), body }].slice(-MAX_UNSENT))
 }
 
@@ -36,7 +35,7 @@ export function readUnsent(): Unsent[] {
   }
 }
 
-export function randomKey(): string {
+function randomKey(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, '0')).join('')
 }
 

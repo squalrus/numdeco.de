@@ -1,4 +1,3 @@
-import { useLikes } from '../decks/useLikes'
 import { focusInPlace } from '../entry/focus'
 import { DeckCard } from '../results/DeckCard'
 import { recordedResult } from '../results/results'
@@ -6,6 +5,7 @@ import { rulesetFor } from '../settings/RulesetPicker'
 import { useText } from '../text/text'
 import { dailyDeck, formatDay, lastDays, shortWeekday, type Day } from './daily'
 import { DayTile } from './DayTile'
+import { useLikes } from './useLikes'
 import './DailyCards.css'
 
 const DAYS_SHOWN = 5
@@ -19,12 +19,12 @@ interface TodayCardProps {
   onOpenDay: (day: Day) => void
 }
 
-/** Today's deck on the home screen: an invitation to play it, or how it went. */
+/** Today's deck on the home screen and above the calendar: an invitation to play it, or how it went. */
 export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps) {
   const t = useText()
   const deck = dailyDeck(today, rulesetFor(t.locale))
   const recorded = recordedResult(deck, 'practice')
-  const { likes } = useLikes({ deck, modeId: 'practice' })
+  const { likes, played } = useLikes({ deck, modeId: 'practice' })
   return (
     <section aria-labelledby="daily-title">
       <DeckCard
@@ -32,6 +32,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
         modeId="practice"
         result={recorded}
         likes={likes}
+        played={played}
         isCompact
         note={!recorded && <p className="quiet">{t.start.dailyHelp}</p>}
         action={

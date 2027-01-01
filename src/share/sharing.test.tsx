@@ -5,7 +5,7 @@ import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { MODES } from '../game/modes'
 import { numberToWords, RULESETS } from '../numbers/numberToWords'
-import { deckId, formatDeckId } from '../decks/ids'
+import { deckId } from '../decks/ids'
 import { deckLink } from './links'
 import { scorePicture } from './scorePicture'
 
@@ -142,25 +142,4 @@ test('a deck played before shows its recorded score, and replays never change it
   // The same seed in the other mode gives another deck, so it's not played yet.
   open(deckLink('https://example.com', TIMED, 'timeAttack', 5))
   screen.getByText('You’ve been challenged')
-})
-
-test('tapping the deck ID copies just the ID', async () => {
-  const id = formatDeckId(deckId(DECK, 'practice'))
-  open(deckLink('https://example.com', DECK, 'practice', 5))
-  screen.getByText(`Deck ${id}`)
-  await click('Play')
-  await click(`Deck ID ${id}. Copy it`)
-  screen.getByText('Deck ID copied', { selector: '[role=status]' })
-  expect(copied()).toBe(id)
-  writeText.mockRejectedValue(new Error('denied'))
-  await click(`Deck ID ${id}. Copy it`)
-  expect(screen.getByLabelText<HTMLInputElement>('Copy this deck ID yourself:').value).toBe(id)
-})
-
-test('a hand-picked deck has an ID to copy, but too long to show', async () => {
-  open(deckLink('https://example.com', PICKED, 'practice', 0))
-  await click('Play')
-  await click('Copy deck ID')
-  expect(copied()).toMatch(/^p[0-9a-z]+$/)
-  expect(screen.queryByText(copied())).toBeNull()
 })
