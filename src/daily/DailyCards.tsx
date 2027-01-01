@@ -24,7 +24,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
   const t = useText()
   const deck = dailyDeck(today, rulesetFor(t.locale))
   const recorded = recordedResult(deck, 'practice')
-  const { likes } = useLikes({ deck, modeId: 'practice' })
+  const { likes, finished } = useLikes({ deck, modeId: 'practice' })
   return (
     <section aria-labelledby="daily-title">
       <DeckCard
@@ -32,6 +32,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
         modeId="practice"
         result={recorded}
         likes={likes}
+        finished={finished}
         isCompact
         note={!recorded && <p className="quiet">{t.start.dailyHelp}</p>}
         action={

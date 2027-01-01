@@ -41,6 +41,8 @@ export type DeckEvent = (typeof DECK_EVENTS)[number]
 
 /** A daily deck's public totals. Its day is enough: the numbers are the same in every ruleset. */
 export type DayCounts = Pick<DeckCounts, 'completed' | 'likes'>
+/** One day of a month. Days nobody has finished or liked are left out. */
+export type CountedDay = DayCounts & { day: Day }
 
 /**
  * A random code, new for each message, so one that is sent again counts once. It says nothing about
@@ -67,6 +69,11 @@ const DAY_MS = 86_400_000
 /** Whether it's a day whose deck someone could have played, wherever they are. */
 export function isOpenDay(day: unknown, now: Date): day is Day {
   return typeof day === 'string' && isDay(day) && day >= FIRST_DAY && day <= dayOf(new Date(now.getTime() + DAY_MS))
+}
+
+/** Whether it's a month with such a day, written like "2026-12". */
+export function isOpenMonth(month: string, now: Date): boolean {
+  return isOpenDay(`${month}-01`, now)
 }
 
 /** Keeps made-up days out. Past days can be played from long before the site existed. */

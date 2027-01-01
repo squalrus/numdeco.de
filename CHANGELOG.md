@@ -2,6 +2,14 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.0] — 2026-12-31
+
+### Added
+
+- **Everyone's counts in the calendar.** Each day shows how many players finished its deck on their first try, and how many like it. The days are taller to make room. From 10,000 on, they show thousands, such as 12k. (Ref R100; `src/daily/Calendar.tsx`, `src/daily/DayTile.tsx`, `src/daily/dayLikes.ts`)
+- **Finished count on daily decks.** A daily deck's card shows how many finished it beside its likes, on the home screen, on Daily, on its own page and after a game. (Ref R100; `src/results/DeckCard.tsx`, `src/decks/useLikes.ts`)
+- **A month's counts in one request.** `GET /decks?month=2026-12` returns each day's totals. The privacy page mentions it in both languages. (Ref R100; `server/index.ts`, `server/DecksObject.ts`, `src/decks/publishing.ts`, `src/text/`)
+
 ## [1.1.5] — 2026-12-31
 
 ### Changed

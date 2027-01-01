@@ -51,7 +51,8 @@ beforeEach(() => {
       return new Response(null, { status: status === 200 ? 204 : status })
     }
     asked.push(path)
-    if (path.startsWith('?day=')) return Response.json({ likes: 7 }, { status })
+    if (path.startsWith('?day=')) return Response.json({ completed: 41, likes: 7 }, { status })
+    if (path.startsWith('?month=')) return Response.json([{ day: '2026-12-05', completed: 12_345, likes: 2 }, { day: '2026-12-06', completed: 3, likes: 0 }], { status })
     return Response.json(path.startsWith('?') ? popular : COUNTS, { status })
   })
 })
@@ -86,6 +87,7 @@ const playNumbers = async () => {
 test('the home screen shows today’s likes, but only the deck’s page can change them', async () => {
   await open('/')
   screen.getByText('7 likes')
+  screen.getByText('Finished 41')
   expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
   await click(/^Play today/)
   screen.getByText('7 likes')
@@ -364,4 +366,20 @@ test('deletes what older versions saved about hand-picked decks, and nothing els
 test('has nothing to delete for a new player', () => {
   forgetPickedDecks()
   expect(localStorage).toHaveLength(0)
+})
+
+test('the calendar shows how many finished and liked each day, with one request for a month', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2027, 0, 8))
+  await open('/daily')
+  await click('Previous month')
+  expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2027-01', '?month=2026-12'])
+  expect(screen.getByRole('button', { name: '5, missed, Finished 12,345, 2 likes' }).textContent).toContain('12k')
+  screen.getByRole('button', { name: '6, missed, Finished 3' })
+  screen.getByRole('button', { name: '7, missed, Finished 0' })
+  // Without an answer, the calendar still works.
+  status = undefined
+  await open('/daily')
+  screen.getByRole('button', { name: '7, missed' })
+  vi.useRealTimers()
 })

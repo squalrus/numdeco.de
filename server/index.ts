@@ -1,11 +1,13 @@
 import { ALPHABET } from '../src/decks/ids'
 import {
   isOpenDay,
+  isOpenMonth,
   parseDayRequest,
   listableDeck,
   parseDeckRequest,
   PERIODS,
   POPULAR_TYPES,
+  type CountedDay,
   type DayCounts,
   type DeckCounts,
   type PopularDay,
@@ -36,6 +38,7 @@ const MAX_BODY_LENGTH = 1_000
  *   GET  /decks?language=en  lists the popular decks in a language. Can be narrowed down with
  *                            type and period: see POPULAR_TYPES and PERIODS
  *   GET  /decks?day=<day>    returns a daily deck's counts
+ *   GET  /decks?month=<month> returns those of each day in a month, such as 2026-12
  *   GET  /decks/<id>         returns a listed deck's counts
  *   POST /decks              changes one of a deck's counts. Liking a generated deck lists it.
  *                            Also changes a daily deck's counts
@@ -107,6 +110,8 @@ async function readDecks(request: Request, env: Env, id: string | undefined): Pr
     const { searchParams } = new URL(request.url)
     const day = searchParams.get('day')
     if (day !== null) return isOpenDay(day, new Date()) ? answer(200, await decks.countsOfDay(day)) : answer(400)
+    const month = searchParams.get('month')
+    if (month !== null) return isOpenMonth(month, new Date()) ? answer(200, await decks.countsOfMonth(month)) : answer(400)
     const asked = searchParams.get('language')
     const language = LANGUAGES.find((language) => language === asked)
     const type = POPULAR_TYPES.find((type) => type === (searchParams.get('type') ?? 'all'))
@@ -157,7 +162,7 @@ function randomCode(): string {
   return Array.from(bytes, (byte) => ALPHABET[byte % ALPHABET.length]).join('')
 }
 
-function answer(status: number, body?: CreatedLobby | DayCounts | DeckCounts | (PopularDeck | PopularDay)[]): Response {
+function answer(status: number, body?: CreatedLobby | DayCounts | CountedDay[] | DeckCounts | (PopularDeck | PopularDay)[]): Response {
   return new Response(body && JSON.stringify(body), {
     status,
     headers: {

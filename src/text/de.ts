@@ -381,6 +381,8 @@ export const de: Text = {
     completed: 'Gespielt',
     missed: 'Verpasst',
     future: 'Kommt noch',
+    finishedBy: 'So viele haben es geschafft',
+    likedBy: 'So vielen gefällt es',
     playToday: 'Heute spielen',
     notOpen: ', noch nicht offen',
     day: (date, isToday, state) => `${date}., ${isToday ? 'heute, ' : ''}${state}`,
@@ -499,7 +501,7 @@ export const de: Text = {
     likedDecks:
       'Wenn du ein Deck, das das Spiel für Training, Gegen die Zeit oder Endlos erstellt hat, mit „Gefällt mir“ markierst, sendet dein Browser dem Server seine Deck-ID, einen zufälligen Code, der nichts über dich verrät. Der Server speichert sie mit dem Zeitpunkt, und alle können das Deck dann unter Beliebte Decks finden. Nimmst du das zurück und gefällt das Deck sonst niemandem, löscht der Server es samt seinen Zählern.',
     dayLikes:
-      'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um zu zeigen, wie vielen ein Tagesdeck gefällt, fragt dein Browser die Summen des Tages ab: auf der Startseite und nachdem du das Tagesdeck gespielt hast. Unter Beliebte Decks können alle beide Summen sehen. Der Server speichert nur die Summen.',
+      'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für einen ganzen Monat unter Täglich. Alle können beide sehen. Der Server speichert nur die Summen.',
     recentLikes:
       'Um zu zeigen, was heute und diese Woche beliebt ist, speichert der Server auch, wie oft ein Deck an jedem der letzten sieben Tage mit „Gefällt mir“ markiert wurde. Ältere Tage löscht er, sobald das nächste „Gefällt mir“ eintrifft.',
     resending:

@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import {
   LIKE_WEIGHT,
+  type CountedDay,
   type DayCounts,
   type DayRequest,
   type DeckCounts,
@@ -97,6 +98,17 @@ export class DecksObject extends DurableObject<Env> {
   countsOfDay(day: string): DayCounts {
     const counts = this.ctx.storage.sql.exec<DayCounts>('SELECT completed, likes FROM days WHERE day = ?', day).toArray()[0]
     return counts ?? { completed: 0, likes: 0 }
+  }
+
+  /** The days of a month, such as "2026-12", that someone has finished or liked. */
+  countsOfMonth(month: string): CountedDay[] {
+    return this.ctx.storage.sql
+      .exec<CountedDay>(
+        'SELECT day, completed, likes FROM days WHERE day BETWEEN ? AND ? AND (completed > 0 OR likes > 0) ORDER BY day',
+        `${month}-01`,
+        `${month}-31`,
+      )
+      .toArray()
   }
 
   /**

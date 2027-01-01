@@ -89,6 +89,18 @@ test('counts a daily deck’s likes and finished games by its day, and nothing e
   expect(await send({ action: 'liked', day }, { site, origin: 'https://example.com' })).toBe(403)
 })
 
+test('returns a month’s counts at once, without the days nobody finished or likes', async () => {
+  for (const day of ['2026-11-30', '2026-12-01', '2026-12-31']) await send({ action: 'completed', day })
+  for (const action of ['liked', 'unliked']) await send({ action, day: '2026-12-15' })
+  const days = (await (await get('?month=2026-12')).json()) as { day: string }[]
+  expect(days).toContainEqual({ day: '2026-12-01', completed: 1, likes: 0 })
+  expect(days).toContainEqual({ day: '2026-12-31', completed: 1, likes: 0 })
+  expect(days.map(({ day }) => day)).not.toContain('2026-12-15')
+  expect(days.every(({ day }) => day.startsWith('2026-12-'))).toBe(true)
+  expect(await (await get('?month=2026-10')).json()).toEqual([])
+  for (const wrong of ['2026-13', '2026', '2019-12', '', '2026-12-01']) expect((await get(`?month=${wrong}`)).status).toBe(400)
+})
+
 test('counts a message that arrives again only once', async () => {
   const day = '2026-12-06'
   const once = 'c'.repeat(32)

@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | Interface | M | M | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
+| 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | Interface | M | M | — |
 
 ---
 
@@ -32,7 +32,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | — | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | improvement | M | M | — | — |
@@ -92,14 +91,6 @@ No open items.
 **Issue:** [#43](https://github.com/squalrus/numdeco.de/issues/43)
 **Why** — The "Change mode" button on the result screen goes to the home page, so its label should say so.
 **Notes:** Only the label changes. "Back to home" already exists as `backToHome` in `src/text/en.ts` and `de.ts` ("Zum Start"), so use it in `src/game/ResultScreen.tsx` and remove `result.changeMode`. Rename the `onChangeMode` prop to match, and update the tests that click "Change mode".
-
-#### Show each day's finished count and likes
-
-**Ref:** R100
-**Type:** feature
-**Depends:** —
-**Why** — Players can see how many liked a day's deck, but not how many finished it. Showing both on each day makes the calendar a view of the community, not only of the player.
-**Notes:** The server already keeps `completed` and `likes` per day, in the `days` table of `server/DecksObject.ts`, and `GET /decks?day=` returns both. The site asks only for likes (`dayLikes` in `src/daily/dayLikes.ts`), so have it read both and show them on each day in the calendar and on today's deck. Finished counts only first tries, alone or in a race, once per browser. Show it with `FinishedCount` in `src/decks/Likes.tsx`, a tick in a circle beside the number, and keep a zero as it is: days from before finishes were counted have likes but none finished. Add the text to `en.ts` and `de.ts`.
 
 #### Retire the popular decks leaderboard
 

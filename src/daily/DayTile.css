@@ -67,6 +67,26 @@ button.day-tile {
   background: var(--warn);
 }
 
+/* What everyone did, below the player's own score. Always two lines high, so it lines up across a week. */
+.day-counts {
+  display: grid;
+  align-content: start;
+  min-height: 2.5em;
+  margin-top: auto;
+  line-height: 1.25;
+  color: var(--quiet);
+}
+
+.day-counts > span {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.day-counts .day-likes {
+  color: var(--good);
+}
+
 @media (min-width: 56.25rem) {
   .day-tile {
     height: 4rem;

@@ -411,6 +411,9 @@ export const en = {
     completed: 'Completed',
     missed: 'Missed',
     future: 'Future',
+    /** What the symbols in each day count. */
+    finishedBy: 'Players who finished it',
+    likedBy: 'Players who like it',
     playToday: 'Play today',
     /** Read out after a day's number. */
     notOpen: ', not open yet',
@@ -562,7 +565,7 @@ export const en = {
     likedDecks:
       'If you like a deck the game made for Practice, Time Attack or Endless, your browser sends the server its deck ID, a random code that says nothing about you. The server stores it with the time, and everyone can then find the deck under Popular decks. If you take your like back and nobody else likes the deck, the server deletes it and its counts.',
     dayLikes:
-      'When you finish a daily deck on your first try, alone or in a race, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for a day’s totals to show its likes, on the home screen and after you’ve played that day’s deck. Under Popular decks, everyone can see both. The server stores only the totals.',
+      'When you finish a daily deck on your first try, alone or in a race, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for these totals to show them: for one day on the home screen, a daily deck’s page and its result, and for a whole month under Daily. Everyone can see both. The server stores only the totals.',
     recentLikes:
       'To show what’s popular today and this week, the server also stores how many likes each deck got on each of the last seven days. It deletes older days when the next like arrives.',
     resending:
