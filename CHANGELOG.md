@@ -2,6 +2,35 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.2] — 2026-12-31
+
+### Changed
+
+- **Plainer descriptions.** Search results, link previews and the About page no longer say "free", or "kostenlos" in German, and call Num Decode a game about reading German numbers. (Ref R111; `src/text/en.ts`, `src/text/de.ts`)
+
+## [1.1.1] — 2026-12-31
+
+### Changed
+
+- **A cleaner home screen.** The large name and the web address are gone, because the logo above already says them. What the game is about is now the heading, and the decks and modes start higher up. (Ref R110; `src/game/StartScreen.tsx`, `src/game/Start.css`)
+
+## [1.1.0] — 2026-12-31
+
+### Added
+
+- **A sound for 3, 2, 1.** Each of the last three seconds before a game has a short sound, in every sound style, so you can start on time without watching the digits. Races and duels have it too. It's silent while sound is off. (Ref R94, issue #42; `src/sound/sounds.ts`, `src/game/GetReady.tsx`)
+
+### Fixed
+
+- **No late sounds.** If the browser holds sound back, such as after a reload, sounds that would come more than half a second late are skipped instead of all playing at the next press. (`src/sound/sounds.ts`)
+
+## [1.0.14] — 2026-12-31
+
+### Changed
+
+- **Replays keep the deck's order.** Playing a deck again shows its numbers in the same order as the first try. Before, a replay shuffled numbers of the same length. Daily decks, races and duels already gave every player the same numbers in the same order, so now every game of a deck is equal for everyone. The first try is still the only one that counts. (Ref R93, issue #41; `src/App.tsx`, `src/game/game.ts`, `src/decks/replay.ts`)
+- **Backlog.** Adds a cleaner home screen (Ref R110), plainer descriptions (Ref R111) and a review of the menu and footer (Ref R112). (`BACKLOG.md`)
+
 ## [1.0.13] — 2026-12-31
 
 ### Added

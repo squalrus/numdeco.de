@@ -4,7 +4,6 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { App } from '../App'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { MODES } from '../game/modes'
-import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { deckLink } from '../share/links'
 import { dailyDeck, dailyScore, dayOf, dayOfDeck, saveDailyScore } from './daily'
 
@@ -31,14 +30,6 @@ const answer = (value: number) => {
 const playAll = (deck: Deck, wrongFirst = false) => {
   if (wrongFirst) answer(1)
   for (let i = 0; i < 10; i++) answer(challengeAt(deck, i)!.value)
-}
-/** A replay is shuffled, so this reads each number from the screen. */
-const playReplay = (deck: Deck) => {
-  for (let i = 0; i < 10; i++) {
-    const words = document.querySelector('.prompt')!.textContent
-    const challenges = Array.from({ length: 10 }, (_, j) => challengeAt(deck, j)!)
-    answer(challenges.find(({ value, rulesetId }) => numberToWords(value, RULESETS[rulesetId]) === words)!.value)
-  }
 }
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const values = (deck: Deck) => Array.from({ length: 10 }, (_, i) => challengeAt(deck, i)!.value)
@@ -95,7 +86,7 @@ test('the first try counts, and a replay does not change it', () => {
 
   wait(1_000)
   click('Play again')
-  playReplay(DECK)
+  playAll(DECK)
   screen.getByText('Replay finished')
   screen.getByText(String(first), { selector: 'b' })
   expect(dailyScore(TODAY)).toBe(first)
@@ -133,7 +124,7 @@ test.each([
   // One number instead of the time, which means little here.
   expect([...document.querySelectorAll('.deck-card dd')].map((fact) => fact.textContent)).toEqual(['1', '100%'])
   click('Play again for fun')
-  playReplay(DECK)
+  playAll(DECK)
   screen.getByText('Replay finished')
   expect(dailyScore(TODAY)).toBe(score)
 

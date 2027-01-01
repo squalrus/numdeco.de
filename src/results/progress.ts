@@ -5,7 +5,7 @@ import { overviewOf } from './overview'
 
 /*
  * What the saved games say about how a player is getting on. Only first tries count: a replay's
- * numbers are known, and the order it shuffled them into isn't saved.
+ * numbers are known. Replays from before version 1.0.14 also had another order, which wasn't saved.
  */
 
 export interface MissedNumber extends Challenge {

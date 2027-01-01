@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R93 | [Keep the same number order in replays](#keep-the-same-number-order-in-replays) | Gameplay | S | M | — |
-| 11 | R94 | [Play a sound for 3, 2, 1 before a game](#play-a-sound-for-3-2-1-before-a-game) | Gameplay | S | M | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | Interface | M | M | — |
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
+| 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
+| 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
 
 ---
 
@@ -26,8 +26,6 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R93 | [Keep the same number order in replays](#keep-the-same-number-order-in-replays) | improvement | S | M | — | — |
-| 11 | R94 | [Play a sound for 3, 2, 1 before a game](#play-a-sound-for-3-2-1-before-a-game) | feature | S | M | — | — |
 | 7 | R104 | [Make the countdown before a duel 10 seconds](#make-the-countdown-before-a-duel-10-seconds) | improvement | S | L | — | — |
 
 ### Interface
@@ -40,6 +38,7 @@ No open items.
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | improvement | M | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | improvement | M | M | — | — |
+| 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | improvement | M | M | — | — |
 | 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | R99 | — |
 | 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | improvement | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
@@ -60,24 +59,6 @@ No open items.
 
 ### Gameplay
 
-#### Keep the same number order in replays
-
-**Ref:** R93
-**Type:** improvement
-**Depends:** —
-**Issue:** [#41](https://github.com/squalrus/numdeco.de/issues/41)
-**Why** — A deck's order matters when people compare or talk about their games. First tries and races already give everyone the same order, but replays shuffle numbers of the same length, so a replay isn't the same game.
-**Notes:** This reverses R47, which shuffled replays so players can't learn the order by heart. Without it, replay scores and personal bests can improve through memorizing; the recorded first try isn't affected. Remove the shuffle from `src/App.tsx`, `src/game/game.ts` and `src/decks/replay.ts`, with its tests, and update the README's paragraph on replays. The comment in `src/results/progress.ts` gives the shuffle as one reason replays don't count in the stats; they should still not count, because their numbers are known.
-
-#### Play a sound for 3, 2, 1 before a game
-
-**Ref:** R94
-**Type:** feature
-**Depends:** —
-**Issue:** [#42](https://github.com/squalrus/numdeco.de/issues/42)
-**Why** — The countdown before a game is silent. A sound for each second would build anticipation and help players start on time without watching the digits.
-**Notes:** Add a countdown sound to every sound style in `src/sound/sounds.ts`, and play it as each second appears in `src/game/GetReady.tsx`. Races use the same screen, so they'd get it too. It must stay silent when sound is off. Open questions: whether the start itself gets a different sound, and whether duels, which show the same digits through `SecondsToStart`, should have it. A browser may block sound until the player has touched the page, such as when a race starts after a reload.
-
 #### Make the countdown before a duel 10 seconds
 
 **Ref:** R104
@@ -87,6 +68,14 @@ No open items.
 **Notes:** The 4 seconds is `COUNTDOWN_MS` in `server/race.ts`, which `startDuel` in `server/duel.ts` uses for `nextAt`. Give duels their own constant, such as `DUEL_COUNTDOWN_MS = 10_000`, so races keep 4 seconds. The client already counts down to `nextAt` in `src/live/DuelScreen.tsx` with `SecondsToStart`, so it should need no change, but check that the countdown shows 3, 2, 1 at its end as the standard one does. Update the duel tests in `server/duel.test.ts` that use `COUNTDOWN_MS`. Only the timing changes, so `PROTOCOL_VERSION` probably stays. Open question: the item could instead mean the break between numbers within a duel, which is `breakMs` in `src/live/duel.ts`. Confirm which one before starting.
 
 ### Interface
+
+#### Review the secondary navigation: menu, footer links, theme and sound
+
+**Ref:** R112
+**Type:** improvement
+**Depends:** —
+**Why** — The header has the logo, the site navigation, sound, theme and coins, and the footer repeats GitHub, report an issue, About, Privacy, the copyright and the version. On a phone that's a crowded header, and the controls that matter least to a new visitor take up the most room. Some of the footer's links are hard to find, and the sound and theme controls aren't clearly labelled as settings.
+**Notes:** The header is built in `src/shell/Shell.tsx`, with `SiteNav`, `SoundButton`, `ThemeButton` and `CoinButton`, and the footer is in the same file. Open questions: whether a menu (a single button that opens About, Privacy, GitHub, report an issue and the settings) would help on narrow screens; whether sound and theme belong in that menu rather than the header; and whether the version and copyright should stay in the footer. Decide on a layout and check it on a phone and in a narrow window, in both languages, since German labels are longer. Every new button needs a label for screen readers, and the menu must be reachable by keyboard. Check the privacy page if the links move, since it's linked from the footer.
 
 #### Rename "Change mode" to "Back to home"
 

@@ -44,12 +44,12 @@ export const de: Text = {
     practice: {
       title: 'Zahlen schreiben ohne Zeitlimit – Num Decode',
       description:
-        'Lies zehn lange Zahlwörter, tippe sie in deinem Tempo in Ziffern und hol dir eine Bewertung von S+ bis F. Kostenlos, ohne Konto.',
+        'Lies zehn lange Zahlwörter, tippe sie in deinem Tempo in Ziffern und hol dir eine Bewertung von S+ bis F. Ganz ohne Konto.',
     },
     timeAttack: {
       title: 'Gegen die Zeit: 90 Sekunden Zahlen – Num Decode',
       description:
-        'Wie viele lange Zahlwörter schaffst du in 90 Sekunden? Ein kostenloses Tippspiel.',
+        'Wie viele lange Zahlwörter schaffst du in 90 Sekunden? Jede richtige Antwort zählt, und Tempo bringt mehr Punkte.',
     },
     endless: {
       title: 'Endlos: Halte die Uhr am Laufen – Num Decode',
@@ -88,7 +88,7 @@ export const de: Text = {
     about: {
       title: 'So funktionieren deutsche Zahlen – Num Decode',
       description:
-        'Wie deutsche Zahlwörter gebildet werden, mit Beispielen, und wie du sie in einem kostenlosen Spiel üben kannst.',
+        'Wie deutsche Zahlwörter gebildet werden, mit Beispielen, und wie du sie in einem Spiel üben kannst.',
     },
     privacy: {
       title: 'Datenschutz – Num Decode',
@@ -497,7 +497,7 @@ export const de: Text = {
   about: {
     title: 'Über Num Decode',
     intro:
-      'Num Decode ist ein kostenloses Spiel mit deutschen Zahlen. Du liest ein langes Zahlwort und tippst es in Ziffern, so schnell du kannst.',
+      'Num Decode ist ein Spiel mit deutschen Zahlen. Du liest ein langes Zahlwort und tippst es in Ziffern, so schnell du kannst.',
     howToPlay: 'So wird gespielt',
     steps: [
       'Lies die Zahl auf dem Bildschirm.',

@@ -6,7 +6,6 @@ import { dailyDeck } from '../daily/daily'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES } from '../game/modes'
-import { numberToWords, RULESETS } from '../numbers/numberToWords'
 import { addToHistory, pastGames } from './history'
 import { recordResult } from './results'
 
@@ -32,13 +31,9 @@ afterEach(() => {
 })
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
-/** Reads each number from the screen, because a replay is shuffled. */
 const playDaily = () => {
-  const values = Array.from({ length: 10 }, (_, i) => challengeAt(DAILY, i)!.value)
   for (let i = 0; i < 10; i++) {
-    const words = document.querySelector('.prompt')!.textContent
-    const value = values.find((value) => numberToWords(value, RULESETS.englishGermanRules) === words)
-    for (const key of [...String(value), 'Enter']) {
+    for (const key of [...String(challengeAt(DAILY, i)!.value), 'Enter']) {
       fireEvent.keyDown(document.body, { key })
     }
   }

@@ -253,7 +253,7 @@ test('leaving goes back to the start', async () => {
   click('Leave lobby')
   expect(connection.messages().at(-1)).toEqual({ type: 'leave' })
   act(() => connection.end(CLOSED.left))
-  await waitFor(() => screen.getByRole('heading', { name: 'Num Decode' }))
+  await waitFor(() => screen.getByRole('heading', { name: 'Read German-style numbers, type the digits' }))
   expect(sessionStorage.getItem('lobby')).toBeNull()
 })
 
