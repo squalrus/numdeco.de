@@ -19,7 +19,7 @@ interface RaceScreenProps extends LobbyActions {
   race: RaceState
   game?: Game
   isLost: boolean
-  /** The site's header and footer. */
+  /** The site's header and navigation. */
   frame: Frame
   onDone: () => void
 }

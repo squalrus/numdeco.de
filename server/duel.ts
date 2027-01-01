@@ -219,15 +219,16 @@ function finishNumber(duel: Duel, open: OpenNumber, now: number): Duel {
   })
   const winnerId = duelists.find(({ points }) => points >= duel.target)?.id
   const unanswered = answers.some(({ ms }) => ms !== undefined) ? 0 : duel.unanswered + 1
+  const isDecided = winnerId !== undefined || unanswered >= MAX_UNANSWERED
   return {
     ...duel,
     duelists,
     round: duel.round + 1,
-    nextAt: now + breakMs(answers.length),
+    nextAt: now + breakMs(answers.length, isDecided),
     open: undefined,
     last: { value: open.value, answers },
     unanswered,
-    isDecided: winnerId !== undefined || unanswered >= MAX_UNANSWERED || undefined,
+    isDecided: isDecided || undefined,
     winnerId,
   }
 }

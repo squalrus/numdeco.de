@@ -96,6 +96,7 @@ export const en = {
 
   shell: {
     home: 'Num Decode, home',
+    menu: 'Menu',
     /** Leads to GitHub, where people choose between a bug and a suggestion. */
     reportIssue: 'Report an issue',
     about: 'About',
@@ -219,7 +220,6 @@ export const en = {
     toBeat: 'To beat',
     playAgain: 'Play again',
     share: 'Share this game',
-    changeMode: 'Change mode',
     beat: (score: number) => `You beat ${score}!`,
     tied: (score: number) => `You tied with ${score}`,
     stillToBeat: (score: number) => `${score} still to beat`,
@@ -529,7 +529,7 @@ export const en = {
     netlifyPolicy: 'Netlify’s privacy policy',
     stars: 'Star count: GitHub',
     github:
-      'The footer shows how many stars the project has on GitHub. To get that number, your browser asks GitHub, Inc. in the United States directly, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
+      'The menu shows how many stars the project has on GitHub. When you open it, your browser asks GitHub, Inc. in the United States directly for that number, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
     githubPolicy: 'GitHub’s privacy statement',
     live: 'Playing with friends: Cloudflare',
     cloudflare:

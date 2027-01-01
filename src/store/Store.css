@@ -148,9 +148,6 @@ button.tile {
     padding: 0 0.25rem;
   }
 
-  .header:has(.coin-button) .ruleset-button .icon {
-    display: none;
-  }
 }
 
 @media (max-width: 22.4375rem) {

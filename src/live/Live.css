@@ -447,6 +447,21 @@
   text-align: center;
 }
 
+/*
+ * Spread out, because players look at this between numbers. Not with five or more of them, whose
+ * rows need the height, and not on a big screen, which should show everyone without scrolling.
+ */
+@media (min-height: 35rem) {
+  .duel-board:not(.big, :has(.leaderboard > :nth-child(5))) {
+    gap: clamp(1rem, 4.5svh, 2.5rem);
+    padding-top: clamp(0.75rem, 6svh, 4rem);
+  }
+
+  .duel-board:not(.big, :has(.leaderboard > :nth-child(5))) .duel-number {
+    gap: clamp(0.5rem, 2.5svh, 1.5rem);
+  }
+}
+
 .duel-number h1,
 .duel-result {
   font-size: 1.875rem;

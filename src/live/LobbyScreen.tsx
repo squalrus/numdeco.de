@@ -13,7 +13,7 @@ import { CLOSED } from './protocol'
 interface LobbyScreenProps {
   /** The lobby in the address. Without one, the player can create a lobby or type in a code. */
   code?: string
-  /** The site's header and footer. */
+  /** The site's header and navigation. */
   frame: Frame
   onRecord: (game: Game, modeId: ModeId) => void
   onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean) => void

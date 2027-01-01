@@ -22,7 +22,7 @@ export function useStars(): number | undefined {
         setStars(count)
       })
       .catch(() => {
-        // The footer works without a count.
+        // The menu works without a count.
       })
     return () => controller.abort()
   }, [stars])

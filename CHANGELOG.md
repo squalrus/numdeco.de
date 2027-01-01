@@ -2,6 +2,47 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.7] — 2026-12-31
+
+### Changed
+
+- **More space on the duel screen.** Between a duel's numbers, the result, the number, its digits and the players are spread out where the window has room, instead of sitting close together at the top. With five or more players, in low windows and on the big screen for spectators, it's as before. (Ref R114; `src/live/Live.css`)
+
+## [1.2.6] — 2026-12-31
+
+### Changed
+
+- **Everything secondary is in the menu.** It now has the number language, About, What's new with the version, Privacy, reporting an issue, GitHub and the publisher, each with an icon. Sound and theme are back in the header on every screen, beside the coins. (Ref R112; `src/shell/MenuButton.tsx`, `src/shell/Shell.tsx`, `src/settings/RulesetPicker.tsx`, `src/shell/icons.tsx`)
+- **Backlog.** Adds more vertical spacing on the duel screen between numbers (Ref R114). It doesn't ship here. (`BACKLOG.md`)
+
+### Removed
+
+- **The footer.** Its links are in the menu, which leaves more room on phones. (Ref R112; `src/shell/Shell.tsx`, `src/shell/Shell.css`)
+
+## [1.2.5] — 2026-12-31
+
+### Added
+
+- **A menu.** One button in the header opens a menu with the settings, Sound and Theme, each with its name and what it's set to, and the links to About, What's new, Privacy, reporting an issue and GitHub. (Ref R112; `src/shell/MenuButton.tsx`, `src/shell/Menu.css`, `src/sound/SoundButton.tsx`, `src/themes/ThemeButton.tsx`)
+
+### Changed
+
+- **A lighter header and footer.** Sound and theme are only in the header while playing. The footer keeps Privacy, the publisher and the version. (Ref R112; `src/shell/Shell.tsx`, `src/shell/Shell.css`)
+- **GitHub is asked less often.** The browser gets the number of stars from GitHub when the menu is opened, not on every visit. The privacy page says so in both languages. (Ref R112; `src/shell/MenuButton.tsx`, `src/text/`)
+
+## [1.2.4] — 2026-12-31
+
+### Changed
+
+- **Back to home.** The button at the end of a game was called "Change mode" ("Modus wechseln" in German). It always led to the home screen, and now says so, like the same button elsewhere. (Ref R95, issue #43; `src/game/ResultScreen.tsx`, `src/text/`)
+
+## [1.2.3] — 2026-12-31
+
+### Changed
+
+- **10 seconds between a duel's numbers.** The next number always comes 10 seconds after the last one ended, including the reveal, so everyone can get ready. Before, it took 4.6 to 6.5 seconds, depending on the number of players. The start of a duel, the result after its last number, and races are as before. (Ref R104; `src/live/duel.ts`, `server/duel.ts`, `src/live/DuelScreen.tsx`)
+- **Backlog.** R102 is now a review of the whole Stats page, and R113 is about removing replays instead of labelling them. Neither ships here. (`BACKLOG.md`)
+
 ## [1.2.2] — 2026-12-31
 
 ### Changed

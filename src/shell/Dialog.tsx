@@ -31,7 +31,10 @@ export function Dialog({ title, isWide, onClosed, children }: DialogProps) {
       ref={dialog}
       className={isWide ? 'dialog wide' : 'dialog'}
       aria-label={title}
-      onClose={onClosed}
+      onClose={(event) => {
+        // React also passes on the closing of a dialog inside this one.
+        if (event.target === event.currentTarget) onClosed()
+      }}
       onClick={(event) => {
         // The dialog's own area is covered by its content, so this is a click beside it.
         if (event.target === event.currentTarget) close()

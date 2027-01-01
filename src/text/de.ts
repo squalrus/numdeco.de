@@ -93,6 +93,7 @@ export const de: Text = {
 
   shell: {
     home: 'Num Decode, Start',
+    menu: 'Menü',
     reportIssue: 'Problem melden',
     about: 'Über',
     privacy: 'Datenschutz',
@@ -208,7 +209,6 @@ export const de: Text = {
     toBeat: 'Zu schlagen',
     playAgain: 'Noch mal spielen',
     share: 'Spiel teilen',
-    changeMode: 'Modus wechseln',
     beat: (score) => `Du hast ${score} geschlagen!`,
     tied: (score) => `Gleichstand mit ${score}`,
     stillToBeat: (score) => `${score} noch nicht geschlagen`,
@@ -468,7 +468,7 @@ export const de: Text = {
     netlifyPolicy: 'Datenschutzerklärung von Netlify (Englisch)',
     stars: 'Zahl der Sterne: GitHub',
     github:
-      'Unten auf der Seite steht, wie viele Sterne das Projekt auf GitHub hat. Dafür fragt dein Browser direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
+      'Im Menü steht, wie viele Sterne das Projekt auf GitHub hat. Wenn du es öffnest, fragt dein Browser dafür direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
     githubPolicy: 'Datenschutzerklärung von GitHub (Englisch)',
     live: 'Mit Freunden spielen: Cloudflare',
     cloudflare:

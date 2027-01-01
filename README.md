@@ -21,7 +21,7 @@ numdeco.de is made for English speakers and inspired by German. That sets the or
 
 **English (Standard)**, without the swap, is no longer offered for new games. Old links, history and personal bests that use it still work.
 
-A dialog switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it. Once a player has bought a theme, it opens a dialog with all of their themes instead.
+**Number language** in the menu switches ruleset, which is only possible outside a game. A button in the header switches between light and dark mode at any time, and the browser remembers it. Once a player has bought a theme, it opens a dialog with all of their themes instead.
 
 Every finished game earns one **coin**, whatever its type, including replays, races and duels. A game that was quit earns none. From the first one on, a button beside the theme button shows the coins and opens the **store**, which sells themes and sounds. A sound's first tone can be heard before it's bought. Buying something also switches to it. Coins and purchases stay in the browser, and coins can't be bought. Games finished before there were coins count as far as the browser still has them.
 
@@ -105,7 +105,7 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. While playing, the header keeps only what a game needs, and the navigation, footer and background are hidden, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has sound, theme, the coins and a menu, which holds the language, About, What's new with the version, Privacy, and the links to GitHub and the publisher. There is no footer, so phones have more room. While playing, the header keeps only what a game needs, and the navigation, menu and background are hidden, so little distracts from the number.
 
 `/style` shows every colour, theme, sound, button, icon, text style and played card, with what each is for. It's for designers, only in English, and nothing links to it.
 
@@ -205,7 +205,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 - **Lobby:** up to 50 players and 10 spectators, limits that only protect the server. Someone who loses the connection keeps their place for 2 minutes. A lobby ends 30 minutes after the last person disconnects, and always after a day.
 - **Race:** the host picks a game mode or today's daily deck, and starts. Everyone begins at the same moment and plays at their own pace, with the same rules and scoring as alone. The highest score wins, and of equal scores the one who finished first. Anyone who quits comes last. The host can end a race for everyone.
 - **Decks:** every race gets a new deck, except with the daily deck. A race counts as the recorded score like any first try, and the lobby marks players who have played the chosen deck before.
-- **Duel:** the host picks how many points win: 3, 4, 6 or 10. With two players, 4 is a best of 7 and 6 a best of 11. Everyone has 20 seconds and one answer for each number, and others only see that you've answered. Once everyone has, or time runs out, the answers are revealed from the slowest or wrong ones up to the fastest. Each player gets a square per number: ■ for the fastest right answer, which wins the point, ◧ for a slower right one, and □ for a wrong or missing one. After five numbers in a row that nobody answered, the duel ends without a winner. If all others quit, the last player wins.
+- **Duel:** the host picks how many points win: 3, 4, 6 or 10. With two players, 4 is a best of 7 and 6 a best of 11. Everyone has 20 seconds and one answer for each number, and others only see that you've answered. Once everyone has, or time runs out, the answers are revealed from the slowest or wrong ones up to the fastest, and the next number comes 10 seconds after the last one ended. Each player gets a square per number: ■ for the fastest right answer, which wins the point, ◧ for a slower right one, and □ for a wrong or missing one. After five numbers in a row that nobody answered, the duel ends without a winner. If all others quit, the last player wins.
 - **Secret numbers:** a duel's numbers are always new. The server makes each one when its round starts, so nobody can look ahead, not even the host.
 - **Fair timing:** the time counts from when a number reaches each player. The server measures everyone's delay, allows up to half a second for it, and waits that long for a faster answer before giving the point.
 - **Joining late:** someone who arrives during a race or duel watches it and can play in the next one.

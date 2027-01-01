@@ -86,7 +86,7 @@ test('everyone finishes the number, then the fastest right answer gets the point
   expect(lobby.duel!.last!.answers[0]!.ms).toBe(2_000)
   expect(pointsOf(lobby)).toEqual([0, 1, 0, 0])
   expect(lobby.duel!.duelists.map(({ marks }) => marks)).toEqual([['slow'], ['fast'], ['retried'], ['slow']])
-  expect(nextDuelChangeAt(lobby)).toBe(OPEN + 9_000 + breakMs(4))
+  expect(nextDuelChangeAt(lobby)).toBe(OPEN + 9_000 + 10_000)
   expect(next(lobby).duel!.open).toBeDefined()
 })
 
@@ -172,6 +172,9 @@ test('the first to reach the target wins the duel, once the last number was reve
   const winnerId = idOf(lobby, 'Anna')
   expect(lobby.duel).toMatchObject({ isOver: false, isDecided: true, winnerId })
   expect(startDuel(lobby, NOW)).toBe(lobby)
+  // No number follows, so this break is shorter.
+  expect(nextDuelChangeAt(lobby)).toBe(OPEN + 3 * 2_000 + 2 * breakMs(2) + breakMs(2, true))
+  expect(breakMs(2, true)).toBeLessThan(breakMs(2))
   const over = next(lobby)
   expect(over.duel).toMatchObject({ isOver: true, winnerId })
   expect(nextDuelChangeAt(over)).toBe(Infinity)
@@ -212,9 +215,9 @@ test('ranks the winner first and those who quit last', () => {
 
 test.each([1, 2, 8, 50])('reveals %i answers one by one, with everything shown well before the break ends', (count) => {
   expect(revealedCount(count, -1_000)).toBe(0)
-  const shown = Array.from({ length: breakMs(count) }, (_, ms) => revealedCount(count, ms))
+  const shown = Array.from({ length: breakMs(count, true) }, (_, ms) => revealedCount(count, ms))
   expect([...new Set(shown)]).toEqual(Array.from({ length: count + 1 }, (_, i) => i))
-  expect(revealedCount(count, breakMs(count) - 2_000)).toBe(count)
+  expect(revealedCount(count, breakMs(count, true) - 2_000)).toBe(count)
 })
 
 test('drops a duel saved by an older version', () => {

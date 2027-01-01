@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { numberToWords, RULESETS, type Language, type RulesetId } from '../numbers/numberToWords'
 import { Dialog } from '../shell/Dialog'
-import { CheckIcon, DownIcon } from '../shell/icons'
+import { CheckIcon, LanguageIcon } from '../shell/icons'
 import { useText } from '../text/text'
 import './RulesetPicker.css'
 
@@ -23,7 +23,7 @@ interface RulesetPickerProps {
   addressFor: (language: Language) => string
 }
 
-/** Chooses the language of the numbers, and of the interface with it, in a dialog, which has room for many more. */
+/** Chooses the language of the numbers, and of the interface with it, in a dialog, which has room for many more. It's a row of the menu. */
 export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProps) {
   const t = useText()
   const [isOpen, setIsOpen] = useState(false)
@@ -60,7 +60,6 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
     <>
       <button
         type="button"
-        className="header-button ruleset-button"
         aria-haspopup="dialog"
         aria-label={t.picker.button(name)}
         onClick={() => {
@@ -68,8 +67,8 @@ export function RulesetPicker({ value, onChange, addressFor }: RulesetPickerProp
           setIsOpen(true)
         }}
       >
-        {name}
-        <DownIcon />
+        <LanguageIcon />
+        {t.picker.title} <span className="menu-value">{name}</span>
       </button>
       {isOpen && (
         <Dialog title={t.picker.title} onClosed={() => setIsOpen(false)}>

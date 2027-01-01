@@ -37,4 +37,4 @@ Never write text for players directly in a component. Add it to `src/text/en.ts`
 
 ## Version tracking
 
-Version is derived from CHANGELOG.md — the latest `## [X.Y.Z]` heading is the current version, and the site's footer reads it from there. Keep `package.json` in step by running `npm version X.Y.Z --no-git-tag-version`, which updates the lock file too. A test fails if they differ.
+Version is derived from CHANGELOG.md — the latest `## [X.Y.Z]` heading is the current version, and the site's menu reads it from there. Keep `package.json` in step by running `npm version X.Y.Z --no-git-tag-version`, which updates the lock file too. A test fails if they differ.

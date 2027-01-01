@@ -26,8 +26,13 @@ afterEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
-const language = () =>
-  screen.getByRole('button', { name: /^(Number language|Sprache der Zahlen)/ }).getAttribute('aria-label')
+/** The menu says it. */
+const language = () => {
+  fireEvent.click(screen.getByRole('button', { name: /^Men[uü]$/ }))
+  const label = screen.getByRole('button', { name: /^(Number language|Sprache der Zahlen)/ }).getAttribute('aria-label')
+  act(() => document.querySelector('dialog')!.close())
+  return label
+}
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 /** Each mode waits on its own page until the player is ready. */
 const start = (mode: string, play = 'Play') => {
@@ -102,6 +107,7 @@ test('no longer offers English (Standard), even to someone who had chosen it', (
   localStorage.setItem('ruleset', 'englishStandard')
   render(<App />)
   expect(language()).toBe('Number language: English')
+  click('Menu')
   fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
   screen.getByRole('button', { name: /^English/ })
   expect(screen.queryByText('English (Standard)')).toBeNull()
@@ -169,11 +175,11 @@ test('an Enter pressed just as time runs out does not skip the result', () => {
   expect(screen.getByRole('timer').textContent).toBe('90 s')
 })
 
-test('changing mode returns to the start with the last mode ready', () => {
+test('going home from a result returns to the start with the last mode ready', () => {
   render(<App />)
   start('Time Attack')
   wait(90_000)
-  click('Change mode')
+  click('Back to home')
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Time Attack' }))
 })
 
@@ -192,6 +198,7 @@ test('shows the streak and speed bonus until a wrong answer', () => {
 
 test('finds a language by typing part of its name', () => {
   render(<App />)
+  click('Menu')
   fireEvent.click(screen.getByRole('button', { name: /^Number language/ }))
   fireEvent.change(screen.getByLabelText('Find a language'), { target: { value: 'deu' } })
   screen.getByRole('link', { name: /^Deutsch/ })
@@ -209,24 +216,31 @@ test('warns when the last 10 seconds start', () => {
 
 test('playing keeps the header, without what cannot change during a game', () => {
   render(<App />)
-  screen.getByRole('link', { name: 'GitHub' })
-  screen.getByRole('button', { name: /^Number language/ })
+  screen.getByRole('link', { name: 'Stats' })
+  screen.getByRole('button', { name: 'Menu' })
   start('Practice')
   for (const name of ['Quit', 'Turn sound off', /^Switch to/]) screen.getByRole('button', { name })
-  expect(screen.queryByRole('button', { name: /^Number language/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
   // Only the logo is left. Following it ends the game, which counts because a number was answered.
   answer(answers('englishGermanRules')[0]!)
   fireEvent.click(screen.getByRole('link'))
-  screen.getByRole('link', { name: 'GitHub' })
+  screen.getByRole('link', { name: 'Stats' })
   expect(window.location.pathname).toBe('/')
   expect(pastGames()).toMatchObject([{ marks: ['fast'], quit: true }])
 })
 
-test('the footer leads to the issue forms and the publisher', () => {
+test('the menu leads to the issue forms, the publisher and other pages, each with an icon', () => {
   render(<App />)
+  expect(screen.queryByRole('link', { name: 'Report an issue' })).toBeNull()
+  click('Menu')
   const leadsTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
   expect(leadsTo('Report an issue')).toBe('https://github.com/squalrus/numdeco.de/issues/new/choose')
-  expect(leadsTo('Squalrus Games')).toBe('https://games.squalr.us')
+  expect([...document.querySelectorAll('.menu-list > li > *')].every((row) => row.querySelector('.icon'))).toBe(true)
+  expect(leadsTo(`Squalrus Games © ${new Date().getFullYear()}`)).toBe('https://games.squalr.us')
+  // Opening a page closes the menu.
+  fireEvent.click(screen.getByRole('link', { name: 'About' }))
+  screen.getByRole('heading', { name: 'About Num Decode' })
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('other addresses show About or a missing page', () => {

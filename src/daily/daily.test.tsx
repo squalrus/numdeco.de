@@ -90,7 +90,7 @@ test('the first try counts, and a replay does not change it', () => {
   screen.getByText('Replay finished')
   screen.getByText(String(first), { selector: 'b' })
   expect(dailyScore(TODAY)).toBe(first)
-  click('Change mode')
+  click('Back to home')
   screen.getByText('Your score')
   screen.getByText(`Your score ${first}`)
   // The facts and the squares are from the first try, but their key is only on the deck's page.
@@ -128,7 +128,7 @@ test.each([
   screen.getByText('Replay finished')
   expect(dailyScore(TODAY)).toBe(score)
 
-  click('Change mode')
+  click('Back to home')
   openPage('Stats')
   expect(screen.getAllByText(/ · Quit$/)).toHaveLength(1)
   // Neither the quit game nor the replay is a personal best.
@@ -141,7 +141,7 @@ test('leaving the page after a finished game does not save it twice', () => {
   click('Play')
   playAll(DECK)
   act(() => void window.dispatchEvent(new Event('pagehide')))
-  click('Change mode')
+  click('Back to home')
   openPage('Stats')
   expect(screen.getAllByRole('button', { name: /^View Daily deck · / })).toHaveLength(1)
 })

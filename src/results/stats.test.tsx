@@ -141,7 +141,7 @@ test('the result compares with the best so far, and Stats shows it', () => {
   play(3, 1)
   screen.getByText(/^Personal best: \d+$/)
 
-  fireEvent.click(screen.getByRole('button', { name: 'Change mode' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Back to home' }))
   fireEvent.click(screen.getByRole('link', { name: 'Stats' }))
   screen.getByRole('heading', { name: 'Personal bests' })
   screen.getByText(/^3 decks · .* s · 100%$/)
