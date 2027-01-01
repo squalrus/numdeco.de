@@ -45,6 +45,7 @@ export function DeckScreen({ invitation, recorded, isInvited, onPlay, onIntro, o
         result={recorded}
         scoreToBeat={scoreToBeat}
         likes={likes.likes}
+        liked={likes.liked}
         played={likes.played}
         action={
           <button type="button" className="button primary" autoFocus onClick={onPlay} onKeyDown={ignoreHeldKey}>

@@ -1,5 +1,4 @@
-.like-count,
-.played-count {
+.deck-count {
   display: flex;
   flex: none;
   align-items: center;
@@ -7,14 +6,10 @@
   font-size: var(--text-s);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: var(--good);
-}
-
-.played-count {
   color: var(--quiet);
 }
 
-/* Filled in once it's liked. */
-.like.added .icon {
-  fill: currentColor;
+/* The player is one of them. Its icon is filled in too, so nobody needs the colour. */
+.deck-count.own {
+  color: var(--good);
 }

@@ -33,6 +33,8 @@ export const GRAPH_COLOUR_PURPOSES: Record<string, string> = {
 interface ButtonPattern {
   className: string
   label: string
+  /** In place of the label if the button has only a symbol, otherwise before it. */
+  icon?: keyof typeof icons
   purpose: string
   where: string
   disabled?: boolean
@@ -43,6 +45,7 @@ export const BUTTONS: readonly ButtonPattern[] = [
   {
     className: 'button',
     label: 'Share this game',
+    icon: 'ShareIcon',
     purpose: 'Any other action.',
     where: 'Nearly every screen',
   },
@@ -68,12 +71,14 @@ export const BUTTONS: readonly ButtonPattern[] = [
   {
     className: 'button text',
     label: 'Back to home',
+    icon: 'LeftIcon',
     purpose: 'Looks like a link. For leaving, and for actions few people need.',
     where: 'The end of most screens',
   },
   {
     className: 'button added',
     label: 'Like this deck',
+    icon: 'LikeIcon',
     purpose: 'A button whose action is done. Pressing it again takes that back.',
     where: 'Liking a daily deck on its own page',
   },
@@ -93,8 +98,15 @@ export const BUTTONS: readonly ButtonPattern[] = [
   {
     className: 'header-button',
     label: 'Got it',
-    purpose: 'Any other button in the header. The sound, theme and menu buttons have only a symbol, and the coin button a symbol and a number.',
+    purpose: 'Any other button in the header. The coin button has a symbol and a number.',
     where: 'The header, and the try-out',
+  },
+  {
+    className: 'header-button symbol',
+    label: 'Menu',
+    icon: 'MenuIcon',
+    purpose: 'Only a symbol, with its name for screen readers and under the mouse.',
+    where: 'The header: sound, theme and menu',
   },
   {
     className: 'header-button lobby-link',
@@ -105,14 +117,15 @@ export const BUTTONS: readonly ButtonPattern[] = [
   {
     className: 'header-button leave',
     label: 'Quit',
+    icon: 'QuitIcon',
     purpose: 'Leaves a game. Only the border is tinted red, because plain red means a wrong answer.',
     where: 'The header while playing, alone or live',
   },
 ]
 
 export const FIELDS: readonly { label: string; value: string; purpose: string; invalid?: boolean }[] = [
-  { label: 'Text field', value: 'wrb1-w7v9', purpose: 'Every text field and list to choose from. As high as a button, so the two line up.' },
-  { label: 'Wrong value', value: 'wrb1-w7v', purpose: 'A value that can’t be right. Always with words below that say why.', invalid: true },
+  { label: 'Text field', value: 'Alex', purpose: 'Every text field and list to choose from. As high as a button, so the two line up.' },
+  { label: 'Wrong value', value: 'K7P', purpose: 'A value that can’t be right. Always with words below that say why.', invalid: true },
 ]
 
 export const TEXT_STYLES: readonly { className: string; sample: string; purpose: string }[] = [
@@ -126,19 +139,18 @@ export const TEXT_STYLES: readonly { className: string; sample: string; purpose:
 export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   CheckIcon: 'Right, done or chosen',
   CrossIcon: 'Wrong, failed or remove',
-  DownIcon: 'Opens something',
   LeftIcon: 'Back, or the previous month',
   RightIcon: 'Next month, or view a game in Stats',
   HomeIcon: 'The home screen',
   DeckIcon: 'Daily decks',
-  HelpIcon: 'How it works',
+  HelpIcon: 'How it works, or what symbols mean',
   StatsIcon: 'Stats',
   FriendsIcon: 'Play with friends',
   EndlessIcon: 'Endless',
   DuelIcon: 'Duel',
   StarIcon: 'Stars on GitHub',
-  LikeIcon: 'Like a daily deck, or how many did',
-  FinishedIcon: 'How many played a daily deck',
+  LikeIcon: 'Like a daily deck, or how many do. Filled in if the player does',
+  FinishedIcon: 'How many played a daily deck. Filled in if the player did',
   SoundIcon: 'Sound on or off, or a sound to listen to',
   ThemeIcon: 'Light or dark mode, or a theme in its own colours',
   CoinIcon: 'The player’s coins, or a price in the store',

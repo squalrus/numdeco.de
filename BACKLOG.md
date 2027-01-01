@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R115 | [Keep an accidental zoom from moving the phone navigation](#keep-an-accidental-zoom-from-moving-the-phone-navigation) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
 | 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
-| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 
 ---
 
@@ -30,6 +30,7 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| 11 | R115 | [Keep an accidental zoom from moving the phone navigation](#keep-an-accidental-zoom-from-moving-the-phone-navigation) | bug | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | improvement | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
@@ -52,6 +53,20 @@ No open items.
 ### Gameplay
 
 ### Interface
+
+#### Keep an accidental zoom from moving the phone navigation
+
+**Ref:** R115
+**Type:** bug
+**Depends:** —
+**Issue:** [#49](https://github.com/squalrus/numdeco.de/issues/49)
+**Why** — On a phone, the navigation at the bottom sometimes moved below the edge of the screen while scrolling. It was seen in Chrome on a Pixel 8a, where the page seemed to be slightly zoomed in, and zooming out fixed it. Someone who zooms by accident may not notice why the navigation is gone.
+**Notes:** The zoom is the likely cause, not yet confirmed: reproduce it first by pinching slightly on a phone. `.nav` in `src/shell/SiteNav.css` is `position: fixed`, which follows the whole page rather than the part that's visible while zoomed in. The keys in `src/entry/DigitEntry.css` already have `touch-action: manipulation`, which only stops a double tap from zooming. Options:
+- **No pinch where it's only an accident (preferred).** `touch-action: pan-x pan-y` on the navigation, the keypad and perhaps the whole playing screen. Everything else can still be zoomed.
+- **No zoom anywhere.** `maximum-scale=1, user-scalable=no` in the viewport tag. Simple, but it keeps people with poor sight from enlarging text (WCAG 1.4.4), and Safari on iPhones ignores it.
+- **Follow the zoom.** Move the bar with the `visualViewport` API, or hide it while zoomed in. Keeps zoom everywhere, but needs the most code.
+
+Also check that no page is wider than the window on a phone, which would let it shift sideways too.
 
 #### Remove replays
 

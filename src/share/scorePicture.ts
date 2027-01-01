@@ -10,16 +10,26 @@ import { recordedGrade, type RecordedResult } from '../results/results'
 import { ENDLESS_PATH } from '../shell/endlessPath'
 import { decimal, type Text } from '../text/text'
 
-/** Square, which chats and social networks show without cropping. */
-const SIZE = 1080
+/** As tall as what is on it, and never taller than wide, so chats and social networks show it without cropping. */
+const WIDTH = 1080
 const EDGE = 40
 const LEFT = 104
-const RIGHT = SIZE - LEFT
+const RIGHT = WIDTH - LEFT
 const GAP = 36
 const SCORE_HEIGHT = 170
 const SIGN_HEIGHT = 120
 /** The bottom of the digits, with their captions below. */
-const DIGITS_BOTTOM = 390
+const DIGITS_BOTTOM = 330
+const CAPTION_Y = DIGITS_BOTTOM + 42
+/** The lines above and below the facts. */
+const FACTS_TOP = CAPTION_Y + 30
+const FACTS_BOTTOM = FACTS_TOP + 130
+/** The space above and below the pattern. */
+const PATTERN_SPACE = 36
+const MARK_SIZE = 52
+const MARK_GAP = 12
+/** How high the counts are that stand in for a long pattern. */
+const COUNTS_HEIGHT = 36
 const MARKS = ['fast', 'slow', 'retried'] as const satisfies readonly Mark[]
 const COLOURS = ['page', 'surface', 'ink', 'quiet', 'line', 'accent', 'unlit', 'good', 'warn'] as const
 type Colours = Record<(typeof COLOURS)[number], string>
@@ -31,7 +41,13 @@ type Colours = Record<(typeof COLOURS)[number], string>
 export async function scorePicture(t: Text, { deck, modeId }: DeckInMode, result: RecordedResult): Promise<File | undefined> {
   const { score, details } = result
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = SIZE
+  const rows = details && fitsInPicture(details.marks) ? inRows(details.marks) : undefined
+  const patternHeight = rows ? rows.length * (MARK_SIZE + MARK_GAP) - MARK_GAP : COUNTS_HEIGHT
+  const patternTop = FACTS_BOTTOM + PATTERN_SPACE
+  const addressY = (details ? patternTop + patternHeight : CAPTION_Y) + PATTERN_SPACE + 32
+  const pictureHeight = addressY + 36 + EDGE
+  canvas.width = WIDTH
+  canvas.height = pictureHeight
   const context = canvas.getContext('2d')
   if (!context) return undefined
   await Promise.all([500, 600, 700].map((weight) => document.fonts.load(`${weight} 40px Barlow`)))
@@ -39,11 +55,11 @@ export async function scorePicture(t: Text, { deck, modeId }: DeckInMode, result
   const pen = penFor(context, colours)
 
   context.fillStyle = colours.page
-  context.fillRect(0, 0, SIZE, SIZE)
-  pen.box(EDGE, EDGE, SIZE - 2 * EDGE, SIZE - 2 * EDGE, colours.accent, colours.surface)
+  context.fillRect(0, 0, WIDTH, pictureHeight)
+  pen.box(EDGE, EDGE, WIDTH - 2 * EDGE, pictureHeight - 2 * EDGE, colours.accent, colours.surface)
 
   const day = modeId === 'practice' ? dayOfDeck(deck) : undefined
-  pen.text(day === undefined ? gameTitle(t, deck, modeId) : t.dailyDeck, LEFT, 150, 56, 700, colours.ink, 'left')
+  pen.text(day === undefined ? gameTitle(t, deck, modeId) : t.dailyDeck, LEFT, 128, 56, 700, colours.ink, 'left')
 
   // The day or the length of the game.
   const rounds = deck.kind === 'picked' ? deck.challenges.length : undefined
@@ -52,14 +68,14 @@ export async function scorePicture(t: Text, { deck, modeId }: DeckInMode, result
   if (sign !== undefined) pen.digits(sign, LEFT, DIGITS_BOTTOM - SIGN_HEIGHT, SIGN_HEIGHT, colours.accent)
   else pen.path(ENDLESS_PATH, LEFT, DIGITS_BOTTOM - SIGN_HEIGHT, SIGN_HEIGHT / 24, colours.accent)
   const signText = day === undefined ? modeLength(t, modeId, rounds) : `${shortWeekday(t, day)} · ${shortMonth(t, day)}`
-  pen.text(signText, LEFT, DIGITS_BOTTOM + 48, 32, 600, colours.quiet, 'left')
+  pen.text(signText, LEFT, CAPTION_Y, 32, 600, colours.quiet, 'left')
 
   // Shrinks a long score to the room that's left.
   const room = RIGHT - LEFT - signWidth - GAP
   const height = Math.min(SCORE_HEIGHT, (SCORE_HEIGHT * room) / digitsWidth(String(score), SCORE_HEIGHT))
   const width = digitsWidth(String(score), height)
   pen.digits(String(score), RIGHT - width, DIGITS_BOTTOM - height, height, colours.ink)
-  pen.text(t.share.scoreToBeat, RIGHT - width / 2, DIGITS_BOTTOM + 48, 32, 600, colours.quiet)
+  pen.text(t.share.scoreToBeat, RIGHT - width / 2, CAPTION_Y, 32, 600, colours.quiet)
 
   if (details) {
     const { marks, quit, ms, accuracy } = details
@@ -70,23 +86,23 @@ export async function scorePicture(t: Text, { deck, modeId }: DeckInMode, result
       [t.result.accuracy, `${accuracy}%`],
       ...(grade ? [[t.result.grade, grade] as const] : []),
     ] as const
-    for (const y of [490, 640]) {
+    for (const y of [FACTS_TOP, FACTS_BOTTOM]) {
       context.fillStyle = colours.line
       context.fillRect(LEFT, y, RIGHT - LEFT, 2)
     }
     facts.forEach(([name, value], i) => {
       const x = LEFT + ((RIGHT - LEFT) * (i + 0.5)) / facts.length
-      pen.text(name, x, 545, 34, 500, colours.quiet)
-      pen.text(value, x, 605, 48, 700, colours.ink)
+      pen.text(name, x, FACTS_TOP + 48, 34, 500, colours.quiet)
+      pen.text(value, x, FACTS_TOP + 104, 48, 700, colours.ink)
     })
-    if (fitsInPicture(marks)) pen.pattern(inRows(marks), 802)
+    if (rows) pen.pattern(rows, patternTop)
     else {
       const counts = MARKS.map((mark) => [marks.filter((other) => other === mark).length, t.marks[mark]] as const)
       const text = counts.flatMap(([count, name]) => (count > 0 ? `${count} ${name}` : [])).join(' · ')
-      pen.text(text, SIZE / 2, 805, 48, 600, colours.ink, 'center', RIGHT - LEFT)
+      pen.text(text, WIDTH / 2, patternTop + COUNTS_HEIGHT, 48, 600, colours.ink, 'center', RIGHT - LEFT)
     }
   }
-  pen.text('numdeco.de', SIZE / 2, 995, 44, 700, colours.accent)
+  pen.text('numdeco.de', WIDTH / 2, addressY, 44, 700, colours.accent)
 
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
   return blob ? new File([blob], 'numdecode.png', { type: 'image/png' }) : undefined
@@ -145,13 +161,12 @@ function penFor(context: CanvasRenderingContext2D, colours: Colours) {
         pen.path(lit, left, y, scale, colour, true)
       })
     },
-    /** The squares of RunPattern, centred around a height. */
-    pattern(rows: Mark[][][], middle: number) {
-      const [size, gap, groupGap] = [52, 12, 34]
+    /** The squares of RunPattern, centred below a height. */
+    pattern(rows: Mark[][][], top: number) {
+      const [size, gap, groupGap] = [MARK_SIZE, MARK_GAP, 34]
       const widthOf = (groups: Mark[][]) =>
         groups.reduce((sum, group) => sum + group.length * (size + gap) - gap, (groups.length - 1) * groupGap)
-      const left = (SIZE - widthOf(rows[0] ?? [])) / 2
-      const top = middle - (rows.length * (size + gap) - gap) / 2
+      const left = (WIDTH - widthOf(rows[0] ?? [])) / 2
       rows.forEach((groups, row) => {
         let x = left
         for (const group of groups) {

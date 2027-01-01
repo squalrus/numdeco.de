@@ -53,25 +53,26 @@ const GOOD = resultOf(987, 'ffffffffff', 65_600, 100)
 /** The deck card with every kind of game and result, from fixed games. */
 export const DECK_CARDS: readonly Sample[] = [
   {
-    name: 'Today’s deck, on the home screen',
+    name: 'Today’s deck, on the home screen and above the calendar',
     purpose: 'The compact card, with a smaller score and without the key to the squares.',
     card: (
-      <DeckCard {...DAILY} result={GOOD} likes={12} isCompact action={SEE_RESULT}>
+      <DeckCard {...DAILY} result={GOOD} played={41} likes={12} liked isCompact action={SEE_RESULT}>
         <h2>Daily deck</h2>
       </DeckCard>
     ),
   },
   {
     name: 'Not played yet',
-    purpose: 'A deck opened on the site. The digits stay unlit until there’s a score.',
+    purpose: 'A deck opened on the site. The digits stay unlit until there’s a score. Only daily decks have counts.',
     card: (
       <DeckCard
-        {...deckOf('practice')}
-        likes={3}
+        {...DAILY}
+        played={41}
+        likes={12}
         note={<p className="quiet">Practice · 10 numbers · English</p>}
         action={PLAY}
       >
-        <h2>Practice</h2>
+        <h2>Daily deck</h2>
       </DeckCard>
     ),
   },
@@ -105,6 +106,7 @@ export const DECK_CARDS: readonly Sample[] = [
       <DeckCard
         {...DAILY}
         result={GOOD}
+        played={41}
         likes={12}
         note={<p className="quiet">Played Wed 30 Dec</p>}
         action={REPLAY}

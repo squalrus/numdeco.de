@@ -6,6 +6,7 @@ import { useText } from '../text/text'
 import { dailyDeck, formatDay, lastDays, shortWeekday, type Day } from './daily'
 import { DayTile } from './DayTile'
 import { useLikes } from './useLikes'
+import { useMonthCounts } from './useMonthCounts'
 import './DailyCards.css'
 
 const DAYS_SHOWN = 5
@@ -24,7 +25,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
   const t = useText()
   const deck = dailyDeck(today, rulesetFor(t.locale))
   const recorded = recordedResult(deck, 'practice')
-  const { likes, played } = useLikes({ deck, modeId: 'practice' })
+  const { likes, liked, played } = useLikes({ deck, modeId: 'practice' })
   return (
     <section aria-labelledby="daily-title">
       <DeckCard
@@ -32,6 +33,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
         modeId="practice"
         result={recorded}
         likes={likes}
+        liked={liked}
         played={played}
         isCompact
         note={!recorded && <p className="quiet">{t.start.dailyHelp}</p>}
@@ -53,9 +55,11 @@ interface RecentDaysProps {
   onPastDays: () => void
 }
 
-/** The scores of the last few daily decks, and the way to all of them. */
+/** The last few daily decks with everyone's counts, as in the calendar, and the way to all of them. */
 export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
   const t = useText()
+  const days = lastDays(today, DAYS_SHOWN)
+  const countsOn = useMonthCounts(days)
   return (
     <section className="past-days-card" aria-labelledby="recent-title">
       <div className="past-days-heading">
@@ -67,7 +71,7 @@ export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
         </button>
       </div>
       <div className="recent-days" role="group" aria-labelledby="recent-title">
-        {lastDays(today, DAYS_SHOWN).map((day) => (
+        {days.map((day) => (
           <DayTile
             key={day}
             day={day}
@@ -75,6 +79,7 @@ export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
             title={day === today ? t.today : `${shortWeekday(t, day)} ${dateOf(day)}`}
             unplayedToday="•"
             label={(state) => `${formatDay(t, day, today)}, ${state}`}
+            everyone={countsOn(day)}
             onOpen={onOpenDay}
           />
         ))}
