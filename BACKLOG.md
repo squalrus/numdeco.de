@@ -11,8 +11,8 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 7 | R114 | [Add vertical spacing to the duel screen between rounds](#add-vertical-spacing-to-the-duel-screen-between-rounds) | Gameplay | S | L | — |
 | 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
+| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 
 ---
 
@@ -24,9 +24,7 @@ No open items.
 
 ### Gameplay
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 7 | R114 | [Add vertical spacing to the duel screen between rounds](#add-vertical-spacing-to-the-duel-screen-between-rounds) | improvement | S | L | — | — |
+No open items.
 
 ### Interface
 
@@ -52,14 +50,6 @@ No open items.
 ### Number engine
 
 ### Gameplay
-
-#### Add vertical spacing to the duel screen between rounds
-
-**Ref:** R114
-**Type:** improvement
-**Depends:** —
-**Why** — Between a duel's numbers, the result ("Your point!"), the number in words, its digits, "Next number in 6" and the players' rows sit close together at the top, while most of a phone screen below stays empty. Players now look at this screen for 10 seconds, so it should be easy to take in.
-**Notes:** From a screenshot of a duel with two players at 565 × 855 px. The lines are in `.duel-number` in `src/live/Live.css` (a gap of 0.5rem), inside `.race-board` (a gap of 1rem, 0.75rem of padding). Give `.duel-board` more room without changing races, which share `.race-board`. The same block shows the number while waiting for others, so check that nothing jumps between the two. Also check a short window, a long number that wraps, a lobby with many players (`.leaderboard.many`), and the big board for spectators.
 
 ### Interface
 

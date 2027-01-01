@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.7] — 2026-12-31
+
+### Changed
+
+- **More space on the duel screen.** Between a duel's numbers, the result, the number, its digits and the players are spread out where the window has room, instead of sitting close together at the top. With five or more players, in low windows and on the big screen for spectators, it's as before. (Ref R114; `src/live/Live.css`)
+
 ## [1.2.6] — 2026-12-31
 
 ### Changed

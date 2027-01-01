@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.2.7', date: '2026-12-31', summary: 'Duels: more space on the screen between numbers' },
   { version: '1.2.6', date: '2026-12-31', summary: 'The menu has the language and all other links. The footer is gone' },
   { version: '1.2.5', date: '2026-12-31', summary: 'A menu for sound, theme and more pages, and a tidier header and footer' },
   { version: '1.2.4', date: '2026-12-31', summary: 'After a game, “Change mode” is now called “Back to home”' },
