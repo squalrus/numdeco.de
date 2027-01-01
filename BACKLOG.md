@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R115 | [Keep an accidental zoom from moving the phone navigation](#keep-an-accidental-zoom-from-moving-the-phone-navigation) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
+| 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | Interface | M | M | — |
+| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | Gameplay | S | L | — |
 
 ---
 
@@ -24,16 +24,18 @@ No open items.
 
 ### Gameplay
 
-No open items.
+| Score | Ref | Item | Type | Effort | Value | Depends | Now |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | feature | S | L | — | — |
 
 ### Interface
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R115 | [Keep an accidental zoom from moving the phone navigation](#keep-an-accidental-zoom-from-moving-the-phone-navigation) | bug | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | improvement | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
+| 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | feature | M | M | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -52,21 +54,15 @@ No open items.
 
 ### Gameplay
 
-### Interface
+#### Add a distinct sound for GO in the countdown
 
-#### Keep an accidental zoom from moving the phone navigation
-
-**Ref:** R115
-**Type:** bug
+**Ref:** R117
+**Type:** feature
 **Depends:** —
-**Issue:** [#49](https://github.com/squalrus/numdeco.de/issues/49)
-**Why** — On a phone, the navigation at the bottom sometimes moved below the edge of the screen while scrolling. It was seen in Chrome on a Pixel 8a, where the page seemed to be slightly zoomed in, and zooming out fixed it. Someone who zooms by accident may not notice why the navigation is gone.
-**Notes:** The zoom is the likely cause, not yet confirmed: reproduce it first by pinching slightly on a phone. `.nav` in `src/shell/SiteNav.css` is `position: fixed`, which follows the whole page rather than the part that's visible while zoomed in. The keys in `src/entry/DigitEntry.css` already have `touch-action: manipulation`, which only stops a double tap from zooming. Options:
-- **No pinch where it's only an accident (preferred).** `touch-action: pan-x pan-y` on the navigation, the keypad and perhaps the whole playing screen. Everything else can still be zoomed.
-- **No zoom anywhere.** `maximum-scale=1, user-scalable=no` in the viewport tag. Simple, but it keeps people with poor sight from enlarging text (WCAG 1.4.4), and Safari on iPhones ignores it.
-- **Follow the zoom.** Move the bar with the `visualViewport` API, or hide it while zoomed in. Keeps zoom everywhere, but needs the most code.
+**Why** — The countdown plays the same beep for 3, 2 and 1, so the start has no sound of its own. A longer tone for GO would mark the moment the answers begin.
+**Notes:** Planned sounds: a beep for 3, 2 and 1, then a longer one for GO. `SecondsToStart` in `src/game/GetReady.tsx` plays `count` for the last three seconds, for games, races and duels alike. It's gone from the screen at 0, so GO has to be played when the first number appears. Every sound theme in `src/sound/sounds.ts` has its own `count`, so each needs a longer one for GO. Open questions: whether the screen also shows the word GO, which would delay the first number or cover it, and whether the sound plays between a duel's numbers too.
 
-Also check that no page is wider than the window on a phone, which would let it shift sideways too.
+### Interface
 
 #### Remove replays
 
@@ -111,6 +107,14 @@ Open questions: whether Practice is left out of the cards and the weekly progres
 **Depends:** —
 **Why** — The privacy text is long and is kept as strings in `src/text/en.ts` and `de.ts`, which makes it hard to read and edit as a whole. Markdown would let the text be read, reviewed and changed as prose, like the README.
 **Notes:** Open questions: how the German version is kept in step with the English one (today the build fails if a translation is missing, and a Markdown file would need its own check); whether the page keeps its headings, links and the wording tied to features such as daily decks' counts and likes; and how the Markdown is turned into the page, using the same build step as the other pages in `scripts/pageHtml.ts`. Check the wording on what the browser saves and what the server stores against the code at the same time.
+
+#### Show and clear saved data in the menu
+
+**Ref:** R116
+**Type:** feature
+**Depends:** —
+**Why** — The privacy page says what the browser keeps, but players have no place in the site to see it or to clear it. A menu entry that opens a dialog listing it, with a red clear button that asks first, makes the choice visible.
+**Notes:** The data is in local storage, saved through `src/settings/storage.ts`: results, history, stats, plays, coins, daily scores, daily likes, counts not sent yet, player name, GitHub stars, theme and sound. The lobby someone is in is in session storage (`src/live/membership.ts`). Open questions: whether theme and sound are cleared too or kept; how the dialog is built from `src/shell/Dialog.tsx`, with its entry in `src/shell/MenuButton.tsx`. The dialog's text, in `src/text/en.ts` and `de.ts`, and the privacy page in both languages must say that the data stays in this browser and can be cleared at any time. Clearing doesn't remove the anonymous counts already sent to the server (plays, daily first tries and likes), so a deck played again after clearing is counted again there; that is accepted.
 
 ### Platform
 

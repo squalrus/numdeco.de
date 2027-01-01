@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.9] — 2027-01-01
+
+### Changed
+
+- **Backlog.** Adds showing and clearing saved data in the menu (Ref R116) and a sound of its own for the start of a game (Ref R117). They don't ship here. (`BACKLOG.md`)
+
+### Fixed
+
+- **The navigation stays in view on phones after an accidental zoom.** Zooming in slightly, up to 1.5 times, moved the bar at the bottom below the edge of the screen. It now fits itself to the part of the page that's visible. During a larger zoom it's left alone, so it can still be enlarged. (Ref R115, issue #49; `src/shell/followZoom.ts`, `src/shell/SiteNav.tsx`)
+- **No accidental zoom from the navigation or the keypad.** Two fingers on either no longer zoom the page. Everything else can still be zoomed, including the number. (Ref R115, issue #49; `src/shell/SiteNav.css`, `src/entry/DigitEntry.css`)
+
 ## [1.2.8] — 2027-01-01
 
 ### Added
