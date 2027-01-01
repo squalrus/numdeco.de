@@ -7,8 +7,13 @@ import { ThemeTile } from '../store/Tile'
 import { useText } from '../text/text'
 import { chooseTheme, useTheme } from './currentTheme'
 
+interface ThemeButtonProps {
+  /** Shows it as a row of the menu, with its name and what it is now, instead of only a symbol. */
+  inMenu?: boolean
+}
+
 /** Switches between light and dark or, once a theme has been bought, opens a dialog with all of the player's themes. */
-export function ThemeButton() {
+export function ThemeButton({ inMenu = false }: ThemeButtonProps) {
   const t = useText()
   const [isOpen, setIsOpen] = useState(false)
   const theme = useTheme()
@@ -21,8 +26,8 @@ export function ThemeButton() {
     <>
       <button
         type="button"
-        className="header-button symbol"
-        aria-label={label}
+        className={inMenu ? undefined : 'header-button symbol'}
+        aria-label={inMenu ? undefined : label}
         aria-haspopup={hasChoice ? 'dialog' : undefined}
         title={label}
         onClick={() => (hasChoice ? setIsOpen(true) : chooseTheme(next))}
@@ -30,6 +35,11 @@ export function ThemeButton() {
         onMouseDown={(event) => event.preventDefault()}
       >
         <ThemeIcon />
+        {inMenu && (
+          <>
+            {t.theme.title} <span className="menu-value">{t.theme.names[theme]}</span>
+          </>
+        )}
       </button>
       {isOpen && (
         <Dialog title={t.theme.choose} onClosed={() => setIsOpen(false)}>

@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.5] — 2026-12-31
+
+### Added
+
+- **A menu.** One button in the header opens a menu with the settings, Sound and Theme, each with its name and what it's set to, and the links to About, What's new, Privacy, reporting an issue and GitHub. (Ref R112; `src/shell/MenuButton.tsx`, `src/shell/Menu.css`, `src/sound/SoundButton.tsx`, `src/themes/ThemeButton.tsx`)
+
+### Changed
+
+- **A lighter header and footer.** Sound and theme are only in the header while playing. The footer keeps Privacy, the publisher and the version. (Ref R112; `src/shell/Shell.tsx`, `src/shell/Shell.css`)
+- **GitHub is asked less often.** The browser gets the number of stars from GitHub when the menu is opened, not on every visit. The privacy page says so in both languages. (Ref R112; `src/shell/MenuButton.tsx`, `src/text/`)
+
 ## [1.2.4] — 2026-12-31
 
 ### Changed

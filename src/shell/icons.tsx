@@ -157,6 +157,12 @@ export const ShareIcon = ({ size = 18 }: IconProps) => (
   </Icon>
 )
 
+export const MenuIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <path d="M4 6h16M4 12h16M4 18h16" />
+  </Icon>
+)
+
 export const QuitIcon = ({ size }: IconProps) => (
   <Icon size={size}>
     <path d="M10 4H5v16h5M10 12h10M16 8l4 4-4 4" />

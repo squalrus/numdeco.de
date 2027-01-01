@@ -79,8 +79,11 @@ test('after the first purchase, the theme button offers every theme the player h
   localStorage.setItem('theme', 'light')
   earn(THEME_PRICES.mint + 1)
   render(<App />)
-  click('Switch to dark mode')
+  click('Menu')
+  click('Theme Light')
   expect(theme()).toBe('dark')
+
+  click('Close')
 
   click(`Store: ${THEME_PRICES.mint + 1} coins`)
   const store = within(screen.getByRole('dialog', { name: 'Store' }))
@@ -92,14 +95,17 @@ test('after the first purchase, the theme button offers every theme the player h
   store.getByRole('button', { name: /^Mint.*Yours/ })
   fireEvent.click(store.getByRole('button', { name: 'Close' }))
 
-  click('Choose a theme')
+  click('Menu')
+  click('Theme Mint')
   const picker = within(screen.getByRole('dialog', { name: 'Choose a theme' }))
   expect(picker.getAllByRole('listitem')).toHaveLength(3)
   expect(picker.getByRole('button', { current: true }).textContent).toBe('Mint')
   fireEvent.click(picker.getByRole('button', { name: 'Dark' }))
   expect(theme()).toBe('dark')
   expect(localStorage.getItem('theme')).toBe('dark')
-  expect(screen.queryByRole('dialog')).toBeNull()
+  // Only the theme's own dialog has closed.
+  expect(screen.queryByRole('dialog', { name: 'Choose a theme' })).toBeNull()
+  screen.getByRole('button', { name: 'Theme Dark' })
 })
 
 test('while the theme dialog is open, keys don’t reach the game', () => {

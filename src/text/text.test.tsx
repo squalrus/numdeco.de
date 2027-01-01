@@ -55,9 +55,11 @@ test.each([
 test('links on German pages stay German, except to the changelog', () => {
   open('/de/about')
   expect(linkTo(/^Num Decode/)).toBe('/de/')
-  expect(linkTo(/^Über$/)).toBe('/de/about')
   expect(linkTo(/^Datenschutz$/)).toBe('/de/privacy')
   expect(linkTo(/^v\d/)).toBe('/changelog')
+  click('Menü')
+  expect(linkTo(/^Über$/)).toBe('/de/about')
+  expect(linkTo(/^Neuigkeiten$/)).toBe('/changelog')
 })
 
 test('a missing German page is in German, and leads to the German start', () => {

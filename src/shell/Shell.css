@@ -119,13 +119,6 @@
   color: inherit;
 }
 
-.stars {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.1875rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .copyright {
   margin-left: auto;
 }

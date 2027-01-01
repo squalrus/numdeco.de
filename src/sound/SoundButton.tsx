@@ -7,8 +7,13 @@ import { useText } from '../text/text'
 import { chooseSound, playSound, useSound } from './sounds'
 import { SOUND_CHOICES } from './soundStyles'
 
+interface SoundButtonProps {
+  /** Shows it as a row of the menu, with its name and what it is now, instead of only a symbol. */
+  inMenu?: boolean
+}
+
 /** Turns sound on or off or, once a sound has been bought, opens a dialog with all of the player's sounds. */
-export function SoundButton() {
+export function SoundButton({ inMenu = false }: SoundButtonProps) {
   const t = useText()
   const [isOpen, setIsOpen] = useState(false)
   const sound = useSound()
@@ -21,8 +26,8 @@ export function SoundButton() {
     <>
       <button
         type="button"
-        className="header-button symbol"
-        aria-label={label}
+        className={inMenu ? undefined : 'header-button symbol'}
+        aria-label={inMenu ? undefined : label}
         aria-haspopup={hasChoice ? 'dialog' : undefined}
         title={label}
         onClick={() => {
@@ -34,6 +39,11 @@ export function SoundButton() {
         onMouseDown={(event) => event.preventDefault()}
       >
         <SoundIcon on={isOn} />
+        {inMenu && (
+          <>
+            {t.sound.title} <span className="menu-value">{t.sound.names[sound]}</span>
+          </>
+        )}
       </button>
       {isOpen && (
         <Dialog title={t.sound.choose} onClosed={() => setIsOpen(false)}>

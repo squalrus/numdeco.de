@@ -93,7 +93,7 @@ export const BUTTONS: readonly ButtonPattern[] = [
   {
     className: 'header-button',
     label: 'English',
-    purpose: 'Any other button in the header. The sound and theme buttons have only a symbol, and the coin button a symbol and a number.',
+    purpose: 'Any other button in the header. The menu button has only a symbol, like sound and theme while playing, and the coin button a symbol and a number.',
     where: 'The header, and the try-out',
   },
   {
@@ -144,5 +144,6 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   CoinIcon: 'The player’s coins, or a price in the store',
   ReplayIcon: 'Play again',
   ShareIcon: 'Share a deck, a score or a lobby',
+  MenuIcon: 'The menu, with settings and more pages',
   QuitIcon: 'Quit a game',
 }

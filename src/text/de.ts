@@ -93,6 +93,9 @@ export const de: Text = {
 
   shell: {
     home: 'Num Decode, Start',
+    menu: 'Menü',
+    settings: 'Einstellungen',
+    more: 'Mehr',
     reportIssue: 'Problem melden',
     about: 'Über',
     privacy: 'Datenschutz',
@@ -100,6 +103,7 @@ export const de: Text = {
     stars: 'Sterne auf GitHub',
   },
   theme: {
+    title: 'Design',
     light: 'Zum hellen Design wechseln',
     dark: 'Zum dunklen Design wechseln',
     choose: 'Design auswählen',
@@ -134,6 +138,7 @@ export const de: Text = {
     owned: 'Gehört dir',
   },
   sound: {
+    title: 'Ton',
     on: 'Ton einschalten',
     off: 'Ton ausschalten',
     choose: 'Ton auswählen',
@@ -467,7 +472,7 @@ export const de: Text = {
     netlifyPolicy: 'Datenschutzerklärung von Netlify (Englisch)',
     stars: 'Zahl der Sterne: GitHub',
     github:
-      'Unten auf der Seite steht, wie viele Sterne das Projekt auf GitHub hat. Dafür fragt dein Browser direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
+      'Im Menü steht, wie viele Sterne das Projekt auf GitHub hat. Wenn du es öffnest, fragt dein Browser dafür direkt bei GitHub, Inc. in den USA nach. GitHub erhält dabei deine IP-Adresse und die Angaben deines Browsers über sich selbst. Die Zahl bleibt eine Stunde in deinem Browser gespeichert, bevor er wieder nachfragt. Über deine Spiele senden wir GitHub nichts.',
     githubPolicy: 'Datenschutzerklärung von GitHub (Englisch)',
     live: 'Mit Freunden spielen: Cloudflare',
     cloudflare:

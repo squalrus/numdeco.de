@@ -96,6 +96,10 @@ export const en = {
 
   shell: {
     home: 'Num Decode, home',
+    menu: 'Menu',
+    settings: 'Settings',
+    /** Above the menu's links. */
+    more: 'More',
     /** Leads to GitHub, where people choose between a bug and a suggestion. */
     reportIssue: 'Report an issue',
     about: 'About',
@@ -104,6 +108,8 @@ export const en = {
     stars: 'Stars on GitHub',
   },
   theme: {
+    /** In the menu, before the theme's name. */
+    title: 'Theme',
     light: 'Switch to light mode',
     dark: 'Switch to dark mode',
     choose: 'Choose a theme',
@@ -139,6 +145,8 @@ export const en = {
     owned: 'Yours',
   },
   sound: {
+    /** In the menu, before "On", "Off" or the sound's name. */
+    title: 'Sound',
     on: 'Turn sound on',
     off: 'Turn sound off',
     choose: 'Choose a sound',
@@ -528,7 +536,7 @@ export const en = {
     netlifyPolicy: 'Netlify’s privacy policy',
     stars: 'Star count: GitHub',
     github:
-      'The footer shows how many stars the project has on GitHub. To get that number, your browser asks GitHub, Inc. in the United States directly, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
+      'The menu shows how many stars the project has on GitHub. When you open it, your browser asks GitHub, Inc. in the United States directly for that number, so GitHub receives your IP address and what your browser says about itself. The number is then kept in your browser for an hour before it asks again. We don’t send GitHub anything about your games.',
     githubPolicy: 'GitHub’s privacy statement',
     live: 'Playing with friends: Cloudflare',
     cloudflare:

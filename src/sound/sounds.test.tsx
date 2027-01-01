@@ -87,17 +87,20 @@ test('a sound can be heard before it’s bought, then chosen like on and off', (
   click('Marimba: Yours')
   click('Close')
 
-  click('Choose a sound')
+  click('Menu')
+  click('Sound Marimba')
   const names = [...document.querySelectorAll('dialog[open] .tile b')].map(({ textContent }) => textContent)
   expect(names).toEqual(['Off', 'On', 'Marimba'])
   played = []
   click('Off')
   expect(played).toEqual([])
   expect(localStorage.getItem('sound')).toBe('off')
-  click('Choose a sound')
+  click('Sound Off')
   click('Marimba')
   expect(played).toEqual([392])
-  expect(document.querySelector('dialog[open]')).toBeNull()
+  // Back in the menu.
+  expect(document.querySelectorAll('dialog[open]')).toHaveLength(1)
+  screen.getByRole('button', { name: 'Sound Marimba' })
 })
 
 test('every sound for sale plays one tone as a preview', () => {
@@ -112,7 +115,8 @@ test('whoever had Toot has Fantasy instead', () => {
   localStorage.setItem('coins', '{"format":1,"coins":0,"themes":[],"sounds":["toot"]}')
   localStorage.setItem('sound', 'toot')
   render(<App />)
-  click('Choose a sound')
+  click('Menu')
+  click('Sound Fantasy')
   expect(screen.getByRole('button', { current: true, name: 'Fantasy' }).className).toBe('tile')
 })
 

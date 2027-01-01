@@ -110,11 +110,13 @@ test('no longer offers English (Standard), even to someone who had chosen it', (
 test('switches theme and remembers it', () => {
   localStorage.setItem('theme', 'light')
   render(<App />)
-  click('Switch to dark mode')
+  click('Menu')
+  click('Theme Light')
   expect(document.documentElement.dataset.theme).toBe('dark')
   cleanup()
   render(<App />)
-  screen.getByRole('button', { name: 'Switch to light mode' })
+  click('Menu')
+  screen.getByRole('button', { name: 'Theme Dark' })
 })
 
 test('typing with a button focused still goes to the answer', () => {
@@ -209,24 +211,32 @@ test('warns when the last 10 seconds start', () => {
 
 test('playing keeps the header, without what cannot change during a game', () => {
   render(<App />)
-  screen.getByRole('link', { name: 'GitHub' })
+  screen.getByRole('link', { name: 'Privacy' })
+  screen.getByRole('button', { name: 'Menu' })
   screen.getByRole('button', { name: /^Number language/ })
   start('Practice')
   for (const name of ['Quit', 'Turn sound off', /^Switch to/]) screen.getByRole('button', { name })
   expect(screen.queryByRole('button', { name: /^Number language/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: 'Menu' })).toBeNull()
   // Only the logo is left. Following it ends the game, which counts because a number was answered.
   answer(answers('englishGermanRules')[0]!)
   fireEvent.click(screen.getByRole('link'))
-  screen.getByRole('link', { name: 'GitHub' })
+  screen.getByRole('link', { name: 'Privacy' })
   expect(window.location.pathname).toBe('/')
   expect(pastGames()).toMatchObject([{ marks: ['fast'], quit: true }])
 })
 
-test('the footer leads to the issue forms and the publisher', () => {
+test('the menu leads to the issue forms and other pages, and the footer to the publisher', () => {
   render(<App />)
+  expect(screen.queryByRole('link', { name: 'Report an issue' })).toBeNull()
+  click('Menu')
   const leadsTo = (name: string) => screen.getByRole('link', { name }).getAttribute('href')
   expect(leadsTo('Report an issue')).toBe('https://github.com/squalrus/numdeco.de/issues/new/choose')
   expect(leadsTo('Squalrus Games')).toBe('https://games.squalr.us')
+  // Opening a page closes the menu.
+  fireEvent.click(screen.getByRole('link', { name: 'About' }))
+  screen.getByRole('heading', { name: 'About Num Decode' })
+  expect(screen.queryByRole('dialog')).toBeNull()
 })
 
 test('other addresses show About or a missing page', () => {
