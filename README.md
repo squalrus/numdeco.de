@@ -31,7 +31,7 @@ Key presses, the 3, 2, 1 before a game, right and wrong answers, and the end of 
 
 ## Addresses
 
-Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/past-days`, `/popular-decks`, `/stats` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. Stats shows what's saved in the visitor's own browser, so sharing its address doesn't share its contents. `/play-deck` and `/my-decks`, which are gone, lead to the home screen.
+Every screen has its own address, so it can be shared or bookmarked, and the browser's Back and Forward buttons work: `/daily`, `/practice`, `/time-attack`, `/endless`, `/popular-decks`, `/stats` and `/lobby`, each also under `/de/`. A lobby's address is `/lobby/` and its code, which is the link that invites friends. Stats shows what's saved in the visitor's own browser, so sharing its address doesn't share its contents. `/play-deck` and `/my-decks`, which are gone, lead to the home screen, and `/past-days` to `/daily`.
 
 A deck's address is always its link: `/d/` and its ID. Pressing Play in a mode or on the daily deck moves there, so an address copied during or after a game gives others the same numbers. It has no score in it; **Share this game** adds that.
 
@@ -56,7 +56,7 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your last five days, and **All past days** a calendar where you can play any day you missed, back to December 2026. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people like today's deck, how you did once you've played it, and your last five days, and **All past days** leads to **Daily**, which has today's deck above a calendar where you can play any day you missed, back to December 2026. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. Everyone gets a deck's numbers in the same order, also in a replay, so games can be compared number by number. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first. Before the first answer, it's only a cancelled game.
 
@@ -167,7 +167,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Popular decks** | The listed decks in one language and the daily decks someone has finished or liked, by type of game: the first ten of all types together, or up to 50 of one. Of those ten, at most three are daily decks, unless there are too few others. For all time, those with the most finished first tries and likes come first, and a like counts as three tries; for today or this week, those with the most likes in that time. |
 | **Deck counts** | A listed deck's public totals: first tries started, first tries finished and likes. |
 | **Like** | A thumbs up for a deck from someone who has played it. It lists a generated deck. Hand-picked decks can't be liked. There is no thumbs down. |
-| **Deck page** | A deck's own page, at `/d/` and its ID, or at `/daily` for today's. It shows how the first try went, or offers to play the deck. |
+| **Deck page** | A deck's own page, at `/d/` and its ID, which **Play today** opens for today's. It shows how the first try went, or offers to play the deck. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
 | **Daily deck** | The generated deck for one calendar day. Its seed is the date. |
 | **Deck ID** | The code that identifies a deck, its ruleset and its game mode, such as `wrb1-w7v9`. The same numbers in another mode or ruleset have another ID. A generated deck's ID has 8 characters; a hand-picked deck's grows with every number, by about 5 characters for one of 5 digits. Capitals and hyphens don't matter. IDs don't show the answer, but they aren't secret: someone determined could decode one. |

@@ -43,10 +43,11 @@
   to = "/endless.html"
   status = 200
 
+# The calendar had this address until 1.1.4.
 [[redirects]]
   from = "/past-days"
-  to = "/past-days.html"
-  status = 200
+  to = "/daily"
+  status = 301
 
 [[redirects]]
   from = "/popular-decks"
@@ -137,8 +138,8 @@
 
 [[redirects]]
   from = "/de/past-days"
-  to = "/de/past-days.html"
-  status = 200
+  to = "/de/daily"
+  status = 301
 
 [[redirects]]
   from = "/de/popular-decks"

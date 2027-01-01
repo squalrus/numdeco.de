@@ -130,7 +130,7 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   LeftIcon: 'Back, or the previous month',
   RightIcon: 'Next month, or view a game in Stats',
   HomeIcon: 'The home screen',
-  DeckIcon: 'Decks',
+  DeckIcon: 'Daily decks',
   HelpIcon: 'How it works',
   StatsIcon: 'Stats',
   FriendsIcon: 'Play with friends',

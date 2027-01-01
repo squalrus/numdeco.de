@@ -203,6 +203,18 @@ test('the calendar plays missed days, shows finished ones and locks the future',
   expect(dailyScore('2026-12-04')).toBeGreaterThan(0)
 })
 
+test('today’s deck is above the calendar: to play, and then how it went', () => {
+  render(<App />)
+  openPage('Daily')
+  click('Play today')
+  click('Play')
+  playAll(DECK)
+  openPage('Daily')
+  screen.getByText(`Your score ${dailyScore(TODAY)}`)
+  click('See result')
+  screen.getByRole('button', { name: 'Play again for fun' })
+})
+
 test('the home screen shows the last five days, and plays the ones you missed', () => {
   vi.setSystemTime(new Date(2027, 0, 2))
   saveDailyScore('2026-12-30', 702)
@@ -228,11 +240,11 @@ test('the calendar shows how each number of a day went', () => {
   for (const key of ['1', 'Enter']) fireEvent.keyDown(document.body, { key })
   playAll(deck)
   cleanup()
-  window.history.replaceState(null, '', '/past-days')
+  window.history.replaceState(null, '', '/daily')
   render(<App />)
   const day = screen.getByRole('button', { name: /^26, score \d+, 9 fast, 1 retried$/ })
   expect([...day.querySelectorAll('i')].map(({ className }) => className)).toEqual(['retried', ...Array(9).fill('fast')])
-  click('Back')
+  openPage('Home')
   // The home screen has the same tile.
   expect(screen.getByRole('button', { name: /^December 26, score \d+, 9 fast, 1 retried$/ }).querySelectorAll('i')).toHaveLength(10)
   click('All past days')

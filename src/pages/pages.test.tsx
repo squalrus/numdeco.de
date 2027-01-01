@@ -65,8 +65,9 @@ test('every page is in netlify.toml, and in the sitemap if it should be found', 
   for (const { page, address } of pages) if (page !== 'start') expect(netlify).toContain(`from = "${address}"`)
 })
 
-test('the old addresses of Stats lead to it', () => {
+test('the old addresses of Stats and the calendar lead to them', () => {
   for (const prefix of ['', '/de']) {
+    expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}/past-days"\n  to = "${prefix}/daily"\n  status = 301`)
     expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}/history"\n  to = "${prefix}/stats"\n  status = 301`)
   }
 })

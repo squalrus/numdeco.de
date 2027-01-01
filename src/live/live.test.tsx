@@ -270,7 +270,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   act(() => again.open())
   expect(again.messages()).toEqual([{ type: 'join', name: 'Anna', role: 'player', key: 'secret' }])
 
-  fireEvent.click(link('Decks'))
+  fireEvent.click(link('Daily'))
   click('Leave')
   const question = screen.getByRole('alertdialog', { name: 'Leave lobby K7PQ?' })
   expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Stay' }))
@@ -283,7 +283,7 @@ test('from any other screen, the navigation leads back to the lobby or leaves it
   fireEvent.click(screen.getAllByRole('button', { name: 'Leave' }).at(-1)!)
   // It's gone here at once, and the server hears of it.
   link('Play with friends')
-  expect(window.location.pathname).toBe('/popular-decks')
+  expect(window.location.pathname).toBe('/daily')
   expect(sessionStorage.getItem('lobby')).toBeNull()
   const last = await socket(3)
   act(() => last.open())

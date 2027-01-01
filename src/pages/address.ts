@@ -12,7 +12,6 @@ const PAGE_PATHS = {
   practice: '/practice',
   timeAttack: '/time-attack',
   endless: '/endless',
-  pastDays: '/past-days',
   popularDecks: '/popular-decks',
   /** Stats. It keeps its old name here, because visits are counted by it. */
   history: '/stats',

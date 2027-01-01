@@ -19,7 +19,7 @@ interface TodayCardProps {
   onOpenDay: (day: Day) => void
 }
 
-/** Today's deck on the home screen: an invitation to play it, or how it went. */
+/** Today's deck on the home screen and above the calendar: an invitation to play it, or how it went. */
 export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps) {
   const t = useText()
   const deck = dailyDeck(today, rulesetFor(t.locale))

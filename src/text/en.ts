@@ -44,7 +44,7 @@ export const en = {
     daily: {
       title: 'Daily Deck: Ten New Numbers Every Day – Num Decode',
       description:
-        'Ten new spelled-out numbers each day, the same for everyone. Type them in digits, get a grade, and compare your score with friends.',
+        'Ten new spelled-out numbers each day, the same for everyone. Type them in digits, get a grade, and play any day you missed.',
     },
     practice: {
       title: 'Practice German Numbers, No Time Limit – Num Decode',
@@ -60,11 +60,6 @@ export const en = {
       title: 'Endless: Keep the Clock Running – Num Decode',
       description:
         'Start with 30 seconds. Every number you read and type right adds time, and mistakes take it away.',
-    },
-    pastDays: {
-      title: 'Past Daily Decks – Num Decode',
-      description:
-        'Missed a day? Play any earlier daily deck of ten spelled-out numbers.',
     },
     popularDecks: {
       title: 'Popular Decks – Num Decode',
@@ -194,7 +189,7 @@ export const en = {
     /** The navigation's name, for screen readers. */
     label: 'Main',
     start: 'Home',
-    decks: 'Decks',
+    daily: 'Daily',
     /** For narrow phones. Wide screens say "Play with friends". */
     friends: 'Friends',
     inLobby: (code: string) => `Play with friends, in lobby ${code}`,
@@ -417,7 +412,6 @@ export const en = {
     missed: 'Missed',
     future: 'Future',
     playToday: 'Play today',
-    seeToday: 'See today’s score',
     /** Read out after a day's number. */
     notOpen: ', not open yet',
     day: (date: number, isToday: boolean, state: string) =>

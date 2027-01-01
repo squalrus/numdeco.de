@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { LeftIcon, RightIcon } from '../shell/icons'
 import { MARKS } from '../results/RunPattern'
 import { useText } from '../text/text'
-import { dailyScore, dayOf, type Day } from './daily'
+import { dayOf, type Day } from './daily'
+import { TodayCard } from './DailyCards'
 import { DayMarks, DayTile } from './DayTile'
 import { useToday } from './useToday'
-import { BackButton } from '../shell/BackButton'
 import './Calendar.css'
 
 /** The daily deck started in December 2026, so there is nothing to show before that. */
@@ -13,11 +13,10 @@ const FIRST_MONTH = '2026-12'
 
 interface CalendarProps {
   onOpen: (day: Day) => void
-  onBack: () => void
 }
 
-/** A month of daily decks. Any day up to today can be played. */
-export function Calendar({ onOpen, onBack }: CalendarProps) {
+/** Today's deck, and a month of daily decks. Any day up to today can be played. */
+export function Calendar({ onOpen }: CalendarProps) {
   const t = useText()
   const today = useToday()
   const [month, setMonth] = useState(today.slice(0, 7))
@@ -30,6 +29,8 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
   return (
     <div className="column calendar">
       <h1>{t.calendar.title}</h1>
+      {/* The likes and the score are of one day. */}
+      <TodayCard key={today} today={today} isNew={false} preferred onOpenDay={onOpen} />
       <div className="calendar-month">
         <button
           type="button"
@@ -90,10 +91,6 @@ export function Calendar({ onOpen, onBack }: CalendarProps) {
           ))}
         </ul>
       </div>
-      <button type="button" className="button primary" autoFocus onClick={() => onOpen(today)}>
-        {dailyScore(today) === undefined ? t.calendar.playToday : t.calendar.seeToday}
-      </button>
-      <BackButton onClick={onBack} />
     </div>
   )
 }

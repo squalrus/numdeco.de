@@ -105,10 +105,7 @@ test.each(['', '?published=1'])('a hand-picked deck never reaches the server, ev
 })
 
 test('a listed deck is counted once, from the popular decks to a like', async () => {
-  await open('/')
-  fireEvent.click(screen.getByRole('link', { name: 'Decks' }))
-  await settle()
-  expect(window.location.pathname).toBe('/popular-decks')
+  await open('/popular-decks')
   expect(asked.at(-1)).toBe('?language=en&type=all&period=all')
   await click(/^Practice \w{4}-\w{4} 1 like Finished 3$/)
   expect(window.location.search).toBe('?published=1')

@@ -39,7 +39,7 @@ export const de: Text = {
     daily: {
       title: 'Tagesdeck: jeden Tag zehn Zahlen – Num Decode',
       description:
-        'Jeden Tag zehn neue Zahlwörter, für alle dieselben. Tippe sie in Ziffern, hol dir eine Bewertung und vergleiche dich mit Freunden.',
+        'Jeden Tag zehn neue Zahlwörter, für alle dieselben. Tippe sie in Ziffern, hol dir eine Bewertung und hole verpasste Tage nach.',
     },
     practice: {
       title: 'Zahlen schreiben ohne Zeitlimit – Num Decode',
@@ -55,11 +55,6 @@ export const de: Text = {
       title: 'Endlos: Halte die Uhr am Laufen – Num Decode',
       description:
         'Du startest mit 30 Sekunden. Jede richtige Zahl bringt Zeit, jeder Fehler kostet welche.',
-    },
-    pastDays: {
-      title: 'Frühere Tagesdecks – Num Decode',
-      description:
-        'Einen Tag verpasst? Spiel jedes frühere Tagesdeck mit zehn Zahlwörtern.',
     },
     popularDecks: {
       title: 'Beliebte Decks – Num Decode',
@@ -186,7 +181,7 @@ export const de: Text = {
   nav: {
     label: 'Hauptmenü',
     start: 'Start',
-    decks: 'Decks',
+    daily: 'Täglich',
     friends: 'Freunde',
     inLobby: (code) => `Mit Freunden spielen, in Lobby ${code}`,
     lobby: 'Lobby',
@@ -387,7 +382,6 @@ export const de: Text = {
     missed: 'Verpasst',
     future: 'Kommt noch',
     playToday: 'Heute spielen',
-    seeToday: 'Heutige Punktzahl ansehen',
     notOpen: ', noch nicht offen',
     day: (date, isToday, state) => `${date}., ${isToday ? 'heute, ' : ''}${state}`,
     dayScore: (score) => `${score} Punkte`,

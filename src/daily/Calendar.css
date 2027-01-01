@@ -80,10 +80,6 @@
   height: 0.5rem;
 }
 
-.calendar .primary {
-  min-height: 3.5rem;
-}
-
 @media (max-width: 26.25rem) {
   .calendar {
     width: calc(100% + 1rem);

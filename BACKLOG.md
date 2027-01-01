@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | Interface | M | H | — |
+| 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | Interface | S | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
+| 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | Interface | M | M | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
-| 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | Interface | M | M | — |
 
 ---
 
@@ -32,13 +32,12 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | improvement | M | H | — | — |
-| 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | R99 | — |
+| 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
+| 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | — | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | improvement | M | M | — | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | improvement | M | M | — | — |
 | 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | improvement | M | M | — | — |
-| 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | R99 | — |
 | 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | improvement | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
@@ -94,19 +93,11 @@ No open items.
 **Why** — The "Change mode" button on the result screen goes to the home page, so its label should say so.
 **Notes:** Only the label changes. "Back to home" already exists as `backToHome` in `src/text/en.ts` and `de.ts` ("Zum Start"), so use it in `src/game/ResultScreen.tsx` and remove `result.changeMode`. Rename the `onChangeMode` prop to match, and update the tests that click "Change mode".
 
-#### Make the Decks view Daily
-
-**Ref:** R99
-**Type:** improvement
-**Depends:** —
-**Why** — Daily decks are what players come back for, and they already have a calendar. Making Daily the main view focuses the site on one thing, and daily decks would otherwise take most places on the leaderboard anyway.
-**Notes:** Rename the Decks item in the navigation (`nav.decks` in `src/text/en.ts` and `de.ts`) to Daily, and point it at `/daily`. That page becomes the calendar of `src/daily/Calendar.tsx`, with today's deck at the top. Keep `/daily` and `/past-days` working, and decide whether `/past-days` redirects to `/daily`. Check `UNLISTED` in `src/pages/address.ts` once the pages change, so search engines see the new one.
-
 #### Show each day's finished count and likes
 
 **Ref:** R100
 **Type:** feature
-**Depends:** R99
+**Depends:** —
 **Why** — Players can see how many liked a day's deck, but not how many finished it. Showing both on each day makes the calendar a view of the community, not only of the player.
 **Notes:** The server already keeps `completed` and `likes` per day, in the `days` table of `server/DecksObject.ts`, and `GET /decks?day=` returns both. The site asks only for likes (`dayLikes` in `src/daily/dayLikes.ts`), so have it read both and show them on each day in the calendar and on today's deck. Finished counts only first tries, alone or in a race, once per browser. Show it with `FinishedCount` in `src/decks/Likes.tsx`, a tick in a circle beside the number, and keep a zero as it is: days from before finishes were counted have likes but none finished. Add the text to `en.ts` and `de.ts`.
 
@@ -114,7 +105,7 @@ No open items.
 
 **Ref:** R101
 **Type:** improvement
-**Depends:** R99
+**Depends:** —
 **Why** — The leaderboard ranks decks by finished first tries and likes, and daily decks would take most of its places. Once Daily is the main view, a second ranking adds little, and it keeps counting decks nobody else plays.
 **Notes:** Remove `/popular-decks` (`src/decks/PopularDecksScreen.tsx`, `popularDecks` in `src/decks/publishedDecks.ts`, the `type` and `period` options of `GET /decks`, and the non-daily part of `popular()` in `server/DecksObject.ts`). Generated decks would then no longer be listed when liked, so the like button on a generated deck goes too, and the server keeps no counts for them. The daily part of `popular()` is what R100 needs, so keep that or move it. Tests in `server/decks.test.ts` and `src/decks/publishedDecks.test.tsx` change with it.
 

@@ -103,13 +103,8 @@ export function App() {
   const t = TEXTS[language]
   const start = pageAddress('start', language)
 
-  /** A deck waiting to be played: a friend's, today's, or one chosen on the site. */
-  const waiting: Invitation | undefined =
-    route.page === 'deck'
-      ? route.invitation
-      : route.page === 'daily'
-        ? { deck: dailyDeck(today, rulesetFor(language)), modeId: 'practice' }
-        : undefined
+  /** A deck waiting to be played: a friend's, or one chosen on the site. */
+  const waiting = route.page === 'deck' ? route.invitation : undefined
   // A deck brings its own ruleset, which may be one that new games no longer use.
   const deck = session?.game.deck ?? waiting?.deck
   const rulesetId = (deck && challengeAt(deck, 0)?.rulesetId) ?? rulesetFor(language)
@@ -239,13 +234,6 @@ export function App() {
     play({ deck, modeId }, false, true)
   }
 
-  /** Starts the deck the page shows. */
-  function playWaiting(waiting: Invitation) {
-    const isMoving = route.page !== 'deck'
-    if (isMoving) openDeck(waiting)
-    play(waiting, true, isMoving)
-  }
-
   /** Shows a mode's own page, where the player starts when ready. */
   function openMode(modeId: ModeId) {
     const target = pageAddress(modeId, language)
@@ -262,8 +250,7 @@ export function App() {
   }
 
   function openDay(day: Day) {
-    if (day === today) go(pageAddress('daily', language))
-    else openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
+    openDeck({ deck: dailyDeck(day, rulesetFor(language)), modeId: 'practice' })
   }
 
   const goToStart = () => leaveTo(start)
@@ -395,8 +382,8 @@ export function App() {
     switch (route.page) {
       case 'start':
         return 'start'
-      case 'popularDecks':
-        return 'decks'
+      case 'daily':
+        return 'daily'
       case 'history':
         return 'stats'
       case 'lobby':
@@ -488,8 +475,8 @@ export function App() {
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
       case 'popularDecks':
         return <PopularDecksScreen key={language} today={today} onOpenDeck={openDeck} onOpenDay={openDay} />
-      case 'pastDays':
-        return <Calendar onOpen={openDay} onBack={goToStart} />
+      case 'daily':
+        return <Calendar onOpen={openDay} />
       case 'history':
         return <StatsScreen onView={openDeck} onPractice={() => openMode('practice')} />
       default:
@@ -498,7 +485,7 @@ export function App() {
             preferred={lastMode}
             onStart={openMode}
             onOpenDay={openDay}
-            onPastDays={() => go(pageAddress('pastDays', language))}
+            onPastDays={() => go(pageAddress('daily', language))}
             onHowItWorks={hasIntro ? openIntro : undefined}
           />
         )
@@ -515,8 +502,8 @@ export function App() {
         key={deckLink('', deck, modeId, 0)}
         invitation={waiting}
         recorded={recordedResult(deck, modeId)}
-        isInvited={route.page === 'deck' && !opened}
-        onPlay={() => playWaiting(waiting)}
+        isInvited={!opened}
+        onPlay={() => play(waiting, true)}
         onIntro={hasIntro ? openIntro : undefined}
         onBack={isFromList ? () => window.history.back() : goToStart}
         toStart={!isFromList}

@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.5] — 2026-12-31
+
+### Changed
+
+- **Daily in place of Decks.** The navigation now leads to Daily, which has today's deck at the top and the calendar below. It's at `/daily`, and `/past-days` leads there. **Play today** opens the deck's own page directly. Nothing links to Popular decks any more. (Ref R99; `src/daily/Calendar.tsx`, `src/shell/SiteNav.tsx`, `src/App.tsx`, `src/pages/address.ts`, `netlify.toml`, `public/sitemap.xml`)
+
 ## [1.1.4] — 2026-12-31
 
 ### Removed
