@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R111 | [Reword the descriptions: no "free", and a plainer name for the game](#reword-the-descriptions-no-free-and-a-plainer-name-for-the-game) | Interface | S | M | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | Interface | M | M | — |
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
+| 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
 
 ---
 
@@ -33,7 +33,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | improvement | M | H | R97, R98 | — |
-| 11 | R111 | [Reword the descriptions: no "free", and a plainer name for the game](#reword-the-descriptions-no-free-and-a-plainer-name-for-the-game) | improvement | S | M | — | — |
 | 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | R99 | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | improvement | M | M | — | — |
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | improvement | M | M | — | — |
@@ -77,14 +76,6 @@ No open items.
 **Depends:** —
 **Why** — The header has the logo, the site navigation, sound, theme and coins, and the footer repeats GitHub, report an issue, About, Privacy, the copyright and the version. On a phone that's a crowded header, and the controls that matter least to a new visitor take up the most room. Some of the footer's links are hard to find, and the sound and theme controls aren't clearly labelled as settings.
 **Notes:** The header is built in `src/shell/Shell.tsx`, with `SiteNav`, `SoundButton`, `ThemeButton` and `CoinButton`, and the footer is in the same file. Open questions: whether a menu (a single button that opens About, Privacy, GitHub, report an issue and the settings) would help on narrow screens; whether sound and theme belong in that menu rather than the header; and whether the version and copyright should stay in the footer. Decide on a layout and check it on a phone and in a narrow window, in both languages, since German labels are longer. Every new button needs a label for screen readers, and the menu must be reachable by keyboard. Check the privacy page if the links move, since it's linked from the footer.
-
-#### Reword the descriptions: no "free", and a plainer name for the game
-
-**Ref:** R111
-**Type:** improvement
-**Depends:** —
-**Why** — "Free" in the descriptions of the pages, the search results and link previews sounds cheap or like a trick, and "the German numbers practice game" reads awkwardly. A plainer description suits a game people are meant to trust.
-**Notes:** The words are in the `description` and summary strings of `src/text/en.ts`: the practice, time-attack, intro and start page descriptions, the About page, and the changelog description, which says "the German numbers practice game". `src/text/de.ts` has the same pages in German, where "kostenlos" and "kostenloses" are the same word and need the same change. Descriptions must stay under 160 characters, which a test checks. Leave the MIT license's "free of charge" in `LICENSE` alone, since it's the legal wording. Check the README for the same words too.
 
 #### Rename "Change mode" to "Back to home"
 

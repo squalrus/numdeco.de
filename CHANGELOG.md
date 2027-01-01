@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.2] — 2026-12-31
+
+### Changed
+
+- **Plainer descriptions.** Search results, link previews and the About page no longer say "free", or "kostenlos" in German, and call Num Decode a game about reading German numbers. (Ref R111; `src/text/en.ts`, `src/text/de.ts`)
+
 ## [1.1.1] — 2026-12-31
 
 ### Changed

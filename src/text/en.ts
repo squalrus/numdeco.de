@@ -40,7 +40,7 @@ export const en = {
     start: {
       title: 'German Numbers Practice Game – Num Decode',
       description:
-        '777,777 is “siebenhundertsiebenundsiebzigtausendsiebenhundertsiebenundsiebzig”. Practice numbers like it in a free typing game, alone or with friends.',
+        '777,777 is “siebenhundertsiebenundsiebzigtausendsiebenhundertsiebenundsiebzig”. Read numbers like it and type the digits, alone or with friends.',
     },
     daily: {
       title: 'Daily Deck: Ten New Numbers Every Day – Num Decode',
@@ -50,12 +50,12 @@ export const en = {
     practice: {
       title: 'Practice German Numbers, No Time Limit – Num Decode',
       description:
-        'Read ten spelled-out numbers, type them in digits at your own pace, and get a grade from S+ to F. Free, with no account.',
+        'Read ten spelled-out numbers, type them in digits at your own pace, and get a grade from S+ to F. No account needed.',
     },
     timeAttack: {
       title: 'Time Attack: 90 Seconds of Numbers – Num Decode',
       description:
-        'How many long spelled-out numbers can you type in digits in 90 seconds? A free German numbers game.',
+        'How many long spelled-out numbers can you type in digits in 90 seconds? Every right answer scores, and speed earns more.',
     },
     endless: {
       title: 'Endless: Keep the Clock Running – Num Decode',
@@ -94,7 +94,7 @@ export const en = {
     about: {
       title: 'How German Numbers Work – Num Decode',
       description:
-        'Why is 21 “einundzwanzig”? See how German numbers are formed, with examples, and how to practice reading them in a free game.',
+        'Why is 21 “einundzwanzig”? See how German numbers are formed, with examples, and how to practice reading them in a game.',
     },
     privacy: {
       title: 'Privacy – Num Decode',
@@ -103,7 +103,7 @@ export const en = {
     },
     changelog: {
       title: 'What’s New – Num Decode',
-      description: 'Every release of Num Decode, the German numbers practice game, one line each.',
+      description: 'Every release of Num Decode, a game about reading German numbers, one line each.',
     },
     style: {
       title: 'Visual Patterns – Num Decode',
@@ -556,7 +556,7 @@ export const en = {
   about: {
     title: 'About Num Decode',
     intro:
-      'Num Decode is a free game for practicing German numbers. You read a long spelled-out number and type it in digits, as fast as you can.',
+      'Num Decode is a game about German numbers. You read a long spelled-out number and type it in digits, as fast as you can.',
     howToPlay: 'How to play',
     steps: [
       'Read the number on the screen.',
