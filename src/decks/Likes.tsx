@@ -44,7 +44,7 @@ export function LikeButton({ likes: { liked, canLike, isRefused, toggle } }: { l
         {t.published.like}
       </button>
       <p className="problem" role="alert">
-        {isRefused && t.published.problems.tooMany}
+        {isRefused && t.published.tooMany}
       </p>
     </>
   )

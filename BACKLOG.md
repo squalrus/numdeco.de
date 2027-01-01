@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | Interface | M | M | — |
-| 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | Interface | M | M | — |
+| 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | Interface | M | H | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
+| 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | Interface | M | M | — |
 
 ---
 
@@ -32,13 +32,12 @@ No open items.
 
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | improvement | M | H | R97, R98 | — |
+| 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | improvement | M | H | — | — |
 | 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | R99 | — |
-| 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | improvement | M | M | — | — |
-| 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | improvement | M | M | — | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | improvement | M | M | — | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | improvement | M | M | — | — |
+| 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | improvement | M | M | — | — |
 | 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | R99 | — |
 | 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | improvement | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
@@ -77,6 +76,15 @@ No open items.
 **Why** — The header has the logo, the site navigation, sound, theme and coins, and the footer repeats GitHub, report an issue, About, Privacy, the copyright and the version. On a phone that's a crowded header, and the controls that matter least to a new visitor take up the most room. Some of the footer's links are hard to find, and the sound and theme controls aren't clearly labelled as settings.
 **Notes:** The header is built in `src/shell/Shell.tsx`, with `SiteNav`, `SoundButton`, `ThemeButton` and `CoinButton`, and the footer is in the same file. Open questions: whether a menu (a single button that opens About, Privacy, GitHub, report an issue and the settings) would help on narrow screens; whether sound and theme belong in that menu rather than the header; and whether the version and copyright should stay in the footer. Decide on a layout and check it on a phone and in a narrow window, in both languages, since German labels are longer. Every new button needs a label for screen readers, and the menu must be reachable by keyboard. Check the privacy page if the links move, since it's linked from the footer.
 
+#### Show that a shared replay was a replay
+
+**Ref:** R113
+**Type:** improvement
+**Depends:** —
+**Issue:** [#45](https://github.com/squalrus/numdeco.de/issues/45)
+**Why** — Sharing after a replay sends the first try's score, pattern and picture, and nothing says so. Players expect to share the game they just finished, and friends should be able to tell a replay from a first try.
+**Notes:** In `src/game/ResultScreen.tsx`, `sharedScore`, `shared` and the picture all use `recorded` when there is one. Share the replay's own result instead, labelled as a replay, with the first try's score beside it, in both the message (`src/share/shareText.ts`) and the picture (`src/share/scorePicture.ts`). Add the text to `en.ts` and `de.ts`; `stats.replay` already has the word "Replay". Sharing from a deck's page (`src/decks/DeckScreen.tsx`) sends the first try, so it stays as it is. Open question: which score the link asks a friend to beat. The first try is suggested, since it's the one that counts, but then the message must make clear which score that is. Update the tests in `src/share/sharing.test.tsx`.
+
 #### Rename "Change mode" to "Back to home"
 
 **Ref:** R95
@@ -86,27 +94,11 @@ No open items.
 **Why** — The "Change mode" button on the result screen goes to the home page, so its label should say so.
 **Notes:** Only the label changes. "Back to home" already exists as `backToHome` in `src/text/en.ts` and `de.ts` ("Zum Start"), so use it in `src/game/ResultScreen.tsx` and remove `result.changeMode`. Rename the `onChangeMode` prop to match, and update the tests that click "Change mode".
 
-#### Remove playing a deck by ID
-
-**Ref:** R97
-**Type:** improvement
-**Depends:** —
-**Why** — Typing a deck ID is something few players need. It adds a page, a tab and text in two languages to the Decks view, and it is the least used way into a game.
-**Notes:** Remove the `playDeck` page: its entry in `PAGE_PATHS` in `src/pages/address.ts`, `src/decks/PlayDeckScreen.tsx`, its tab in `src/decks/DecksHeading.tsx`, and the `playDeck` text in `src/text/en.ts` and `de.ts`. Keep opening a deck from a link, and the deck ID in the lobby protocol, so shared links and lobbies still work. Decide what `/play-deck` does afterwards: a redirect to the start page is the simplest. Removing the page changes what the site shows, not what it counts, but if any event goes from `src/usage/events.ts`, update the privacy page in both languages.
-
-#### Remove making and publishing own decks
-
-**Ref:** R98
-**Type:** improvement
-**Depends:** —
-**Why** — Players don't seem to want to build their own decks. My decks, publishing and taking down add a set of pages, a server path and a key kept in the browser, all for something little used.
-**Notes:** Remove My decks: the `myDecks` and `newDeck` routes in `src/App.tsx`, `src/decks/myDecks.ts`, `MyDecksScreen.tsx` and `MyDeckScreen.tsx`. Remove the publish control (`PublishDeck`, used by `src/game/ResultScreen.tsx`), and `publishDeck` and `takeDownDeck` in `src/decks/publishedDecks.ts`, with `publish` and `takeDown` in `server/DecksObject.ts`. Open question: decks already published as hand-picked stay in the server's list until something removes them, and only the browser that published one holds its key. Decide whether to delete them in a one-time change. Hand-picked deck IDs must still open from links and lobbies, so the parser stays. Check whether the lobby protocol changes; if it doesn't, `PROTOCOL_VERSION` stays.
-
 #### Make the Decks view Daily
 
 **Ref:** R99
 **Type:** improvement
-**Depends:** R97, R98
+**Depends:** —
 **Why** — Daily decks are what players come back for, and they already have a calendar. Making Daily the main view focuses the site on one thing, and daily decks would otherwise take most places on the leaderboard anyway.
 **Notes:** Rename the Decks item in the navigation (`nav.decks` in `src/text/en.ts` and `de.ts`) to Daily, and point it at `/daily`. That page becomes the calendar of `src/daily/Calendar.tsx`, with today's deck at the top. Keep `/daily` and `/past-days` working, and decide whether `/past-days` redirects to `/daily`. Check `UNLISTED` in `src/pages/address.ts` once the pages change, so search engines see the new one.
 
@@ -124,7 +116,7 @@ No open items.
 **Type:** improvement
 **Depends:** R99
 **Why** — The leaderboard ranks decks by finished first tries and likes, and daily decks would take most of its places. Once Daily is the main view, a second ranking adds little, and it keeps counting decks nobody else plays.
-**Notes:** Remove `/popular-decks` (`src/decks/PopularDecksScreen.tsx`, `popularDecks` in `src/decks/publishedDecks.ts`, the `type` and `period` options of `GET /decks`, and the non-daily part of `popular()` in `server/DecksObject.ts`). Generated decks would then no longer be listed when liked, so the like button on a generated deck goes too, and the server keeps no counts for them. The daily part of `popular()` is what R100 needs, so keep that or move it. Tests in `server/decks.test.ts` and `src/decks/publishedDecks.test.tsx` change with it, and so does the "Built by players" text.
+**Notes:** Remove `/popular-decks` (`src/decks/PopularDecksScreen.tsx`, `popularDecks` in `src/decks/publishedDecks.ts`, the `type` and `period` options of `GET /decks`, and the non-daily part of `popular()` in `server/DecksObject.ts`). Generated decks would then no longer be listed when liked, so the like button on a generated deck goes too, and the server keeps no counts for them. The daily part of `popular()` is what R100 needs, so keep that or move it. Tests in `server/decks.test.ts` and `src/decks/publishedDecks.test.tsx` change with it.
 
 #### Leave Practice out of totals by default
 

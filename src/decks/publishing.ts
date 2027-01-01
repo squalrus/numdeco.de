@@ -1,16 +1,14 @@
 import { dayOf, dayOfDeck, isDay, type Day } from '../daily/daily'
 import type { ModeId } from '../game/modes'
 import { RULESETS, type Language } from '../numbers/numberToWords'
-import { challengeAt } from './deck'
 import { deckId, parseDeckId } from './ids'
 
 /*
  * What the site and the server say to each other about listed decks, and about daily decks'
  * likes and finished first tries. Both use this file. It has no room for anything about a player. Update the privacy page before adding anything.
  *
- * A deck is listed if its maker published it or, for a generated one, while someone likes it. A
- * generated deck's ID is only a random seed. A hand-picked one's holds numbers someone typed,
- * which could be private, so a like never lists it.
+ * A generated deck is listed while someone likes it. Its ID is only a random seed. A hand-picked
+ * one's holds numbers someone typed, which could be private, so it's never listed or sent here.
  */
 
 /** A listed deck's totals, which everyone can see. */
@@ -30,9 +28,8 @@ export type PopularDeck = DeckCounts & Recent & { id: string }
 /** A daily deck among the popular ones. */
 export type PopularDay = DayCounts & Recent & { day: Day }
 
-export type ListedType = ModeId | 'picked'
 /** What the popular decks can be narrowed down to, in the order the page shows them. */
-export const POPULAR_TYPES = ['all', 'daily', 'practice', 'timeAttack', 'endless', 'picked'] as const
+export const POPULAR_TYPES = ['all', 'daily', 'practice', 'timeAttack', 'endless'] as const
 export type PopularType = (typeof POPULAR_TYPES)[number]
 /** Days are in UTC. A week is the last seven days, including today. */
 export const PERIODS = ['today', 'week', 'all'] as const
@@ -75,42 +72,31 @@ export function isOpenDay(day: unknown, now: Date): day is Day {
 /** Keeps made-up days out. Past days can be played from long before the site existed. */
 const FIRST_DAY = '2020-01-01'
 
-export type DeckRequest =
-  /** The key is random, and only its browser knows it. It's needed to take the deck down. */
-  | { action: 'publish'; id: string; language: Language; key: string }
-  | { action: 'takeDown'; id: string; key: string }
-  | ({ action: DeckEvent } & ListableDeck & Once)
-
-/** More than the longest deck ID and a key need. */
-export const MAX_DECK_REQUEST = 2_000
+export type DeckRequest = { action: DeckEvent } & ListableDeck & Once
 
 /** Reads a request to change a listed deck, or list one with a like. Leaves out anything that doesn't belong to it. */
 export function parseDeckRequest(value: unknown): DeckRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
-  const { action, id: sentId, key, once } = value as Record<string, unknown>
-  const deck = typeof sentId === 'string' ? listableDeck(sentId) : undefined
+  const { action, id, once } = value as Record<string, unknown>
+  const deck = typeof id === 'string' ? listableDeck(id) : undefined
   if (!deck) return undefined
-  const { id, language, type } = deck
-  if (action === 'publish' || action === 'takeDown') {
-    if (type !== 'picked' || !isRandomKey(key)) return undefined
-    return action === 'publish' ? { action, id, language, key } : { action, id, key }
-  }
   const event = DECK_EVENTS.find((event) => event === action)
   return event && isOnce(once) ? { action: event, ...deck, once } : undefined
 }
 
 /** The ID as we store it, with what the list needs to know about the deck. */
-export type ListableDeck = { id: string; language: Language; type: ListedType }
+export type ListableDeck = { id: string; language: Language; type: ModeId }
 
-/** Undefined for a broken ID, and for a daily deck, which only ever goes by its day. */
+/** Undefined for a broken ID, a hand-picked deck, and a daily deck, which only ever goes by its day. */
 export function listableDeck(id: string): ListableDeck | undefined {
   const game = parseDeckId(id)
   if (!game) return undefined
   const { deck, modeId } = game
+  if (deck.kind === 'picked') return undefined
   if (modeId === 'practice' && dayOfDeck(deck) !== undefined) return undefined
   return {
     id: deckId(deck, modeId),
-    language: RULESETS[challengeAt(deck, 0)!.rulesetId].language,
-    type: deck.kind === 'picked' ? 'picked' : modeId,
+    language: RULESETS[deck.rulesetId].language,
+    type: modeId,
   }
 }

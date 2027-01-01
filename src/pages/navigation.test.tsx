@@ -44,7 +44,7 @@ test.each([
   ['Endless', '/endless', 'Endless'],
   ['Play today', '/daily', /^Daily deck · /],
   ['All past days', '/past-days', 'Daily decks'],
-  ['Decks', '/popular-decks', 'Decks'],
+  ['Decks', '/popular-decks', 'Popular decks'],
   ['Stats', '/stats', 'Stats'],
   ['Play with friends', '/lobby', 'Play with friends'],
 ])('%s has the address %s, which works on its own and with Back and Forward', (button, path, title) => {
@@ -91,13 +91,7 @@ test('buttons that lead back use the entry that is already there', () => {
   heading('Read German-style numbers, type the digits')
   // Forward still leads on, so these went back instead of adding entries.
   forward()
-  heading('Decks')
-  openPage('My decks')
-  click('New deck')
-  click('Back')
-  expect(address()).toBe('/my-decks')
-  forward()
-  expect(address()).toBe('/my-decks/new')
+  heading('Popular decks')
 })
 
 test('the navigation is on every screen except while playing, and shows where you are', () => {
@@ -105,9 +99,6 @@ test('the navigation is on every screen except while playing, and shows where yo
   open('/stats')
   expect(current()).toBe('Stats')
   openPage('Decks')
-  expect(current()).toBe('Decks')
-  openPage('My decks')
-  expect(address()).toBe('/my-decks')
   expect(current()).toBe('Decks')
   openPage('Home')
   expect(current()).toBe('Home')
@@ -173,7 +164,7 @@ test('a game moves to its deck’s address, so copying that gives the same numbe
   expect(address()).toBe('/daily')
 })
 
-test('an unknown address under My decks is a missing page', () => {
-  open('/my-decks/nope')
+test('an unknown address is a missing page', () => {
+  open('/nope')
   heading('fourhundredfour')
 })

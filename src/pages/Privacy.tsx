@@ -68,7 +68,6 @@ export function Privacy() {
       </section>
       <section>
         <h2>{privacy.published}</h2>
-        <p>{privacy.publishing}</p>
         <p>{privacy.deckCounts}</p>
         <p>{privacy.likedDecks}</p>
         <p>{privacy.dayLikes}</p>

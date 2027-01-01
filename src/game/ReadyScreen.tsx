@@ -28,7 +28,7 @@ export function ReadyScreen({ modeId, onPlay, onIntro, onBack }: ReadyScreenProp
           </button>
         }
       >
-        <h2>{t.myDecks.newDeck}</h2>
+        <h2>{t.deckPage.newDeck}</h2>
       </DeckCard>
       <div className="actions">
         {onIntro && (

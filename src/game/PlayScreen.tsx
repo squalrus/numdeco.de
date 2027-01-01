@@ -1,14 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { DigitEntry } from '../entry/DigitEntry'
 import { Prompt } from '../numbers/Prompt'
-import { DeckIdLabel } from '../decks/DeckIdLabel'
-import type { Deck } from '../decks/deck'
 import { QuitIcon } from '../shell/icons'
 import { playSound } from '../sound/sounds'
 import { decimal, useText } from '../text/text'
 import { Countdown, ENDING_SECONDS } from './Countdown'
 import { currentChallenge, deadlineOf, speedBonusMs, streakMultiplier, type Game } from './game'
-import type { ModeId } from './modes'
 import { Verdict } from './Verdict'
 import './Play.css'
 
@@ -20,23 +17,14 @@ interface PlayScreenProps {
   children?: ReactNode
 }
 
-interface PlayToolsProps {
-  deck: Deck
-  modeId: ModeId
-  onQuit: () => void
-}
-
-/** The game's buttons in the header. */
-export function PlayTools({ deck, modeId, onQuit }: PlayToolsProps) {
+/** The button in the header while playing. */
+export function PlayTools({ onQuit }: { onQuit: () => void }) {
   const t = useText()
   return (
-    <>
-      <DeckIdLabel deck={deck} modeId={modeId} />
-      <button type="button" className="header-button leave" onClick={onQuit}>
-        <QuitIcon />
-        {t.game.quit}
-      </button>
-    </>
+    <button type="button" className="header-button leave" onClick={onQuit}>
+      <QuitIcon />
+      {t.game.quit}
+    </button>
   )
 }
 

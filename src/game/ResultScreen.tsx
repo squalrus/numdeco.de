@@ -1,11 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DeckCard } from '../results/DeckCard'
 import type { RecordedResult } from '../results/results'
-import { deckId } from '../decks/ids'
-import { hasBuilt } from '../decks/myDecks'
 import { LikeButton } from '../decks/Likes'
-import { isOwnPublished } from '../decks/publishedDecks'
-import { PublishDeck } from '../decks/PublishedDeck'
 import { useLikes } from '../decks/useLikes'
 import { deckLink } from '../share/links'
 import { scorePicture } from '../share/scorePicture'
@@ -49,7 +45,6 @@ export function ResultScreen({
   const sharedScore = recorded?.score ?? game.score
   const shared = recorded ? recorded.details : game
   const site = window.location.origin
-  const id = deckId(game.deck, modeId)
   const [result] = useState(
     (): RecordedResult => ({
       score: game.score,
@@ -62,10 +57,6 @@ export function ResultScreen({
       },
     }),
   )
-  // Here, so the link to share says it too.
-  const [isOwn, setIsOwn] = useState(() => isOwnPublished(id))
-
-  const isBuilt = isOwn || hasBuilt(id)
   const likes = useLikes({ deck: game.deck, modeId })
 
   useEffect(() => playSound('end'), [])
@@ -78,7 +69,7 @@ export function ResultScreen({
           modeId={modeId}
           result={result}
           scoreToBeat={scoreToBeat}
-          likes={isBuilt ? undefined : likes.likes}
+          likes={likes.likes}
           action={
             <button
               type="button"
@@ -132,16 +123,8 @@ export function ResultScreen({
           >
             {t.result.share}
           </ShareButton>
-          {!isBuilt && <LikeButton likes={likes} />}
+          <LikeButton likes={likes} />
         </div>
-        {isBuilt && (
-          <PublishDeck
-            deck={game.deck}
-            modeId={modeId}
-            isOwn={isOwn}
-            onChange={() => setIsOwn(isOwnPublished(id))}
-          />
-        )}
         <button type="button" className="button text" onClick={onChangeMode}>
           {t.result.changeMode}
         </button>

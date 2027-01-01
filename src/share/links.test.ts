@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest'
 import { generateDeck } from '../decks/deck'
-import { deckId, formatDeckId } from '../decks/ids'
+import { deckId } from '../decks/ids'
 import { MODES } from '../game/modes'
-import { deckLink, readLink, readPasted } from './links'
+import { deckLink, readLink } from './links'
 import { TEXTS } from '../text/text'
 import { shareText } from './shareText'
 
@@ -47,16 +47,4 @@ test('a message leaves the pattern to its picture, unless the game is too long f
   expect(text(40, false)).toContain('🟩')
   expect(text(40, true)).not.toContain('🟩')
   expect(text(41, true)).toContain('🟩')
-})
-
-test('reads a pasted ID, link or whole message', () => {
-  const link = deckLink(SITE, DECK, 'timeAttack', 950)
-  const message = `${shareText(TEXTS.en, DECK, 'timeAttack', 950)}\n${link}`
-  expect(readPasted(formatDeckId(ID))).toEqual(GAME)
-  expect(readPasted(link)).toEqual({ ...GAME, scoreToBeat: 950 })
-  expect(readPasted(message)).toEqual({ ...GAME, scoreToBeat: 950 })
-  // A text field drops line breaks.
-  expect(readPasted(message.replaceAll('\n', ''))).toEqual({ ...GAME, scoreToBeat: 950 })
-  expect(readPasted(`${SITE}/d/nope`)).toBeUndefined()
-  expect(readPasted(SITE)).toBeUndefined()
 })

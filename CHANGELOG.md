@@ -2,6 +2,24 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.4] — 2026-12-31
+
+### Removed
+
+- **Building and publishing decks.** My decks is gone, and so is publishing a deck or taking it down, because few players used them. Links to hand-picked decks still work, and `/my-decks` leads to the home screen. Popular decks now has only daily decks and ones the game made. (Ref R98; `src/App.tsx`, `src/decks/`, `src/game/ResultScreen.tsx`, `netlify.toml`)
+- **Saved and published hand-picked decks.** The browser deletes the decks a player built the next time the site opens. The server deletes the published ones with their counts, and refuses the ID of any hand-picked deck. The privacy page says so in both languages. (Ref R98; `src/decks/publishedDecks.ts`, `src/decks/publishing.ts`, `server/DecksObject.ts`, `server/index.ts`, `src/text/`)
+
+### Changed
+
+- **Backlog.** Adds showing that a shared replay was a replay (Ref R113, issue #45). (`BACKLOG.md`)
+
+## [1.1.3] — 2026-12-31
+
+### Removed
+
+- **Playing a deck by its ID.** The page to type an ID or paste a link is gone, because few players needed it. Opening a shared link works as before, and `/play-deck` leads to the home screen. (Ref R97; `src/App.tsx`, `src/pages/address.ts`, `src/share/links.ts`, `netlify.toml`)
+- **Copying a deck's ID.** The button in the header while playing is gone, since an ID can't be entered anywhere now. Sharing a deck sends its link. The usage counter no longer counts copied IDs. (Ref R97; `src/game/PlayScreen.tsx`, `src/shell/Shell.css`, `src/usage/events.ts`)
+
 ## [1.1.2] — 2026-12-31
 
 ### Changed

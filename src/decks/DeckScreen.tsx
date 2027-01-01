@@ -72,7 +72,7 @@ export function DeckScreen({ invitation, recorded, isInvited, onPlay, onIntro, o
             </ShareButton>
           ) : (
             <ShareButton className="button" link={deckLink(site, deck, modeId, 0)} message={deckText(t, deck, modeId)}>
-              {t.myDecks.share}
+              {t.share.shareDeck}
             </ShareButton>
           )}
           {recorded && <LikeButton likes={likes} />}

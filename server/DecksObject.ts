@@ -28,16 +28,16 @@ const CHANGES: Record<DeckEvent, string> = {
   unliked: 'likes = MAX(likes - 1, 0)',
 }
 
-/** A generated deck has no maker, and so no key. No request can have an empty one. */
+/** The column is left from when players could publish decks they built, and take them down with a key. */
 const NO_KEY = ''
 
 /** Decks could be saved until 0.26.1. A site from then, still open in a browser, breaks without this count. */
 const NO_SAVES = '0 AS saves'
 
 /**
- * The listed decks, with public totals, and nothing about who caused them: hand-picked decks
- * their makers published, and generated decks someone likes. There is one of these, named "all".
- * Other decks are never stored here. For daily decks, it has each day's totals.
+ * The listed decks, with public totals, and nothing about who caused them: generated decks someone
+ * likes. There is one of these, named "all". Other decks are never stored here. For daily decks, it
+ * has each day's totals.
  */
 export class DecksObject extends DurableObject<Env> {
   constructor(ctx: DurableObjectState, env: Env) {
@@ -45,40 +45,25 @@ export class DecksObject extends DurableObject<Env> {
     setUpTables(ctx.storage.sql)
   }
 
-  /** Returns false if someone else has published it. The same key can try again, in case an answer got lost. */
-  publish(id: string, language: Language, key: string): boolean {
-    this.#add({ id, language, type: 'picked' }, key)
-    return this.#keyOf(id) === key
-  }
-
-  /** Deletes a deck and its counts. Returns false if the key is wrong. */
-  takeDown(id: string, key: string): boolean {
-    const known = this.#keyOf(id)
-    if (known !== undefined && known !== key) return false
-    this.#remove(id)
-    return true
-  }
-
   isListed(id: string): boolean {
-    return this.#keyOf(id) !== undefined
+    return this.ctx.storage.sql.exec('SELECT 1 FROM decks WHERE id = ?', id).toArray().length > 0
   }
 
   /**
-   * Returns false if the deck isn't listed. A like lists a generated deck, and taking back its
-   * last one removes it, because nobody else could. A message that arrives again changes nothing.
+   * Returns false if the deck isn't listed. A like lists it, and taking back the last one
+   * removes it. A message that arrives again changes nothing.
    */
   count(deck: ListableDeck, event: DeckEvent, once?: string): boolean {
     if (this.#hasReceived(once)) return true
-    const { id, type } = deck
-    const isGenerated = type !== 'picked'
-    if (isGenerated && event === 'liked') this.#add(deck, NO_KEY)
+    const { id } = deck
+    if (event === 'liked') this.#add(deck)
     const before = this.countsOf(id)
     if (!before) return false
     this.#remember(once)
     this.ctx.storage.sql.exec(`UPDATE decks SET ${CHANGES[event]} WHERE id = ?`, id)
     if (event === 'liked') this.#addRecent(id)
     if (event === 'unliked' && before.likes > 0) this.#takeRecent(id)
-    if (isGenerated && event === 'unliked' && before.likes <= 1) this.#remove(id)
+    if (event === 'unliked' && before.likes <= 1) this.#remove(id)
     return true
   }
 
@@ -170,13 +155,13 @@ export class DecksObject extends DurableObject<Env> {
   }
 
   /** Does nothing if it's there already. */
-  #add({ id, language, type }: ListableDeck, key: string): void {
+  #add({ id, language, type }: ListableDeck): void {
     this.ctx.storage.sql.exec(
       'INSERT INTO decks (id, language, type, key, published_at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING',
       id,
       language,
       type,
-      key,
+      NO_KEY,
       Date.now(),
     )
   }
@@ -204,10 +189,6 @@ export class DecksObject extends DurableObject<Env> {
       id,
       id,
     )
-  }
-
-  #keyOf(id: string): string | undefined {
-    return this.ctx.storage.sql.exec<{ key: string }>('SELECT key FROM decks WHERE id = ?', id).toArray()[0]?.key
   }
 }
 
@@ -245,6 +226,9 @@ export function setUpTables(sql: SqlStorage): void {
       PRIMARY KEY (id, day)
     )
   `)
+  // Until 1.1.3, players could publish decks they built. Nobody can take those down any more, so they're deleted.
+  sql.exec(`DELETE FROM recent_likes WHERE id IN (SELECT id FROM decks WHERE type = 'picked')`)
+  sql.exec(`DELETE FROM decks WHERE type = 'picked'`)
   sql.exec('CREATE TABLE IF NOT EXISTS received (once TEXT PRIMARY KEY, at INTEGER NOT NULL) WITHOUT ROWID')
   sql.exec('CREATE INDEX IF NOT EXISTS received_at ON received (at)')
 }

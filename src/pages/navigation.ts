@@ -6,8 +6,6 @@ export interface EntryState {
   from?: string
   /** Whether the player opened this deck here, instead of following a friend's link. */
   opened?: boolean
-  /** The key of the player's own deck, if it was opened from My decks. */
-  mine?: number
   /** Set while How it works covers the page. */
   introStep?: number
 }

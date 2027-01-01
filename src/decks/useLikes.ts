@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { dayOfDeck, type Day } from '../daily/daily'
 import { dayLikes, hasLikedDay, setLikedDay } from '../daily/dayLikes'
 import { deckId, type DeckInMode } from './ids'
-import { deckCounts, hasTold, isListed, isOwnPublished, rememberListed, tellDeck } from './publishedDecks'
+import { deckCounts, hasTold, isListed, rememberListed, tellDeck } from './publishedDecks'
 
 export interface Likes {
   /** How many like it. Unknown until the server has answered, if it can't be reached, or if the deck isn't listed. */
   likes?: number
   liked: boolean
-  /** False for the player's own deck, and for a hand-picked one its maker didn't publish, which our server must not hear about. */
+  /** False for a hand-picked deck, which our server must not hear about. */
   canLike: boolean
   /** The server had too many likes from here, so the last one didn't count. */
   isRefused: boolean
@@ -43,7 +43,7 @@ export function useLikes({ deck, modeId }: DeckInMode): Likes {
     if (day !== undefined) return setLikedDay(day, !liked)
     setIsRefused(false)
     // Liking a generated deck lists it.
-    if (deck.kind === 'generated' && !liked) rememberListed(id)
+    if (!liked) rememberListed(id)
     const isTold = await tellDeck(id, liked ? 'unliked' : 'liked')
     if (!isTold) {
       setLiked(false)
@@ -52,7 +52,7 @@ export function useLikes({ deck, modeId }: DeckInMode): Likes {
     if (!isTold || likes === undefined) setAsked((asked) => asked + 1)
   }
 
-  const canLike = !isOwnPublished(id) && (deck.kind === 'generated' || likes !== undefined)
+  const canLike = deck.kind === 'generated'
   return { likes, liked, canLike, isRefused, toggle }
 }
 

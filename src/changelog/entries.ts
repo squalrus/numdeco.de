@@ -8,6 +8,8 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.1.4', date: '2026-12-31', summary: 'Building and publishing decks is gone. Links to them still work' },
+  { version: '1.1.3', date: '2026-12-31', summary: 'Decks open by link only. Typing and copying deck IDs is gone' },
   { version: '1.1.2', date: '2026-12-31', summary: 'Plainer descriptions of the game in search results and on the About page' },
   { version: '1.1.1', date: '2026-12-31', summary: 'A cleaner home screen, with more room for the games' },
   { version: '1.1.0', date: '2026-12-31', summary: 'Hear the 3, 2, 1 before each game, race and duel' },

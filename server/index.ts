@@ -1,7 +1,6 @@
 import { ALPHABET } from '../src/decks/ids'
 import {
   isOpenDay,
-  MAX_DECK_REQUEST,
   parseDayRequest,
   listableDeck,
   parseDeckRequest,
@@ -38,8 +37,8 @@ const MAX_BODY_LENGTH = 1_000
  *                            type and period: see POPULAR_TYPES and PERIODS
  *   GET  /decks?day=<day>    returns a daily deck's counts
  *   GET  /decks/<id>         returns a listed deck's counts
- *   POST /decks              publishes a deck, takes it down, or changes one of its counts.
- *                            Liking a generated deck lists it. Also changes a daily deck's counts
+ *   POST /decks              changes one of a deck's counts. Liking a generated deck lists it.
+ *                            Also changes a daily deck's counts
  *
  * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
  * Only the live site's own pages are counted, or can change listed decks.
@@ -110,8 +109,7 @@ async function readDecks(request: Request, env: Env, id: string | undefined): Pr
     if (day !== null) return isOpenDay(day, new Date()) ? answer(200, await decks.countsOfDay(day)) : answer(400)
     const asked = searchParams.get('language')
     const language = LANGUAGES.find((language) => language === asked)
-    // Older pages ask for neither, and only know hand-picked decks.
-    const type = POPULAR_TYPES.find((type) => type === (searchParams.get('type') ?? 'picked'))
+    const type = POPULAR_TYPES.find((type) => type === (searchParams.get('type') ?? 'all'))
     const period = PERIODS.find((period) => period === (searchParams.get('period') ?? 'all'))
     return language && type && period ? answer(200, await decks.popular(language, type, period)) : answer(400)
   }
@@ -126,7 +124,7 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   if (isDeployed && request.headers.get('Origin') !== `https://${LIVE_HOST}`) return answer(403)
   const visitor = request.headers.get('CF-Connecting-IP') ?? 'unknown'
   if (!(await env.DECKS_LIMIT.limit({ key: visitor })).success) return answer(429)
-  const body = await readBody(request, MAX_DECK_REQUEST)
+  const body = await readBody(request)
   const decks = env.DECKS.getByName('all')
   const dayChange = parseDayRequest(body, new Date())
   if (dayChange) {
@@ -136,23 +134,18 @@ async function changeDeck(request: Request, env: Env): Promise<Response> {
   }
   const change = parseDeckRequest(body)
   if (!change) return answer(400)
-  const { action, id } = change
-  // Always possible, however much the visitor has sent.
-  if (action === 'takeDown') return answer((await decks.takeDown(id, change.key)) ? 204 : 403)
-  const repeated = action === 'publish' ? visitor : `${visitor} ${id}`
-  if (!(await env.DECK_REPEAT_LIMIT.limit({ key: repeated })).success) return answer(429)
-  if (action === 'publish') return answer((await decks.publish(id, change.language, change.key)) ? 204 : 409)
-  const { language, type, once } = change
-  const lists = action === 'liked' && type !== 'picked' && !(await decks.isListed(id))
+  const { action, id, language, type, once } = change
+  if (!(await env.DECK_REPEAT_LIMIT.limit({ key: `${visitor} ${id}` })).success) return answer(429)
+  const lists = action === 'liked' && !(await decks.isListed(id))
   if (lists && !(await env.DECK_LIST_LIMIT.limit({ key: visitor })).success) return answer(429)
   return answer((await decks.count({ id, language, type }, action, once)) ? 204 : 404)
 }
 
 /** The JSON in a request, or undefined if it's too long or broken. */
-async function readBody(request: Request, maxLength = MAX_BODY_LENGTH): Promise<unknown> {
+async function readBody(request: Request): Promise<unknown> {
   const text = await request.text()
   try {
-    return text.length > maxLength ? undefined : JSON.parse(text)
+    return text.length > MAX_BODY_LENGTH ? undefined : JSON.parse(text)
   } catch {
     return undefined
   }

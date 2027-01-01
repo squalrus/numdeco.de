@@ -1,0 +1,11 @@
+.copy-by-hand {
+  display: grid;
+  width: 100%;
+  padding: 0.625rem;
+  border: 1px solid var(--warn);
+  border-radius: 4px;
+  font-size: var(--text-s);
+  text-align: left;
+  color: var(--quiet);
+  background: var(--surface);
+}

@@ -27,7 +27,7 @@
   background: var(--endless);
 }
 
-:is(.graph, .popular-list, .deck-filter, .game-list) .picked {
+:is(.graph, .game-list) .picked {
   background: var(--picked);
 }
 

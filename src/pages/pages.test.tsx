@@ -71,6 +71,14 @@ test('the old addresses of Stats lead to it', () => {
   }
 })
 
+test('the addresses of pages that are gone lead home', () => {
+  for (const prefix of ['', '/de']) {
+    for (const path of ['/play-deck', '/my-decks', '/my-decks/new']) {
+      expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}${path}"\n  to = "${prefix}/"\n  status = 301`)
+    }
+  }
+})
+
 test('titles and descriptions fit in search results', () => {
   for (const { pages } of Object.values(TEXTS)) {
     for (const { title, description } of Object.values(pages)) {
@@ -87,7 +95,7 @@ test('the privacy page covers everything the browser saves, and every other site
   ).join('\n')
   const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
   expect(keys.sort()).toEqual(
-    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'myDecks', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme', 'unsent'],
+    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme', 'unsent'],
   )
   expect(sources.match(/\bfetch\(/g)).toHaveLength(4)
   // Live games use a WebSocket, made in one place.

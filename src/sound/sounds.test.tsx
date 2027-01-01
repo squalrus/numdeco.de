@@ -50,8 +50,8 @@ const press = (...keys: string[]) => {
   return played
 }
 const values = () => {
-  const id = screen.getByRole('button', { name: /^Deck ID/ }).textContent!.replace('Deck ', '')
-  const { deck } = parseDeckId(id)!
+  // A game is played at its deck's address.
+  const { deck } = parseDeckId(window.location.pathname.replace('/d/', ''))!
   return Array.from({ length: 10 }, (_, i) => [...String(challengeAt(deck, i)!.value), 'Enter'])
 }
 

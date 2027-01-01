@@ -10,7 +10,7 @@ import { LANGUAGES, PAGES } from '../pages/address'
 /** Only visits here count, not previews or local copies. */
 export const LIVE_HOST = 'numdeco.de'
 
-const VISITED = [...PAGES, 'newDeck', 'deck', 'lobbyRoom', 'brokenLink', 'notFound'] as const
+const VISITED = [...PAGES, 'deck', 'lobbyRoom', 'brokenLink', 'notFound'] as const
 /** A game stopped before its player's first answer is cancelled, and quit after that. */
 const GAME_EVENTS = ['gameStarted', 'gameFinished', 'gameQuit', 'gameCancelled'] as const
 const GAMES = ['daily', 'practice', 'timeAttack', 'endless', 'picked', 'duel'] as const
@@ -20,11 +20,10 @@ const ACTIONS = [
   'introFinished',
   'deckShared',
   'lobbyShared',
-  'deckIdCopied',
   'lobbyCreated',
 ] as const
 
-/** 'deck' is a link someone followed. Opening one's own deck isn't a visit. */
+/** 'deck' is a link someone followed. Opening a deck on the site isn't a visit. */
 export type VisitedPage = (typeof VISITED)[number]
 export type GameEvent = (typeof GAME_EVENTS)[number]
 /** A game alone is a first try or a replay. In a race, either is just a race. A duel is only ever a duel. */

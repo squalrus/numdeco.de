@@ -17,7 +17,7 @@ export interface Invitation extends DeckInMode {
 // Shared links use this path and name, so changing either breaks old links.
 const PATH = '/d/'
 const BEAT = 'beat'
-/** From when only published decks were listed. */
+/** From when players could publish decks they built. Older links to those still have it, which does nothing now. */
 const LISTED = 'published'
 
 /** The language of a deck's numbers. The page around them uses it too. */
@@ -48,15 +48,7 @@ export function readLink(address: string, search: string): Invitation | 'broken'
   return {
     ...game,
     scoreToBeat: /^[1-9]\d{0,6}$/.test(beat) ? Number(beat) : undefined,
-    // Never a daily deck, whatever the link says: our server only hears its day.
+    // Never a hand-picked or daily deck, whatever the link says.
     isListed: (details.has(LISTED) && listableDeck(id) !== undefined) || undefined,
   }
-}
-
-/** Reads what a player typed or pasted: a deck ID, a link, or a whole message with a link in it. */
-export function readPasted(text: string): Invitation | undefined {
-  const link = /(\/d\/[^\s/?#]+)\/?(\?[^\s#]*)?/.exec(text)
-  if (!link) return parseDeckId(text)
-  const invitation = readLink(link[1]!, link[2] ?? '')
-  return invitation === 'broken' ? undefined : invitation
 }

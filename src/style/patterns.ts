@@ -79,15 +79,15 @@ export const BUTTONS: readonly ButtonPattern[] = [
   },
   {
     className: 'small-button',
-    label: 'Add',
-    purpose: 'An action on one row of a list, or beside a field.',
-    where: 'My decks, the store and the lobby',
+    label: 'View',
+    purpose: 'An action on one row of a list.',
+    where: 'Stats, the store and the lobby',
   },
   {
     className: 'small-button',
     label: 'Not available',
     purpose: 'A small button that can’t be used yet.',
-    where: 'Forms and full decks',
+    where: 'The store',
     disabled: true,
   },
   {
@@ -108,12 +108,6 @@ export const BUTTONS: readonly ButtonPattern[] = [
     purpose: 'Leaves a game. Only the border is tinted red, because plain red means a wrong answer.',
     where: 'The header while playing, alone or live',
   },
-  {
-    className: 'deck-id',
-    label: 'Deck wrb1-w7v9',
-    purpose: 'Copies the deck ID. Plain until the mouse is over it, but outlined with a blue tint in the header.',
-    where: 'The page of a deck you built, and the header while playing',
-  },
 ]
 
 export const FIELDS: readonly { label: string; value: string; purpose: string; invalid?: boolean }[] = [
@@ -122,9 +116,9 @@ export const FIELDS: readonly { label: string; value: string; purpose: string; i
 ]
 
 export const TEXT_STYLES: readonly { className: string; sample: string; purpose: string }[] = [
-  { className: 'title', sample: 'My decks', purpose: 'The heading of a screen.' },
+  { className: 'title', sample: 'Popular decks', purpose: 'The heading of a screen.' },
   { className: 'lead', sample: 'Ten numbers with no time limit.', purpose: 'One or two sentences below the title, centred.' },
-  { className: 'quiet', sample: 'Only you see the name.', purpose: 'Text that matters less, at the size around it.' },
+  { className: 'quiet', sample: '10 new numbers, same for everyone', purpose: 'Text that matters less, at the size around it.' },
   { className: 'accent', sample: '×1.3', purpose: 'A few characters to notice.' },
 ]
 
@@ -132,9 +126,7 @@ export const TEXT_STYLES: readonly { className: string; sample: string; purpose:
 export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   CheckIcon: 'Right, done or chosen',
   CrossIcon: 'Wrong, failed or remove',
-  CopyIcon: 'Copy the deck ID',
-  DownIcon: 'Opens something, or moves a number down',
-  UpIcon: 'Moves a number up',
+  DownIcon: 'Opens something',
   LeftIcon: 'Back, or the previous month',
   RightIcon: 'Next month, or view a game in Stats',
   HomeIcon: 'The home screen',
@@ -148,7 +140,6 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   LikeIcon: 'Like a deck, or how many did',
   FinishedIcon: 'How many finished a deck',
   SoundIcon: 'Sound on or off, or a sound to listen to',
-  ClockIcon: 'A daily deck that isn’t open yet',
   ThemeIcon: 'Light or dark mode, or a theme in its own colours',
   CoinIcon: 'The player’s coins, or a price in the store',
   ReplayIcon: 'Play again',

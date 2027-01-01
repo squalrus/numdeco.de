@@ -49,19 +49,25 @@
   status = 200
 
 [[redirects]]
-  from = "/play-deck"
-  to = "/play-deck.html"
-  status = 200
-
-[[redirects]]
   from = "/popular-decks"
   to = "/popular-decks.html"
   status = 200
 
+# These pages are gone. They played a deck by its ID until 1.1.2, and built decks until 1.1.3.
+[[redirects]]
+  from = "/play-deck"
+  to = "/"
+  status = 301
+
 [[redirects]]
   from = "/my-decks"
-  to = "/my-decks.html"
-  status = 200
+  to = "/"
+  status = 301
+
+[[redirects]]
+  from = "/my-decks/new"
+  to = "/"
+  status = 301
 
 [[redirects]]
   from = "/stats"
@@ -82,11 +88,6 @@
 [[redirects]]
   from = "/lobby/*"
   to = "/lobby.html"
-  status = 200
-
-[[redirects]]
-  from = "/my-decks/new"
-  to = "/my-decks.html"
   status = 200
 
 [[redirects]]
@@ -140,19 +141,24 @@
   status = 200
 
 [[redirects]]
-  from = "/de/play-deck"
-  to = "/de/play-deck.html"
-  status = 200
-
-[[redirects]]
   from = "/de/popular-decks"
   to = "/de/popular-decks.html"
   status = 200
 
 [[redirects]]
+  from = "/de/play-deck"
+  to = "/de/"
+  status = 301
+
+[[redirects]]
   from = "/de/my-decks"
-  to = "/de/my-decks.html"
-  status = 200
+  to = "/de/"
+  status = 301
+
+[[redirects]]
+  from = "/de/my-decks/new"
+  to = "/de/"
+  status = 301
 
 [[redirects]]
   from = "/de/stats"
@@ -172,11 +178,6 @@
 [[redirects]]
   from = "/de/lobby/*"
   to = "/de/lobby.html"
-  status = 200
-
-[[redirects]]
-  from = "/de/my-decks/new"
-  to = "/de/my-decks.html"
   status = 200
 
 [[redirects]]
