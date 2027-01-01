@@ -8,11 +8,11 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
-| 11 | R110 | [Clean up the home screen](#clean-up-the-home-screen) | Interface | S | M | — |
 | 11 | R111 | [Reword the descriptions: no "free", and a plainer name for the game](#reword-the-descriptions-no-free-and-a-plainer-name-for-the-game) | Interface | S | M | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | Interface | M | M | — |
 | 10 | R98 | [Remove making and publishing own decks](#remove-making-and-publishing-own-decks) | Interface | M | M | — |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
+| 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
 
 ---
 
@@ -33,7 +33,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 15 | R99 | [Make the Decks view Daily](#make-the-decks-view-daily) | improvement | M | H | R97, R98 | — |
-| 11 | R110 | [Clean up the home screen](#clean-up-the-home-screen) | improvement | S | M | — | — |
 | 11 | R111 | [Reword the descriptions: no "free", and a plainer name for the game](#reword-the-descriptions-no-free-and-a-plainer-name-for-the-game) | improvement | S | M | — | — |
 | 11 | R100 | [Show each day's finished count and likes](#show-each-days-finished-count-and-likes) | feature | S | M | R99 | — |
 | 10 | R97 | [Remove playing a deck by ID](#remove-playing-a-deck-by-id) | improvement | M | M | — | — |
@@ -86,14 +85,6 @@ No open items.
 **Depends:** —
 **Why** — "Free" in the descriptions of the pages, the search results and link previews sounds cheap or like a trick, and "the German numbers practice game" reads awkwardly. A plainer description suits a game people are meant to trust.
 **Notes:** The words are in the `description` and summary strings of `src/text/en.ts`: the practice, time-attack, intro and start page descriptions, the About page, and the changelog description, which says "the German numbers practice game". `src/text/de.ts` has the same pages in German, where "kostenlos" and "kostenloses" are the same word and need the same change. Descriptions must stay under 160 characters, which a test checks. Leave the MIT license's "free of charge" in `LICENSE` alone, since it's the legal wording. Check the README for the same words too.
-
-#### Clean up the home screen
-
-**Ref:** R110
-**Type:** improvement
-**Depends:** —
-**Why** — The home screen repeats its name: the logo in the navigation already says Num Decode, and the large heading and the web address under it say it again. Most of the space above the first game goes to that, so players see less of what they came for.
-**Notes:** At least remove the heading and address in the start screen's name block (`src/game/StartScreen.tsx`), and check the styles in its CSS file. The page then has no level-one heading, so give it another, screen-reader-only, such as the mode choice, and check the tests that look for the heading. Other parts to look at with it: the tagline and example number, and how many things the home screen shows at once. Decide what to remove before writing anything, and check how it looks on a phone and in a narrow window.
 
 #### Rename "Change mode" to "Back to home"
 

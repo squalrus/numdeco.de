@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.1.1', date: '2026-12-31', summary: 'A cleaner home screen, with more room for the games' },
   { version: '1.1.0', date: '2026-12-31', summary: 'Hear the 3, 2, 1 before each game, race and duel' },
   { version: '1.0.14', date: '2026-12-31', summary: 'Play a deck again, and its numbers come in the same order as before' },
   { version: '1.0.13', date: '2026-12-31', summary: 'Leave a race or duel before your first answer, and it isn’t saved as quit' },

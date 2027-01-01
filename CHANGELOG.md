@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.1.1] — 2026-12-31
+
+### Changed
+
+- **A cleaner home screen.** The large name and the web address are gone, because the logo above already says them. What the game is about is now the heading, and the decks and modes start higher up. (Ref R110; `src/game/StartScreen.tsx`, `src/game/Start.css`)
+
 ## [1.1.0] — 2026-12-31
 
 ### Added

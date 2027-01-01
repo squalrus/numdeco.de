@@ -36,18 +36,9 @@ export function StartScreen({ preferred, onStart, onOpenDay, onPastDays, onHowIt
 
   return (
     <div className={isNew ? 'start is-new' : 'start'}>
-      <div className="start-name">
-        {/* Said as one word, however it's split up. */}
-        <h1 aria-label="Num Decode">
-          Num{' '}
-          <span>
-            Deco<span className="accent">de</span>
-          </span>
-        </h1>
-        <p className="address">
-          numdeco<span className="accent">.de</span>
-        </p>
-        <p className="tagline">{t.start.tagline}</p>
+      <div className="start-about">
+        {/* The logo above already says the name. */}
+        <h1>{t.start.tagline}</h1>
         <p className="example">
           <span lang={t.locale}>{numberToWords(example, RULESETS[rulesetFor(t.locale)])}</span>
           <span className="quiet" aria-hidden="true">

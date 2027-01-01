@@ -54,7 +54,7 @@ test.each([
   heading(title)
   back()
   expect(address()).toBe('/')
-  heading('Num Decode')
+  heading('Read German-style numbers, type the digits')
   forward()
   heading(title)
   for (const direct of [path, `${path}/`]) {
@@ -88,7 +88,7 @@ test('buttons that lead back use the entry that is already there', () => {
   open('/')
   openPage('Decks')
   openPage('Num Decode, home')
-  heading('Num Decode')
+  heading('Read German-style numbers, type the digits')
   // Forward still leads on, so these went back instead of adding entries.
   forward()
   heading('Decks')
