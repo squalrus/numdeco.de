@@ -75,7 +75,7 @@ export const BUTTONS: readonly ButtonPattern[] = [
     className: 'button added',
     label: 'Like this deck',
     purpose: 'A button whose action is done. Pressing it again takes that back.',
-    where: 'Liking a deck on its own page',
+    where: 'Liking a daily deck on its own page',
   },
   {
     className: 'small-button',
@@ -116,7 +116,7 @@ export const FIELDS: readonly { label: string; value: string; purpose: string; i
 ]
 
 export const TEXT_STYLES: readonly { className: string; sample: string; purpose: string }[] = [
-  { className: 'title', sample: 'Popular decks', purpose: 'The heading of a screen.' },
+  { className: 'title', sample: 'Daily decks', purpose: 'The heading of a screen.' },
   { className: 'lead', sample: 'Ten numbers with no time limit.', purpose: 'One or two sentences below the title, centred.' },
   { className: 'quiet', sample: '10 new numbers, same for everyone', purpose: 'Text that matters less, at the size around it.' },
   { className: 'accent', sample: '×1.3', purpose: 'A few characters to notice.' },
@@ -137,8 +137,8 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   EndlessIcon: 'Endless',
   DuelIcon: 'Duel',
   StarIcon: 'Stars on GitHub',
-  LikeIcon: 'Like a deck, or how many did',
-  FinishedIcon: 'How many finished a deck',
+  LikeIcon: 'Like a daily deck, or how many did',
+  FinishedIcon: 'How many finished a daily deck',
   SoundIcon: 'Sound on or off, or a sound to listen to',
   ThemeIcon: 'Light or dark mode, or a theme in its own colours',
   CoinIcon: 'The player’s coins, or a price in the store',

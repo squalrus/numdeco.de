@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { DayCounts } from '../decks/publishing'
+import type { DayCounts } from './dayCounts'
 import { FinishedIcon, LeftIcon, LikeIcon, RightIcon } from '../shell/icons'
 import { MARKS } from '../results/RunPattern'
 import { useText } from '../text/text'

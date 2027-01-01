@@ -3,12 +3,9 @@ import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
 import { tellDayFinished } from './daily/dayLikes'
-import { useToday } from './daily/useToday'
+import { sendUnsent } from './daily/sending'
 import { challengeAt, generateDeck } from './decks/deck'
 import { DeckScreen } from './decks/DeckScreen'
-import { deckId } from './decks/ids'
-import { PopularDecksScreen } from './decks/PopularDecksScreen'
-import { rememberListed, sendUnsent, tellDeck } from './decks/publishedDecks'
 import { endIfTimeUp, quitGame, startGame, submitAnswer, type Game } from './game/game'
 import { MODES, type ModeId } from './game/modes'
 import { PlayScreen, PlayTools } from './game/PlayScreen'
@@ -65,21 +62,12 @@ interface Session {
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
-/** Counts a game that is over. The public counts are for finished first tries, alone or in a race. */
+/** Counts a game that is over. The public counts are for finished first tries of daily decks, alone or in a race. */
 function countEnd(game: Game, modeId: ModeId, play: Play, isFirstTry: boolean) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
   if (!isFirstTry || game.quit) return
   const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
-  if (day !== undefined) return tellDayFinished(day)
-  const id = deckId(game.deck, modeId)
-  // A race doesn't say so when it starts. Alone, it's known already, and only counts once.
-  void tellDeck(id, 'started')
-  void tellDeck(id, 'completed')
-}
-
-/** Remembers that a deck is listed, if its link or the list says so. */
-function noteIfListed({ deck, modeId, isListed }: Invitation) {
-  if (isListed) rememberListed(deckId(deck, modeId))
+  if (day !== undefined) tellDayFinished(day)
 }
 
 export function App() {
@@ -87,13 +75,7 @@ export function App() {
   const { entry, go, replace, leaveTo } = useNavigation(stop)
   const { path, search } = entry
   const { introStep, opened } = entry.state
-  const route = useMemo(() => {
-    const route = readRoute(path, search)
-    // Before anything is drawn, because the screens look up whether their deck is listed.
-    if (route.page === 'deck') noteIfListed(route.invitation)
-    return route
-  }, [path, search])
-  const today = useToday()
+  const route = useMemo(() => readRoute(path, search), [path, search])
   const [lastMode, setLastMode] = useState<ModeId>()
 
   // The address and the language always match: English at the bare domain, German under /de/.
@@ -213,7 +195,6 @@ export function App() {
     const type = typeOf({ deck, modeId })
     setLastMode(modeId)
     countGame('gameStarted', deck, modeId, recorded ? 'replay' : 'first')
-    if (!recorded) tellDeck(deckId(deck, modeId), 'started')
     setSession({
       game: startGame(deck, MODES[modeId].limits, performance.now() + GET_READY_MS),
       modeId,
@@ -245,7 +226,6 @@ export function App() {
 
   function openDeck(invitation: Invitation) {
     const { deck, modeId, scoreToBeat } = invitation
-    noteIfListed(invitation)
     go(deckLink('', deck, modeId, scoreToBeat ?? 0), { opened: true })
   }
 
@@ -473,8 +453,6 @@ export function App() {
         return <NotFound onHome={goToStart} onPractice={() => openMode('practice')} />
       case 'brokenLink':
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
-      case 'popularDecks':
-        return <PopularDecksScreen key={language} today={today} onOpenDeck={openDeck} onOpenDay={openDay} />
       case 'daily':
         return <Calendar onOpen={openDay} />
       case 'history':

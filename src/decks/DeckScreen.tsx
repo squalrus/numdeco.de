@@ -10,9 +10,9 @@ import { deckText, shareText } from '../share/shareText'
 import { BackButton } from '../shell/BackButton'
 import { ReplayIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { LikeButton } from './Likes'
+import { LikeButton } from '../daily/Likes'
 import { PageHeading } from './PageHeading'
-import { useLikes } from './useLikes'
+import { useLikes } from '../daily/useLikes'
 
 interface DeckScreenProps {
   invitation: Invitation

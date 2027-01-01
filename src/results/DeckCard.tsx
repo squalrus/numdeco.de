@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Deck } from '../decks/deck'
 import { deckId, formatDeckId } from '../decks/ids'
-import { FinishedCount, LikeCount } from '../decks/Likes'
+import { FinishedCount, LikeCount } from '../daily/Likes'
 import type { ModeId } from '../game/modes'
 import { useText } from '../text/text'
 import type { RecordedResult } from './results'

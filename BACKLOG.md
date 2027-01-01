@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | Interface | M | M | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | Interface | M | M | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | Interface | M | M | — |
 | 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | Interface | M | M | — |
+| 7 | R95 | [Rename "Change mode" to "Back to home"](#rename-change-mode-to-back-to-home) | Interface | S | L | — |
 
 ---
 
@@ -33,7 +33,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
-| 9 | R101 | [Retire the popular decks leaderboard](#retire-the-popular-decks-leaderboard) | improvement | M | M | — | — |
 | 9 | R102 | [Leave Practice out of totals by default](#leave-practice-out-of-totals-by-default) | improvement | M | M | — | — |
 | 9 | R112 | [Review the secondary navigation: menu, footer links, theme and sound](#review-the-secondary-navigation-menu-footer-links-theme-and-sound) | improvement | M | M | — | — |
 | 9 | R113 | [Show that a shared replay was a replay](#show-that-a-shared-replay-was-a-replay) | improvement | M | M | — | — |
@@ -92,14 +91,6 @@ No open items.
 **Why** — The "Change mode" button on the result screen goes to the home page, so its label should say so.
 **Notes:** Only the label changes. "Back to home" already exists as `backToHome` in `src/text/en.ts` and `de.ts` ("Zum Start"), so use it in `src/game/ResultScreen.tsx` and remove `result.changeMode`. Rename the `onChangeMode` prop to match, and update the tests that click "Change mode".
 
-#### Retire the popular decks leaderboard
-
-**Ref:** R101
-**Type:** improvement
-**Depends:** —
-**Why** — The leaderboard ranks decks by finished first tries and likes, and daily decks would take most of its places. Once Daily is the main view, a second ranking adds little, and it keeps counting decks nobody else plays.
-**Notes:** Remove `/popular-decks` (`src/decks/PopularDecksScreen.tsx`, `popularDecks` in `src/decks/publishedDecks.ts`, the `type` and `period` options of `GET /decks`, and the non-daily part of `popular()` in `server/DecksObject.ts`). Generated decks would then no longer be listed when liked, so the like button on a generated deck goes too, and the server keeps no counts for them. The daily part of `popular()` is what R100 needs, so keep that or move it. Tests in `server/decks.test.ts` and `src/decks/publishedDecks.test.tsx` change with it.
-
 #### Leave Practice out of totals by default
 
 **Ref:** R102
@@ -122,7 +113,7 @@ No open items.
 **Type:** improvement
 **Depends:** —
 **Why** — The privacy text is long and is kept as strings in `src/text/en.ts` and `de.ts`, which makes it hard to read and edit as a whole. Markdown would let the text be read, reviewed and changed as prose, like the README.
-**Notes:** Open questions: how the German version is kept in step with the English one (today the build fails if a translation is missing, and a Markdown file would need its own check); whether the page keeps its headings, links and the wording tied to features such as Popular decks and likes; and how the Markdown is turned into the page, using the same build step as the other pages in `scripts/pageHtml.ts`. Check the wording on what the browser saves and what the server stores against the code at the same time.
+**Notes:** Open questions: how the German version is kept in step with the English one (today the build fails if a translation is missing, and a Markdown file would need its own check); whether the page keeps its headings, links and the wording tied to features such as daily decks' counts and likes; and how the Markdown is turned into the page, using the same build step as the other pages in `scripts/pageHtml.ts`. Check the wording on what the browser saves and what the server stores against the code at the same time.
 
 ### Platform
 

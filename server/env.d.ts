@@ -8,7 +8,6 @@ interface Env {
   USAGE_LIMIT: RateLimit
   DECKS_LIMIT: RateLimit
   DECK_REPEAT_LIMIT: RateLimit
-  DECK_LIST_LIMIT: RateLimit
 }
 
 declare namespace Cloudflare {

@@ -2,6 +2,18 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.1] — 2026-12-31
+
+### Removed
+
+- **Popular decks.** The list is gone, because daily decks took most of its places and the calendar now shows their counts. `/popular-decks` leads to Daily. (Ref R101; `src/App.tsx`, `src/pages/address.ts`, `netlify.toml`, `src/results/DayGraph.css`)
+- **Likes for Practice, Time Attack and Endless decks.** Only daily decks can be liked now. Older links with `published` in them still open their deck, and the server refuses the ID of any deck. (Ref R101; `src/daily/useLikes.ts`, `src/share/links.ts`, `server/index.ts`, `wrangler.jsonc`)
+- **Stored likes and counts of those decks.** The server deletes them when it starts, with the likes per day behind "today" and "this week". The browser deletes its list of them the next time the site opens. Daily decks keep all their likes and finished counts. The privacy page is shorter in both languages. (Ref R101; `server/DecksObject.ts`, `src/daily/sending.ts`, `src/text/`)
+
+### Changed
+
+- **Code for daily decks' counts.** It's all in `src/daily/` now. (Ref R101; `src/daily/dayCounts.ts`, `src/daily/sending.ts`, `src/daily/unsent.ts`, `src/daily/Likes.tsx`)
+
 ## [1.2.0] — 2026-12-31
 
 ### Added

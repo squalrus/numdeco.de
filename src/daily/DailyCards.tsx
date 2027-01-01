@@ -1,4 +1,3 @@
-import { useLikes } from '../decks/useLikes'
 import { focusInPlace } from '../entry/focus'
 import { DeckCard } from '../results/DeckCard'
 import { recordedResult } from '../results/results'
@@ -6,6 +5,7 @@ import { rulesetFor } from '../settings/RulesetPicker'
 import { useText } from '../text/text'
 import { dailyDeck, formatDay, lastDays, shortWeekday, type Day } from './daily'
 import { DayTile } from './DayTile'
+import { useLikes } from './useLikes'
 import './DailyCards.css'
 
 const DAYS_SHOWN = 5

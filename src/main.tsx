@@ -7,7 +7,7 @@ import '@fontsource/barlow/latin-700.css'
 import './index.css'
 // After the shared styles, so each screen's own styles win.
 import { App } from './App'
-import { forgetPickedDecks } from './decks/publishedDecks'
+import { forgetOtherDecks } from './daily/sending'
 import { prepareSound } from './sound/sounds'
 
 const root = document.getElementById('root')
@@ -18,7 +18,7 @@ window.addEventListener('keydown', () => (document.documentElement.dataset.keys 
 
 window.addEventListener('click', prepareSound, { capture: true })
 
-forgetPickedDecks()
+forgetOtherDecks()
 
 createRoot(root).render(
   <StrictMode>

@@ -1,7 +1,7 @@
 import type { Mark } from '../game/game'
 import { recordedResult } from '../results/results'
 import { FinishedIcon, LikeIcon } from '../shell/icons'
-import type { DayCounts } from '../decks/publishing'
+import type { DayCounts } from './dayCounts'
 import { countsOf } from '../results/RunPattern'
 import { useText } from '../text/text'
 import { dailyDeck, dailyScore, dayState, type Day } from './daily'
@@ -31,7 +31,7 @@ export function DayTile({ day, today, title, unplayedToday, label, everyone, col
   // Results are the same in every ruleset. Older ones may have only a score.
   const marks = recordedResult(dailyDeck(day, 'englishGermanRules'), 'practice')?.details?.marks ?? []
   const counts = countsOf(marks).map(([mark, count]) => `${count} ${t.marks[mark]}`)
-  const totals = everyone ? [t.published.finished(everyone.completed), ...(everyone.likes > 0 ? [t.published.dayLikes(everyone.likes)] : [])] : []
+  const totals = everyone ? [t.likes.finished(everyone.completed), ...(everyone.likes > 0 ? [t.likes.count(everyone.likes)] : [])] : []
   const kind = isToday ? 'today' : score === undefined ? 'missed' : 'completed'
   return (
     <button

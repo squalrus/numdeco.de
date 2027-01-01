@@ -13,13 +13,13 @@ Before shipping, run both `npm test` and `npm run build`.
 
 Merging to `main` deploys to Netlify, so treat a merge as a release. Build settings and headers live in `netlify.toml`; change them there, not on the Netlify website. The build runs on Linux, where file names are case-sensitive.
 
-The lobby server in `server/` deploys to Cloudflare, also from `main`, with its settings in `wrangler.jsonc`. It shares code with the site: `src/live/protocol.ts`, `src/live/race.ts`, `src/live/duel.ts`, `src/usage/events.ts`, `src/decks/publishing.ts` and the game rules. When a change to messages or scoring would confuse an older site or server, raise `PROTOCOL_VERSION`.
+The lobby server in `server/` deploys to Cloudflare, also from `main`, with its settings in `wrangler.jsonc`. It shares code with the site: `src/live/protocol.ts`, `src/live/race.ts`, `src/live/duel.ts`, `src/usage/events.ts`, `src/daily/dayCounts.ts` and the game rules. When a change to messages or scoring would confuse an older site or server, raise `PROTOCOL_VERSION`.
 
 ## Usage counter
 
 `src/usage/events.ts` lists everything that may be counted. Before adding an event, update the privacy page in both languages. Never count anything that identifies a player, a deck or a score.
 
-The one exception is a listed deck, which has public counts of its own: `src/decks/publishing.ts` and `server/DecksObject.ts`. A generated deck is listed when someone likes it. Never send the ID of any other deck there: a hand-picked deck's ID holds numbers someone typed, so it must never be listed. For a daily deck's likes and finished games, send only its day.
+The one exception is a daily deck, which has public totals of its own, of finished first tries and likes: `src/daily/dayCounts.ts` and `server/DecksObject.ts`. Send only its day. Never send a deck's ID there: a hand-picked deck's ID holds numbers someone typed.
 
 ## Working with the backlog
 

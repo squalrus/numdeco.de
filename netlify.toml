@@ -49,10 +49,11 @@
   to = "/daily"
   status = 301
 
+# Popular decks was here until 1.2.0.
 [[redirects]]
   from = "/popular-decks"
-  to = "/popular-decks.html"
-  status = 200
+  to = "/daily"
+  status = 301
 
 # These pages are gone. They played a deck by its ID until 1.1.2, and built decks until 1.1.3.
 [[redirects]]
@@ -143,8 +144,8 @@
 
 [[redirects]]
   from = "/de/popular-decks"
-  to = "/de/popular-decks.html"
-  status = 200
+  to = "/de/daily"
+  status = 301
 
 [[redirects]]
   from = "/de/play-deck"

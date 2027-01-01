@@ -67,7 +67,9 @@ test('every page is in netlify.toml, and in the sitemap if it should be found', 
 
 test('the old addresses of Stats and the calendar lead to them', () => {
   for (const prefix of ['', '/de']) {
-    expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}/past-days"\n  to = "${prefix}/daily"\n  status = 301`)
+    for (const path of ['/past-days', '/popular-decks']) {
+      expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}${path}"\n  to = "${prefix}/daily"\n  status = 301`)
+    }
     expect(netlify.replaceAll('\r', '')).toContain(`from = "${prefix}/history"\n  to = "${prefix}/stats"\n  status = 301`)
   }
 })
@@ -96,7 +98,7 @@ test('the privacy page covers everything the browser saves, and every other site
   ).join('\n')
   const keys = [...sources.matchAll(/_KEY = '(\w+)'/g)].map(([, key]) => key)
   expect(keys.sort()).toEqual(
-    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'playerName', 'plays', 'publishedDecks', 'results', 'sound', 'stars', 'stats', 'theme', 'unsent'],
+    ['coins', 'dailyScores', 'history', 'likedDays', 'lobby', 'playerName', 'plays', 'results', 'sound', 'stars', 'stats', 'theme', 'unsent'],
   )
   expect(sources.match(/\bfetch\(/g)).toHaveLength(4)
   // Live games use a WebSocket, made in one place.

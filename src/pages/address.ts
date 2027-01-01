@@ -12,7 +12,6 @@ const PAGE_PATHS = {
   practice: '/practice',
   timeAttack: '/time-attack',
   endless: '/endless',
-  popularDecks: '/popular-decks',
   /** Stats. It keeps its old name here, because visits are counted by it. */
   history: '/stats',
   lobby: '/lobby',
@@ -26,8 +25,8 @@ export type Page = keyof typeof PAGE_PATHS
 
 export const PAGES = Object.keys(PAGE_PATHS) as Page[]
 
-/** Search engines shouldn't list these: they're empty until someone has played, change all the time, or are for designers. */
-const UNLISTED: readonly Page[] = ['popularDecks', 'history', 'lobby', 'style']
+/** Search engines shouldn't list these: they're empty until someone has played, or are for designers. */
+const UNLISTED: readonly Page[] = ['history', 'lobby', 'style']
 
 export function isListed(page: Page): boolean {
   return !UNLISTED.includes(page)

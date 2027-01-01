@@ -1,7 +1,7 @@
-import { countsSent, request, sendCount } from '../decks/publishedDecks'
-import type { CountedDay, DayCounts } from '../decks/publishing'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isDay, type Day } from './daily'
+import type { CountedDay, DayCounts } from './dayCounts'
+import { countsSent, request, sendCount } from './sending'
 
 /* Public totals for daily decks. Our server only hears the day, never a deck's ID. */
 
