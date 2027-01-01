@@ -23,7 +23,7 @@ const MAX_BODY_LENGTH = 1_000
  *   POST /usage              adds one to this hour's total of an event
  *   GET  /decks?day=<day>    returns a daily deck's counts
  *   GET  /decks?month=<month> returns those of each day in a month, such as 2026-12
- *   POST /decks              counts a finished daily deck, or a like, or takes a like back
+ *   POST /decks              counts a played daily deck, or a like, or takes a like back
  *
  * Any site may use lobbies. There are no cookies or accounts, so another site has nothing to misuse.
  * Only the live site's own pages are counted, or can change daily decks' counts.

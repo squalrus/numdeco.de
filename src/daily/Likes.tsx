@@ -16,14 +16,14 @@ export function LikeCount({ likes = 0 }: { likes?: number }) {
   )
 }
 
-/** How many finished a deck on their first try. Unlike likes, it also shows none. */
-export function FinishedCount({ finished }: { finished: number }) {
+/** How many played a deck, by their first tries. Unlike likes, it also shows none. */
+export function PlayedCount({ played }: { played: number }) {
   const t = useText()
   return (
-    <small className="finished-count">
+    <small className="played-count">
       <FinishedIcon size={14} />
-      <span aria-hidden="true">{finished.toLocaleString(t.locale)}</span>
-      <span className="visually-hidden">{t.likes.finished(finished)}</span>
+      <span aria-hidden="true">{played.toLocaleString(t.locale)}</span>
+      <span className="visually-hidden">{t.likes.played(played)}</span>
     </small>
   )
 }

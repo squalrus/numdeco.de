@@ -17,12 +17,12 @@ export function setLikedDay(day: Day, liked: boolean): void {
   void sendCount({ action: liked ? 'liked' : 'unliked', day })
 }
 
-/** Counts a finished first try. */
-export function tellDayFinished(day: Day): void {
+/** Counts a first try, finished or quit. */
+export function tellDayPlayed(day: Day): void {
   void sendCount({ action: 'completed', day })
 }
 
-/** How many finished and liked it, or undefined if the server can't be reached. */
+/** How many played and liked it, or undefined if the server can't be reached. */
 export async function dayCounts(day: Day): Promise<DayCounts | undefined> {
   await countsSent()
   const response = await request(`?day=${day}`)

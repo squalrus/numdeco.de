@@ -2,7 +2,7 @@ import { readSetting, saveSetting } from '../settings/storage'
 import type { DayRequest } from './dayCounts'
 
 /*
- * What the public counts still have to hear about: finished games and likes the server hasn't
+ * What the public counts still have to hear about: played daily decks and likes the server hasn't
  * confirmed yet. They're saved, so a lost connection or a closed page doesn't lose them.
  */
 

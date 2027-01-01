@@ -16,7 +16,7 @@ interface DayTileProps {
   unplayedToday: string
   /** What screen readers say, given how the day went. */
   label: (state: string) => string
-  /** How many players finished and liked it. Left out while that's unknown. */
+  /** How many players played and liked it. Left out while that's unknown. */
   everyone?: DayCounts
   /** The column to start in, in a grid. */
   column?: number
@@ -31,7 +31,7 @@ export function DayTile({ day, today, title, unplayedToday, label, everyone, col
   // Results are the same in every ruleset. Older ones may have only a score.
   const marks = recordedResult(dailyDeck(day, 'englishGermanRules'), 'practice')?.details?.marks ?? []
   const counts = countsOf(marks).map(([mark, count]) => `${count} ${t.marks[mark]}`)
-  const totals = everyone ? [t.likes.finished(everyone.completed), ...(everyone.likes > 0 ? [t.likes.count(everyone.likes)] : [])] : []
+  const totals = everyone ? [t.likes.played(everyone.completed), ...(everyone.likes > 0 ? [t.likes.count(everyone.likes)] : [])] : []
   const kind = isToday ? 'today' : score === undefined ? 'missed' : 'completed'
   return (
     <button

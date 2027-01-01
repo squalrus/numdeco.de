@@ -221,7 +221,7 @@ export const de: Text = {
   },
   quitGame: 'Abgebrochen',
   likes: {
-    finished: (count) => `Geschafft: ${large(count)}`,
+    played: (count) => `Gespielt: ${large(count)}`,
     count: (count) => `Gefällt: ${large(count)}`,
     like: 'Gefällt mir',
   },
@@ -367,7 +367,7 @@ export const de: Text = {
     completed: 'Gespielt',
     missed: 'Verpasst',
     future: 'Kommt noch',
-    finishedBy: 'So viele haben es geschafft',
+    playedBy: 'So viele haben es gespielt',
     likedBy: 'So vielen gefällt es',
     playToday: 'Heute spielen',
     notOpen: ', noch nicht offen',
@@ -457,7 +457,7 @@ export const de: Text = {
   privacy: {
     title: 'Datenschutz',
     summary:
-      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Alle können sehen, wie viele ein Tagesdeck geschafft haben und wie vielen es gefällt, aber nicht, dass du dabei warst. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
+      'Du kannst ohne Konto spielen. Es gibt keine Werbung und keine Cookies, und wir verfolgen nicht, wer du bist. Deine Punkte bleiben in deinem Browser, außer du teilst sie oder spielst mit Freunden. Besuche und Spiele zählen wir, aber nur als Summen. Alle können sehen, wie viele ein Tagesdeck gespielt haben und wie vielen es gefällt, aber nicht, dass du dabei warst. Deine IP-Adresse erhalten Netlify, das die Seite hostet, GitHub, von dem die Zahl der Sterne kommt, und Cloudflare, das unseren Server hostet.',
     who: 'Wer verantwortlich ist',
     publisher: ['Num Decode wird von ', ' mit Sitz in den USA herausgegeben. Bei Fragen zum Datenschutz schreib an ', '.'],
     hosting: 'Hosting: Netlify',
@@ -481,13 +481,13 @@ export const de: Text = {
       'Damit wir sehen, was genutzt wird, meldet dein Browser unserem Server bei Cloudflare, wenn du eine Seite öffnest, ein Spiel startest, beendest, abbrichst oder schon vor deiner ersten Antwort verlässt, „How it works“ öffnest oder abschließt, ein Deck teilst oder eine Lobby erstellst oder teilst. Er nennt dabei die Art der Seite oder des Spiels, die Sprache und ob es ein erster Versuch, eine Wiederholung, ein Rennen oder ein Duell ist. Der Server erhöht dann eine Summe für diese Stunde um eins.',
     notCounted:
       'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
-    dailyCounts: 'Geschaffte Tagesdecks und „Gefällt mir“',
+    dailyCounts: 'Gespielte Tagesdecks und „Gefällt mir“',
     dayLikes:
-      'Wenn du ein Tagesdeck beim ersten Versuch schaffst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der geschafften Spiele oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für einen ganzen Monat unter Täglich. Alle können beide sehen. Der Server speichert nur die Summen: nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Von anderen Decks erfährt er nichts, außer wenn du sie mit Freunden spielst.',
+      'Wenn du ein Tagesdeck beim ersten Versuch schaffst oder nach deiner ersten Antwort abbrichst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der ersten Versuche oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für einen ganzen Monat unter Täglich. Alle können beide sehen. Der Server speichert nur die Summen: nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Von anderen Decks erfährt er nichts, außer wenn du sie mit Freunden spielst.',
     resending:
       'Kommt eine dieser Meldungen nicht an, behält dein Browser sie und versucht es bis zu 30 Tage lang erneut. Jede hat einen eigenen zufälligen Code, damit der Server sie nicht doppelt zählt. Der Server speichert den Code und wann er eintraf, aber nicht, worum es ging, und löscht ihn nach 30 Tagen, sobald die nächste Meldung eintrifft. Kein Code wird für eine zweite Meldung verwendet. Sie verraten also nicht, welche Meldungen von derselben Person stammen.',
     browser: 'Was dein Browser speichert',
-    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über geschaffte Tagesdecks und „Gefällt mir“ beschreibt:',
+    saved: 'Das Spiel speichert Folgendes im lokalen Speicher deines Browsers. Nichts davon wird an uns gesendet, außer Punktzahlen oder Decks, die du per Link teilst, deinem Namen, Deck und deinen Punkten, wenn du mit Freunden spielst, für die Summen oben, ob du ein Deck schon gespielt hast, und was der Abschnitt über gespielte Tagesdecks und „Gefällt mir“ beschreibt:',
     savedItems: [
       'deine Einstellungen: Design und Ton',
       'deine Münzen und die Designs und Töne, die du damit gekauft hast',

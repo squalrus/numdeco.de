@@ -138,7 +138,7 @@ export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   DuelIcon: 'Duel',
   StarIcon: 'Stars on GitHub',
   LikeIcon: 'Like a daily deck, or how many did',
-  FinishedIcon: 'How many finished a daily deck',
+  FinishedIcon: 'How many played a daily deck',
   SoundIcon: 'Sound on or off, or a sound to listen to',
   ThemeIcon: 'Light or dark mode, or a theme in its own colours',
   CoinIcon: 'The player’s coins, or a price in the store',

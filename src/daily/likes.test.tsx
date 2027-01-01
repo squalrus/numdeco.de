@@ -85,7 +85,7 @@ const playNumbers = async () => {
 test('the home screen shows today’s likes, but only the deck’s page can change them', async () => {
   await open('/')
   screen.getByText('7 likes')
-  screen.getByText('Finished 41')
+  screen.getByText('Played 41')
   expect(screen.queryByRole('button', { name: 'Like this deck' })).toBeNull()
   await click(/^Play today/)
   screen.getByText('7 likes')
@@ -153,6 +153,27 @@ const finishDaily = async () => {
   for (let i = 0; i < 10; i++) await type(challengeAt(DAILY, i)!.value)
 }
 
+test.each(['quitting', 'leaving the page'])('%s after an answer counts a daily deck as played, once, but not before one', async (how) => {
+  const leave = async () => {
+    if (how === 'quitting') return click('Quit')
+    act(() => void window.dispatchEvent(new Event('pagehide')))
+    await settle()
+  }
+  await open(deckLink('', DAILY, 'practice', 0))
+  await click('Play')
+  await leave()
+  expect(sent).toEqual([])
+  await click('Play')
+  await type(1)
+  await leave()
+  expect(sent).toEqual([{ action: 'completed', day: DAY }])
+  // Finishing it later is only a replay.
+  await click('Play again for fun')
+  for (let i = 0; i < 10; i++) await type(challengeAt(DAILY, i)!.value)
+  screen.getByText('Replay finished')
+  expect(sent).toHaveLength(1)
+})
+
 test.each([500, 429])('a finished game and a like the server answers with %s are sent again, in order and with the same codes', async (problem) => {
   status = problem
   await finishDaily()
@@ -202,10 +223,10 @@ test('large counts have separators, as each language writes them', async () => {
   counts = { completed: 12_000, likes: 3_001 }
   await open('/')
   screen.getByText('3,001 likes')
-  screen.getByText('Finished 12,000')
+  screen.getByText('Played 12,000')
   await open('/de/')
   screen.getByText('Gefällt: 3.001')
-  screen.getByText('Geschafft: 12.000')
+  screen.getByText('Gespielt: 12.000')
 })
 
 test('deletes what older versions saved about decks that weren’t daily ones, and nothing else', () => {
@@ -225,15 +246,15 @@ test('has nothing to delete for a new player', () => {
   expect(localStorage).toHaveLength(0)
 })
 
-test('the calendar shows how many finished and liked each day, with one request for a month', async () => {
+test('the calendar shows how many played and liked each day, with one request for a month', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2027, 0, 8))
   await open('/daily')
   await click('Previous month')
   expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2027-01', '?month=2026-12'])
-  expect(screen.getByRole('button', { name: '5, missed, Finished 12,345, 2 likes' }).textContent).toContain('12k')
-  screen.getByRole('button', { name: '6, missed, Finished 3' })
-  screen.getByRole('button', { name: '7, missed, Finished 0' })
+  expect(screen.getByRole('button', { name: '5, missed, Played 12,345, 2 likes' }).textContent).toContain('12k')
+  screen.getByRole('button', { name: '6, missed, Played 3' })
+  screen.getByRole('button', { name: '7, missed, Played 0' })
   // Without an answer, the calendar still works.
   status = undefined
   await open('/daily')

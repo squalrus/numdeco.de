@@ -56,7 +56,7 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people finished and like today's deck, how you did once you've played it, and your last five days, and **All past days** leads to **Daily**, which has today's deck above a calendar where you can play any day you missed, back to December 2026. Each day there also shows how many players finished its deck on their first try, and how many like it. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people played and like today's deck, how you did once you've played it, and your last five days, and **All past days** leads to **Daily**, which has today's deck above a calendar where you can play any day you missed, back to December 2026. Each day there also shows how many players played its deck, and how many like it. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. Everyone gets a deck's numbers in the same order, also in a replay, so games can be compared number by number. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first. Before the first answer, it's only a cancelled game.
 
@@ -139,11 +139,11 @@ ORDER BY hour DESC;
 
 ## Daily Deck Counts
 
-`DecksObject` on our server keeps each daily deck's totals of finished first tries and likes, for all rulesets together, but no players, scores or names. [src/daily/dayCounts.ts](./src/daily/dayCounts.ts) has everything the site may send it. The browser sends only the day, never a deck's ID: a hand-picked deck's ID holds the numbers someone typed.
+`DecksObject` on our server keeps each daily deck's totals of first tries and likes, for all rulesets together, but no players, scores or names. [src/daily/dayCounts.ts](./src/daily/dayCounts.ts) has everything the site may send it. The browser sends only the day, never a deck's ID: a hand-picked deck's ID holds the numbers someone typed.
 
 Other decks have no counts. Players could publish hand-picked decks until 1.1.3, and like generated ones until 1.2.0. The server deletes those when it starts, and the browser deletes what it saved about them.
 
-A first try counts whether it's played alone or in a race, once per browser. Finished games and likes that don't reach the server are kept in the browser and sent again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once.
+A first try counts whether it's played alone or in a race, once per browser, and also if it was quit, because it's the recorded one. A cancelled game doesn't count. First tries and likes that don't reach the server are kept in the browser and sent again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once.
 
 Each browser counts each thing once, and not for replays. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players or decks.
 
@@ -159,7 +159,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Ruleset** | How numbers are spelled out, such as English (German rules), which players see as "English". |
 | **Challenge** | One number in one ruleset. |
 | **Deck** | An ordered list of challenges, either generated or hand-picked. Every game is played from a deck. Generated decks never run out; hand-picked decks hold up to 100 challenges. Players could build hand-picked decks until 1.1.3, and their links still work. |
-| **Day counts** | A daily deck's public totals: finished first tries and likes. Used in the code only. |
+| **Day counts** | A daily deck's public totals: first tries, finished or quit, and likes. Used in the code only. |
 | **Like** | A thumbs up for a daily deck from someone who has played it. Other decks can't be liked. There is no thumbs down. |
 | **Deck page** | A deck's own page, at `/d/` and its ID, which **Play today** opens for today's. It shows how the first try went, or offers to play the deck. |
 | **Seed** | The value a generated deck is built from. The same seed and settings always give the same deck. Hand-picked decks have no seed. Used in the code only: players see the deck ID instead. |
@@ -221,7 +221,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 | Tests | [Vitest](https://vitest.dev) | — |
 | Code and issues | GitHub | [Issues](https://github.com/squalrus/numdeco.de/issues) |
 
-Playing alone runs entirely in the browser. The server is needed for lobbies, and for the likes and finished counts of daily decks. It also keeps the usage counter.
+Playing alone runs entirely in the browser. The server is needed for lobbies, and for the likes and first tries of daily decks. It also keeps the usage counter.
 
 ## Develop locally
 

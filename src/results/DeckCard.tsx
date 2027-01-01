@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { Deck } from '../decks/deck'
 import { deckId, formatDeckId } from '../decks/ids'
-import { FinishedCount, LikeCount } from '../daily/Likes'
+import { LikeCount, PlayedCount } from '../daily/Likes'
 import type { ModeId } from '../game/modes'
 import { useText } from '../text/text'
 import type { RecordedResult } from './results'
@@ -20,8 +20,8 @@ interface DeckCardProps {
   /** Goes below the score. */
   note?: ReactNode
   likes?: number
-  /** How many finished it, for a daily deck. */
-  finished?: number
+  /** How many played it, for a daily deck. */
+  played?: number
   /** The one thing most people want next, such as playing it. */
   action?: ReactNode
   /** Leaves out the key to the squares, and makes the score smaller. */
@@ -29,7 +29,7 @@ interface DeckCardProps {
 }
 
 /** A deck and how a game of it went, on the home screen, its own page and the result screen. */
-export function DeckCard({ children, likes, finished, action, isCompact = false, ...summary }: DeckCardProps) {
+export function DeckCard({ children, likes, played, action, isCompact = false, ...summary }: DeckCardProps) {
   const t = useText()
   const { deck, modeId } = summary
   return (
@@ -41,7 +41,7 @@ export function DeckCard({ children, likes, finished, action, isCompact = false,
           {deck?.kind === 'generated' && <p className="quiet">{t.deckId.deck(formatDeckId(deckId(deck, modeId)))}</p>}
         </div>
         <div className="deck-card-counts">
-          {finished !== undefined && <FinishedCount finished={finished} />}
+          {played !== undefined && <PlayedCount played={played} />}
           <LikeCount likes={likes} />
         </div>
       </div>

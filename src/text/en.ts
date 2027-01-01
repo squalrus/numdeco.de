@@ -234,7 +234,7 @@ export const en = {
   quitGame: 'Quit',
   /** Everyone's counts of a daily deck. Only screen readers say them. Others see an icon and the number. */
   likes: {
-    finished: (count: number) => `Finished ${large(count)}`,
+    played: (count: number) => `Played ${large(count)}`,
     count: (count: number) => (count === 1 ? '1 like' : `${large(count)} likes`),
     like: 'Like this deck',
   },
@@ -395,7 +395,7 @@ export const en = {
     missed: 'Missed',
     future: 'Future',
     /** What the symbols in each day count. */
-    finishedBy: 'Players who finished it',
+    playedBy: 'Players who played it',
     likedBy: 'Players who like it',
     playToday: 'Play today',
     /** Read out after a day's number. */
@@ -517,7 +517,7 @@ export const en = {
   privacy: {
     title: 'Privacy',
     summary:
-      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. Everyone can see how many players finished and like a daily deck, but not that you were one of them. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
+      'You can play without an account. There are no ads and no cookies, and we don’t track who you are. Your scores stay in your browser unless you share them or play with friends. We count visits and games, but only as totals. Everyone can see how many players played and like a daily deck, but not that you were one of them. Netlify, which hosts the site, GitHub, which supplies the star count, and Cloudflare, which hosts our server, receive your IP address.',
     who: 'Who is responsible',
     /** Goes before the publisher's name, between it and the email address, and after that. */
     publisher: ['Num Decode is published by ', ', based in the United States. For anything about privacy, write to ', '.'],
@@ -542,13 +542,13 @@ export const en = {
       'To see what people use, your browser tells our server at Cloudflare when you open a page, start, finish or quit a game, cancel one before your first answer, open or finish How it works, share a deck, or create or share a lobby. It says which kind of page or game, the language, and whether the game is a first try, a replay, a race or a duel. The server adds one to a total for that hour.',
     notCounted:
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
-    dailyCounts: 'Finished daily decks and likes',
+    dailyCounts: 'Played daily decks and likes',
     dayLikes:
-      'When you finish a daily deck on your first try, alone or in a race, or like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of finished games or likes. Your browser asks for these totals to show them: for one day on the home screen, a daily deck’s page and its result, and for a whole month under Daily. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
+      'When you finish a daily deck on your first try, or quit it after your first answer, alone or in a race, or when you like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of first tries or likes. Your browser asks for these totals to show them: for one day on the home screen, a daily deck’s page and its result, and for a whole month under Daily. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
     resending:
       'If one of these messages doesn’t get through, your browser keeps it and tries again for up to 30 days. Each has a random code of its own, so the server doesn’t count it twice. The server stores the code and when it arrived, but not what it was for, and deletes it after 30 days, when the next message arrives. No code is used for a second message, so they can’t show which messages came from the same person.',
     browser: 'What your browser saves',
-    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on finished daily decks and likes describes:',
+    saved: 'The game keeps these in your browser’s local storage. None of it is sent to us, except a score or deck you share in a link, your name, deck and scores when you play with friends, whether you’ve played a deck before, for the totals above, and what the section on played daily decks and likes describes:',
     savedItems: [
       'your settings: theme and sound',
       'your coins and the themes and sounds you bought with them',

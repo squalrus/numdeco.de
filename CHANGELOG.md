@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.2] — 2026-12-31
+
+### Changed
+
+- **Quit daily decks count as played.** Quitting a daily deck after the first answer uses up the first try, so it now adds to the deck's public count too, once per browser, alone or in a race. A game cancelled before the first answer still counts nowhere. Games quit before this version aren't added. (`src/App.tsx`, `src/daily/dayLikes.ts`)
+- **Played instead of finished.** The calendar and daily deck cards now say how many played a deck. The privacy page explains what counts, in both languages. (`src/daily/`, `src/results/DeckCard.tsx`, `src/text/`)
+
 ## [1.2.1] — 2026-12-31
 
 ### Removed

@@ -7,8 +7,8 @@ import { dayCounts, hasLikedDay, setLikedDay } from './dayLikes'
 export interface Likes {
   /** How many like it. Unknown until the server has answered, if it can't be reached, or if it isn't a daily deck. */
   likes?: number
-  /** How many finished it on their first try. Unknown like the likes. */
-  finished?: number
+  /** How many played it, by their first tries. Unknown like the likes. */
+  played?: number
   liked: boolean
   /** Only for a daily deck. */
   canLike: boolean
@@ -39,5 +39,5 @@ export function useLikes({ deck, modeId }: DeckInMode): Likes {
     setLikedDay(day, !liked)
   }
 
-  return { likes: counts?.likes, finished: counts?.completed, liked, canLike: day !== undefined, toggle }
+  return { likes: counts?.likes, played: counts?.completed, liked, canLike: day !== undefined, toggle }
 }

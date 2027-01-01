@@ -98,7 +98,7 @@ export function Calendar({ onOpen }: CalendarProps) {
         {counts && (
           <ul className="everyone">
             <li>
-              <FinishedIcon size={14} /> {t.calendar.finishedBy}
+              <FinishedIcon size={14} /> {t.calendar.playedBy}
             </li>
             <li className="liked">
               <LikeIcon size={14} /> {t.calendar.likedBy}

@@ -70,7 +70,7 @@ export function ResultScreen({
           result={result}
           scoreToBeat={scoreToBeat}
           likes={likes.likes}
-          finished={likes.finished}
+          played={likes.played}
           action={
             <button
               type="button"

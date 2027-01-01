@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState, type Reac
 import { Changelog } from './changelog/Changelog'
 import { Calendar } from './daily/Calendar'
 import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
-import { tellDayFinished } from './daily/dayLikes'
+import { tellDayPlayed } from './daily/dayLikes'
 import { sendUnsent } from './daily/sending'
 import { challengeAt, generateDeck } from './decks/deck'
 import { DeckScreen } from './decks/DeckScreen'
@@ -62,12 +62,12 @@ interface Session {
 
 const playOf = ({ recorded }: Session): Play => (recorded ? 'replay' : 'first')
 
-/** Counts a game that is over. The public counts are for finished first tries of daily decks, alone or in a race. */
+/** Counts a game that is over. A daily deck's public count is for first tries, alone or in a race, and includes one that was quit, because that is the recorded one. */
 function countEnd(game: Game, modeId: ModeId, play: Play, isFirstTry: boolean) {
   countGame(game.quit ? 'gameQuit' : 'gameFinished', game.deck, modeId, play)
-  if (!isFirstTry || game.quit) return
+  if (!isFirstTry) return
   const day = modeId === 'practice' ? dayOfDeck(game.deck) : undefined
-  if (day !== undefined) tellDayFinished(day)
+  if (day !== undefined) tellDayPlayed(day)
 }
 
 export function App() {
@@ -119,7 +119,7 @@ export function App() {
     return () => window.removeEventListener('pagehide', leave)
   }, [])
 
-  // Finished games and likes that didn't reach the server last time.
+  // Played daily decks and likes that didn't reach the server last time.
   useEffect(() => {
     const send = () => void sendUnsent()
     send()

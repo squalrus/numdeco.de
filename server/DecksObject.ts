@@ -5,7 +5,7 @@ import type { CountedDay, DayCounts, DayRequest } from '../src/daily/dayCounts'
 const REMEMBER_MS = 30 * 86_400_000
 
 /**
- * Each daily deck's public totals of finished first tries and likes, and nothing about who caused
+ * Each daily deck's public totals of first tries and likes, and nothing about who caused
  * them. There is one of these, named "all". Its name is from when it also kept other decks.
  */
 export class DecksObject extends DurableObject<Env> {
@@ -36,7 +36,7 @@ export class DecksObject extends DurableObject<Env> {
     return counts ?? { completed: 0, likes: 0 }
   }
 
-  /** The days of a month, such as "2026-12", that someone has finished or liked. */
+  /** The days of a month, such as "2026-12", that someone has played or liked. */
   countsOfMonth(month: string): CountedDay[] {
     return this.ctx.storage.sql
       .exec<CountedDay>(

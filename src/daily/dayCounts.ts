@@ -1,7 +1,7 @@
 import { dayOf, isDay, type Day } from './daily'
 
 /*
- * What the site and the server say to each other about daily decks' finished first tries and likes.
+ * What the site and the server say to each other about daily decks' first tries and likes.
  * Both use this file. It has no room for anything about a player, or for a deck's ID: a day is all
  * the server needs, and a hand-picked deck's ID holds numbers someone typed. Update the privacy page
  * before adding anything.
@@ -9,11 +9,11 @@ import { dayOf, isDay, type Day } from './daily'
 
 /** A daily deck's totals, which everyone can see. Its numbers are the same in every ruleset, so they count together. */
 export type DayCounts = {
-  /** First tries only. */
+  /** First tries only, finished or quit. Its name is from when only finished ones counted, until 1.2.1. */
   completed: number
   likes: number
 }
-/** One day of a month. Days nobody has finished or liked are left out. */
+/** One day of a month. Days nobody has played or liked are left out. */
 export type CountedDay = DayCounts & { day: Day }
 
 /** What can change a count. The last one takes back a like. */
@@ -29,7 +29,7 @@ export type DayRequest = {
   once?: string
 }
 
-/** Reads a request to count a finished daily deck, like one, or take a like back. Leaves out anything else. */
+/** Reads a request to count a played daily deck, like one, or take a like back. Leaves out anything else. */
 export function parseDayRequest(value: unknown, now: Date): DayRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined
   const { action: sent, day, once } = value as Record<string, unknown>
