@@ -3,6 +3,7 @@ import { leaveLobby } from '../live/leaveLobby'
 import { useMembership, type Membership } from '../live/membership'
 import { lobbyAddress, pageAddress } from '../pages/address'
 import { useText } from '../text/text'
+import { useFollowZoom } from './followZoom'
 import { DeckIcon, FriendsIcon, HomeIcon, StatsIcon } from './icons'
 import { PageLink } from './PageLink'
 import './SiteNav.css'
@@ -25,6 +26,8 @@ export interface SiteNavProps {
 export function SiteNav({ section, shownLobby, onOpen }: SiteNavProps) {
   const t = useText()
   const membership = useMembership()
+  const bar = useRef<HTMLElement>(null)
+  useFollowZoom(bar)
   // Without a key the server hasn't let them in yet.
   const lobby = membership?.key === undefined ? undefined : membership
   const goesBack = lobby !== undefined && lobby.code !== shownLobby
@@ -35,7 +38,7 @@ export function SiteNav({ section, shownLobby, onOpen }: SiteNavProps) {
   ] as const
   const current = (id: Section) => (id === section ? 'page' : undefined)
   return (
-    <nav className={goesBack ? 'nav in-lobby' : 'nav'} aria-label={t.nav.label}>
+    <nav ref={bar} className={goesBack ? 'nav in-lobby' : 'nav'} aria-label={t.nav.label}>
       <div className="nav-links">
         {pages.map(({ id, address, name, icon }) => (
           <PageLink key={id} className={`nav-${id}`} href={address} aria-current={current(id)} onOpen={onOpen}>

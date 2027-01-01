@@ -7,6 +7,10 @@
   flex-direction: column;
   padding-bottom: env(safe-area-inset-bottom);
   background: var(--page);
+  /* An accidental pinch here would zoom the page, which moves the bar out of sight. */
+  touch-action: pan-x pan-y;
+  /* For followZoom.ts, which keeps the bar in view during a slight zoom. */
+  transform-origin: 0 100%;
 }
 
 .nav-links {
