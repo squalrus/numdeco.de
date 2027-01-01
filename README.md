@@ -56,7 +56,7 @@ In every mode, numbers get longer during the game, but in mixed lengths, so the 
 
 Practice, Time Attack and Endless are played alone or as a race with friends. Duel is only for playing with friends.
 
-The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people played and like today's deck, how you did once you've played it, and your last five days, and **All past days** leads to **Daily**, which has today's deck above a calendar where you can play any day you missed, back to December 2026. Each day there also shows how many players played its deck, and how many like it. In both, a tiny square for each number shows how a played day went, in the colours of the pattern.
+The **daily deck** is ten new numbers each day, played like Practice. Everyone gets the same numbers, whatever ruleset they use. A new deck starts at midnight in the player's own time zone. Opening a friend's daily link counts as your try for that day. The home screen shows how many people played and like today's deck, how you did once you've played it, and your last five days, and **All past days** leads to **Daily**, which has today's deck above a calendar where you can play any day you missed, back to December 2026. Your last five days and the calendar also show how many players played each deck, and how many like it. In both, a tiny square for each number shows how a played day went, in the colours of the pattern. **What the symbols mean**, below the calendar, explains them all.
 
 For every deck, your first try is the recorded score, saved in your browser. You can replay a deck for fun, but that score stays. Everyone gets a deck's numbers in the same order, also in a replay, so games can be compared number by number. Quitting, reloading or closing the page after answering at least once counts as a try too, with the score so far. Otherwise someone could look at the numbers first. Before the first answer, it's only a cancelled game.
 
@@ -107,7 +107,7 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has sound, theme, the coins and a menu, which holds the language, About, What's new with the version, Privacy, and the links to GitHub and the publisher. There is no footer, so phones have more room. While playing, the header keeps only what a game needs, and the navigation, menu and background are hidden, so little distracts from the number.
 
-`/style` shows every colour, theme, sound, button, icon, text style and played card, with what each is for. It's for designers, only in English, and nothing links to it.
+`/style` shows every colour, theme, sound, button, icon, text style, card, tile and count, with what each is for. It's for designers, only in English, and nothing links to it.
 
 - **Text:** [src/text/](./src/text/), one file per language.
 - **Colours:** at the top of [src/index.css](./src/index.css). Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails.
@@ -196,7 +196,7 @@ We say *deck*, not *set*: "set" is also a common verb, a JavaScript type and a s
 ## Sharing & Competing
 
 - **Share a deck** by link from the result screen, so others play exactly the same numbers. A shared game includes your score to beat, your grade and your pattern. On phones, a picture of the result goes with it, drawn in the browser in your theme, and has the pattern in place of the message. Anyone can edit a link, so that score isn't proof.
-- **Like a daily deck** on its page once you've played it. Everyone sees how many like each day's deck.
+- **Like a daily deck** on its page once you've played it. Everyone sees how many like each day's deck. The icons beside the counts of likes and plays are filled in once you're one of them.
 
 ## Playing With Friends
 

@@ -125,8 +125,9 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   // Once for the deck's page, and once for the result.
   expect(asked).toEqual([`?day=${day}`, `?day=${day}`])
   screen.getByText('7 likes')
+  screen.getByText('Played 41, including you')
   await click('Like this deck')
-  screen.getByText('8 likes')
+  screen.getByText('8 likes, including yours')
   expect(sent).toEqual([
     { action: 'completed', day },
     { action: 'liked', day },
@@ -138,6 +139,7 @@ test('a daily deck can be liked once it’s played, and the server only hears it
   expect(button.getAttribute('aria-pressed')).toBe('true')
   await click('Like this deck')
   expect(sent.at(-1)).toEqual({ action: 'unliked', day })
+  expect(screen.queryByText(/including yours/)).toBeNull()
 
   // A replay doesn't count as finished again.
   await click('Play again for fun')
@@ -219,6 +221,17 @@ test('a daily deck’s ID never reaches the server, even if its link says it’s
   expect(new Set(asked)).toEqual(new Set(['?day=2026-12-28']))
 })
 
+test('a deck nobody has played or liked shows zeros', async () => {
+  counts = { completed: 0, likes: 0 }
+  await open('/')
+  screen.getByText('Played 0')
+  screen.getByText('0 likes')
+  // Without an answer, there's nothing to show.
+  status = undefined
+  await open('/')
+  expect(screen.queryByText('0 likes')).toBeNull()
+})
+
 test('large counts have separators, as each language writes them', async () => {
   counts = { completed: 12_000, likes: 3_001 }
   await open('/')
@@ -253,11 +266,46 @@ test('the calendar shows how many played and liked each day, with one request fo
   await click('Previous month')
   expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2027-01', '?month=2026-12'])
   expect(screen.getByRole('button', { name: '5, missed, Played 12,345, 2 likes' }).textContent).toContain('12k')
-  screen.getByRole('button', { name: '6, missed, Played 3' })
-  screen.getByRole('button', { name: '7, missed, Played 0' })
+  screen.getByRole('button', { name: '6, missed, Played 3, 0 likes' })
+  screen.getByRole('button', { name: '7, missed, Played 0, 0 likes' })
+  // A day the player played and liked says so, and fills in both icons.
+  localStorage.setItem('dailyScores', JSON.stringify({ '2026-12-05': 700 }))
+  localStorage.setItem('likedDays', JSON.stringify(['2026-12-05']))
+  await open('/daily')
+  await click('Previous month')
+  const own = screen.getByRole('button', { name: '5, score 700, Played 12,345, including you, 2 likes, including yours' })
+  expect(own.querySelectorAll('.own .icon [fill="currentColor"]')).toHaveLength(2)
+  expect(screen.getByRole('button', { name: '6, missed, Played 3, 0 likes' }).querySelector('.own')).toBeNull()
   // Without an answer, the calendar still works.
   status = undefined
   await open('/daily')
   screen.getByRole('button', { name: '7, missed' })
   vi.useRealTimers()
+})
+
+test('the last days on the home screen show the same counts, also across two months', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 8))
+  localStorage.setItem('dailyScores', JSON.stringify({ '2026-12-05': 700 }))
+  localStorage.setItem('likedDays', JSON.stringify(['2026-12-05']))
+  await finishDaily()
+  await open('/')
+  screen.getByRole('button', { name: 'December 5, score 700, Played 12,345, including you, 2 likes, including yours' })
+  screen.getByRole('button', { name: 'December 6, missed, Played 3, 0 likes' })
+  asked = []
+  vi.setSystemTime(new Date(2027, 0, 2))
+  await open('/')
+  expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2026-12', '?month=2027-01'])
+  vi.useRealTimers()
+})
+
+test('a button below the calendar opens the meaning of every symbol', async () => {
+  await open('/daily')
+  expect(screen.queryByText('Retried')).toBeNull()
+  await click('What the symbols mean')
+  const legend = screen.getByRole('dialog', { name: 'What the symbols mean' })
+  expect(legend.querySelectorAll('li')).toHaveLength(10)
+  screen.getByText('Retried')
+  await click('Close')
+  expect(screen.queryByRole('dialog')).toBeNull()
 })

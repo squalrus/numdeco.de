@@ -2,6 +2,7 @@ import type { Mark } from '../game/game'
 import { recordedResult } from '../results/results'
 import { FinishedIcon, LikeIcon } from '../shell/icons'
 import type { DayCounts } from './dayCounts'
+import { hasLikedDay } from './dayLikes'
 import { countsOf } from '../results/RunPattern'
 import { useText } from '../text/text'
 import { dailyDeck, dailyScore, dayState, type Day } from './daily'
@@ -23,37 +24,56 @@ interface DayTileProps {
   onOpen: (day: Day) => void
 }
 
-/** A day's deck as a button: its score, and a tiny square for how each number went. */
-export function DayTile({ day, today, title, unplayedToday, label, everyone, column, onOpen }: DayTileProps) {
+/** A day's deck as a button, with how it went in this browser. */
+export function DayTile({ day, today, onOpen, ...rest }: DayTileProps) {
+  return (
+    <DayTileButton
+      {...rest}
+      isToday={day === today}
+      score={dailyScore(day)}
+      // Results are the same in every ruleset. Older ones may have only a score.
+      marks={recordedResult(dailyDeck(day, 'englishGermanRules'), 'practice')?.details?.marks ?? []}
+      liked={hasLikedDay(day)}
+      onClick={() => onOpen(day)}
+    />
+  )
+}
+
+interface DayTileButtonProps extends Omit<DayTileProps, 'day' | 'today' | 'onOpen'> {
+  isToday: boolean
+  /** Left out for a day the player hasn't played. */
+  score?: number
+  marks: readonly Mark[]
+  liked: boolean
+  onClick: () => void
+}
+
+/** What a day's tile looks like: its score, and a tiny square for how each number went. */
+export function DayTileButton({ isToday, score, marks, liked, title, unplayedToday, label, everyone, column, onClick }: DayTileButtonProps) {
   const t = useText()
-  const isToday = day === today
-  const score = dailyScore(day)
-  // Results are the same in every ruleset. Older ones may have only a score.
-  const marks = recordedResult(dailyDeck(day, 'englishGermanRules'), 'practice')?.details?.marks ?? []
+  const hasPlayed = score !== undefined
   const counts = countsOf(marks).map(([mark, count]) => `${count} ${t.marks[mark]}`)
-  const totals = everyone ? [t.likes.played(everyone.completed), ...(everyone.likes > 0 ? [t.likes.count(everyone.likes)] : [])] : []
-  const kind = isToday ? 'today' : score === undefined ? 'missed' : 'completed'
+  const totals = everyone ? [t.likes.played(everyone.completed, hasPlayed), t.likes.count(everyone.likes, liked)] : []
+  const kind = isToday ? 'today' : hasPlayed ? 'completed' : 'missed'
   return (
     <button
       type="button"
       className={`day-tile ${kind}`}
       style={{ gridColumnStart: column }}
       aria-label={label([dayState(t, score, isToday), ...counts, ...totals].join(', '))}
-      onClick={() => onOpen(day)}
+      onClick={onClick}
     >
       <b>{title}</b>
       <span>{score ?? (isToday ? unplayedToday : '–')}</span>
       {marks.length > 0 && <DayMarks marks={marks} />}
       {everyone && (
         <span className="day-counts" aria-hidden="true">
-          <span>
-            <FinishedIcon size={10} /> {short(everyone.completed)}
+          <span className={hasPlayed ? 'own' : undefined}>
+            <FinishedIcon size={12} on={hasPlayed} /> {short(everyone.completed)}
           </span>
-          {everyone.likes > 0 && (
-            <span className="day-likes">
-              <LikeIcon size={10} /> {short(everyone.likes)}
-            </span>
-          )}
+          <span className={liked ? 'own' : undefined}>
+            <LikeIcon size={12} on={liked} /> {short(everyone.likes)}
+          </span>
         </span>
       )}
     </button>

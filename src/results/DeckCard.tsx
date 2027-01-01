@@ -19,7 +19,10 @@ interface DeckCardProps {
   scoreToBeat?: number
   /** Goes below the score. */
   note?: ReactNode
+  /** How many like it, for a daily deck. Left out while that's unknown. */
   likes?: number
+  /** Whether the player likes it. */
+  liked?: boolean
   /** How many played it, for a daily deck. */
   played?: number
   /** The one thing most people want next, such as playing it. */
@@ -29,7 +32,7 @@ interface DeckCardProps {
 }
 
 /** A deck and how a game of it went, on the home screen, its own page and the result screen. */
-export function DeckCard({ children, likes, played, action, isCompact = false, ...summary }: DeckCardProps) {
+export function DeckCard({ children, likes, liked = false, played, action, isCompact = false, ...summary }: DeckCardProps) {
   const t = useText()
   const { deck, modeId } = summary
   return (
@@ -41,8 +44,8 @@ export function DeckCard({ children, likes, played, action, isCompact = false, .
           {deck?.kind === 'generated' && <p className="quiet">{t.deckId.deck(formatDeckId(deckId(deck, modeId)))}</p>}
         </div>
         <div className="deck-card-counts">
-          {played !== undefined && <PlayedCount played={played} />}
-          <LikeCount likes={likes} />
+          {played !== undefined && <PlayedCount played={played} hasPlayed={summary.result !== undefined} />}
+          {likes !== undefined && <LikeCount likes={likes} liked={liked} />}
         </div>
       </div>
       <ScoreSummary {...summary} isLarge={!isCompact} />

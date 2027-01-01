@@ -2,6 +2,25 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.8] — 2027-01-01
+
+### Added
+
+- **What the symbols mean.** A button below the calendar opens a dialog that explains each kind of day, the small squares, and the counts of plays and likes. It takes the place of the legend, which was cramped on phones and hidden from screen readers. (`src/daily/CalendarLegend.tsx`, `src/daily/Calendar.tsx`, `src/text/`)
+
+### Changed
+
+- **Plays and likes show whether you're one of them.** The icon beside each count is an outline until you've played or liked the deck in this browser, then it's filled in and green. Before, likes were always green. Screen readers hear it too. (`src/daily/Likes.tsx`, `src/daily/DayTile.tsx`, `src/results/DeckCard.tsx`, `src/shell/icons.tsx`)
+- **Counts on the home screen.** The last five days use the calendar's tiles, with everyone's plays and likes. For this, the home screen asks the server for the totals of one or two months. The privacy page says so in both languages. (`src/daily/DailyCards.tsx`, `src/daily/useMonthCounts.ts`, `src/pages/Privacy.tsx`, `src/text/`)
+- **Likes show at zero.** Daily decks nobody likes yet show 0, as plays already did. Both stay hidden while the server can't be reached. (`src/daily/Likes.tsx`, `src/daily/DayTile.tsx`)
+- **A tighter picture to share.** The picture of a score has less empty space and is as tall as what's on it, instead of always square. (`src/share/scorePicture.ts`)
+- **The designers' page.** `/style` has its navigation at the side and uses the width of a desktop window. It adds likes and plays, day tiles, mode cards, menu rows and the symbol-only header button, and corrects outdated samples. (`src/style/`)
+- **Backlog.** Adds keeping an accidental zoom from moving the phone navigation (Ref R115, issue #49). It doesn't ship here. (`BACKLOG.md`)
+
+### Removed
+
+- **An unused icon**, the arrow pointing down. (`src/shell/icons.tsx`)
+
 ## [1.2.7] — 2026-12-31
 
 ### Changed

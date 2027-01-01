@@ -1,30 +1,55 @@
+/* Made for wide windows, so samples fit side by side next to the navigation. */
+.page:has(.style-page) {
+  justify-content: flex-start;
+  max-width: 90rem;
+}
+
 .style-page {
   display: grid;
-  /* Lets the row of buttons scroll instead of widening the page. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 1rem;
+  gap: 1rem 2.5rem;
   padding: 1.25rem 0;
 }
 
-/* Stays in view, to get from one section to another. */
 .style-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  gap: 0.375rem;
-  padding: 0.5rem 0;
-  overflow-x: auto;
-  background: var(--page);
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
 }
 
-.style-nav button {
-  white-space: nowrap;
+.style-nav li button {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-left: 3px solid var(--line);
+  text-align: left;
+  color: var(--quiet);
+  background: none;
+  cursor: pointer;
+}
+
+.style-nav li .is-open {
+  border-color: var(--accent);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+/* The list's edge would cut off an outer outline. */
+.style-nav li button:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .style-nav li button:hover {
+    color: var(--ink);
+    background: var(--key);
+  }
 }
 
 .style-page details {
   border-top: 2px solid var(--line);
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: 1rem;
 }
 
 .style-page summary {
@@ -37,8 +62,13 @@
   font-size: var(--text-xxl);
 }
 
-.style-card ul {
+.style-sample > :is(ul, .calendar-days, .modes) {
   width: 100%;
+}
+
+.style-inline {
+  display: flex;
+  gap: 0.75rem;
 }
 
 .style-section {
@@ -73,7 +103,8 @@
   font-weight: 600;
 }
 
-.style-page small {
+/* Weak, so small text inside a sample keeps its own style. */
+:where(.style-page) small {
   display: block;
   font-size: var(--text-s);
   color: var(--quiet);
@@ -149,17 +180,29 @@
 }
 
 @media (min-width: 56.25rem) {
+  .style-page {
+    grid-template-columns: 12rem minmax(0, 1fr);
+  }
+
+  .style-page > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Stays in view, to get from one section to another. */
   .style-nav {
-    flex-wrap: wrap;
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
   }
 
-  /* The buttons take two lines. */
-  .style-page details {
-    scroll-margin-top: 7.5rem;
-  }
+}
 
+/* Room for light and dark side by side, next to the navigation. */
+@media (min-width: 70rem) {
   .style-card {
-    grid-template-columns: repeat(2, minmax(0, 27.5rem));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .style-card > :first-child {

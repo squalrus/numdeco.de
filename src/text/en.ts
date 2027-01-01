@@ -234,8 +234,10 @@ export const en = {
   quitGame: 'Quit',
   /** Everyone's counts of a daily deck. Only screen readers say them. Others see an icon and the number. */
   likes: {
-    played: (count: number) => `Played ${large(count)}`,
-    count: (count: number) => (count === 1 ? '1 like' : `${large(count)} likes`),
+    /** Read out. The last part says what a filled icon shows. */
+    played: (count: number, byYou: boolean) => `Played ${large(count)}${byYou ? ', including you' : ''}`,
+    count: (count: number, byYou: boolean) =>
+      `${count === 1 ? '1 like' : `${large(count)} likes`}${byYou ? ', including yours' : ''}`,
     like: 'Like this deck',
   },
 
@@ -391,12 +393,22 @@ export const en = {
     weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
     previous: 'Previous month',
     next: 'Next month',
-    completed: 'Completed',
-    missed: 'Missed',
-    future: 'Future',
-    /** What the symbols in each day count. */
-    playedBy: 'Players who played it',
-    likedBy: 'Players who like it',
+    /** Opens the legend, and is its title. Each entry has a name and what it means. */
+    legend: 'What the symbols mean',
+    days: 'Days',
+    completed: ['Completed', 'Your score is below the date.'],
+    missed: ['Missed', 'You can still play it.'],
+    today: ['Today', 'The next deck starts at midnight.'],
+    future: ['Future', 'Opens on its day.'],
+    numbers: 'Your numbers',
+    numbersHelp: 'One small square for each number you solved.',
+    fast: ['Fast', 'Right the first time, in under 2 seconds per digit.'],
+    slow: ['Slow', 'Right the first time, but slower than that.'],
+    retried: ['Retried', 'Right only after a wrong answer.'],
+    everyone: 'Everyone',
+    plays: ['Plays', 'How many players played it.'],
+    likes: ['Likes', 'How many players like it. Play a deck to like it.'],
+    youToo: ['You too', 'Green and filled in: you’re one of them.'],
     playToday: 'Play today',
     /** Read out after a day's number. */
     notOpen: ', not open yet',
@@ -544,7 +556,7 @@ export const en = {
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     dailyCounts: 'Played daily decks and likes',
     dayLikes:
-      'When you finish a daily deck on your first try, or quit it after your first answer, alone or in a race, or when you like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of first tries or likes. Your browser asks for these totals to show them: for one day on the home screen, a daily deck’s page and its result, and for a whole month under Daily. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
+      'When you finish a daily deck on your first try, or quit it after your first answer, alone or in a race, or when you like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of first tries or likes. Your browser asks for these totals to show them: for one day on the home screen, under Daily, on a daily deck’s page and with its result, and for whole months on the home screen and under Daily. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
     resending:
       'If one of these messages doesn’t get through, your browser keeps it and tries again for up to 30 days. Each has a random code of its own, so the server doesn’t count it twice. The server stores the code and when it arrived, but not what it was for, and deletes it after 30 days, when the next message arrives. No code is used for a second message, so they can’t show which messages came from the same person.',
     browser: 'What your browser saves',

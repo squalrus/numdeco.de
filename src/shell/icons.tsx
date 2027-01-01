@@ -34,12 +34,6 @@ export const CrossIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
-export const DownIcon = ({ size }: IconProps) => (
-  <Icon size={size}>
-    <path d="M6 9l6 6 6-6" />
-  </Icon>
-)
-
 export const LeftIcon = ({ size = 18 }: IconProps) => (
   <Icon size={size}>
     <path d="M15 5l-7 7 7 7" />
@@ -104,17 +98,21 @@ export const StarIcon = ({ size }: IconProps) => (
   </Icon>
 )
 
-export const LikeIcon = ({ size }: IconProps) => (
+/** Filled in once the player likes it. */
+export const LikeIcon = ({ size, on = false }: IconProps & { on?: boolean }) => (
   <Icon size={size}>
-    <path d="M4 11h4v9H4zM8 11l4-8c1.7 0 2.5 1 2.5 2.5V9H20l-1.5 11H8" />
+    <path d="M4 11h4v9H4zM8 11l4-8c1.7 0 2.5 1 2.5 2.5V9H20l-1.5 11H8" fill={on ? 'currentColor' : 'none'} />
   </Icon>
 )
 
-/** A tick in a circle, so it isn't taken for the plain one, which says that something is right or done. */
-export const FinishedIcon = ({ size }: IconProps) => (
+/**
+ * A tick in a circle, so it isn't taken for the plain one, which says that something is right or done.
+ * Filled in once the player has played it.
+ */
+export const FinishedIcon = ({ size, on = false }: IconProps & { on?: boolean }) => (
   <Icon size={size}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M7.5 12.5l3 3 6-7" />
+    <circle cx="12" cy="12" r="9" fill={on ? 'currentColor' : 'none'} />
+    <path d="M7.5 12.5l3 3 6-7" stroke={on ? 'var(--surface)' : undefined} />
   </Icon>
 )
 
