@@ -77,7 +77,9 @@ export function isDuelSettings(target: unknown, rulesetId: unknown): boolean {
   )
 }
 
-/** How long the finished result of a number stays. */
+/** From the end of a number to the next one, including the reveal. */
+const BREAK_MS = 10_000
+/** How long the last number's finished result stays before the duel's own result. */
 const RESULT_MS = 2_500
 /** With many players, each one is revealed faster, so nobody waits long for the next number. */
 const MAX_STEP_MS = 700
@@ -88,9 +90,12 @@ function stepMs(count: number): number {
   return Math.min(MAX_STEP_MS, MAX_REVEAL_MS / (count + 1))
 }
 
-/** The time between two numbers: the reveal of this many answers, and a moment to look at them. */
-export function breakMs(count: number): number {
-  return Math.round(stepMs(count) * (count + 1)) + RESULT_MS
+/**
+ * The time after a number: always the same before another one, so everyone can get ready. After
+ * the last one, only the reveal of this many answers and a moment to look at them.
+ */
+export function breakMs(count: number, isLast = false): number {
+  return isLast ? Math.round(stepMs(count) * (count + 1)) + RESULT_MS : BREAK_MS
 }
 
 /** How many answers are revealed this long after a number has ended, the worst first. */

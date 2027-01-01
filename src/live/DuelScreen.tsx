@@ -53,7 +53,7 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
   const nameOf = (id: string) => duel.standings.find((standing) => standing.id === id)?.name ?? ''
 
   const answers = value === undefined && !isOver ? (last?.answers ?? []) : []
-  const revealed = useRevealed(answers.length, shownAt - breakMs(answers.length))
+  const revealed = useRevealed(answers.length, shownAt - breakMs(answers.length, isDecided))
   const isRevealed = revealed === answers.length
 
   const ownPlace = answers.findIndex(({ id }) => id === you.id)

@@ -2,6 +2,13 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.3] — 2026-12-31
+
+### Changed
+
+- **10 seconds between a duel's numbers.** The next number always comes 10 seconds after the last one ended, including the reveal, so everyone can get ready. Before, it took 4.6 to 6.5 seconds, depending on the number of players. The start of a duel, the result after its last number, and races are as before. (Ref R104; `src/live/duel.ts`, `server/duel.ts`, `src/live/DuelScreen.tsx`)
+- **Backlog.** R102 is now a review of the whole Stats page, and R113 is about removing replays instead of labelling them. Neither ships here. (`BACKLOG.md`)
+
 ## [1.2.2] — 2026-12-31
 
 ### Changed
