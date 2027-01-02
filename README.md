@@ -68,7 +68,7 @@ For every deck, your first try is the recorded score, saved in your browser. You
 - **Best score per day** for one type of game at a time.
 - **Hard numbers:** how often you got each length right first time, and the five numbers you missed most.
 - **Personal bests** for daily decks and each game mode, in each ruleset.
-- **Games:** every stored game. **View** opens the page of a game's deck, to play it again or share it, or to like a daily one. That page shows the first try, also for a replay. Duels have no deck to view.
+- **Games:** every stored game as a tile, with its score, grade and a square for each number. A daily deck's tile shows how many played and like it, and others show the time or count of numbers, and the accuracy. Pressing one opens the page of its deck, to play it again or share it, or to like a daily one. That page shows the first try, also for a replay. Duels have no deck to open.
 
 What counts where:
 

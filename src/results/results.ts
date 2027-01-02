@@ -72,13 +72,13 @@ export function recordResult(game: Game, modeId: ModeId): void {
   if (day !== undefined) saveDailyScore(day, game.score)
 }
 
-/** For example "41.2 s · 90%", "12 numbers · 90%" against the clock, or "4 numbers · 90% · Quit". */
+/** For example "41.2 s · 90%", "12 numbers · 90%" against the clock, or after quitting. */
 export function factsText(t: Text, modeId: ModeId, { ms, accuracy, marks, quit }: GameDetails): string {
   const amount =
     quit || 'timeLimit' in MODES[modeId].limits
       ? t.numbers(marks.length)
       : `${decimal(t, ms / 1000)} s`
-  return `${amount} · ${accuracy}%${quit ? ` · ${t.quitGame}` : ''}`
+  return `${amount} · ${accuracy}%`
 }
 
 /** Marks as saved: one letter each. */

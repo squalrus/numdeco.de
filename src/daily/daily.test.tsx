@@ -130,7 +130,7 @@ test.each([
 
   click('Back to home')
   openPage('Stats')
-  expect(screen.getAllByText(/ · Quit$/)).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: /, Quit$/ })).toHaveLength(1)
   // Neither the quit game nor the replay is a personal best.
   expect(screen.queryByText('Personal bests')).toBeNull()
 })
@@ -143,7 +143,7 @@ test('leaving the page after a finished game does not save it twice', () => {
   act(() => void window.dispatchEvent(new Event('pagehide')))
   click('Back to home')
   openPage('Stats')
-  expect(screen.getAllByRole('button', { name: /^View Daily deck · / })).toHaveLength(1)
+  expect(screen.getAllByRole('button', { name: /^Daily deck · / })).toHaveLength(1)
 })
 
 test('a page left open overnight offers the new day', () => {

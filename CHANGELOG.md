@@ -2,6 +2,20 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.10] — 2027-01-01
+
+### Changed
+
+- **Games and personal bests in Stats are tiles.** Each shows its score, grade and a square for each number, with two in a row on most phones and more in wider windows. Pressing one opens its deck's page. Phones now show the squares and their explanation too. A duel shows its result and number of players, but not how many points it was played to. The calendar and the home screen keep their own tiles for now. (Ref R119, issue #53 (part); `src/results/PlayedTile.tsx`, `src/results/StatsScreen.tsx`, `src/results/RunPattern.tsx`)
+- **Everyone's plays and likes on daily decks in Stats.** They take the place of the time and accuracy, which still show if the server can't be reached. For this, Stats asks the server for the totals of each month with a daily deck among the player's games. The privacy page says so in both languages. (Ref R119; `src/results/StatsScreen.tsx`, `src/daily/useMonthCounts.ts`, `src/text/`)
+- **The designers' page.** `/style` shows the new tile in all its states, with a proposal for the calendar. (Ref R119; `src/style/PlayedTiles.tsx`, `src/style/StylePage.tsx`)
+- **Backlog.** Adds matching the installed app's colors to the theme (Ref R118, issue #52) and an easier way to browse past days (Ref R120, issue #53). They don't ship here. (`BACKLOG.md`)
+
+### Removed
+
+- **The View button in Stats.** The whole tile opens the deck instead. (Ref R119; `src/results/StatsScreen.tsx`, `src/text/`)
+- **The ruleset on games in Stats.** A deck's page still has it, and personal bests show it when they span more than one. (Ref R119; `src/results/StatsScreen.tsx`)
+
 ## [1.2.9] — 2027-01-01
 
 ### Changed

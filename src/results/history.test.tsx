@@ -101,9 +101,9 @@ test('a finished game and its replay are listed once each, and lead to their dec
 
   openStats()
   screen.getByRole('heading', { name: 'Today' })
-  expect(screen.getAllByRole('button', { name: 'View Daily deck · 28 Dec' })).toHaveLength(2)
+  expect(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec, / })).toHaveLength(2)
   expect(screen.getAllByText('Replay')).toHaveLength(1)
-  fireEvent.click(screen.getAllByRole('button', { name: 'View Daily deck · 28 Dec' })[0]!)
+  fireEvent.click(screen.getAllByRole('button', { name: /^Daily deck · 28 Dec, / })[0]!)
   expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
   screen.getByRole('button', { name: 'Share my score' })
   screen.getByText(/^Deck \w{4}-\w{4}$/)

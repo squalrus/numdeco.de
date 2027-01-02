@@ -1,6 +1,5 @@
 /* Colours that stay apart for colour-blind players too, in this order. */
-.graph,
-.game-list {
+:root {
   --daily: light-dark(#257de0, #338ced);
   --practice: light-dark(#f47230, #e76624);
   --time-attack: light-dark(#00b894, #00a888);

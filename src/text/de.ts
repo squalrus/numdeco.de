@@ -389,7 +389,6 @@ export const de: Text = {
 
   stats: {
     title: 'Statistik',
-    view: 'Ansehen',
     lastGames: (count) => `Deine letzten ${count} Spiele`,
     storedGames: (count) => (count === 1 ? 'Dein erstes Spiel' : `Alle deine ${count} Spiele`),
     stored: (most) => `Die letzten ${most} Spiele sind in diesem Browser gespeichert.`,
@@ -493,7 +492,7 @@ export const de: Text = {
       'Dafür speichern wir nur diese Summen. Sie enthalten keine IP-Adresse, keine Kennung für dich oder deinen Browser und keine Decks, Zahlen oder Punkte. Wir können also nicht sehen, wer was getan hat oder ob zwei Besuche von derselben Person stammen. Cloudflare erhält bei jeder Meldung deine IP-Adresse und die Angaben deines Browsers über sich selbst, und der Server nutzt die IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann.',
     dailyCounts: 'Gespielte Tagesdecks und „Gefällt mir“',
     dayLikes:
-      'Wenn du ein Tagesdeck beim ersten Versuch schaffst oder nach deiner ersten Antwort abbrichst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der ersten Versuche oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, unter Täglich, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für ganze Monate auf der Startseite und unter Täglich. Alle können beide sehen. Der Server speichert nur die Summen: nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Von anderen Decks erfährt er nichts, außer wenn du sie mit Freunden spielst.',
+      'Wenn du ein Tagesdeck beim ersten Versuch schaffst oder nach deiner ersten Antwort abbrichst, allein oder in einem Rennen, oder es mit „Gefällt mir“ markierst, meldet dein Browser dem Server, um welchen Tag es geht, und der Server erhöht die öffentliche Summe der ersten Versuche oder der „Gefällt mir“ dieses Tages um eins. Um diese Summen zu zeigen, fragt dein Browser sie ab: für einen Tag auf der Startseite, unter Täglich, auf der Seite eines Tagesdecks und bei seinem Ergebnis, und für ganze Monate auf der Startseite, unter Täglich und, für die Tagesdecks unter deinen Spielen, in der Statistik. Alle können beide sehen. Der Server speichert nur die Summen: nichts über dich, keine Punkte und nicht, wer was getan hat. Er nutzt deine IP-Adresse kurz, um zu begrenzen, wie viele Meldungen jemand senden kann. Von anderen Decks erfährt er nichts, außer wenn du sie mit Freunden spielst.',
     resending:
       'Kommt eine dieser Meldungen nicht an, behält dein Browser sie und versucht es bis zu 30 Tage lang erneut. Jede hat einen eigenen zufälligen Code, damit der Server sie nicht doppelt zählt. Der Server speichert den Code und wann er eintraf, aber nicht, worum es ging, und löscht ihn nach 30 Tagen, sobald die nächste Meldung eintrifft. Kein Code wird für eine zweite Meldung verwendet. Sie verraten also nicht, welche Meldungen von derselben Person stammen.',
     browser: 'Was dein Browser speichert',

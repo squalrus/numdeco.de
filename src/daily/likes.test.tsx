@@ -6,7 +6,9 @@ import type { RulesetId } from '../numbers/numberToWords'
 import { deckLink } from '../share/links'
 import { challengeAt, generateDeck, type PickedDeck } from '../decks/deck'
 import { deckId } from '../decks/ids'
+import { startGame } from '../game/game'
 import { MODES } from '../game/modes'
+import { addToHistory } from '../results/history'
 import { dailyDeck } from './daily'
 import { parseDayRequest, type DayCounts } from './dayCounts'
 import { forgetOtherDecks } from './sending'
@@ -280,6 +282,29 @@ test('the calendar shows how many played and liked each day, with one request fo
   status = undefined
   await open('/daily')
   screen.getByRole('button', { name: '7, missed' })
+  vi.useRealTimers()
+})
+
+test('Stats shows the counts of the daily decks among the games, and asks for nothing without any', async () => {
+  const months = () => asked.filter((path) => path.startsWith('?month='))
+  await open('/stats')
+  expect(months()).toEqual([])
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(new Date(2026, 11, 8))
+  const save = (day: string, quit: boolean) =>
+    addToHistory({ ...startGame(dailyDeck(day, 'german'), { rounds: 1 }, 0), score: 700, marks: ['fast'], finishedAt: 1_000, quit }, 'practice', false)
+  save('2026-12-05', false)
+  save('2026-12-06', true)
+  localStorage.setItem('likedDays', JSON.stringify(['2026-12-05']))
+  await open('/stats')
+  expect(months()).toEqual(['?month=2026-12'])
+  const tile = screen.getByRole('button', { name: /^Daily deck · 5 Dec, 700 points, .*Played 12,345, including you, 2 likes, including yours$/ })
+  expect(tile.textContent).toContain('12,345')
+  screen.getByRole('button', { name: /^Daily deck · 6 Dec, .*Played 3, including you, 0 likes, Quit$/ })
+  // Without an answer, the tile shows its own facts.
+  status = undefined
+  await open('/stats')
+  expect(screen.getByRole('button', { name: /^Daily deck · 5 Dec, / }).textContent).toContain('1.0 s · 0%')
   vi.useRealTimers()
 })
 

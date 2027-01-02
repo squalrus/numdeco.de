@@ -15,6 +15,7 @@ export function useMonthCounts(days: readonly Day[]): (day: Day) => DayCounts | 
   const months = [...new Set(days.map(monthOf))].join()
   const [found, setFound] = useState<{ months: string; counts: Map<string, Map<Day, DayCounts> | undefined> }>()
   useEffect(() => {
+    if (!months) return
     let isCurrent = true
     void Promise.all(months.split(',').map(async (month) => [month, await monthCounts(month)] as const)).then((counts) => {
       if (isCurrent) setFound({ months, counts: new Map(counts) })

@@ -18,6 +18,7 @@ import { TEXTS } from '../text/text'
 import { previewTheme } from '../themes/currentTheme'
 import { BUTTONS, COLOUR_PURPOSES, FIELDS, GRAPH_COLOUR_PURPOSES, ICON_PURPOSES, TEXT_STYLES } from './patterns'
 import { DECK_CARDS } from './DeckCards'
+import { PLAYED_TILES } from './PlayedTiles'
 import { coloursIn, textSizes, type Colour } from './readCss'
 import '../daily/Calendar.css'
 import '../shell/Menu.css'
@@ -32,6 +33,7 @@ const SECTIONS = [
   'Deck cards',
   'Likes and plays',
   'Day tiles',
+  'Played tiles',
   'Mode cards',
   'Menu rows',
   'Colours',
@@ -104,6 +106,13 @@ export default function StylePage() {
         <Section {...section('Day tiles')}>
           <p className="quiet">A daily deck as a button: the player’s score, a tiny square for each number, and everyone’s counts. The same in the calendar and on the home screen.</p>
           <Samples samples={DAY_TILES} />
+        </Section>
+
+        <Section {...section('Played tiles')}>
+          <p className="quiet">
+            A game and how it went, under Personal bests and Games in Stats. Shown as wide as a phone. The corner has the colour of the type of game. Each number is a square, in a size that depends on how many there are.
+          </p>
+          <Samples samples={PLAYED_TILES} />
         </Section>
 
         <Section {...section('Mode cards')}>
@@ -465,7 +474,7 @@ function Themes({ children }: { children: ReactNode }) {
 }
 
 function coloursOf(theme: (typeof THEMES)[number]): CSSProperties {
-  const colours = coloursIn('index.css').map((colour) => [`--${colour.name}`, colour[theme]])
+  const colours = [...coloursIn('index.css'), ...coloursIn('results/DayGraph.css')].map((colour) => [`--${colour.name}`, colour[theme]])
   return { colorScheme: theme, ...Object.fromEntries(colours) }
 }
 

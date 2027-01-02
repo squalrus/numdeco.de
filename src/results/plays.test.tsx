@@ -6,6 +6,7 @@ import { dailyDeck } from '../daily/daily'
 import { challengeAt, generateDeck, type Deck } from '../decks/deck'
 import { startGame, submitAnswer, type Game } from '../game/game'
 import { MODES, type ModeId } from '../game/modes'
+import { RULESETS } from '../numbers/numberToWords'
 import { addDuelToHistory, addToHistory, pastDuels, pastGames } from './history'
 import { topOf } from './DayGraph'
 import { bestScores, overviewOf } from './overview'
@@ -85,12 +86,25 @@ test('Stats lists duels among the other games, and leaves them out of its number
   render(<App />)
   screen.getByRole('heading', { name: 'All your 2 games' })
   screen.getByText(/These numbers leave out duels/)
-  screen.getByText('Lost · First to 4 · 2 players')
-  screen.getByText('2 : 4')
-  const row = screen.getByText('Lost · First to 4 · 2 players').closest('li')!
-  expect([...row.querySelectorAll('.run-pattern svg')].map((mark) => mark.getAttribute('class'))).toEqual(['fast', 'slow', 'retried', 'fast'])
-  // Each row has its type's colour in the corner.
+  const tile = screen.getByRole('img', { name: 'Duel, 2 : 4 points, 2 fast, 1 slow, 1 retried, Lost · 2 players' })
+  expect([...tile.querySelectorAll('.played-squares svg')].map((mark) => mark.getAttribute('class'))).toEqual(['fast', 'slow', 'retried', 'fast'])
+  // Each tile has its type's colour in the corner.
   expect([...document.querySelectorAll('.past-games .type-corner')].map(({ classList }) => classList[1]).sort()).toEqual(['duel', 'practice'])
+})
+
+test('personal bests say their ruleset only if there are several', () => {
+  const best = [1, 800, 100, 60_000, 10, 70]
+  const bests = (stats: object) => {
+    cleanup()
+    localStorage.setItem('stats', JSON.stringify({ format: 3, stats }))
+    window.history.replaceState(null, '', '/stats')
+    render(<App />)
+    return [...document.querySelectorAll('.bests .played-foot')].map((facts) => facts.textContent)
+  }
+  expect(bests({ 'practice:german': best })).toEqual(['1 deck · 60.0 s · 100%'])
+  expect(bests({ 'practice:german': best, 'practice:englishGermanRules': best }).sort()).toEqual(
+    [RULESETS.german.name, RULESETS.englishGermanRules.name].map((name) => `${name} · 1 deck · 60.0 s · 100%`).sort(),
+  )
 })
 
 test('forgets days more than 30 days ago', () => {

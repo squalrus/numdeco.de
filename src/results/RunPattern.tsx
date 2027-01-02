@@ -25,18 +25,11 @@ export function RunPattern({ marks, hasKey = true }: { marks: readonly Mark[]; h
   )
 }
 
-/** A longer game's squares would make its row too tall. */
-const MOST_IN_ROW = 20
-
-function fitsInRow(marks: readonly Mark[]): boolean {
-  return marks.length <= MOST_IN_ROW
-}
-
-/** Explains the symbols once, for a list whose rows show them without names. */
+/** Explains the symbols once, for a list whose tiles show them without names. */
 export function PatternKey() {
   const t = useText()
   return (
-    // Screen readers get the names in each row instead.
+    // Screen readers get the names in each tile instead.
     <p className="run pattern-key" aria-hidden="true">
       {t.marksLabel}:
       {MARKS.map((mark) => (
@@ -46,26 +39,6 @@ export function PatternKey() {
         </span>
       ))}
     </p>
-  )
-}
-
-/** The same in one line of a wide list: the squares or, for a longer game, how many of each. */
-export function RunPatternRow({ marks }: { marks: readonly Mark[] }) {
-  const t = useText()
-  const hasSquares = fitsInRow(marks)
-  return (
-    <span className="run row-pattern">
-      {hasSquares && <Squares marks={marks} />}
-      {/* Screen readers always get the counts. */}
-      <span className={hasSquares ? 'visually-hidden' : 'row-counts'}>
-        {countsOf(marks).map(([mark, count]) => (
-          <span key={mark}>
-            <MarkIcon mark={mark} />
-            {count} <span className="visually-hidden">{t.marks[mark]} </span>
-          </span>
-        ))}
-      </span>
-    </span>
   )
 }
 
