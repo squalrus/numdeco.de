@@ -2,6 +2,27 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.11] — 2027-01-01
+
+### Added
+
+- **More tiles in Stats.** They show how many games you've played, in total and of each type, and your overall grade: the grade for the average of your first tries of daily decks and Practice. (Ref R102; `src/results/StatCards.tsx`, `src/results/progress.ts`)
+- **Daily deck scores.** A line chart has a dot for the first try of each of the last 30 daily decks. A past deck played later shows on its own day. The scale always goes up to 1,800, because no daily deck can give more than 1,746 points. (Ref R102; `src/results/DailyScoresGraph.tsx`, `src/results/DayGraph.tsx`)
+- **Duels won and lost.** A chart of the last 30 days shows wins above the line and losses below it. Duels you quit don't count. (Ref R102; `src/results/DuelsGraph.tsx`)
+- **Your grades.** A chart shows the share of games with each grade. (Ref R102; `src/results/GradesGraph.tsx`)
+- **Fast, slow or retried.** A chart shows the share of numbers that went each way in first tries. (Ref R102; `src/results/SpeedGraph.tsx`)
+
+### Changed
+
+- **One graph for each day.** Day by day shows the last 30 days and switches between games, right first time, time per number and best score. It replaces three graphs, one of which went by week. Practice counts like any other type. (Ref R102; `src/results/DaysGraph.tsx`)
+- **Totals go on after 200 games.** The browser now keeps running totals of games, numbers solved and time played, which start from the games it still has. The privacy page says so in both languages. (Ref R102; `src/results/totals.ts`, `src/App.tsx`, `src/text/`)
+- **Duels count towards numbers solved and time played.** A duel adds the numbers you got right and the time you took to answer. The time of earlier duels was never saved. (Ref R102; `src/results/totals.ts`, `src/live/LobbyRoom.tsx`)
+- **Daily decks in Stats.** The share of days played takes the place of the current run, because past days can be played at any time. The longest run stays. (Ref R102; `src/results/DailyDays.tsx`)
+
+### Removed
+
+- **Numbers missed most** in Stats. (Ref R102; `src/results/NumberStats.tsx`)
+
 ## [1.2.10] — 2027-01-01
 
 ### Changed

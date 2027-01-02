@@ -421,39 +421,44 @@ export const en = {
 
   stats: {
     title: 'Stats',
-    lastGames: (count: number) => `Your last ${count} games`,
-    /** Used until there are more games than fit. */
-    storedGames: (count: number) => (count === 1 ? 'Your first game' : `All your ${count} games`),
+    glance: 'At a glance',
+    allGames: 'All your games',
     stored: (most: number) => `The last ${most} games are stored in this browser.`,
     numbersSolved: 'Numbers solved',
+    timePlayed: 'Time played',
+    dailyScores: 'Daily deck scores',
+    dailyScoresNote: 'First tries only. If you play a past day’s deck today, its score shows on that day.',
+    perDay: 'Day by day',
     firstTime: 'Right first time',
     perNumber: 'Time per number',
-    timePlayed: 'Time played',
-    gamesPerDay: 'Games per day',
-    /** Follows the number of games. */
+    bestScore: 'Best score',
+    /** Follows the number of games, or what they come to. */
     in30Days: 'in the last 30 days',
-    bestPerDay: 'Best score per day',
     /** Follows the day of the best score. */
     bestIn30Days: 'best in 30 days',
-    /** Follows the line above, if there are duels. */
-    withoutDuels: 'These numbers leave out duels.',
     noScore: 'No score',
     bests: 'Personal bests',
-    /** Daily decks. "Streak" already means numbers in a row. */
-    dailyRuns: 'Daily decks in a row',
-    currentRun: 'Now',
-    longestRun: 'Longest',
+    duels: 'Duels won and lost',
+    duelCount: (count: number) => (count === 1 ? '1 duel' : `${count} duels`),
+    duelsNote: 'Duels you quit don’t count here.',
+    /** The grade of the average game. */
+    overallGrade: 'Overall grade',
+    grades: 'Your grades',
+    graded: (count: number) => (count === 1 ? '1 game with a grade' : `${count} games with a grade`),
+    gradesNote: (most: number) =>
+      `First tries of daily decks and Practice in your last ${most} games. The overall grade is their average.`,
+    dailyDays: 'Daily decks',
+    /** The most days in a row. "Streak" already means numbers in a row. */
+    longestRun: 'Longest run',
+    /** The share of all days since the first daily deck. */
+    daysPlayed: 'Days played',
     days: (count: number) => (count === 1 ? '1 day' : `${count} days`),
-    progress: 'Progress by week',
-    thisWeek: 'This week',
-    /** The day is the week's Monday, such as "28 Dec". */
-    weekOf: (day: string) => `Week of ${day}`,
     noGames: 'No games',
     firstTriesOnly: 'Only the first try of a deck counts here.',
+    speed: 'Fast, slow or retried',
+    speedNote: 'First tries only, without duels. Fast is under 2 seconds per digit.',
     byLength: 'Right first time by length',
     digits: (count: number) => (count === 1 ? '1 digit' : `${count} digits`),
-    missed: 'Numbers missed most',
-    missedTimes: (count: number) => (count === 1 ? 'Missed once' : `Missed ${count} times`),
     games: 'Games',
     empty: 'No results yet',
     emptyHelp: 'Every game you play shows up here.',
@@ -562,7 +567,7 @@ export const en = {
     savedItems: [
       'your settings: theme and sound',
       'your coins and the themes and sounds you bought with them',
-      'your scores, personal bests, history, including how your duels went, and how many games you play each day',
+      'your scores, personal bests, history, including how your duels went, how many games you play each day and in total, how many numbers you solved and how long you played',
       'which daily decks you liked',
       'finished games and likes the server hasn’t confirmed yet',
       'the name you last used in a lobby and, until you close the tab, your place in it',

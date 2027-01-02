@@ -39,3 +39,9 @@ export function bestScores(games: readonly PastGame[], type: ScoredType, today: 
   }
   return lastDays(today, DAYS_COUNTED).map((day) => ({ day, score: best.get(day) }))
 }
+
+/** Where the best score is, or -1 without any. The newest, if several days tied. */
+export function bestDayOf(days: readonly { score?: number }[]): number {
+  const scores = days.map(({ score }) => score)
+  return scores.lastIndexOf(Math.max(...scores.map((score) => score ?? -1)))
+}

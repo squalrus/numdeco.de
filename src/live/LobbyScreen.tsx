@@ -16,7 +16,7 @@ interface LobbyScreenProps {
   /** The site's header and navigation. */
   frame: Frame
   onRecord: (game: Game, modeId: ModeId) => void
-  onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean) => void
+  onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean, ms: number) => void
   onOpen: (code: string) => void
   /** Goes to the page for creating or joining a lobby. */
   onNew: () => void

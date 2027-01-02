@@ -1,17 +1,15 @@
-import { daysPlayed, isDay, lastDays, type Day } from '../daily/daily'
-import { challengeAt, type Challenge } from '../decks/deck'
-import type { PastGame } from './history'
-import { overviewOf } from './overview'
+import { dailyScore, dayOf, daysPlayed, FIRST_DAILY, isDay, lastDays, type Day } from '../daily/daily'
+import { challengeAt } from '../decks/deck'
+import type { Mark } from '../game/game'
+import { gradeFor, GRADES, savedPercent, type Grade } from '../game/grade'
+import type { PastDuel, PastGame } from './history'
+import { overviewOf, type Overview } from './overview'
+import { DAYS_COUNTED, typeOf } from './plays'
 
 /*
  * What the saved games say about how a player is getting on. Only first tries count: a replay's
  * numbers are known. Replays from before version 1.0.14 also had another order, which wasn't saved.
  */
-
-export interface MissedNumber extends Challenge {
-  /** How many first tries needed more than one answer for it. */
-  times: number
-}
 
 export interface LengthStats {
   digits: number
@@ -20,35 +18,40 @@ export interface LengthStats {
   firstTime: number
 }
 
-export interface WeekStats {
-  /** The week's Monday. */
+export interface DayStats {
   day: Day
-  /** Both are missing for a week without a solved number. */
+  /** Both are missing for a day without a solved number. */
   firstTime?: number
   msPerNumber?: number
 }
 
-export const WEEKS_SHOWN = 12
+/**
+ * The top of graphs of daily scores. No daily deck can give more than 1746 points, and a fixed top
+ * lets months be compared.
+ */
+export const DAILY_TOP = 1_800
 
 const isFirstTry = ({ replay }: PastGame) => !replay
 
-/**
- * The numbers that needed another try, most often first, then newest first. Takes the games
- * newest first. Generated numbers seldom repeat, so most were missed once.
- */
-export function missedNumbers(games: readonly PastGame[], most: number): MissedNumber[] {
-  const missed = new Map<string, MissedNumber>()
-  for (const { deck, marks } of games.filter(isFirstTry)) {
-    // From the end, because a game's last number is its newest.
-    for (let i = marks.length - 1; i >= 0; i--) {
-      const challenge = marks[i] === 'retried' ? challengeAt(deck, i) : undefined
-      if (!challenge) continue
-      const key = `${challenge.rulesetId}:${challenge.value}`
-      missed.set(key, { ...challenge, times: (missed.get(key)?.times ?? 0) + 1 })
-    }
-  }
-  // Sorting keeps the order of those missed equally often.
-  return [...missed.values()].sort((a, b) => b.times - a.times).slice(0, most)
+export interface MarkShare {
+  mark: Mark
+  count: number
+  /** Whole percent. Together they're always 100. */
+  percent: number
+}
+
+/** How many numbers in first tries were fast, slow and retried. */
+export function markShares(games: readonly PastGame[]): { numbers: number; shares: MarkShare[] } {
+  const marks = games.filter(isFirstTry).flatMap(({ marks }) => marks)
+  const shares = (['fast', 'slow', 'retried'] as const).map((mark) => {
+    const count = marks.filter((other) => other === mark).length
+    const exact = marks.length === 0 ? 0 : (count / marks.length) * 100
+    return { mark, count, percent: Math.floor(exact), rest: exact % 1 }
+  })
+  // What rounding down left over goes to those that lost the most.
+  const missing = marks.length === 0 ? 0 : 100 - shares.reduce((sum, { percent }) => sum + percent, 0)
+  for (const share of [...shares].sort((a, b) => b.rest - a.rest).slice(0, missing)) share.percent++
+  return { numbers: marks.length, shares: shares.map(({ mark, count, percent }) => ({ mark, count, percent })) }
 }
 
 /** How well numbers of each length went, shortest first. */
@@ -68,26 +71,75 @@ export function statsByLength(games: readonly PastGame[]): LengthStats[] {
     .map(([digits, { numbers, right }]) => ({ digits, numbers, firstTime: Math.round((right / numbers) * 100) }))
 }
 
-/** The last weeks, from Monday to Sunday, ending with this one. */
-export function recentWeeks(games: readonly PastGame[], today: Day): WeekStats[] {
-  const firstTries = games.filter(isFirstTry)
-  const sinceMonday = (new Date(`${today}T12:00`).getDay() + 6) % 7
-  const mondays = lastDays(today, (WEEKS_SHOWN - 1) * 7 + sinceMonday + 1).filter((_, i) => i % 7 === 0)
-  return mondays.map((day, i) => {
-    const start = startOf(day)
-    const next = mondays[i + 1]
-    const end = next === undefined ? Infinity : startOf(next)
-    const overview = overviewOf(firstTries.filter(({ at }) => at >= start && at < end))
-    return { day, firstTime: overview?.firstTime, msPerNumber: overview && overview.ms / overview.numbers }
-  })
+export interface GradeStats {
+  /** The grade for the average share of a deck's highest score. */
+  overall: Grade
+  /** How many games have a grade. */
+  games: number
+  /** Every grade from the best to the worst, also those without a game. */
+  grades: { grade: Grade; games: number; share: number }[]
 }
 
 /**
- * How many daily decks in a row have a score: up to now, and at most. Today's doesn't break the row
- * while it can still be played. A deck played on a later day counts for its own day.
+ * The grades of the saved games, or undefined without any. Like personal bests, they leave out
+ * replays, hand-picked decks and games that were quit. Games with a clock have no grade.
  */
-export function dailyRuns(today: Day): { current: number; longest: number } {
-  const played = new Set(daysPlayed().filter((day) => isDay(day) && day <= today))
+export function gradeStats(games: readonly PastGame[]): GradeStats | undefined {
+  const percents = games
+    .filter((game) => isFirstTry(game) && typeOf(game) !== 'picked')
+    .flatMap((game) => savedPercent(game) ?? [])
+  const overall = gradeFor(percents.length > 0 ? percents.reduce((sum, percent) => sum + percent, 0) / percents.length : undefined)
+  if (!overall) return undefined
+  const found = percents.map(gradeFor)
+  return {
+    overall,
+    games: percents.length,
+    grades: GRADES.map((grade) => {
+      const games = found.filter((other) => other === grade).length
+      return { grade, games, share: Math.round((games / percents.length) * 100) }
+    }),
+  }
+}
+
+/** How many duels were won and lost on each of the last 30 days. One that was quit was neither. */
+export function recentDuels(duels: readonly PastDuel[], today: Day): { day: Day; won: number; lost: number }[] {
+  const ended = duels.filter(({ quit }) => !quit).map(({ at, won }) => ({ day: dayOf(new Date(at)), won }))
+  return lastDays(today, DAYS_COUNTED).map((day) => {
+    const results = ended.filter((duel) => duel.day === day)
+    const won = results.filter((duel) => duel.won).length
+    return { day, won, lost: results.length - won }
+  })
+}
+
+/** How accurate and how fast the first tries of the last 30 days were: each day, and all together. */
+export function recentProgress(games: readonly PastGame[], today: Day): { days: DayStats[]; overall?: Overview } {
+  const days = lastDays(today, DAYS_COUNTED)
+  const byDay = new Map<Day, PastGame[]>(days.map((day) => [day, []]))
+  for (const game of games.filter(isFirstTry)) byDay.get(dayOf(new Date(game.at)))?.push(game)
+  return {
+    days: days.map((day) => {
+      const overview = overviewOf(byDay.get(day)!)
+      return { day, firstTime: overview?.firstTime, msPerNumber: overview && overview.ms / overview.numbers }
+    }),
+    overall: overviewOf([...byDay.values()].flat()),
+  }
+}
+
+/**
+ * The recorded score of each of the last 30 daily decks, finished or quit. A deck played on a later
+ * day counts for its own day.
+ */
+export function recentDailyScores(today: Day): { day: Day; score?: number }[] {
+  return lastDays(today, DAYS_COUNTED).map((day) => ({ day, score: dailyScore(day) }))
+}
+
+/**
+ * The most daily decks in a row with a score, and the share of all daily decks so far that have one,
+ * in whole percent. A deck played on a later day counts for its own day. Today's only counts once
+ * it's played, so a new day never lowers the share.
+ */
+export function dailyDays(today: Day): { longest: number; share: number } {
+  const played = new Set(daysPlayed().filter((day) => isDay(day) && day >= FIRST_DAILY && day <= today))
   const dayBefore = (day: Day) => lastDays(day, 2)[0]!
   const runEndingOn = (last: Day) => {
     let length = 0
@@ -96,12 +148,11 @@ export function dailyRuns(today: Day): { current: number; longest: number } {
   }
   const following = new Set([...played].map(dayBefore))
   const ends = [...played].filter((day) => !following.has(day))
+  let days = played.has(today) ? 1 : 0
+  for (let day = dayBefore(today); day >= FIRST_DAILY; day = dayBefore(day)) days++
   return {
-    current: runEndingOn(played.has(today) ? today : dayBefore(today)),
     longest: Math.max(0, ...ends.map(runEndingOn)),
+    // Rounded down, so it's only 100% without a missed day.
+    share: days === 0 ? 0 : Math.floor((played.size / days) * 100),
   }
-}
-
-function startOf(day: Day): number {
-  return new Date(`${day}T00:00`).getTime()
 }

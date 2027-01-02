@@ -9,7 +9,7 @@ import { MODES, type ModeId } from '../game/modes'
 import { RULESETS } from '../numbers/numberToWords'
 import { addDuelToHistory, addToHistory, pastDuels, pastGames } from './history'
 import { topOf } from './DayGraph'
-import { bestScores, overviewOf } from './overview'
+import { bestDayOf, bestScores, overviewOf } from './overview'
 import { addPlay, countPlay, recentPlays, totalOf } from './plays'
 
 const TODAY = '2026-12-28'
@@ -21,6 +21,11 @@ function finish(deck: Deck): Game {
 }
 const at = (month: number, date: number) => vi.setSystemTime(new Date(2026, month - 1, date, 12))
 const today = () => recentPlays(TODAY).at(-1)!.counts
+/** The tiles at the top of Stats, without those of the daily decks in a row. */
+const cards = () =>
+  [...document.querySelector('.stat-cards')!.children].map(
+    (card) => `${card.querySelector('dt')!.textContent} ${card.querySelector('dd .visually-hidden')!.textContent}`,
+  )
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] })
@@ -84,8 +89,8 @@ test('Stats lists duels among the other games, and leaves them out of its number
   expect(today()).toEqual([0, 1, 0, 0, 0, 1])
   window.history.replaceState(null, '', '/stats')
   render(<App />)
-  screen.getByRole('heading', { name: 'All your 2 games' })
-  screen.getByText(/These numbers leave out duels/)
+  expect(cards()).toEqual(['All your games 2', 'Practice 1', 'Duel 1', 'Numbers solved 4', 'Time played 1 min'])
+  expect(screen.getByRole('slider', { name: 'Duels won and lost' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: 1 duel, Won 0, Lost 1')
   const tile = screen.getByRole('img', { name: 'Duel, 2 : 4 points, 2 fast, 1 slow, 1 retried, Lost · 2 players' })
   expect([...tile.querySelectorAll('.played-squares svg')].map((mark) => mark.getAttribute('class'))).toEqual(['fast', 'slow', 'retried', 'fast'])
   // Each tile has its type's colour in the corner.
@@ -142,6 +147,7 @@ test('adds up the history, and finds the best first try of each day', () => {
   expect(overviewOf(games)).toEqual({ games: 6, numbers: 12, firstTime: 50, ms: 6_000 })
   expect(bestScores(games, 'practice', TODAY).slice(-2)).toEqual([{ day: '2026-12-27', score: undefined }, { day: TODAY, score: 500 }])
   expect(bestScores(games, 'daily', TODAY).at(-1)!.score).toBe(700)
+  expect([bestDayOf([{ score: 3 }, { score: 3 }, {}]), bestDayOf([{ score: 0 }]), bestDayOf([{}])]).toEqual([1, 0, -1])
 })
 
 test('Stats shows cards, and the best scores of one type of game at a time', () => {
@@ -151,14 +157,14 @@ test('Stats shows cards, and the best scores of one type of game at a time', () 
   at(12, 28)
   window.history.replaceState(null, '', '/stats')
   render(<App />)
-  screen.getByRole('heading', { name: 'All your 2 games' })
+  expect(cards()).toEqual(['All your games 2', 'Practice 1', 'Endless 1', 'Numbers solved 2', 'Time played 1 min'])
   screen.getByText('The last 200 games are stored in this browser.')
-  expect(screen.getByText('Right first time', { selector: 'dt' }).nextSibling!.firstChild!.firstChild!.textContent).toBe('100%')
+  fireEvent.click(screen.getByRole('button', { name: 'Best score' }))
   screen.getByText('612 points')
-  expect(screen.getByRole('slider', { name: 'Best score per day, Practice' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: 612 points')
+  expect(screen.getByRole('slider', { name: 'Day by day, Best score, Practice' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: 612 points')
   fireEvent.click(screen.getByRole('button', { name: 'Endless' }))
   screen.getByText('4120 points')
-  expect(screen.getByRole('slider', { name: 'Best score per day, Endless' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: No score')
+  expect(screen.getByRole('slider', { name: 'Day by day, Best score, Endless' }).getAttribute('aria-valuetext')).toBe('Mon 28 Dec: No score')
 })
 
 test('Stats shows the graph, and the arrow keys read out each day', () => {
@@ -173,9 +179,9 @@ test('Stats shows the graph, and the arrow keys read out each day', () => {
   addPlay(finish(PICKED), 'practice')
   addPlay(finish(PICKED), 'practice')
   render(<App />)
-  screen.getByRole('heading', { name: 'Games per day' })
+  screen.getByRole('heading', { name: 'Day by day' })
   screen.getByText('3 games')
-  const graph = screen.getByRole('slider', { name: 'Games per day' })
+  const graph = screen.getByRole('slider', { name: 'Day by day, Games' })
   const spoken = () => graph.getAttribute('aria-valuetext')
   expect(spoken()).toBe('Mon 28 Dec: 2 games, Hand-picked deck 2')
   fireEvent.keyDown(graph, { key: 'ArrowLeft' })

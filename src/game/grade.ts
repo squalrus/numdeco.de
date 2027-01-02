@@ -19,6 +19,9 @@ const LIMITS = [
 
 export type Grade = (typeof LIMITS)[number][0]
 
+/** From the best to the worst. */
+export const GRADES: readonly Grade[] = LIMITS.map(([grade]) => grade)
+
 /** In a shorter deck there's hardly a streak to lose, so even missed answers would get a good grade. */
 const FEWEST_NUMBERS = 5
 

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { DayCounts } from './dayCounts'
 import { LeftIcon, RightIcon } from '../shell/icons'
 import { useText } from '../text/text'
-import { dayOf, type Day } from './daily'
+import { FIRST_DAILY, dayOf, type Day } from './daily'
 import { TodayCard } from './DailyCards'
 import { CalendarLegend } from './CalendarLegend'
 import { DayTile } from './DayTile'
@@ -10,8 +10,8 @@ import { useMonthCounts } from './useMonthCounts'
 import { useToday } from './useToday'
 import './Calendar.css'
 
-/** The daily deck started in December 2026, so there is nothing to show before that. */
-const FIRST_MONTH = '2026-12'
+/** There is nothing to show before the first daily deck. */
+const FIRST_MONTH = FIRST_DAILY.slice(0, 7)
 
 interface CalendarProps {
   onOpen: (day: Day) => void
