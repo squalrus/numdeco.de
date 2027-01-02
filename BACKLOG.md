@@ -10,9 +10,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | Interface | S | L | — |
 | 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
 | 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
+| 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | Interface | M | L | — |
 
 ---
 
@@ -32,7 +32,6 @@ No open items.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
-| 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | bug | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -82,15 +81,6 @@ Replays already in the history need to keep their tag, and the statistics must k
 **Depends:** —
 **Why** — The privacy text is long and is kept as strings in `src/text/en.ts` and `de.ts`, which makes it hard to read and edit as a whole. Markdown would let the text be read, reviewed and changed as prose, like the README.
 **Notes:** Open questions: how the German version is kept in step with the English one (today the build fails if a translation is missing, and a Markdown file would need its own check); whether the page keeps its headings, links and the wording tied to features such as daily decks' counts and likes; and how the Markdown is turned into the page, using the same build step as the other pages in `scripts/pageHtml.ts`. Check the wording on what the browser saves and what the server stores against the code at the same time.
-
-#### Match the installed app's colors to the theme
-
-**Ref:** R118
-**Type:** bug
-**Depends:** —
-**Issue:** [#52](https://github.com/squalrus/numdeco.de/issues/52)
-**Why** — Installed on an Android phone, the app seems to take its colors from the manifest, not from the theme the player chose. With a dark theme, the phone's bars around the app would stay light.
-**Notes:** `public/site.webmanifest` has one fixed light color, `#F6F5F1`, as both `theme_color` and `background_color`, and nothing sets a `theme-color` meta tag. The issue suggests a dynamic manifest. A `theme-color` tag that follows the theme may be simpler: set it in `index.html` before the page first draws, where the saved theme is already read, and again in `previewTheme` in `src/themes/currentTheme.ts`. With no theme chosen, it should follow the device's light or dark setting. Each theme's background is in `src/themes/themes.css` and `src/index.css`. To check on an Android phone: that the tag changes the bars in the installed app, and whether the splash screen still uses the manifest's color, which may have to be accepted.
 
 ### Platform
 

@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.1] — 2027-01-02
+
+### Fixed
+
+- **The installed app's bars match the theme.** A phone's bars around the page take the background colour of the chosen theme, in the installed app and in browsers that colour them. They used to stay light, whatever the theme. Without a chosen theme, they follow the device's light or dark setting. The splash screen stays light, because its colour comes from the manifest, which can't know the theme. (Ref R118, issue #52; `index.html`, `scripts/pageHtml.ts`, `src/themes/currentTheme.ts`)
+
 ## [1.4.0] — 2027-01-02
 
 ### Added

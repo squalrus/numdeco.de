@@ -102,6 +102,15 @@ test('after the first purchase, the theme button offers every theme the player h
   expect(screen.queryByRole('dialog')).toBeNull()
 })
 
+test('the phone’s bars follow the chosen theme', () => {
+  document.head.innerHTML = '<style>[data-theme="dark"] { background-color: #111110 }</style><meta name="theme-color" content="#f6f5f1">'
+  localStorage.setItem('theme', 'light')
+  render(<App />)
+  click('Switch to dark mode')
+  expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toMatch(/^(#111110|rgb\(17, 17, 16\))$/)
+  document.head.innerHTML = ''
+})
+
 test('while the theme dialog is open, keys don’t reach the game', () => {
   localStorage.setItem('coins', '{"format":1,"coins":2,"themes":["mint"]}')
   window.history.replaceState(null, '', '/practice')

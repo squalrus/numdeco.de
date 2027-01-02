@@ -1,5 +1,5 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { Plugin } from 'vite'
 import type { Language } from '../src/numbers/numberToWords'
 import {
@@ -39,11 +39,21 @@ function fileName(page: PageId): string {
   return page === 'start' ? 'index' : pageAddress(page, 'en').slice(1)
 }
 
-/** Fills in the language, title, description and addresses that index.html leaves open. */
+/** Each theme's background, for the phone's bars around the page. Light and dark are there too, for their tiles. */
+export function pageColours(): Record<string, string> {
+  const css = readFileSync(resolve('src/themes/themes.css'), 'utf8')
+  return Object.fromEntries([...css.matchAll(/\[data-theme='(\w+)'\] \{[^}]*--page: (#\w+);/g)].map(([, id, colour]) => [id, colour]))
+}
+
+/** Fills in the colours, language, title, description and addresses that index.html leaves open. */
 export function fillPage(html: string, page: PageId, language: Language): string {
   const { title, description } = TEXTS[language].pages[page]
   const address = page === 'deck' || !isListed(page) ? ['<meta name="robots" content="noindex" />'] : addressTags(page, language)
+  const colours = pageColours()
   return html
+    .replace('__PAGE_LIGHT__', colours.light!)
+    .replace('__PAGE_DARK__', colours.dark!)
+    .replace('__PAGE_COLOURS__', JSON.stringify(colours))
     .replaceAll('__PAGE_LANGUAGE__', language)
     .replaceAll('__PAGE_TITLE__', () => escape(title))
     .replaceAll('__PAGE_DESCRIPTION__', () => escape(description))

@@ -116,7 +116,7 @@ The design uses the Barlow typeface, one accent colour and alarm-clock digits. T
 - **Text:** [src/text/](./src/text/), one file per language.
 - **Colours:** at the top of [src/index.css](./src/index.css). Describe a new colour or icon in [src/style/patterns.ts](./src/style/patterns.ts), or a test or the build fails.
 - **Text sizes:** up to 1.5rem, only the six named ones in the same file, such as `--text-m`. A test fails for any other.
-- **Themes:** colours in [src/themes/themes.css](./src/themes/themes.css), prices in [src/themes/themes.ts](./src/themes/themes.ts), and a name in every language. A test checks that each sets every colour with enough contrast.
+- **Themes:** colours in [src/themes/themes.css](./src/themes/themes.css), prices in [src/themes/themes.ts](./src/themes/themes.ts), and a name in every language. A test checks that each sets every colour with enough contrast. The theme's background also colours a phone's bars around the page, through the `theme-color` tags in [index.html](./index.html), which the build fills in from the same file. The installed app's splash screen always uses the light colour in `public/site.webmanifest`, because that file can't know the theme.
 - **Sounds:** made in the browser from the tones in [src/sound/sounds.ts](./src/sound/sounds.ts), with prices in [src/sound/soundStyles.ts](./src/sound/soundStyles.ts).
 
 ## Search & Link Previews
