@@ -176,6 +176,7 @@ export const en = {
       arcade: 'Arcade',
       fantasy: 'Fantasy',
       synth: 'Synth',
+      touchtone: 'Touchtone',
       cartoon: 'Cartoon',
       ufo: 'UFO',
     } satisfies Record<SoundChoice, string>,

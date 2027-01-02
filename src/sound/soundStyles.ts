@@ -11,6 +11,7 @@ export const SOUND_PRICES = {
   arcade: 30,
   fantasy: 35,
   synth: 40,
+  touchtone: 45,
   cartoon: 50,
   ufo: 60,
 } as const

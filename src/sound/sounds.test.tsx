@@ -100,12 +100,27 @@ test('a sound can be heard before it’s bought, then chosen like on and off', (
   expect(document.querySelector('dialog[open]')).toBeNull()
 })
 
-test('every sound for sale plays one tone as a preview', () => {
+test('every sound plays one tone as a preview, except the phone, whose keys have two', () => {
   for (const style of SOUND_STYLES) {
     played = []
     playDemo(style)
-    expect(played, style).toHaveLength(1)
+    expect(played, style).toHaveLength(style === 'touchtone' ? 2 : 1)
   }
+})
+
+test('with Touchtone, each key plays the tones of a real phone', () => {
+  localStorage.setItem('sound', 'touchtone')
+  render(<App />)
+  click('Practice')
+  click('Play')
+  const row = (...keys: string[]) => keys.map((key) => [...press(key)])
+  expect(row('1', '2', '3')).toEqual([[697, 1209], [697, 1336], [697, 1477]])
+  expect(row('4', '5', '6')).toEqual([[770, 1209], [770, 1336], [770, 1477]])
+  expect(row('7', '8', '9')).toEqual([[852, 1209], [852, 1336], [852, 1477]])
+  // Clear is where the star is.
+  expect(row('Escape', '0')).toEqual([[941, 1209], [941, 1336]])
+  // Busy.
+  expect(press('Enter')).toEqual([480, 620, 480, 620])
 })
 
 test('whoever had Toot has Fantasy instead', () => {

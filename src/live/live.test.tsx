@@ -14,7 +14,7 @@ import { playSound } from '../sound/sounds'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
 import { progressOf, raceGame, type PublicRace, type Standing } from './race'
 
-vi.mock('../sound/sounds', async (importActual) => ({ ...(await importActual<typeof import('../sound/sounds')>()), playSound: vi.fn() }))
+vi.mock('../sound/sounds', async (importActual) => ({ ...(await importActual<typeof import('../sound/sounds')>()), playSound: vi.fn(), playKey: vi.fn() }))
 
 const RECONNECT_MS = 20
 

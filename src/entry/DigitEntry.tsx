@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react'
-import { playSound } from '../sound/sounds'
+import { playKey } from '../sound/sounds'
 import { useText } from '../text/text'
 import { fromKeyboard, pressKey, type EntryKey } from './entryKeys'
 import { SegmentDisplay } from '../display/SegmentDisplay'
@@ -38,7 +38,7 @@ export function DigitEntry({ onSubmit, verdict, children, hint }: DigitEntryProp
     latest.current = result.entry
     setEntry(result.entry)
     if (result.submitted === undefined) {
-      if (key !== 'submit') playSound('key')
+      if (key !== 'submit') playKey(key)
       return
     }
     setJudged({ digits: result.submitted })

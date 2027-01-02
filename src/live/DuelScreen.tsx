@@ -10,7 +10,7 @@ import { RULESETS } from '../numbers/numberToWords'
 import { MarkIcon, Squares } from '../results/RunPattern'
 import type { Frame } from '../shell/Shell'
 import { CheckIcon, QuitIcon } from '../shell/icons'
-import { playSound } from '../sound/sounds'
+import { playKey, playSound } from '../sound/sounds'
 import { decimal, useText, type Text } from '../text/text'
 import {
   ANSWER_LIMIT_MS,
@@ -90,7 +90,7 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
           key={round}
           onSubmit={(digits) => {
             // Not the sound for right or wrong: that stays secret until the reveal.
-            playSound('key')
+            playKey('submit')
             guess(digits)
           }}
         >

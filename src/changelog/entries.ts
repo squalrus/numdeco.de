@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.5.0', date: '2027-01-02', summary: 'New sound in the store: Touchtone, with the real tones of a phone’s keys' },
   { version: '1.4.1', date: '2027-01-02', summary: 'Fixed: in the installed app, the phone’s bars now match your theme' },
   { version: '1.4.0', date: '2027-01-02', summary: 'After 3, 2, 1, a longer sound tells you the game has started' },
   { version: '1.3.0', date: '2027-01-01', summary: 'See what this browser has saved, and clear it, from the menu' },

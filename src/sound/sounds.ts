@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import type { EntryKey } from '../entry/entryKeys'
 import { onSettingChange } from '../settings/onSettingChange'
 import { readSetting, saveSetting } from '../settings/storage'
 import { isSoundChoice, replacementFor, type SoundChoice, type SoundStyle } from './soundStyles'
@@ -19,9 +20,25 @@ interface Tone {
   wobble?: { hertz: number; depth: number }
 }
 
+/** A phone's keypad. Clear and Enter are where the star and the hash are. */
+const PHONE_KEYS: readonly (readonly EntryKey[])[] = [
+  ['1', '2', '3'],
+  ['4', '5', '6'],
+  ['7', '8', '9'],
+  ['clear', '0', 'submit'],
+]
+const ROW_HERTZ = [697, 770, 852, 941]
+const COLUMN_HERTZ = [1209, 1336, 1477]
+
+/** What a real phone plays for a key: one tone for its row and one for its column. */
+function phoneKey(key: EntryKey, at = 0, seconds = 0.1): Tone[] {
+  const row = PHONE_KEYS.findIndex((keys) => keys.includes(key))
+  return [ROW_HERTZ[row]!, COLUMN_HERTZ[PHONE_KEYS[row]!.indexOf(key)]!].map((hertz) => ({ hertz, at, seconds, shape: 'sine', volume: 0.1 }))
+}
+
 /**
- * Made in the browser, so there are no audio files to load. The one for a key has a single tone,
- * loud enough for a phone's small speaker, which plays little below 500 hertz.
+ * Made in the browser, so there are no audio files to load. The one for a key has a single tone, or
+ * two for a phone, loud enough for a phone's small speaker, which plays little below 500 hertz.
  */
 const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   on: {
@@ -228,6 +245,24 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
       { hertz: 2093, at: 5.3, seconds: 1.4, shape: 'sine', volume: 0.05 },
     ],
   },
+  /* It rings three times, then beeps like an answering machine. A wrong answer is a busy line. */
+  touchtone: {
+    key: phoneKey('5'),
+    count: [{ hertz: 1336, at: 0, seconds: 0.2, shape: 'sine', volume: 0.16, wobble: { hertz: 20, depth: 150 } }],
+    go: [{ hertz: 1000, at: 0, seconds: 0.5, shape: 'sine', volume: 0.16 }],
+    right: [
+      { hertz: 1209, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
+      { hertz: 1633, at: 0.08, seconds: 0.16, shape: 'sine', volume: 0.14 },
+    ],
+    wrong: [
+      { hertz: 480, at: 0, seconds: 0.16, shape: 'sine', volume: 0.13 },
+      { hertz: 620, at: 0, seconds: 0.16, shape: 'sine', volume: 0.13 },
+      { hertz: 480, at: 0.24, seconds: 0.16, shape: 'sine', volume: 0.13 },
+      { hertz: 620, at: 0.24, seconds: 0.16, shape: 'sine', volume: 0.13 },
+    ],
+    // "Mary Had a Little Lamb", as people played it on their phones.
+    end: (['3', '2', '1', '2', '3', '3', '3'] as const).flatMap((key, i) => phoneKey(key, 0.12 + i * 0.18, 0.15)),
+  },
   /* A slide whistle, and a spring at the end. */
   cartoon: {
     key: [{ hertz: 300, at: 0, seconds: 0.08, shape: 'sine', volume: 0.24, to: 650 }],
@@ -280,12 +315,18 @@ export const isSoundOn = () => currentSound() !== 'off'
 export const useSound = () => useSyncExternalStore(onSettingChange, currentSound)
 
 /** Plays a sound in the player's style, unless they turned sound off. */
-export function playSound(sound: Sound): void {
+export function playSound(sound: Exclude<Sound, 'key'>): void {
   const choice = currentSound()
   if (choice !== 'off') playTones(SOUNDS[choice][sound])
 }
 
-/** Plays the first tone of a style, even while sound is off, because the player asked for it. */
+/** Plays the sound for a key. It's the same for each one, except on a phone. */
+export function playKey(key: EntryKey): void {
+  const choice = currentSound()
+  if (choice !== 'off') playTones(choice === 'touchtone' ? phoneKey(key) : SOUNDS[choice].key)
+}
+
+/** Plays a style's sound for a key, even while sound is off, because the player asked for it. */
 export function playDemo(style: SoundStyle): void {
   playTones(SOUNDS[style].key)
 }

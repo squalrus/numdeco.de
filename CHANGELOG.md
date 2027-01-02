@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.5.0] — 2027-01-02
+
+### Added
+
+- **Touchtone, a new sound in the store.** It sounds like a push-button phone, for 45 coins. Each key plays its own pair of tones, the ones real phones use, with Clear as the star key and Enter as the hash key in duels. The countdown rings, a game starts with an answering machine's beep, a wrong answer is a busy line, and a game ends with a tune played on the keys. (`src/sound/sounds.ts`, `src/sound/soundStyles.ts`, `src/entry/DigitEntry.tsx`, `src/live/DuelScreen.tsx`, `src/text/`)
+
 ## [1.4.1] — 2027-01-02
 
 ### Fixed

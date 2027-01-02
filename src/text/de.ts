@@ -170,6 +170,7 @@ export const de: Text = {
       arcade: 'Arcade',
       fantasy: 'Fantasy',
       synth: 'Synth',
+      touchtone: 'Tastentelefon',
       cartoon: 'Zeichentrick',
       ufo: 'UFO',
     },
