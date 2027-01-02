@@ -133,6 +133,7 @@ export const de: Text = {
       grayscale: 'Graustufen',
       sepia: 'Sepia',
       forest: 'Wald',
+      coffee: 'Kaffee',
       rose: 'Rose',
       sunset: 'Abendrot',
       vaporwave: 'Vaporwave',

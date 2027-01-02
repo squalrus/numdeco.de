@@ -8,10 +8,10 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
-  { version: '1.5.0', date: '2027-01-02', summary: 'New sound in the store: Touchtone, with the real tones of a phone’s keys' },
+  { version: '1.5.0', date: '2027-01-02', summary: 'New in the store: Touchtone, which sounds like a phone, and dark Coffee' },
   { version: '1.4.1', date: '2027-01-02', summary: 'Fixed: in the installed app, the phone’s bars now match your theme' },
   { version: '1.4.0', date: '2027-01-02', summary: 'After 3, 2, 1, a longer sound tells you the game has started' },
-  { version: '1.3.0', date: '2027-01-01', summary: 'See what this browser has saved, and clear it, from the menu' },
+  { version: '1.3.0', date: '2027-01-01', summary: 'See what your browser has saved, and clear it, from the menu' },
   { version: '1.2.12', date: '2027-01-01', summary: 'Daily decks: scroll back through all past days, newest first' },
   { version: '1.2.11', date: '2027-01-01', summary: 'Stats: new charts for daily scores, grades, duels and speed' },
   { version: '1.2.10', date: '2027-01-01', summary: 'Stats: your games and bests are tiles, with a square for each number' },
@@ -36,7 +36,7 @@ export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
   { version: '1.0.12', date: '2026-12-31', summary: 'Popular decks show how many finished with a small tick' },
   { version: '1.0.11', date: '2026-12-31', summary: 'Finished games and likes now count even if your connection drops' },
   { version: '1.0.10', date: '2026-12-31', summary: 'Finish a deck for the first time in a race, and it counts as finished' },
-  { version: '1.0.9', date: '2026-12-31', summary: 'A game you quit before your first answer no longer counts as quit' },
+  { version: '1.0.9', date: '2026-12-31', summary: 'Behind the scenes: our totals no longer count a cancelled game as quit' },
   { version: '1.0.8', date: '2026-12-30', summary: 'Popular decks show more daily decks, and likes count for more' },
   { version: '1.0.7', date: '2026-12-30', summary: 'Recent daily decks also show how each of your numbers went' },
   { version: '1.0.6', date: '2026-12-30', summary: 'The calendar of daily decks shows how each of your numbers went' },

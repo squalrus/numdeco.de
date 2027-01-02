@@ -78,7 +78,10 @@
   cursor: pointer;
   /* Fast double taps must type twice, not zoom the page. */
   touch-action: manipulation;
+  /* Holding a key must not select its text, or open a menu on iPhones. */
+  -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 
 /* Clear and Enter are words, so they are smaller than the digits. */

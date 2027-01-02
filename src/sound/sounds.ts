@@ -14,6 +14,8 @@ interface Tone {
   seconds: number
   shape: OscillatorType
   volume: number
+  /** Stays as loud until it ends, like a phone's tones. Any other fades out from the start, as if it had been struck. */
+  steady?: boolean
   /** The pitch it slides to. */
   to?: number
   /** Shakes the pitch up and down by this much, this many times a second. */
@@ -30,10 +32,17 @@ const PHONE_KEYS: readonly (readonly EntryKey[])[] = [
 const ROW_HERTZ = [697, 770, 852, 941]
 const COLUMN_HERTZ = [1209, 1336, 1477]
 
+/** Two or more tones at once that stay as loud until they end, as on a phone line. */
+const phoneTones = (hertz: readonly number[], at: number, seconds: number): Tone[] =>
+  hertz.map((hertz) => ({ hertz, at, seconds, shape: 'sine', volume: 0.09, steady: true }))
+
+/** The shortest a real phone plays a key, however quickly it's let go. */
+const TAP_SECONDS = 0.1
+
 /** What a real phone plays for a key: one tone for its row and one for its column. */
-function phoneKey(key: EntryKey, at = 0, seconds = 0.1): Tone[] {
+function phoneKey(key: EntryKey, at = 0, seconds = TAP_SECONDS): Tone[] {
   const row = PHONE_KEYS.findIndex((keys) => keys.includes(key))
-  return [ROW_HERTZ[row]!, COLUMN_HERTZ[PHONE_KEYS[row]!.indexOf(key)]!].map((hertz) => ({ hertz, at, seconds, shape: 'sine', volume: 0.1 }))
+  return phoneTones([ROW_HERTZ[row]!, COLUMN_HERTZ[PHONE_KEYS[row]!.indexOf(key)]!], at, seconds)
 }
 
 /**
@@ -247,19 +256,15 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
   /* It rings three times, then beeps like an answering machine. A wrong answer is a busy line. */
   touchtone: {
-    key: phoneKey('5'),
-    count: [{ hertz: 1336, at: 0, seconds: 0.2, shape: 'sine', volume: 0.16, wobble: { hertz: 20, depth: 150 } }],
-    go: [{ hertz: 1000, at: 0, seconds: 0.5, shape: 'sine', volume: 0.16 }],
+    // For the preview. In a game, each key has its own, for as long as it's held.
+    key: phoneKey('5', 0, 0.3),
+    count: phoneTones([440, 480], 0, 0.28),
+    go: [{ hertz: 1000, at: 0, seconds: 0.6, shape: 'sine', volume: 0.13, steady: true }],
     right: [
-      { hertz: 1209, at: 0, seconds: 0.08, shape: 'sine', volume: 0.14 },
-      { hertz: 1633, at: 0.08, seconds: 0.16, shape: 'sine', volume: 0.14 },
+      { hertz: 1209, at: 0, seconds: 0.08, shape: 'sine', volume: 0.11, steady: true },
+      { hertz: 1633, at: 0.08, seconds: 0.14, shape: 'sine', volume: 0.11, steady: true },
     ],
-    wrong: [
-      { hertz: 480, at: 0, seconds: 0.16, shape: 'sine', volume: 0.13 },
-      { hertz: 620, at: 0, seconds: 0.16, shape: 'sine', volume: 0.13 },
-      { hertz: 480, at: 0.24, seconds: 0.16, shape: 'sine', volume: 0.13 },
-      { hertz: 620, at: 0.24, seconds: 0.16, shape: 'sine', volume: 0.13 },
-    ],
+    wrong: [...phoneTones([480, 620], 0, 0.16), ...phoneTones([480, 620], 0.26, 0.16)],
     // "Mary Had a Little Lamb", as people played it on their phones.
     end: (['3', '2', '1', '2', '3', '3', '3'] as const).flatMap((key, i) => phoneKey(key, 0.12 + i * 0.18, 0.15)),
   },
@@ -326,6 +331,29 @@ export function playKey(key: EntryKey): void {
   if (choice !== 'off') playTones(choice === 'touchtone' ? phoneKey(key) : SOUNDS[choice].key)
 }
 
+/**
+ * Plays the sound for a key that is being pressed, and returns a function to call once it's let go.
+ * Only a phone's tones last that long. Other sounds end by themselves.
+ */
+export function holdKey(key: EntryKey): () => void {
+  if (currentSound() !== 'touchtone') {
+    playKey(key)
+    return () => {}
+  }
+  let isReleased = false
+  let release = () => {}
+  withAudio((context) => {
+    const releases = phoneKey(key).map((tone) => holdTone(context, tone))
+    release = () => releases.forEach((end) => end())
+    // Sound can start late, such as the first time. Then it's still heard, but only as a tap.
+    if (isReleased) release()
+  })
+  return () => {
+    isReleased = true
+    release()
+  }
+}
+
 /** Plays a style's sound for a key, even while sound is off, because the player asked for it. */
 export function playDemo(style: SoundStyle): void {
   playTones(SOUNDS[style].key)
@@ -339,21 +367,24 @@ export function prepareSound(): void {
   if (isSoundOn()) playTones([])
 }
 
-/** The game never depends on this working. */
 function playTones(tones: readonly Tone[]): void {
+  withAudio((context) => tones.forEach((tone) => playTone(context, tone)))
+}
+
+/** Calls this once sound can play, unless that takes too long. The game never depends on it working. */
+function withAudio(start: (context: AudioContext) => void): void {
   if (typeof AudioContext === 'undefined') return
   try {
     context ??= new AudioContext()
     const current = context
-    const play = () => tones.forEach((tone) => playTone(current, tone))
-    if (current.state === 'running') return play()
+    if (current.state === 'running') return start(current)
     // It's suspended before the first press, and phones interrupt it for a call, for example. Its clock
     // stands still until then, so without a limit, a countdown's sounds would all play at once later.
     const asked = performance.now()
     void current
       .resume()
       .then(() => {
-        if (current === context && performance.now() - asked < LATEST_MS) play()
+        if (current === context && performance.now() - asked < LATEST_MS) start(current)
       })
       .catch(() => {})
   } catch {
@@ -361,7 +392,11 @@ function playTones(tones: readonly Tone[]): void {
   }
 }
 
-function playTone(context: AudioContext, { hertz, at, seconds, shape, volume, to, wobble }: Tone): void {
+const FADE_SECONDS = 0.005
+/** Ends a held tone even if the browser never says that the key was let go. */
+const LONGEST_HOLD_SECONDS = 10
+
+function playTone(context: AudioContext, { hertz, at, seconds, shape, volume, steady, to, wobble }: Tone): void {
   const start = context.currentTime + at
   const oscillator = new OscillatorNode(context, { type: shape, frequency: hertz })
   const gain = new GainNode(context, { gain: 0 })
@@ -377,9 +412,29 @@ function playTone(context: AudioContext, { hertz, at, seconds, shape, volume, to
   }
   // Fading in and out avoids clicks.
   gain.gain.setValueAtTime(0, start)
-  gain.gain.linearRampToValueAtTime(volume, start + 0.005)
+  gain.gain.linearRampToValueAtTime(volume, start + FADE_SECONDS)
+  if (steady) gain.gain.setValueAtTime(volume, start + seconds - FADE_SECONDS)
   gain.gain.linearRampToValueAtTime(0, start + seconds)
   oscillator.connect(gain).connect(context.destination)
   oscillator.start(start)
   oscillator.stop(start + seconds)
+}
+
+/** Starts a tone that goes on until the function it returns is called, but for at least as long as the tone says. */
+function holdTone(context: AudioContext, { hertz, seconds, shape, volume }: Tone): () => void {
+  const start = context.currentTime
+  const oscillator = new OscillatorNode(context, { type: shape, frequency: hertz })
+  const gain = new GainNode(context, { gain: 0 })
+  gain.gain.setValueAtTime(0, start)
+  gain.gain.linearRampToValueAtTime(volume, start + FADE_SECONDS)
+  oscillator.connect(gain).connect(context.destination)
+  oscillator.start(start)
+  oscillator.stop(start + LONGEST_HOLD_SECONDS)
+  return () => {
+    const end = Math.max(context.currentTime + FADE_SECONDS, start + seconds)
+    if (end >= start + LONGEST_HOLD_SECONDS) return
+    gain.gain.setValueAtTime(volume, end - FADE_SECONDS)
+    gain.gain.linearRampToValueAtTime(0, end)
+    oscillator.stop(end)
+  }
 }

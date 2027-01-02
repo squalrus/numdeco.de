@@ -16,6 +16,7 @@ const DARK_PRICES = {
   dark: 0,
   ocean: 5,
   forest: 10,
+  coffee: 15,
   amber: 20,
   outrun: 25,
   eighties: 30,

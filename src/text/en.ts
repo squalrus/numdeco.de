@@ -138,6 +138,7 @@ export const en = {
       grayscale: 'Grayscale',
       sepia: 'Sepia',
       forest: 'Forest',
+      coffee: 'Coffee',
       rose: 'Rose',
       sunset: 'Sunset',
       vaporwave: 'Vaporwave',

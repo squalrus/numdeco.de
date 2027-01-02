@@ -9,6 +9,9 @@ import { SOUND_STYLES } from './soundStyles'
 
 /** The pitch of every tone played, in order. */
 let played: number[] = []
+/** When each tone that hasn't been let go would end, in seconds. Newest last. */
+let ends: number[] = []
+let now = 0
 const close = vi.fn(() => Promise.resolve())
 
 class FakeNode {
@@ -20,8 +23,10 @@ class FakeNode {
 
 beforeEach(() => {
   played = []
+  ends = []
+  now = 0
   close.mockClear()
-  vi.stubGlobal('AudioContext', class { currentTime = 0; state = 'running'; close = close })
+  vi.stubGlobal('AudioContext', class { get currentTime() { return now }; state = 'running'; close = close })
   vi.stubGlobal('GainNode', FakeNode)
   vi.stubGlobal(
     'OscillatorNode',
@@ -30,8 +35,10 @@ beforeEach(() => {
         super()
       }
       start() {
-        played.push(this.options.frequency)
+        this.index = played.push(this.options.frequency) - 1
       }
+      index = 0
+      stop = (at = 0) => void (ends[this.index] = at)
     },
   )
 })
@@ -121,6 +128,53 @@ test('with Touchtone, each key plays the tones of a real phone', () => {
   expect(row('Escape', '0')).toEqual([[941, 1209], [941, 1336]])
   // Busy.
   expect(press('Enter')).toEqual([480, 620, 480, 620])
+})
+
+test('a key of a phone sounds until it’s let go, but any tap can be heard', () => {
+  localStorage.setItem('sound', 'touchtone')
+  render(<App />)
+  click('Practice')
+  click('Play')
+  const button = screen.getByRole('button', { name: '5' })
+  const holds = [
+    { down: () => fireEvent.keyDown(document.body, { key: '5', code: 'Digit5' }), up: () => fireEvent.keyUp(document.body, { key: '5', code: 'Digit5' }) },
+    ...['touch', 'mouse'].map((pointerType) => ({
+      down: () => fireEvent.pointerDown(button, { pointerType, pointerId: 7, button: 0 }),
+      up: () => fireEvent.pointerUp(button, { pointerType, pointerId: 7 }),
+    })),
+    // The window loses the focus, and never hears that the key was let go.
+    { down: () => fireEvent.keyDown(document.body, { key: '5', code: 'Digit5' }), up: () => fireEvent.blur(window) },
+  ]
+  const hold = ({ down, up }: (typeof holds)[number], seconds: number) => {
+    played = []
+    ends = []
+    now = 100
+    down()
+    expect(played).toEqual([770, 1336])
+    now += seconds
+    up()
+    return ends.map((end) => Math.floor((end - 100) * 10 + 0.01) / 10)
+  }
+  for (const way of holds) {
+    expect(hold(way, 2)).toEqual([2, 2])
+    expect(hold(way, 0.03)).toEqual([0.1, 0.1])
+  }
+  // The click after a mouse press types the digit, without another sound.
+  played = []
+  fireEvent.click(button)
+  expect(played).toEqual([])
+  // The next key ends the one before.
+  now = 200
+  ends = []
+  played = []
+  fireEvent.keyDown(document.body, { key: '1', code: 'Digit1' })
+  now = 201
+  fireEvent.keyDown(document.body, { key: '2', code: 'Digit2' })
+  expect(ends.slice(0, 2).every((end) => end < 201.1)).toBe(true)
+  // So does leaving the game.
+  now = 202
+  click('Quit')
+  expect(ends.every((end) => end < 202.1)).toBe(true)
 })
 
 test('whoever had Toot has Fantasy instead', () => {
