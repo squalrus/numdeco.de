@@ -10,16 +10,18 @@ import { gradeFor, savedPercent } from '../game/grade'
 import { gameTitle } from '../game/titles'
 import { RULESETS } from '../numbers/numberToWords'
 import { useText } from '../text/text'
-import { pastDuels, pastGames, type PastDuel, type PastGame } from './history'
-import { DailyRuns } from './DailyRuns'
+import { MAX_SAVED, pastDuels, pastGames, type PastDuel, type PastGame } from './history'
+import { DailyDays } from './DailyDays'
+import { DailyScoresGraph } from './DailyScoresGraph'
+import { DaysGraph } from './DaysGraph'
+import { DuelsGraph } from './DuelsGraph'
+import { GradesGraph } from './GradesGraph'
 import { NumberStats } from './NumberStats'
 import { PlayedTile } from './PlayedTile'
 import { typeOf } from './plays'
-import { PlaysGraph } from './PlaysGraph'
-import { ProgressGraph } from './ProgressGraph'
 import { factsText } from './results'
 import { PatternKey } from './RunPattern'
-import { ScoresGraph } from './ScoresGraph'
+import { SpeedGraph } from './SpeedGraph'
 import { StatCards } from './StatCards'
 import { allStats, statsText, type StatsOfType } from './stats'
 import './StatsScreen.css'
@@ -47,11 +49,13 @@ export function StatsScreen({ onView, onPractice }: StatsScreenProps) {
   return (
     <div className="column stats-page">
       <h1 className="title">{t.stats.title}</h1>
-      <StatCards games={games} duels={duels.length} />
-      <DailyRuns today={today} />
-      <ProgressGraph games={games} today={today} />
-      <PlaysGraph key={today} today={today} />
-      <ScoresGraph games={games} today={today} />
+      <StatCards games={games} />
+      <DailyDays today={today} />
+      <DailyScoresGraph today={today} />
+      <DaysGraph key={today} games={games} today={today} />
+      <DuelsGraph duels={duels} today={today} />
+      <GradesGraph games={games} />
+      <SpeedGraph games={games} />
       <NumberStats games={games} />
       {games.length > 0 && <PatternKey />}
       {bests.length > 0 && (
@@ -92,7 +96,10 @@ export function StatsScreen({ onView, onPractice }: StatsScreenProps) {
         </>
       ) : (
         <section className="past-games">
-          <h2>{t.stats.games}</h2>
+          <div>
+            <h2>{t.stats.games}</h2>
+            <p className="quiet stored-note">{t.stats.stored(MAX_SAVED)}</p>
+          </div>
           {days.map(([day, games]) => (
             <section key={day}>
               <h3>{day === today ? t.today : formatDay(t, day, today)}</h3>

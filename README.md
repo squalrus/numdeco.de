@@ -62,24 +62,28 @@ For every deck, your first try is the recorded score, saved in your browser. You
 
 **Stats** shows, from top to bottom:
 
-- **Numbers at a glance** about the last 200 games, which is how many the browser stores, and how many daily decks in a row you have a score for. A missed day counts once you play its deck.
-- **Progress by week:** numbers right first time, or time per number, for the last 12 weeks.
-- **Games per day** of each type, for the last 30 days.
-- **Best score per day** for one type of game at a time.
-- **Hard numbers:** how often you got each length right first time, and the five numbers you missed most.
+- **At a glance:** how many games you've played, in total and of each type, your overall grade, the numbers you solved and the time you played. Apart from the grade, these are running totals, so they go on after the 200 games the browser stores. Games from before version 1.2.11 count as far as the browser still had them. A duel adds the numbers you got right and the time you took to answer each number, but the time of duels from before that version was never saved.
+- **Daily decks:** the most days in a row you have a score for, and the share of all days since the first daily deck, on December 1, 2026. A missed day counts once you play its deck. Today counts once you've played it.
+- **Daily deck scores:** the first try of each of the last 30 daily decks, as a line with a dot for each. A deck played later counts for its own day.
+- **Day by day:** one graph of the last 30 days, which switches between games of each type, numbers right first time, time per number, and the best score in one type of game.
+- **Duels won and lost:** for each of the last 30 days, those won above the line and those lost below it.
+- **Your grades:** the share of games with each grade, from S+ to F. The overall grade is the grade for their average percentage.
+- **Fast, slow or retried:** the share of numbers that went each way, as in the pattern.
+- **Right first time by length:** how often you got numbers of each length right first time.
 - **Personal bests** for daily decks and each game mode, in each ruleset.
-- **Games:** every stored game as a tile, with its score, grade and a square for each number. A daily deck's tile shows how many played and like it, and others show the time or count of numbers, and the accuracy. Pressing one opens the page of its deck, to play it again or share it, or to like a daily one. That page shows the first try, also for a replay. Duels have no deck to open.
+- **Games:** every stored game (the last 200) as a tile, with its score, grade and a square for each number. A daily deck's tile shows how many played and like it, and others show the time or count of numbers, and the accuracy. Pressing one opens the page of its deck, to play it again or share it, or to like a daily one. That page shows the first try, also for a replay. Duels have no deck to open.
 
 What counts where:
 
 | | Replays | Games you quit | Duels |
 | --- | --- | --- | --- |
-| Numbers at a glance | yes | yes | no |
-| Games per day | yes | yes | yes |
-| Best score per day, personal bests | no | no | no |
-| Progress by week, hard numbers | no | yes | no |
+| Numbers of games | yes | yes | yes |
+| Numbers solved, time played | yes | yes | yes |
+| Duels won and lost | – | no | yes |
+| Daily deck scores, right first time, time per number, fast, slow or retried | no | yes | no |
+| Best score, grades, personal bests | no | no | no |
 
-A daily deck always counts as Daily, never as Practice. Hand-picked decks have no personal bests.
+Practice counts like any other type. A daily deck always counts as Daily, never as Practice. Hand-picked decks don't count for best scores, grades or personal bests here.
 
 - **Practice:** Ten numbers with no time limit, from 3 up to 7 digits. A hand-picked deck is played to its end instead.
 - **Duel:** Two or more players see each number at the same moment and answer it once. The fastest right answer wins the point. The host sets how many points win.

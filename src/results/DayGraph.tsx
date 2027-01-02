@@ -6,36 +6,41 @@ import './DayGraph.css'
 
 export interface GraphDay {
   day: Day
-  /** The parts of the day's bar, from the bottom up. */
-  parts: readonly { type: PlayType | 'weekly'; value: number }[]
-  /** Stands on top of the bar. */
+  /** The parts of the day's bar, from the bottom up. A line has one at most. */
+  parts: readonly { type: PlayType | 'overall' | 'won'; value: number }[]
+  /** Stands on top of the bar or dot. */
   label?: string
+  /** How many were lost. Hangs below the line in the middle, in a graph with isDiverging. */
+  lost?: number
 }
 
 interface DayGraphProps {
-  /** Ends with today, or this week if each stands for a week. */
+  /** Ends with today. */
   days: readonly GraphDay[]
   /** Which day is chosen, by its place in days. */
   chosen?: number
   onChoose: (chosen?: number) => void
   /** Shows the labels on phones too. Only for a few, or they would overlap. */
   hasFewLabels?: boolean
-  /** The highest value there can be, if there is one. */
-  most?: number
-  /** How many bars apart the dates below the graph are. */
-  dateEvery?: number
-  /** Stands below the last bar. */
-  lastDate?: string
+  /** The top of the graph, if it's always the same. Otherwise it follows the highest value. */
+  top?: number
+  /** Draws a dot for each day instead of a bar, joined by a line. A day without a value leaves a gap. */
+  isLine?: boolean
+  /** Puts the line for 0 in the middle, with bars above and below it on the same scale. */
+  isDiverging?: boolean
   name: string
   /** What a screen reader says for the chosen day, or for today. */
   spoken: string
 }
 
-/** Bars for a row of days. Pointing at a day chooses it, and so do the arrow keys. */
-export function DayGraph({ days, chosen, onChoose, hasFewLabels, most, dateEvery = 7, lastDate, name, spoken }: DayGraphProps) {
+/** How many days apart the dates below the graph are. */
+const DATE_EVERY = 7
+
+/** Bars, or dots on a line, for a row of days. Pointing at a day chooses it, and so do the arrow keys. */
+export function DayGraph({ days, chosen, onChoose, hasFewLabels, top: fixedTop, isLine, isDiverging, name, spoken }: DayGraphProps) {
   const t = useText()
   const last = days.length - 1
-  const top = topOf(most ?? Math.max(...days.map(({ parts }) => parts.reduce((sum, { value }) => sum + value, 0))))
+  const top = fixedTop ?? topOf(Math.max(...days.map(({ parts, lost = 0 }) => Math.max(lost, parts.reduce((sum, { value }) => sum + value, 0)))))
 
   function onKeyDown(event: KeyboardEvent) {
     const from = chosen ?? last
@@ -48,7 +53,7 @@ export function DayGraph({ days, chosen, onChoose, hasFewLabels, most, dateEvery
 
   return (
     <div
-      className={hasFewLabels ? 'graph-plot few-labels' : 'graph-plot'}
+      className={['graph-plot', hasFewLabels && 'few-labels', isDiverging && 'diverging'].filter(Boolean).join(' ')}
       style={{ paddingLeft: `${String(top).length * 0.5 + 0.5}rem`, '--bars': days.length } as CSSProperties}
       tabIndex={0}
       role="slider"
@@ -70,9 +75,17 @@ export function DayGraph({ days, chosen, onChoose, hasFewLabels, most, dateEvery
       }}
     >
       <span className="graph-line top">{top}</span>
-      <span className="graph-line middle">{top / 2}</span>
+      <span className="graph-line middle">{isDiverging ? 0 : top / 2}</span>
+      {isDiverging && <span className="graph-line bottom">{top}</span>}
       <div className="graph-days">
-        {days.map(({ day, parts, label }, i) => (
+        {isLine && (
+          <svg className="graph-path" viewBox={`0 0 ${days.length} 100`} preserveAspectRatio="none" aria-hidden="true">
+            {runsOf(days).map((run) => (
+              <polyline key={run[0]!.i} points={run.map(({ i, value }) => `${i + 0.5},${100 - (value / top) * 100}`).join(' ')} />
+            ))}
+          </svg>
+        )}
+        {days.map(({ day, parts, label, lost = 0 }, i) => (
           <div
             key={day}
             className={i === chosen ? 'graph-day chosen' : 'graph-day'}
@@ -80,21 +93,47 @@ export function DayGraph({ days, chosen, onChoose, hasFewLabels, most, dateEvery
             onPointerDown={() => onChoose(i)}
           >
             {label && <span className="graph-label">{label}</span>}
-            {[...parts].reverse().map(({ type, value }) => (
-              <span key={type} className={`graph-bar ${type}`} style={{ height: `calc(${(value / top) * 100}% - 2px)` }} />
-            ))}
+            {[...parts].reverse().map(({ type, value }) =>
+              isLine ? (
+                <span key={type} className="graph-stem" style={{ height: `${(value / top) * 100}%` }}>
+                  <span className={`graph-dot ${type}`} />
+                </span>
+              ) : (
+                <span key={type} className={`graph-bar ${type}`} style={{ height: `calc(${(value / top) * 100}% - 2px)` }} />
+              ),
+            )}
+            {isDiverging && (
+              <span className="graph-below">
+                {lost > 0 && (
+                  <>
+                    <span className="graph-bar lost" style={{ height: `${(lost / top) * 100}%` }} />
+                    <span className="graph-label">{lost}</span>
+                  </>
+                )}
+              </span>
+            )}
           </div>
         ))}
       </div>
       <div className="graph-dates">
         {days.map(({ day }, i) => (
           <span key={day}>
-            {i === last ? <span>{lastDate ?? t.today}</span> : (last - i) % dateEvery === 0 && <span>{shortDay(t, day)}</span>}
+            {i === last ? <span>{t.today}</span> : (last - i) % DATE_EVERY === 0 && <span>{shortDay(t, day)}</span>}
           </span>
         ))}
       </div>
     </div>
   )
+}
+
+/** The days with a value, split wherever a day has none. */
+function runsOf(days: readonly GraphDay[]): { i: number; value: number }[][] {
+  const runs: { i: number; value: number }[][] = [[]]
+  days.forEach(({ parts: [part] }, i) => {
+    if (part) runs.at(-1)!.push({ i, value: part.value })
+    else runs.push([])
+  })
+  return runs.filter(({ length }) => length > 0)
 }
 
 /** The top of the graph: the next round number, so its middle line is a whole number too. */

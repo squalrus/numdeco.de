@@ -31,6 +31,7 @@ import { addDuelToHistory, addToHistory } from './results/history'
 import { addPlay, countPlay, typeOf } from './results/plays'
 import { recordedResult, recordResult, type RecordedResult } from './results/results'
 import { addToStats, statsFor } from './results/stats'
+import { addDuelToTotals, addToTotals } from './results/totals'
 import { StatsScreen } from './results/StatsScreen'
 import { rulesetFor, RulesetPicker } from './settings/RulesetPicker'
 import { BrokenLink } from './share/BrokenLink'
@@ -132,6 +133,7 @@ export function App() {
     // First, because it may still have to work out older bests from the saved games.
     addToStats(session.game, session.modeId, session.recorded !== undefined)
     recordResult(session.game, session.modeId)
+    addToTotals(session.game, session.modeId)
     addPlay(session.game, session.modeId)
     if (session.game.finishedAt !== undefined && !session.game.quit) earnCoin()
     addToHistory(session.game, session.modeId, session.recorded !== undefined)
@@ -152,13 +154,14 @@ export function App() {
    * Saves a duel as won, lost or quit. One that ended without a winner was none of these, and one
    * the player left before their first answer is only cancelled.
    */
-  function recordDuel(duel: PublicDuel, youId: string, hasPlayed: boolean) {
+  function recordDuel(duel: PublicDuel, youId: string, hasPlayed: boolean, ms: number) {
     const hasQuit = duel.standings.some(({ id, quit }) => id === youId && quit)
     const isDecided = duel.winnerId !== undefined
     const hasStopped = hasQuit || !isDecided
     const event = !hasStopped ? 'gameFinished' : hasPlayed ? 'gameQuit' : 'gameCancelled'
     countUsage({ event, game: 'duel', ruleset: duel.rulesetId, play: 'duel' })
     if (event === 'gameCancelled' || (!hasQuit && !isDecided)) return
+    addDuelToTotals(duel.standings.find(({ id }) => id === youId)?.marks ?? [], ms)
     countPlay('duel')
     if (!hasQuit) earnCoin()
     addDuelToHistory(duel, youId)

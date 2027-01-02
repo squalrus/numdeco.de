@@ -8,6 +8,7 @@ import { deckId, parseDeckId } from '../decks/ids'
 import { MODES } from '../game/modes'
 import { pastDuels, pastGames } from '../results/history'
 import { recentPlays } from '../results/plays'
+import { readTotals } from '../results/totals'
 import { breakMs, type PublicDuel } from './duel'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
 import { progressOf, raceGame, type PublicRace, type Standing } from './race'
@@ -622,7 +623,7 @@ test('a duel: a number, everyone’s answers from the bottom up, and a win, save
   const final = {
     round: 5,
     last: { value: 9, answers: [{ id: 'a', mark: 'fast' as const, ms: 900 }, { id: 'h', mark: 'retried' as const }] },
-    standings: points(1, 3),
+    standings: points(1, 3, { marks: ['retried', 'fast'] }),
     isDecided: true,
     winnerId: 'a',
   }
@@ -636,6 +637,8 @@ test('a duel: a number, everyone’s answers from the bottom up, and a win, save
   screen.getByRole('heading', { name: 'You win!' })
   expect(pastDuels()).toMatchObject([{ points: 3, best: 1, target: 3, players: 2, won: true, quit: false }])
   expect(recentPlays(dayOf(new Date())).at(-1)!.counts).toEqual([0, 0, 0, 0, 0, 1])
+  // One right answer, and the time of both numbers seen here.
+  expect(readTotals()).toEqual({ counts: [0, 0, 0, 0, 0, 1], numbers: 1, ms: 1_800 })
   click('Back to the lobby')
   screen.getByRole('heading', { name: 'Players (2)' })
 })

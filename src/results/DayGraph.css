@@ -8,33 +8,42 @@
   --duel: light-dark(#7a5cd6, #8f74e8);
 }
 
-:is(.graph, .game-list) .daily {
+:is(.graph, .game-list, .stat-cards) .daily {
   background: var(--daily);
 }
 
-:is(.graph, .game-list) .practice {
+:is(.graph, .game-list, .stat-cards) .practice {
   background: var(--practice);
 }
 
-:is(.graph, .game-list) .timeAttack {
+:is(.graph, .game-list, .stat-cards) .timeAttack {
   background: var(--time-attack);
 }
 
-:is(.graph, .game-list) .endless {
+:is(.graph, .game-list, .stat-cards) .endless {
   background: var(--endless);
 }
 
-:is(.graph, .game-list) .picked {
+:is(.graph, .game-list, .stat-cards) .picked {
   background: var(--picked);
 }
 
-:is(.graph, .game-list) .duel {
+:is(.graph, .game-list, .stat-cards) .duel {
   background: var(--duel);
 }
 
 /* Not for one type of game. */
-.graph .weekly {
+.graph .overall {
   background: var(--accent);
+}
+
+/* The same colours as right and wrong answers. */
+.graph .won {
+  background: var(--good);
+}
+
+.graph .lost {
+  background: var(--warn);
 }
 
 /* Marks a card, row or button with its type's colour. What it's in needs a position and hidden overflow. */
@@ -164,6 +173,93 @@
   border-radius: 2px 2px 0 0;
 }
 
+/* Covers the same height as the bars. Only daily decks have a line. */
+.graph-path {
+  position: absolute;
+  top: 1rem;
+  left: 0;
+  width: 100%;
+  height: calc(100% - 1rem);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.graph-path polyline {
+  fill: none;
+  stroke: var(--daily);
+  stroke-width: 2px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Holds its dot at the day's value, and the label above it. */
+.graph-stem {
+  position: relative;
+  flex: none;
+}
+
+.graph-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--surface);
+  transform: translate(-50%, -50%);
+}
+
+.graph-label:has(+ .graph-stem) {
+  margin-bottom: 0.3125rem;
+}
+
+/* Bars of up to 4rem on both sides of the line for 0, each with room for a label. */
+.diverging .graph-line.bottom {
+  top: 9rem;
+}
+
+.diverging .graph-line.middle::after {
+  border-color: var(--edge);
+}
+
+.diverging .graph-days {
+  height: 10rem;
+  border-bottom: none;
+}
+
+.diverging .graph-day {
+  position: relative;
+  height: 4rem;
+}
+
+.diverging .graph-day.chosen {
+  background: none;
+}
+
+/* Over both halves. */
+.diverging .graph-day.chosen::before {
+  position: absolute;
+  inset: 0 0 -5rem;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  content: '';
+}
+
+.graph-below {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  height: 4rem;
+}
+
+.graph-below .graph-bar.lost {
+  margin-top: 1px;
+  border-radius: 0 0 2px 2px;
+}
+
 /* Too narrow for these on a phone, where a tap shows the number above. */
 .graph-label {
   display: none;
@@ -199,6 +295,12 @@
   .graph-bar:first-child,
   .graph-label + .graph-bar {
     border-radius: 4px 4px 0 0;
+  }
+
+  .graph-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    box-shadow: 0 0 0 2px var(--surface);
   }
 }
 

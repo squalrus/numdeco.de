@@ -6,6 +6,9 @@ import { readSetting, saveSetting } from '../settings/storage'
 /** A calendar day in the player's own time zone, such as "2026-12-28". */
 export type Day = string
 
+/** The daily deck started then. */
+export const FIRST_DAILY: Day = '2026-12-01'
+
 /** Fixed apart from Practice's settings, because changing these would change every past daily deck. */
 const SETTINGS: Omit<DeckSettings, 'rulesetId'> = { minDigits: 3, maxDigits: 7, growEvery: 2 }
 

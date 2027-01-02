@@ -9,10 +9,10 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | Score | Ref | Item | Domain | Effort | Value | Now |
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
-| 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
 | 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | Interface | M | M | — |
 | 9 | R120 | [Replace the month calendar with an easier way to browse past days](#replace-the-month-calendar-with-an-easier-way-to-browse-past-days) | Interface | M | M | — |
+| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | Gameplay | S | L | — |
 
 ---
 
@@ -33,7 +33,6 @@ No open items.
 | Score | Ref | Item | Type | Effort | Value | Depends | Now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
-| 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | improvement | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
 | 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | feature | M | M | — | — |
 | 9 | R120 | [Replace the month calendar with an easier way to browse past days](#replace-the-month-calendar-with-an-easier-way-to-browse-past-days) | improvement | M | M | — | — |
@@ -80,20 +79,6 @@ No open items.
 
 Replays already in the history need to keep their tag, and the statistics must keep leaving them out. Also affected: `recorded` on the result screen, the `replay` value in `src/usage/events.ts` with the privacy page's wording in both languages, and README.md (the coins, first tries, the Stats table and the term **Replay**).
 
-#### Review the Stats page as a whole
-
-**Ref:** R102
-**Type:** improvement
-**Depends:** —
-**Why** — The page has grown one section at a time, and each has its own rule for which games it counts. That started with Practice: it's for trying things out, so its games arguably shouldn't move a player's totals, though they're worth keeping in the history. Deciding that for one number at a time would make the page harder to follow, so review all of it together.
-**Notes:** Nothing about Practice changes until the review. List what each section is for and which games it counts, then decide on one rule, or as few as possible, and say on the page what the numbers cover. Today:
-- **Cards at the top** (`StatCards.tsx`): every stored game except duels, including Practice, replays and games that were quit, through `overviewOf` in `src/results/overview.ts`.
-- **Progress by week, numbers by length and numbers missed most** (`progress.ts`): first tries of every type, including Practice and games that were quit.
-- **Games per day** (`plays.ts`): every game of every type, by type.
-- **Best score per day and personal bests** (`SCORED_TYPES` in `overview.ts`, `stats.ts`): one type at a time, so Practice has its own and is never mixed with others. Without replays, quit games and hand-picked decks.
-
-Open questions: whether Practice is left out of the cards and the weekly progress by default, and if so, whether a setting counts it again; whether the page has too many sections, and in what order they belong. Daily decks are played in the Practice mode, and `typeOf` in `plays.ts` files them as Daily, so they must not be dropped with it. Someone who only plays Practice shouldn't find an empty page. Removing replays (R113) would make the rules simpler, so decide on that first if both are planned. README.md has a table of what counts where.
-
 #### Decide on a German Impressum (legal notice)
 
 **Ref:** R54
@@ -116,7 +101,7 @@ Open questions: whether Practice is left out of the cards and the weekly progres
 **Type:** feature
 **Depends:** —
 **Why** — The privacy page says what the browser keeps, but players have no place in the site to see it or to clear it. A menu entry that opens a dialog listing it, with a red clear button that asks first, makes the choice visible.
-**Notes:** The data is in local storage, saved through `src/settings/storage.ts`: results, history, stats, plays, coins, daily scores, daily likes, counts not sent yet, player name, GitHub stars, theme and sound. The lobby someone is in is in session storage (`src/live/membership.ts`). Open questions: whether theme and sound are cleared too or kept; how the dialog is built from `src/shell/Dialog.tsx`, with its entry in `src/shell/MenuButton.tsx`. The dialog's text, in `src/text/en.ts` and `de.ts`, and the privacy page in both languages must say that the data stays in this browser and can be cleared at any time. Clearing doesn't remove the anonymous counts already sent to the server (plays, daily first tries and likes), so a deck played again after clearing is counted again there; that is accepted.
+**Notes:** The data is in local storage, saved through `src/settings/storage.ts`: results, history, stats, plays, totals, coins, daily scores, daily likes, counts not sent yet, player name, GitHub stars, theme and sound. The lobby someone is in is in session storage (`src/live/membership.ts`). Open questions: whether theme and sound are cleared too or kept; how the dialog is built from `src/shell/Dialog.tsx`, with its entry in `src/shell/MenuButton.tsx`. The dialog's text, in `src/text/en.ts` and `de.ts`, and the privacy page in both languages must say that the data stays in this browser and can be cleared at any time. Clearing doesn't remove the anonymous counts already sent to the server (plays, daily first tries and likes), so a deck played again after clearing is counted again there; that is accepted.
 
 #### Match the installed app's colors to the theme
 

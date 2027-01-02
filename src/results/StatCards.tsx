@@ -1,45 +1,55 @@
+import { useState } from 'react'
 import { SegmentText } from '../display/SegmentText'
-import { decimal, useText } from '../text/text'
-import { MAX_SAVED, type PastGame } from './history'
-import { overviewOf } from './overview'
+import { useText } from '../text/text'
+import { typeName } from './DayGraph'
+import type { PastGame } from './history'
+import { PLAY_TYPES, totalOf, type PlayType } from './plays'
+import { gradeStats } from './progress'
+import { readTotals } from './totals'
 
-interface StatCardsProps {
-  games: readonly PastGame[]
-  /** How many duels are stored too. They have no score or pattern to add up. */
-  duels: number
+interface Card {
+  label: string
+  value: string
+  /** Marks the card with the type's colour. */
+  type?: PlayType
 }
 
-/** A few numbers about every game in the history. */
-export function StatCards({ games, duels }: StatCardsProps) {
+/** How many games were played in this browser, of each type too, how good they were and what they add up to. */
+export function StatCards({ games }: { games: readonly PastGame[] }) {
   const t = useText()
-  const overview = overviewOf(games)
-  if (!overview) return null
-  const { numbers, firstTime, ms } = overview
-  const stored = games.length + duels
-  const minutes = Math.max(1, Math.round(ms / 60_000))
-  const cards = [
-    [t.stats.numbersSolved, String(numbers)],
-    [t.stats.firstTime, `${firstTime}%`],
-    [t.stats.perNumber, `${decimal(t, ms / numbers / 1_000)} s`],
-    [t.stats.timePlayed, t.duration(Math.floor(minutes / 60), minutes % 60)],
-  ] as const
+  const [{ counts, numbers, ms }] = useState(readTotals)
+  const all = totalOf(counts)
+  if (all === 0) return null
+
+  const cards: Card[] = [{ label: t.stats.allGames, value: String(all) }]
+  const grades = gradeStats(games)
+  if (grades) cards.push({ label: t.stats.overallGrade, value: grades.overall })
+  PLAY_TYPES.forEach((type, i) => {
+    if (counts[i]! > 0) cards.push({ label: typeName(t, type), value: String(counts[i]), type })
+  })
+  if (numbers > 0) {
+    const minutes = Math.max(1, Math.round(ms / 60_000))
+    cards.push(
+      { label: t.stats.numbersSolved, value: String(numbers) },
+      { label: t.stats.timePlayed, value: t.duration(Math.floor(minutes / 60), minutes % 60) },
+    )
+  }
   return (
     <section>
-      <h2>{stored < MAX_SAVED ? t.stats.storedGames(stored) : t.stats.lastGames(MAX_SAVED)}</h2>
+      <h2>{t.stats.glance}</h2>
       <dl className="stat-cards">
-        {cards.map(([label, value]) => (
+        {cards.map(({ label, value, type }) => (
           <div key={label}>
-            <dt>{label}</dt>
+            <dt>
+              {type && <span className={`type-corner ${type}`} />}
+              {label}
+            </dt>
             <dd>
               <SegmentText text={value} />
             </dd>
           </div>
         ))}
       </dl>
-      <p className="quiet stored-note">
-        {t.stats.stored(MAX_SAVED)}
-        {duels > 0 && ` ${t.stats.withoutDuels}`}
-      </p>
     </section>
   )
 }

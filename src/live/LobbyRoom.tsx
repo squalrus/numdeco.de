@@ -12,7 +12,7 @@ import { CrossIcon } from '../shell/icons'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { countGame, countUsage } from '../usage/usage'
-import { isDueling, MIN_DUELISTS, type DuelSettings, type PublicDuel } from './duel'
+import { ANSWER_LIMIT_MS, isDueling, MIN_DUELISTS, type DuelSettings, type PublicDuel } from './duel'
 import { DuelScreen, playerCount } from './DuelScreen'
 import { GameCard } from './GameCard'
 import { GamePicker } from './GamePicker'
@@ -29,8 +29,8 @@ interface LobbyRoomProps {
   frame: Frame
   /** Saves this player's finished game, like any other. */
   onRecord: (game: Game, modeId: ModeId) => void
-  /** Saves how a duel went for this player. */
-  onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean) => void
+  /** Saves how a duel went for this player, who took this long to answer its numbers. */
+  onRecordDuel: (duel: PublicDuel, youId: string, hasPlayed: boolean, ms: number) => void
   /** With one of the CLOSED codes. */
   onClosed: (reason: number) => void
 }
@@ -106,10 +106,21 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
   useEffect(() => {
     if (freshDuel !== undefined) countDuelStart()
   }, [freshDuel])
+  /** How long this player took for each number of a duel, as far as this page has seen them revealed. */
+  const answerTimes = useRef({ number: 0, byRound: new Map<number, number>() })
+  const timeOfDuel = (number: number) =>
+    answerTimes.current.number === number ? [...answerTimes.current.byRound.values()].reduce((sum, ms) => sum + ms, 0) : 0
+  // Before the duel is saved below, because the last number is revealed in the same message.
+  useEffect(() => {
+    const own = duel?.last?.answers.find(({ id }) => id === youId)
+    if (!duel || !own) return
+    if (answerTimes.current.number !== duel.number) answerTimes.current = { number: duel.number, byRound: new Map() }
+    answerTimes.current.byRound.set(duel.round, own.ms ?? ANSWER_LIMIT_MS)
+  }, [duel, youId])
   const recordDuel = useEffectEvent((duel: DuelState) => {
     if (recorded.current === duel.number || youId === undefined) return
     recorded.current = duel.number
-    onRecordDuel(duel, youId, hasPlayed(duel, youId))
+    onRecordDuel(duel, youId, hasPlayed(duel, youId), timeOfDuel(duel.number))
   })
   useEffect(() => {
     if (finishedDuel) recordDuel(finishedDuel)
@@ -133,7 +144,7 @@ export function LobbyRoom({ membership, frame, onRecord, onRecordDuel, onClosed 
       if (duel && youId !== undefined && isDueling(duel, youId) && recorded.current !== duel.number) {
         recorded.current = duel.number
         const standings = duel.standings.map((one) => (one.id === youId ? { ...one, quit: true } : one))
-        onRecordDuel({ ...duel, standings }, youId, hasPlayed(duel, youId))
+        onRecordDuel({ ...duel, standings }, youId, hasPlayed(duel, youId), timeOfDuel(duel.number))
       }
       if (!race || !ownGame || ownGame.finishedAt !== undefined) return
       const modeId = parseDeckId(race.deckId)?.modeId
