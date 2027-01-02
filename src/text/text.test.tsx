@@ -101,9 +101,8 @@ test('dates and decimals follow the language', () => {
   expect(decimal(TEXTS.en, 1234.56)).toBe('1234.6')
 })
 
-test('every language has a text for every slide and weekday', () => {
+test('every language has a text for every slide', () => {
   for (const text of Object.values(TEXTS)) {
     expect(text.intro.slides).toHaveLength(SLIDES.length)
-    expect(text.calendar.weekdays).toHaveLength(7)
   }
 })

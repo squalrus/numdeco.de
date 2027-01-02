@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useEffectEvent, useMemo, useState, type ReactNode } from 'react'
 import { Changelog } from './changelog/Changelog'
-import { Calendar } from './daily/Calendar'
+import { DailyScreen } from './daily/DailyScreen'
 import { dailyDeck, dayOfDeck, type Day } from './daily/daily'
 import { tellDayPlayed } from './daily/dayLikes'
 import { sendUnsent } from './daily/sending'
@@ -459,7 +459,7 @@ export function App() {
       case 'brokenLink':
         return <BrokenLink onPlay={() => openMode('practice')} onDecline={goToStart} />
       case 'daily':
-        return <Calendar onOpen={openDay} />
+        return <DailyScreen shown={entry.state.daysShown} onShow={(daysShown) => replace(addressOf(entry), { ...entry.state, daysShown })} onOpen={openDay} />
       case 'history':
         return <StatsScreen onView={openDeck} onPractice={() => openMode('practice')} />
       default:

@@ -261,27 +261,29 @@ test('has nothing to delete for a new player', () => {
   expect(localStorage).toHaveLength(0)
 })
 
-test('the calendar shows how many played and liked each day, with one request for a month', async () => {
+test('the Daily page shows how many played and liked each day, with one request for a month', async () => {
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(new Date(2027, 0, 8))
   await open('/daily')
-  await click('Previous month')
   expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2027-01', '?month=2026-12'])
-  expect(screen.getByRole('button', { name: '5, missed, Played 12,345, 2 likes' }).textContent).toContain('12k')
-  screen.getByRole('button', { name: '6, missed, Played 3, 0 likes' })
-  screen.getByRole('button', { name: '7, missed, Played 0, 0 likes' })
+  // Older days of a month that's already there need no other request.
+  await click('Show older days')
+  expect(asked.filter((path) => path.startsWith('?month='))).toHaveLength(2)
+  expect(screen.getByRole('button', { name: 'Sat 5 Dec, missed, Played 12,345, 2 likes' }).textContent).toContain('12,345')
+  screen.getByRole('button', { name: 'Sun 6 Dec, missed, Played 3, 0 likes' })
+  screen.getByRole('button', { name: 'Mon 7 Dec, missed, Played 0, 0 likes' })
   // A day the player played and liked says so, and fills in both icons.
   localStorage.setItem('dailyScores', JSON.stringify({ '2026-12-05': 700 }))
   localStorage.setItem('likedDays', JSON.stringify(['2026-12-05']))
   await open('/daily')
-  await click('Previous month')
-  const own = screen.getByRole('button', { name: '5, score 700, Played 12,345, including you, 2 likes, including yours' })
+  await click('Show older days')
+  const own = screen.getByRole('button', { name: 'Sat 5 Dec, 700 points, Played 12,345, including you, 2 likes, including yours' })
   expect(own.querySelectorAll('.own .icon [fill="currentColor"]')).toHaveLength(2)
-  expect(screen.getByRole('button', { name: '6, missed, Played 3, 0 likes' }).querySelector('.own')).toBeNull()
-  // Without an answer, the calendar still works.
+  expect(screen.getByRole('button', { name: 'Sun 6 Dec, missed, Played 3, 0 likes' }).querySelector('.own')).toBeNull()
+  // Without an answer, the page still works.
   status = undefined
   await open('/daily')
-  screen.getByRole('button', { name: '7, missed' })
+  screen.getByRole('button', { name: 'Thu 7 Jan, missed' })
   vi.useRealTimers()
 })
 
@@ -315,21 +317,21 @@ test('the last days on the home screen show the same counts, also across two mon
   localStorage.setItem('likedDays', JSON.stringify(['2026-12-05']))
   await finishDaily()
   await open('/')
-  screen.getByRole('button', { name: 'December 5, score 700, Played 12,345, including you, 2 likes, including yours' })
-  screen.getByRole('button', { name: 'December 6, missed, Played 3, 0 likes' })
+  screen.getByRole('button', { name: 'Sat 5 Dec, 700 points, Played 12,345, including you, 2 likes, including yours' })
+  screen.getByRole('button', { name: 'Sun 6 Dec, missed, Played 3, 0 likes' })
   asked = []
   vi.setSystemTime(new Date(2027, 0, 2))
   await open('/')
-  expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2026-12', '?month=2027-01'])
+  expect(asked.filter((path) => path.startsWith('?month='))).toEqual(['?month=2027-01', '?month=2026-12'])
   vi.useRealTimers()
 })
 
-test('a button below the calendar opens the meaning of every symbol', async () => {
+test('a button above the days opens the meaning of every symbol', async () => {
   await open('/daily')
   expect(screen.queryByText('Retried')).toBeNull()
   await click('What the symbols mean')
   const legend = screen.getByRole('dialog', { name: 'What the symbols mean' })
-  expect(legend.querySelectorAll('li')).toHaveLength(10)
+  expect(legend.querySelectorAll('li')).toHaveLength(9)
   screen.getByText('Retried')
   await click('Close')
   expect(screen.queryByRole('dialog')).toBeNull()

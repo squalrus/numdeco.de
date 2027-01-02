@@ -359,17 +359,15 @@ export const de: Text = {
     newGame: 'Neues Spiel',
   },
 
-  calendar: {
+  daily: {
     title: 'Tagesdecks',
-    weekdays: ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'],
-    previous: 'Voriger Monat',
-    next: 'Nächster Monat',
+    allDays: 'Alle Tage',
+    showOlder: 'Ältere Tage zeigen',
     legend: 'Was die Symbole bedeuten',
     days: 'Tage',
     completed: ['Gespielt', 'Deine Punkte stehen unter dem Datum.'],
     missed: ['Verpasst', 'Du kannst es noch spielen.'],
     today: ['Heute', 'Um Mitternacht kommt das nächste Deck.'],
-    future: ['Später', 'Öffnet an seinem Tag.'],
     numbers: 'Deine Zahlen',
     numbersHelp: 'Ein kleines Quadrat für jede gelöste Zahl.',
     fast: ['Schnell', 'Beim ersten Mal richtig, in weniger als 2 Sekunden pro Ziffer.'],
@@ -380,10 +378,7 @@ export const de: Text = {
     likes: ['Gefällt', 'So vielen gefällt es. Spiele ein Deck, um es zu markieren.'],
     youToo: ['Auch du', 'Grün und ausgefüllt: Du bist dabei.'],
     playToday: 'Heute spielen',
-    notOpen: ', noch nicht offen',
-    day: (date, isToday, state) => `${date}., ${isToday ? 'heute, ' : ''}${state}`,
-    dayScore: (score) => `${score} Punkte`,
-    dayNotPlayed: 'noch nicht gespielt',
+    notPlayed: 'noch nicht gespielt',
     dayMissed: 'verpasst',
   },
 

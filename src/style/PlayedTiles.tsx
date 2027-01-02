@@ -26,7 +26,7 @@ const HISTORY: readonly PlayedTileProps[] = [
 ]
 
 const DAYS: readonly PlayedTileProps[] = [
-  { type: 'daily', title: 'Fri 1 Jan', isToday: true, everyone: { completed: 5, likes: 0 } },
+  { type: 'daily', title: 'Today', isToday: true, everyone: { completed: 5, likes: 0 } },
   { ...DAILY, title: 'Thu 31 Dec' },
   { type: 'daily', title: 'Wed 30 Dec', score: '640', grade: 'B+', marks: marksOf('fsrsfrfssf'), everyone: { completed: 47, likes: 3 } },
   { type: 'daily', title: 'Tue 29 Dec', everyone: { completed: 38, likes: 2 } },
@@ -65,18 +65,18 @@ export const PLAYED_TILES: readonly Sample[] = [
   {
     name: '.played-tile',
     purpose:
-      'Two in a row on a phone, and more in a wider window. Daily decks have everyone’s counts at the bottom, and other games their facts. A duel has no deck to open, so it isn’t a button. The calendar doesn’t use the tile yet: its samples are a proposal, as a list of days with the newest first.',
+      'Two in a row on a phone, and more in a wider window. Daily decks have everyone’s counts at the bottom, and other games their facts. A duel has no deck to open, so it isn’t a button. Today’s deck has a thick edge, and a day still to play a dashed one.',
     sample: (
       <div className="played-phone">
         {list('History', HISTORY)}
-        {list('Calendar (proposal)', DAYS)}
+        {list('Daily', DAYS)}
       </div>
     ),
   },
   {
     name: 'Squares by length',
     purpose:
-      'Up to 10 numbers: 11px squares with the marks’ own shapes. Up to 40: 5px. Up to 96: 3px. More: 2px, as in today’s day tile. The smaller ones differ only in colour, and the deck’s own page shows their shapes.',
+      'Up to 10 numbers: 11px squares with the marks’ own shapes. Up to 40: 5px. Up to 96: 3px. More: 2px. The smaller ones differ only in colour, and the deck’s own page shows their shapes.',
     sample: (
       <div className="played-phone">
         {list('Endless', [endless('1039', 10), endless('2384', 20), endless('12480', 40), endless('31920', 60), endless('48210', 96), endless('71655', 150)])}

@@ -8,6 +8,8 @@ export interface EntryState {
   opened?: boolean
   /** Set while How it works covers the page. */
   introStep?: number
+  /** How many days the Daily page shows, so going back leads to the same place in it. */
+  daysShown?: number
 }
 
 export interface Entry {

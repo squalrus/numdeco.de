@@ -1,4 +1,3 @@
-import { dayState } from '../daily/daily'
 import type { DayCounts } from '../daily/dayCounts'
 import { SegmentDisplay } from '../display/SegmentDisplay'
 import type { Mark } from '../game/game'
@@ -40,7 +39,7 @@ export function PlayedTile({ type, title, score, grade, marks = [], facts, every
   const className = state ? `played-tile ${state}` : 'played-tile'
   const label = [
     title,
-    hasPlayed ? `${score.replace(':', ' : ')} ${t.pointsUnit}` : dayState(t, undefined, isToday),
+    hasPlayed ? `${score.replace(':', ' : ')} ${t.pointsUnit}` : isToday ? t.daily.notPlayed : t.daily.dayMissed,
     grade && `${t.result.grade} ${grade}`,
     ...countsOf(marks).map(([mark, count]) => `${count} ${t.marks[mark]}`),
     facts,
