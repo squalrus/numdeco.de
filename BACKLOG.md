@@ -10,9 +10,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | Gameplay | S | L | — |
 | 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | Interface | S | L | — |
 | 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
+| 5 | R84 | [Consider IndexedDB for game records](#consider-indexeddb-for-game-records) | Platform | M | L | — |
 
 ---
 
@@ -24,9 +24,7 @@ No open items.
 
 ### Gameplay
 
-| Score | Ref | Item | Type | Effort | Value | Depends | Now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | feature | S | L | — | — |
+No open items.
 
 ### Interface
 
@@ -52,14 +50,6 @@ No open items.
 ### Number engine
 
 ### Gameplay
-
-#### Add a distinct sound for GO in the countdown
-
-**Ref:** R117
-**Type:** feature
-**Depends:** —
-**Why** — The countdown plays the same beep for 3, 2 and 1, so the start has no sound of its own. A longer tone for GO would mark the moment the answers begin.
-**Notes:** Planned sounds: a beep for 3, 2 and 1, then a longer one for GO. `SecondsToStart` in `src/game/GetReady.tsx` plays `count` for the last three seconds, for games, races and duels alike. It's gone from the screen at 0, so GO has to be played when the first number appears. Every sound theme in `src/sound/sounds.ts` has its own `count`, so each needs a longer one for GO. Open questions: whether the screen also shows the word GO, which would delay the first number or cover it, and whether the sound plays between a duel's numbers too.
 
 ### Interface
 

@@ -4,6 +4,7 @@ import { DigitEntry } from '../entry/DigitEntry'
 import type { Mark } from '../game/game'
 import { SecondsToStart } from '../game/GetReady'
 import { useSecondsTo } from '../game/useSecondsTo'
+import { useStartSound } from '../game/useStartSound'
 import { Prompt } from '../numbers/Prompt'
 import { RULESETS } from '../numbers/numberToWords'
 import { MarkIcon, Squares } from '../results/RunPattern'
@@ -45,6 +46,8 @@ export function DuelScreen({ lobby, you, duel, isLost, frame, onDone, send, gues
   const t = useText()
   const { round, value, last, isDecided, isOver, winnerId, ownGuess, shownAt, rulesetId } = duel
   const seconds = useSecondsTo(value === undefined && !isOver ? shownAt : undefined)
+  // Only the first number has a countdown with sounds. Between numbers, the reveal has its own.
+  useStartSound(isOver ? undefined : value !== undefined ? 'started' : last ? undefined : 'counting')
   const isHost = lobby.hostId === you.id
   const isPlaying = isDueling(duel, you.id)
   const own = duel.standings.find(({ id }) => id === you.id)

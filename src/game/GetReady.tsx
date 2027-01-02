@@ -5,6 +5,7 @@ import { playSound } from '../sound/sounds'
 import { useText } from '../text/text'
 import { gameRules } from './titles'
 import { useSecondsTo } from './useSecondsTo'
+import { useStartSound } from './useStartSound'
 import './GetReady.css'
 
 interface GetReadyProps extends DeckInMode {
@@ -47,5 +48,6 @@ interface AfterCountdownProps extends DeckInMode {
 /** Shows a game once its countdown is over, so nobody sees the first number early. */
 export function AfterCountdown({ startsAt, children, ...game }: AfterCountdownProps) {
   const seconds = useSecondsTo(startsAt)
+  useStartSound(seconds > 0 ? 'counting' : 'started')
   return seconds > 0 ? <GetReady seconds={seconds} {...game} /> : children
 }

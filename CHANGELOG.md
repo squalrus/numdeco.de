@@ -2,6 +2,12 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.4.0] — 2027-01-02
+
+### Added
+
+- **A sound for the start of a game.** After the beeps for 3, 2 and 1, a longer one marks the moment the first number appears, in games, races and duels. Each sound from the store has its own. It isn't played between a duel's numbers, which have no beeps either, or for someone who arrives after the start. (Ref R117; `src/sound/sounds.ts`, `src/game/useStartSound.ts`, `src/game/GetReady.tsx`, `src/live/RaceScreen.tsx`, `src/live/DuelScreen.tsx`)
+
 ## [1.3.0] — 2027-01-01
 
 ### Added
