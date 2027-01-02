@@ -10,9 +10,9 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
-| 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | Interface | M | M | — |
 | 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | Gameplay | S | L | — |
 | 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | Interface | S | L | — |
+| 7 | R96 | [Sync games between devices with a code, without accounts](#sync-games-between-devices-with-a-code-without-accounts) | Platform | L | M | — |
 
 ---
 
@@ -34,7 +34,6 @@ No open items.
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 9 | R54 | [Decide on a German Impressum (legal notice)](#decide-on-a-german-impressum-legal-notice) | limitation | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
-| 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | feature | M | M | — | — |
 | 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | bug | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
@@ -93,14 +92,6 @@ Replays already in the history need to keep their tag, and the statistics must k
 **Depends:** —
 **Why** — The privacy text is long and is kept as strings in `src/text/en.ts` and `de.ts`, which makes it hard to read and edit as a whole. Markdown would let the text be read, reviewed and changed as prose, like the README.
 **Notes:** Open questions: how the German version is kept in step with the English one (today the build fails if a translation is missing, and a Markdown file would need its own check); whether the page keeps its headings, links and the wording tied to features such as daily decks' counts and likes; and how the Markdown is turned into the page, using the same build step as the other pages in `scripts/pageHtml.ts`. Check the wording on what the browser saves and what the server stores against the code at the same time.
-
-#### Show and clear saved data in the menu
-
-**Ref:** R116
-**Type:** feature
-**Depends:** —
-**Why** — The privacy page says what the browser keeps, but players have no place in the site to see it or to clear it. A menu entry that opens a dialog listing it, with a red clear button that asks first, makes the choice visible.
-**Notes:** The data is in local storage, saved through `src/settings/storage.ts`: results, history, stats, plays, totals, coins, daily scores, daily likes, counts not sent yet, player name, GitHub stars, theme and sound. The lobby someone is in is in session storage (`src/live/membership.ts`). Open questions: whether theme and sound are cleared too or kept; how the dialog is built from `src/shell/Dialog.tsx`, with its entry in `src/shell/MenuButton.tsx`. The dialog's text, in `src/text/en.ts` and `de.ts`, and the privacy page in both languages must say that the data stays in this browser and can be cleared at any time. Clearing doesn't remove the anonymous counts already sent to the server (plays, daily first tries and likes), so a deck played again after clearing is counted again there; that is accepted.
 
 #### Match the installed app's colors to the theme
 

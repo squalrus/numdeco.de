@@ -244,7 +244,7 @@ const SOUNDS: Record<SoundStyle, Record<Sound, readonly Tone[]>> = {
   },
 }
 
-const SOUND_KEY = 'sound'
+export const SOUND_KEY = 'sound'
 /** A sound that can't start within this many milliseconds isn't played at all. */
 const LATEST_MS = 500
 

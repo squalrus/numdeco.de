@@ -30,7 +30,8 @@ export function useStars(): number | undefined {
   return stars
 }
 
-function savedStars(): number | undefined {
+/** The count from the last hour, if there is one. */
+export function savedStars(): number | undefined {
   try {
     const saved = JSON.parse(readSetting(STARS_KEY) ?? 'null') as { count?: unknown; at?: unknown } | null
     const fresh = typeof saved?.at === 'number' && Date.now() - saved.at < MAX_AGE_MS

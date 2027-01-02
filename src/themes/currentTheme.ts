@@ -4,7 +4,7 @@ import { readSetting, saveSetting } from '../settings/storage'
 import { isThemeId, type ThemeId } from './themes'
 
 // index.html reads the same key to set the theme before the page first draws.
-const THEME_KEY = 'theme'
+export const THEME_KEY = 'theme'
 
 function currentTheme(): ThemeId {
   // The page's own comes first, because browsers can block storage.

@@ -185,6 +185,14 @@ export const PrivacyIcon = ({ size = 20 }: IconProps) => (
   </Icon>
 )
 
+/** A cylinder, the usual sign for stored data. */
+export const DataIcon = ({ size = 20 }: IconProps) => (
+  <Icon size={size}>
+    <ellipse cx="12" cy="6" rx="7" ry="3" />
+    <path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3" />
+  </Icon>
+)
+
 /** A flag. */
 export const ReportIcon = ({ size = 20 }: IconProps) => (
   <Icon size={size}>

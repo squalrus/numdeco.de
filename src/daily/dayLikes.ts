@@ -37,7 +37,8 @@ export async function monthCounts(month: string): Promise<Map<Day, DayCounts> | 
   return new Map(((await response.json()) as CountedDay[]).map(({ day, ...counts }) => [day, counts]))
 }
 
-function likedDays(): Day[] {
+/** Every day whose deck the player likes. */
+export function likedDays(): Day[] {
   try {
     const saved: unknown = JSON.parse(readSetting(LIKED_KEY) ?? '[]')
     return Array.isArray(saved) ? saved.filter((day): day is Day => typeof day === 'string' && isDay(day)) : []

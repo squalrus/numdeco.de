@@ -2,6 +2,17 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.3.0] — 2027-01-01
+
+### Added
+
+- **Saved data in the menu.** A dialog lists what this browser has saved, such as games, coins and the name used in lobbies, and a red button clears it after asking. The theme and sound in use stay, but coins and what they bought go. Public totals that already counted a play or like don't change, so a daily deck played again after clearing is counted again. (Ref R116; `src/settings/SavedData.tsx`, `src/settings/clearSaved.ts`, `src/shell/MenuButton.tsx`)
+- **A red button** for deleting something, also on the designers' page, `/style`. (Ref R116; `src/index.css`, `src/style/patterns.ts`)
+
+### Changed
+
+- **The privacy page** says in both languages how to clear what the browser saves, and what clearing doesn't change. (Ref R116; `src/text/`)
+
 ## [1.2.12] — 2027-01-01
 
 ### Changed

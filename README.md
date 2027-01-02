@@ -109,7 +109,7 @@ A game without mistakes always gets at least a B, however slow. The limits are i
 
 ## Look
 
-The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has sound, theme, the coins and a menu, which holds the language, About, What's new with the version, Privacy, and the links to GitHub and the publisher. There is no footer, so phones have more room. While playing, the header keeps only what a game needs, and the navigation, menu and background are hidden, so little distracts from the number.
+The design uses the Barlow typeface, one accent colour and alarm-clock digits. The header has sound, theme, the coins and a menu, which holds the language, About, What's new with the version, Privacy, **Saved data**, and the links to GitHub and the publisher. There is no footer, so phones have more room. While playing, the header keeps only what a game needs, and the navigation, menu and background are hidden, so little distracts from the number.
 
 `/style` shows every colour, theme, sound, button, icon, text style, card, tile and count, with what each is for. It's for designers, only in English, and nothing links to it.
 
@@ -126,6 +126,8 @@ The site targets people looking for German numbers practice. Stats, the lobby an
 ## Privacy
 
 The page at `/privacy` and `/de/privacy` says what happens to visitors' data. Update it, and its date in [src/pages/Privacy.tsx](./src/pages/Privacy.tsx), before the site saves something new in the browser or contacts another service. A test fails when either changes.
+
+**Saved data** in the menu lists what the browser has saved, and clears it after asking. The theme and sound in use stay, but coins and purchases go. Counts already sent to our server stay too, so a daily deck played again after clearing is counted again. Anything new the site saves is cleared as well, unless [src/settings/clearSaved.ts](./src/settings/clearSaved.ts) keeps it, but it needs its own row in [src/settings/SavedData.tsx](./src/settings/SavedData.tsx).
 
 ## Usage Counter
 
@@ -147,7 +149,7 @@ ORDER BY hour DESC;
 
 Other decks have no counts. Players could publish hand-picked decks until 1.1.3, and like generated ones until 1.2.0. The server deletes those when it starts, and the browser deletes what it saved about them.
 
-A first try counts whether it's played alone or in a race, once per browser, and also if it was quit, because it's the recorded one. A cancelled game doesn't count. First tries and likes that don't reach the server are kept in the browser and sent again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once.
+A first try counts whether it's played alone or in a race, once per browser until its saved data is cleared, and also if it was quit, because it's the recorded one. A cancelled game doesn't count. First tries and likes that don't reach the server are kept in the browser and sent again when it's back online or the site is next opened, for up to 30 days. Each message has a random code of its own, which the server remembers for 30 days, so one that arrives twice counts once.
 
 Each browser counts each thing once, and not for replays. Someone determined can still fake counts, so the server limits how many one visitor can send, and nothing ranks players or decks.
 
@@ -192,6 +194,7 @@ Use these words the same way in the code, the interface and the docs.
 | **Coin** | What a finished game earns, to spend in the store. Has no value outside the game. |
 | **Sound** | A style for all the short sounds in a game. Everyone has the default, called "On"; the others cost coins. |
 | **Store** | The dialog where coins buy themes and sounds. |
+| **Saved data** | Everything the site keeps in this browser, such as games, coins and the player's name. Players can see and clear it from the menu. |
 | **Usage counter** | Our own hourly totals of page visits, games and a few actions, without anything about who they came from. |
 | **Visit** | One opening of a page, including moving to it within the site. Not a person: reloading counts again. |
 
