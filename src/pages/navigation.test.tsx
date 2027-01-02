@@ -114,7 +114,7 @@ test('a game in Stats opens its deck’s page, which leads back there', () => {
   for (let i = 0; i < 10; i++) type(challengeAt(DECK, i)!.value)
   open('/stats')
   // The first is the personal best, and the last is the game itself.
-  fireEvent.click(screen.getAllByRole('button', { name: 'View Practice' }).at(-1)!)
+  fireEvent.click(screen.getAllByRole('button', { name: /^Practice, / }).at(-1)!)
   expect(address()).toBe(deckLink('', DECK, 'practice', 0))
   click('Play again for fun')
   screen.getByText('1 / 10')

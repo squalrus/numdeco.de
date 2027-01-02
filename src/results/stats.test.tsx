@@ -145,8 +145,8 @@ test('the result compares with the best so far, and Stats shows it', () => {
   fireEvent.click(screen.getByRole('link', { name: 'Stats' }))
   screen.getByRole('heading', { name: 'Personal bests' })
   screen.getByText(/^3 decks · .* s · 100%$/)
-  // The best game was the one without mistakes. Its row leads to that deck's page.
-  fireEvent.click(screen.getAllByRole('button', { name: 'View Practice' })[0]!)
+  // The best game was the one without mistakes. Its tile leads to that deck's page.
+  fireEvent.click(screen.getAllByRole('button', { name: /^Practice, / })[0]!)
   expect(screen.getByRole('list', { name: 'How each number went' }).textContent).toBe('10 fast')
 
   // Without its game, the best still shows, with nothing to view.
@@ -155,5 +155,5 @@ test('the result compares with the best so far, and Stats shows it', () => {
   window.history.replaceState(null, '', '/stats')
   render(<App />)
   screen.getByText(/^3 decks/)
-  expect(screen.queryByRole('button', { name: /^View/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /^Practice, / })).toBeNull()
 })

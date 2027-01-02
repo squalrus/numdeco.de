@@ -421,8 +421,6 @@ export const en = {
 
   stats: {
     title: 'Stats',
-    /** Opens the page of a game's deck. */
-    view: 'View',
     lastGames: (count: number) => `Your last ${count} games`,
     /** Used until there are more games than fit. */
     storedGames: (count: number) => (count === 1 ? 'Your first game' : `All your ${count} games`),
@@ -556,7 +554,7 @@ export const en = {
       'For this, we store only these totals. They contain no IP address, no ID for you or your browser, and no decks, numbers or scores, so we can’t tell who did what, or whether two visits came from the same person. Cloudflare receives your IP address and what your browser says about itself with each message, and the server uses the IP address briefly to limit how many one visitor can send.',
     dailyCounts: 'Played daily decks and likes',
     dayLikes:
-      'When you finish a daily deck on your first try, or quit it after your first answer, alone or in a race, or when you like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of first tries or likes. Your browser asks for these totals to show them: for one day on the home screen, under Daily, on a daily deck’s page and with its result, and for whole months on the home screen and under Daily. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
+      'When you finish a daily deck on your first try, or quit it after your first answer, alone or in a race, or when you like one, your browser tells the server which day it’s for, and the server adds one to that day’s public total of first tries or likes. Your browser asks for these totals to show them: for one day on the home screen, under Daily, on a daily deck’s page and with its result, and for whole months on the home screen, under Daily and, for the daily decks among your games, in Stats. Everyone can see both. The server stores only the totals: nothing about you, no scores, and not who did what. It uses your IP address briefly to limit how many messages one visitor can send. It hears nothing about any other deck, except one you play with friends.',
     resending:
       'If one of these messages doesn’t get through, your browser keeps it and tries again for up to 30 days. Each has a random code of its own, so the server doesn’t count it twice. The server stores the code and when it arrived, but not what it was for, and deletes it after 30 days, when the next message arrives. No code is used for a second message, so they can’t show which messages came from the same person.',
     browser: 'What your browser saves',

@@ -12,7 +12,7 @@ Candidates, not commitments. [How scoring, sorting, and shipping work](#backlog-
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | Interface | M | M | — |
 | 9 | R113 | [Remove replays](#remove-replays) | Interface | M | M | — |
 | 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | Interface | M | M | — |
-| 7 | R117 | [Add a distinct sound for GO in the countdown](#add-a-distinct-sound-for-go-in-the-countdown) | Gameplay | S | L | — |
+| 9 | R120 | [Replace the month calendar with an easier way to browse past days](#replace-the-month-calendar-with-an-easier-way-to-browse-past-days) | Interface | M | M | — |
 
 ---
 
@@ -36,6 +36,8 @@ No open items.
 | 9 | R102 | [Review the Stats page as a whole](#review-the-stats-page-as-a-whole) | improvement | M | M | — | — |
 | 9 | R113 | [Remove replays](#remove-replays) | improvement | M | M | — | — |
 | 9 | R116 | [Show and clear saved data in the menu](#show-and-clear-saved-data-in-the-menu) | feature | M | M | — | — |
+| 9 | R120 | [Replace the month calendar with an easier way to browse past days](#replace-the-month-calendar-with-an-easier-way-to-browse-past-days) | improvement | M | M | — | — |
+| 7 | R118 | [Match the installed app's colors to the theme](#match-the-installed-apps-colors-to-the-theme) | bug | S | L | — | — |
 | 5 | R87 | [Move the privacy page to Markdown](#move-the-privacy-page-to-markdown) | improvement | M | L | — | — |
 
 ### Platform
@@ -115,6 +117,24 @@ Open questions: whether Practice is left out of the cards and the weekly progres
 **Depends:** —
 **Why** — The privacy page says what the browser keeps, but players have no place in the site to see it or to clear it. A menu entry that opens a dialog listing it, with a red clear button that asks first, makes the choice visible.
 **Notes:** The data is in local storage, saved through `src/settings/storage.ts`: results, history, stats, plays, coins, daily scores, daily likes, counts not sent yet, player name, GitHub stars, theme and sound. The lobby someone is in is in session storage (`src/live/membership.ts`). Open questions: whether theme and sound are cleared too or kept; how the dialog is built from `src/shell/Dialog.tsx`, with its entry in `src/shell/MenuButton.tsx`. The dialog's text, in `src/text/en.ts` and `de.ts`, and the privacy page in both languages must say that the data stays in this browser and can be cleared at any time. Clearing doesn't remove the anonymous counts already sent to the server (plays, daily first tries and likes), so a deck played again after clearing is counted again there; that is accepted.
+
+#### Match the installed app's colors to the theme
+
+**Ref:** R118
+**Type:** bug
+**Depends:** —
+**Issue:** [#52](https://github.com/squalrus/numdeco.de/issues/52)
+**Why** — Installed on an Android phone, the app seems to take its colors from the manifest, not from the theme the player chose. With a dark theme, the phone's bars around the app would stay light.
+**Notes:** `public/site.webmanifest` has one fixed light color, `#F6F5F1`, as both `theme_color` and `background_color`, and nothing sets a `theme-color` meta tag. The issue suggests a dynamic manifest. A `theme-color` tag that follows the theme may be simpler: set it in `index.html` before the page first draws, where the saved theme is already read, and again in `previewTheme` in `src/themes/currentTheme.ts`. With no theme chosen, it should follow the device's light or dark setting. Each theme's background is in `src/themes/themes.css` and `src/index.css`. To check on an Android phone: that the tag changes the bars in the installed app, and whether the splash screen still uses the manifest's color, which may have to be accepted.
+
+#### Replace the month calendar with an easier way to browse past days
+
+**Ref:** R120
+**Type:** improvement
+**Depends:** —
+**Issue:** [#53](https://github.com/squalrus/numdeco.de/issues/53)
+**Why** — The Daily page shows one calendar month at a time, so early in a month most of it is days that aren't open yet, and recent days are a page back. Scrolling back through previous days would keep the ones that can be played in view.
+**Notes:** The days should use `PlayedTile` in `src/results/PlayedTile.tsx`, as the history does, and so should the home screen's last days (`RecentDays` in `src/daily/DailyCards.tsx`). `DayTile` can then go. The **Played tiles** section of `/style` has a proposal. How to scroll is open: the issue only suggests something other than an actual month, with a way to scroll to previous days. One option is a list or grid of tiles with the newest first, which loads older days as the player scrolls, back to the first daily deck in December 2026. `src/daily/Calendar.tsx` has the month, its weekdays and its buttons, and `src/daily/useMonthCounts.ts` gets everyone's plays and likes by month, so older months should be asked for only when they come into view. Keep it usable with a keyboard and a screen reader. Also affected: the legend (`src/daily/CalendarLegend.tsx`), the texts under `calendar` in `src/text/en.ts` and `de.ts`, README.md where it mentions the calendar, and the privacy page if it says how many months are asked for.
 
 ### Platform
 
