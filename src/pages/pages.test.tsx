@@ -4,9 +4,11 @@ import { afterEach, expect, test } from 'vitest'
 import indexHtml from '../../index.html?raw'
 import netlify from '../../netlify.toml?raw'
 import sitemap from '../../public/sitemap.xml?raw'
-import { fillPage, PAGE_FILES } from '../../scripts/pageHtml'
+import { fillPage, PAGE_FILES, pageColours } from '../../scripts/pageHtml'
 import { App } from '../App'
+import { coloursIn } from '../style/readCss'
 import { TEXTS } from '../text/text'
+import { THEME_IDS } from '../themes/themes'
 import { isListed, LANGUAGES, PAGES, pageAddress, pageLanguages } from './address'
 
 afterEach(() => {
@@ -89,6 +91,28 @@ test('titles and descriptions fit in search results', () => {
       expect(description.length).toBeLessThanOrEqual(160)
     }
   }
+})
+
+test('every theme colours the phone’s bars from the start', () => {
+  const colours = pageColours()
+  expect(Object.keys(colours).sort()).toEqual([...THEME_IDS].sort())
+  const page = coloursIn('index.css').find(({ name }) => name === 'page')!
+  const html = fillPage(indexHtml, 'start', 'en')
+  expect(html).toContain(`media="(prefers-color-scheme: light)" content="${page.light}"`)
+  expect(html).toContain(`media="(prefers-color-scheme: dark)" content="${page.dark}"`)
+
+  // Runs the script from the page, as the browser does before it draws.
+  const start = (saved?: string) => {
+    document.head.innerHTML = html.match(/<meta name="theme-color".*>/g)!.join('')
+    if (saved) localStorage.setItem('theme', saved)
+    new Function(/<script>([\s\S]*?)<\/script>/.exec(html)![1]!)()
+    return [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')].map(({ content }) => content)
+  }
+  expect(start()).toEqual([page.light, page.dark])
+  expect(start('gone')).toEqual([page.light, page.dark])
+  expect(start('ocean')).toEqual([colours.ocean, colours.ocean])
+  document.head.innerHTML = ''
+  delete document.documentElement.dataset.theme
 })
 
 // If this fails, the privacy page may no longer be true. Update it along with this list.

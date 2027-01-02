@@ -71,6 +71,23 @@
   --unlit: #182a1e;
 }
 
+:is(:root, .theme-tile)[data-theme='coffee'] {
+  color-scheme: dark;
+  --page: #211713;
+  --surface: #32241d;
+  --key: #443229;
+  --ink: #f7ebdd;
+  --quiet: #cdb5a0;
+  --line: #54402f;
+  --edge: #9a7d68;
+  --accent: #eeb98a;
+  --on-accent: #2b1708;
+  --warn: #ff9a8a;
+  --good: #9bd67f;
+  --gold: #f0cd5a;
+  --unlit: #2c201a;
+}
+
 :is(:root, .theme-tile)[data-theme='rose'] {
   color-scheme: light;
   --page: #fdebf0;

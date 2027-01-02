@@ -4,11 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content="__PAGE_DESCRIPTION__" />
+    <!-- Colours the phone's bars around the page, also in the installed app. The colours come from src/themes/themes.css. -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="__PAGE_LIGHT__" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="__PAGE_DARK__" />
     <script>
       // Set a saved theme before the page draws, so it doesn't flash the other one.
       try {
         const theme = localStorage.getItem('theme')
         if (theme) document.documentElement.dataset.theme = theme
+        const colour = __PAGE_COLOURS__[theme]
+        if (colour) for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.content = colour
       } catch {}
     </script>
     <!-- The .ico is for browsers that can't show the SVG. -->

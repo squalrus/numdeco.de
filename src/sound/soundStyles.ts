@@ -4,15 +4,16 @@ export const SOUND_PRICES = {
   /** The sounds everyone has. */
   on: 0,
   marimba: 5,
-  bells: 10,
-  frog: 15,
-  alarmClock: 20,
-  duck: 25,
-  arcade: 30,
-  fantasy: 35,
+  touchtone: 10,
+  bells: 15,
+  frog: 20,
+  alarmClock: 25,
+  duck: 30,
+  arcade: 35,
   synth: 40,
-  cartoon: 50,
-  ufo: 60,
+  cartoon: 45,
+  ufo: 50,
+  fantasy: 60,
 } as const
 
 export type SoundChoice = keyof typeof SOUND_PRICES

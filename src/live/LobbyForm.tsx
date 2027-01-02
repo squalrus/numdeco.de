@@ -19,10 +19,13 @@ type Problem = CreateProblem | 'name' | 'code'
 
 const NAME_KEY = 'playerName'
 
+/** The name last used in a lobby. */
+export const savedName = () => readSetting(NAME_KEY) ?? undefined
+
 /** Asks for a name, and creates a lobby or joins one. */
 export function LobbyForm({ code: invitedTo, onEnter, onBack }: LobbyFormProps) {
   const t = useText()
-  const [name, setName] = useState(() => readSetting(NAME_KEY) ?? '')
+  const [name, setName] = useState(() => savedName() ?? '')
   const [role, setRole] = useState<Role>('player')
   const [codeText, setCodeText] = useState('')
   const [problem, setProblem] = useState<Problem>()

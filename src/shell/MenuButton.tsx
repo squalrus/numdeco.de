@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { pageAddress } from '../pages/address'
+import { SavedData } from '../settings/SavedData'
 import { useText } from '../text/text'
 import { Dialog } from './Dialog'
 import { CodeIcon, GamepadIcon, InfoIcon, MenuIcon, NewsIcon, PrivacyIcon, ReportIcon, StarIcon } from './icons'
@@ -14,7 +15,7 @@ export interface MenuProps {
   onOpen: (address: string) => void
 }
 
-/** Opens a dialog with the language and the pages few players need. Left out while playing. */
+/** Opens a dialog with the language, the saved data and the pages few players need. Left out while playing. */
 export function MenuButton({ language, onOpen }: MenuProps) {
   const t = useText()
   const [isOpen, setIsOpen] = useState(false)
@@ -68,6 +69,9 @@ function Menu({ language, onOpen }: { language: ReactNode; onOpen: MenuProps['on
           </PageLink>
         </li>
       ))}
+      <li>
+        <SavedData />
+      </li>
       <li>
         <a href="https://github.com/squalrus/numdeco.de/issues/new/choose">
           <ReportIcon />

@@ -2,6 +2,41 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.5.0] — 2027-01-02
+
+### Added
+
+- **Touchtone, a new sound in the store.** It sounds like a push-button phone, for 10 coins. Each key plays its own pair of tones, the ones real phones use, for as long as it's held, with Clear as the star key and Enter as the hash key in duels. The countdown rings, a game starts with an answering machine's beep, a wrong answer is a busy line, and a game ends with a tune played on the keys. (`src/sound/sounds.ts`, `src/sound/soundStyles.ts`, `src/entry/DigitEntry.tsx`, `src/live/DuelScreen.tsx`, `src/text/`)
+- **Coffee, a new dark theme.** Warm browns for 15 coins, so there are now as many dark themes as light ones in the store. (`src/themes/themes.css`, `src/themes/themes.ts`, `src/text/`)
+
+### Changed
+
+- **Sound prices.** Fantasy is now the most expensive, at 60 coins instead of 35. Bells, Frog, Alarm, Duck and Arcade cost 5 more, Cartoon 5 less and UFO 10 less. Sounds already bought stay. (`src/sound/soundStyles.ts`)
+- **Keys sound as soon as the mouse presses them**, not when it lets go. Touches and the keyboard already did. (`src/entry/DigitEntry.tsx`)
+
+## [1.4.1] — 2027-01-02
+
+### Fixed
+
+- **The installed app's bars match the theme.** A phone's bars around the page take the background colour of the chosen theme, in the installed app and in browsers that colour them. They used to stay light, whatever the theme. Without a chosen theme, they follow the device's light or dark setting. The splash screen stays light, because its colour comes from the manifest, which can't know the theme. (Ref R118, issue #52; `index.html`, `scripts/pageHtml.ts`, `src/themes/currentTheme.ts`)
+
+## [1.4.0] — 2027-01-02
+
+### Added
+
+- **A sound for the start of a game.** After the beeps for 3, 2 and 1, a longer one marks the moment the first number appears, in games, races and duels. Each sound from the store has its own. It isn't played between a duel's numbers, which have no beeps either, or for someone who arrives after the start. (Ref R117; `src/sound/sounds.ts`, `src/game/useStartSound.ts`, `src/game/GetReady.tsx`, `src/live/RaceScreen.tsx`, `src/live/DuelScreen.tsx`)
+
+## [1.3.0] — 2027-01-01
+
+### Added
+
+- **Saved data in the menu.** A dialog lists what this browser has saved, such as games, coins and the name used in lobbies, and a red button clears it after asking. The theme and sound in use stay, but coins and what they bought go. Public totals that already counted a play or like don't change, so a daily deck played again after clearing is counted again. (Ref R116; `src/settings/SavedData.tsx`, `src/settings/clearSaved.ts`, `src/shell/MenuButton.tsx`)
+- **A red button** for deleting something, also on the designers' page, `/style`. (Ref R116; `src/index.css`, `src/style/patterns.ts`)
+
+### Changed
+
+- **The privacy page** says in both languages how to clear what the browser saves, and what clearing doesn't change. (Ref R116; `src/text/`)
+
 ## [1.2.12] — 2027-01-01
 
 ### Changed
@@ -44,7 +79,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 - **Games and personal bests in Stats are tiles.** Each shows its score, grade and a square for each number, with two in a row on most phones and more in wider windows. Pressing one opens its deck's page. Phones now show the squares and their explanation too. A duel shows its result and number of players, but not how many points it was played to. The calendar and the home screen keep their own tiles for now. (Ref R119, issue #53 (part); `src/results/PlayedTile.tsx`, `src/results/StatsScreen.tsx`, `src/results/RunPattern.tsx`)
 - **Everyone's plays and likes on daily decks in Stats.** They take the place of the time and accuracy, which still show if the server can't be reached. For this, Stats asks the server for the totals of each month with a daily deck among the player's games. The privacy page says so in both languages. (Ref R119; `src/results/StatsScreen.tsx`, `src/daily/useMonthCounts.ts`, `src/text/`)
 - **The designers' page.** `/style` shows the new tile in all its states, with a proposal for the calendar. (Ref R119; `src/style/PlayedTiles.tsx`, `src/style/StylePage.tsx`)
-- **Backlog.** Adds matching the installed app's colors to the theme (Ref R118, issue #52) and an easier way to browse past days (Ref R120, issue #53). They don't ship here. (`BACKLOG.md`)
 
 ### Removed
 
@@ -52,10 +86,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 - **The ruleset on games in Stats.** A deck's page still has it, and personal bests show it when they span more than one. (Ref R119; `src/results/StatsScreen.tsx`)
 
 ## [1.2.9] — 2027-01-01
-
-### Changed
-
-- **Backlog.** Adds showing and clearing saved data in the menu (Ref R116) and a sound of its own for the start of a game (Ref R117). They don't ship here. (`BACKLOG.md`)
 
 ### Fixed
 
@@ -75,7 +105,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 - **Likes show at zero.** Daily decks nobody likes yet show 0, as plays already did. Both stay hidden while the server can't be reached. (`src/daily/Likes.tsx`, `src/daily/DayTile.tsx`)
 - **A tighter picture to share.** The picture of a score has less empty space and is as tall as what's on it, instead of always square. (`src/share/scorePicture.ts`)
 - **The designers' page.** `/style` has its navigation at the side and uses the width of a desktop window. It adds likes and plays, day tiles, mode cards, menu rows and the symbol-only header button, and corrects outdated samples. (`src/style/`)
-- **Backlog.** Adds keeping an accidental zoom from moving the phone navigation (Ref R115, issue #49). It doesn't ship here. (`BACKLOG.md`)
 
 ### Removed
 
@@ -92,7 +121,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 ### Changed
 
 - **Everything secondary is in the menu.** It now has the number language, About, What's new with the version, Privacy, reporting an issue, GitHub and the publisher, each with an icon. Sound and theme are back in the header on every screen, beside the coins. (Ref R112; `src/shell/MenuButton.tsx`, `src/shell/Shell.tsx`, `src/settings/RulesetPicker.tsx`, `src/shell/icons.tsx`)
-- **Backlog.** Adds more vertical spacing on the duel screen between numbers (Ref R114). It doesn't ship here. (`BACKLOG.md`)
 
 ### Removed
 
@@ -120,7 +148,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 ### Changed
 
 - **10 seconds between a duel's numbers.** The next number always comes 10 seconds after the last one ended, including the reveal, so everyone can get ready. Before, it took 4.6 to 6.5 seconds, depending on the number of players. The start of a duel, the result after its last number, and races are as before. (Ref R104; `src/live/duel.ts`, `server/duel.ts`, `src/live/DuelScreen.tsx`)
-- **Backlog.** R102 is now a review of the whole Stats page, and R113 is about removing replays instead of labelling them. Neither ships here. (`BACKLOG.md`)
 
 ## [1.2.2] — 2026-12-31
 
@@ -162,10 +189,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 - **Building and publishing decks.** My decks is gone, and so is publishing a deck or taking it down, because few players used them. Links to hand-picked decks still work, and `/my-decks` leads to the home screen. Popular decks now has only daily decks and ones the game made. (Ref R98; `src/App.tsx`, `src/decks/`, `src/game/ResultScreen.tsx`, `netlify.toml`)
 - **Saved and published hand-picked decks.** The browser deletes the decks a player built the next time the site opens. The server deletes the published ones with their counts, and refuses the ID of any hand-picked deck. The privacy page says so in both languages. (Ref R98; `src/decks/publishedDecks.ts`, `src/decks/publishing.ts`, `server/DecksObject.ts`, `server/index.ts`, `src/text/`)
 
-### Changed
-
-- **Backlog.** Adds showing that a shared replay was a replay (Ref R113, issue #45). (`BACKLOG.md`)
-
 ## [1.1.3] — 2026-12-31
 
 ### Removed
@@ -200,7 +223,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 ### Changed
 
 - **Replays keep the deck's order.** Playing a deck again shows its numbers in the same order as the first try. Before, a replay shuffled numbers of the same length. Daily decks, races and duels already gave every player the same numbers in the same order, so now every game of a deck is equal for everyone. The first try is still the only one that counts. (Ref R93, issue #41; `src/App.tsx`, `src/game/game.ts`, `src/decks/replay.ts`)
-- **Backlog.** Adds a cleaner home screen (Ref R110), plainer descriptions (Ref R111) and a review of the menu and footer (Ref R112). (`BACKLOG.md`)
 
 ## [1.0.13] — 2026-12-31
 
@@ -240,7 +262,6 @@ User-visible changes, newest first. Follows [Keep a Changelog](https://keepachan
 ### Changed
 
 - **Quitting before the first answer.** It now only cancels the game: the usage counter no longer counts it as quit. As before, nothing is saved, and the first try is still there. After one answer, even a wrong one, it's a try and saved as quit. (Ref R105; `src/App.tsx`)
-- **Backlog.** Adds the replays' order (Ref R93), sounds for the countdown (Ref R94), a clearer button after a game (Ref R95), syncing devices (Ref R96), turning Decks into Daily (Ref R97 to Ref R101), Practice in the totals (Ref R102), a chart of the usage counter (Ref R103) and a longer countdown before duels (Ref R104). (`BACKLOG.md`)
 
 ## [1.0.8] — 2026-12-30
 
@@ -297,7 +318,6 @@ Nothing changes for players.
 ### Changed
 
 - **README.** Has a table of what the site is built with and where each part is managed, an overview of the folders, and links to the other documents. The section about the status is gone, now that the game has launched. (`README.md`)
-- **Backlog.** Adds the missed first key press (Ref R89), vibration (Ref R90), the squares in shared messages (Ref R91) and patterns in the calendar (Ref R92). (`BACKLOG.md`)
 
 ## [1.0.1] — 2026-12-30
 
@@ -449,7 +469,7 @@ Nothing changes for players.
 
 - **Publish is easier to find.** It's right below Share on a deck you built, and on the result screen after you play one. (Ref R82; `src/decks/MyDeckScreen.tsx`, `src/game/ResultScreen.tsx`)
 - **Privacy page.** Explains what liking a deck sends and what the server keeps, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
-- **README, CLAUDE.md and backlog.** Define "Listed deck" and when a deck's ID may reach the server. The backlog adds themes bought with coins (Ref R83), IndexedDB for game records (Ref R84), a Stats page (Ref R85), a livelier Popular decks page (Ref R86), the privacy page in Markdown (Ref R87) and a test audit (Ref R88). (`README.md`, `CLAUDE.md`, `BACKLOG.md`)
+- **README and CLAUDE.md.** Define "Listed deck" and when a deck's ID may reach the server. (`README.md`, `CLAUDE.md`)
 
 ## [0.22.0] — 2026-12-29
 
@@ -474,7 +494,7 @@ Nothing changes for players.
 - **Colours for Quit and the deck ID.** Their borders have a tint of red and blue. (Ref R74; `src/shell/Shell.css`)
 - **Shared styles.** Header buttons, text fields and small buttons each have one style, text up to 1.5rem uses six sizes, and shared styles and icons are in one place. (Ref R76, Ref R77, Ref R78, Ref R79; `src/index.css`, `src/shell/`, `src/style/`)
 - **Privacy page.** Explains likes for daily decks, in both languages. (`src/pages/Privacy.tsx`, `src/text/`)
-- **README, CLAUDE.md and backlog.** Cover the navigation and likes for daily decks. The backlog adds likes for any deck, with filters for popular ones (Ref R82). (`README.md`, `CLAUDE.md`, `BACKLOG.md`)
+- **README and CLAUDE.md.** Cover the navigation and likes for daily decks. (`README.md`, `CLAUDE.md`)
 
 ## [0.21.0] — 2026-12-29
 
@@ -527,7 +547,6 @@ Nothing changes for players.
 
 - **Privacy page.** Explains what is counted, and that every visitor's browser now contacts Cloudflare, not only when playing with friends. (`src/pages/Privacy.tsx`, `src/text/`)
 - **README and CLAUDE.md.** Cover the usage counter and how to read its totals. (`README.md`, `CLAUDE.md`)
-- **Backlog.** Adds space below the keypad, colours for Quit and the deck ID, a page of visual patterns, and votes on decks. (`BACKLOG.md`)
 
 ## [0.17.1] — 2026-12-29
 
@@ -545,7 +564,6 @@ Nothing changes for players.
 - **Gold borders for personal bests.** (Ref R65; `src/results/HistoryScreen.css`, `src/index.css`)
 - **Clearer How it works slides.** Each slide has its own title, and there's more space above the Next button. (Ref R70, Ref R71; `src/text/en.ts`, `src/intro/Intro.css`)
 - **README.** Covers the header during a game and the start screen. (`README.md`)
-- **Backlog.** Adds grades and icons in buttons, a way to the lobby in the navigation, and ideas for the share text. (`BACKLOG.md`)
 
 ### Fixed
 
@@ -566,7 +584,6 @@ Nothing changes for players.
 - **Privacy page.** Covers Cloudflare, what a lobby stores and for how long, and what the browser remembers about it. (`src/pages/Privacy.tsx`, `src/text/`)
 - **Newer Node.** Development needs Node 22.19 or newer, because of Cloudflare's tools. (`package.json`)
 - **README and CLAUDE.md.** Cover lobbies, races and how the server is deployed. (`README.md`, `CLAUDE.md`)
-- **Backlog.** Duels are now their own item, with rules for more than two players. Adds ideas for the navigation, the playing screen, History and wording. (`BACKLOG.md`)
 
 ## [0.16.0] — 2026-12-29
 
@@ -587,7 +604,6 @@ Nothing changes for players.
 - **"English" for short.** English (German rules) is now just called English. (Ref R33; `src/numbers/numberToWords.ts`, `src/settings/RulesetPicker.tsx`)
 - **Simpler How it works.** Where it covers the page, one Got it button replaces Skip and Back. (`src/intro/`)
 - **README.** Covers addresses, building decks, the start screen and History. (`README.md`)
-- **Backlog.** Duels are by invitation only, with no matchmaking or leaderboard. Adds save counts and popular decks, and drops items no longer planned. (`BACKLOG.md`)
 
 ### Removed
 
@@ -610,7 +626,6 @@ Nothing changes for players.
 - **The address decides the language.** The bare domain is always English and `/de/` always German, for the numbers and the interface together. Choosing a language in the picker goes to its address. The choice between the two English rulesets is still remembered. (Ref R53; `src/App.tsx`, `src/settings/RulesetPicker.tsx`)
 - **German decks are shared under `/de/d/`.** Opening one, by link, by ID or from History, now shows the interface in German too. (Ref R53; `src/share/links.ts`, `src/App.tsx`)
 - **README.** Covers language addresses and when to update the privacy page. (`README.md`)
-- **Backlog.** Adds a German Impressum (legal notice). (`BACKLOG.md`)
 
 ### Removed
 
@@ -622,7 +637,6 @@ Nothing changes for players.
 
 - **The game comes first on the start screen.** The large How it works card is gone, so first-time visitors get the same layout as everyone else. How it works is a button among the game modes until you finish or skip it, then the small link it was before. (Ref R51; `src/game/StartScreen.tsx`, `src/game/Start.css`, `src/intro/`)
 - **README.** Describes where How it works appears. (`README.md`)
-- **Backlog.** Adds an address for each language, which the privacy page now waits for, and settles who the privacy page names. (`BACKLOG.md`)
 
 ## [0.14.1] — 2026-12-28
 
@@ -636,7 +650,6 @@ Nothing changes for players.
 - **About page.** Now explains how to play, the number languages and each game mode, before the story behind the game. (Ref R28; `src/pages/About.tsx`, `src/text/`)
 - **Clearer wording.** The start screen says what you do: "Read German-style numbers, type the digits". The empty History screen no longer says that only finished games show up. (Ref R28; `src/text/`)
 - **README.** Covers page titles, link previews and what a new page needs. (`README.md`)
-- **Backlog.** Replaces Google Analytics with a simple usage counter of our own, which waits for the multiplayer server. Adds a home page without the How it works card, and a privacy page. (`BACKLOG.md`)
 
 ## [0.14.0] — 2026-12-28
 
@@ -669,7 +682,6 @@ Nothing changes for players.
 - **About page.** Endless mode and personal bests are no longer listed as coming soon. (`src/pages/About.tsx`)
 - **Version in `package.json`.** It now holds the release version, and a test checks that it matches this file. (Ref R48; `package.json`, `src/changelog/changelog.test.tsx`)
 - **README and working guidelines.** Cover Endless, personal bests and the new release steps. (`README.md`, `CLAUDE.md`)
-- **Backlog.** Adds mixed lengths and more zeros for the other modes. (`BACKLOG.md`)
 
 ### Removed
 
@@ -686,7 +698,6 @@ Nothing changes for players.
 - **About page.** Game history is no longer listed as coming soon. (`src/pages/About.tsx`)
 - **Editor window.** The project's VS Code window has its own colours and a title with the project name. This is local to each editor, not part of the game. (`.vscode/settings.json`)
 - **README.** Explains History and its limit of 200 games, and adds the term to the terminology table. (`README.md`)
-- **Backlog.** Explains how single-number links relate to decks, for when they're removed. (`BACKLOG.md`)
 
 ## [0.11.1] — 2026-12-28
 
@@ -722,7 +733,7 @@ Nothing changes for players.
 - **Tagline.** "Type German-style numbers as fast as you can", on the start screen, in search results and in link previews. (Ref R38; `index.html`)
 - **Background** of faint clock digits. Each one hides a number that shows around the mouse. (Ref R43; `src/shell/Backdrop.tsx`)
 - **Link preview image** in the new design. (Ref R44; `public/og-image.png`)
-- **README and backlog.** Cover the new screens and terms, and add a changelog page, one deck ID instead of a seed, no single-number sharing, and shuffled replays. (`README.md`, `BACKLOG.md`)
+- **README.** Covers the new screens and terms. (`README.md`)
 
 ## [0.10.0] — 2026-12-28
 
@@ -733,11 +744,6 @@ Nothing changes for players.
 ### Changed
 
 - **README.** Explains the daily deck and who the game is for: English speakers first, then German, then other languages. (`README.md`)
-- **Backlog.** Puts playing against other people ahead of the bot, and English speakers first. Adds visible seeds, browser language detection, analytics, a GitHub link with stars, contributed languages, a tagline and a wider speed bar, and one design prompt that covers them. (`BACKLOG.md`)
-
-### Fixed
-
-- **Backlog.** Repairs the Platform heading and the headings of the design and game log entries, broken by mistake in 0.9.0. (`BACKLOG.md`)
 
 ## [0.9.0] — 2026-12-28
 
@@ -749,7 +755,6 @@ Nothing changes for players.
 
 - **English (German Rules) is now the default.** New players start with the swapped tens and ones the game is about. English (Standard) is still in the list, and a language you already chose is kept. (Ref R30; `src/settings/RulesetSelect.tsx`)
 - **README.** Covers the intro and the new default. (`README.md`)
-- **Backlog.** Adds shorter share links, better copy and search text, a design pass with a logo, a calendar of past daily decks, and a decision on keeping English (Standard). (`BACKLOG.md`)
 
 ## [0.8.0] — 2026-12-28
 
@@ -761,7 +766,6 @@ Nothing changes for players.
 ### Changed
 
 - **Clean new look.** A white page with soft grey keys, less clutter and a matching dark mode. (`src/index.css`, `src/entry/DigitEntry.css`)
-- **Backlog.** Adds a daily deck, a pattern in share text and a log of completed games. The leaderboard is now a separate item. (`BACKLOG.md`)
 
 ### Fixed
 
@@ -782,7 +786,6 @@ Nothing changes for players.
 ### Changed
 
 - **README.** Now explains how sharing works. (`README.md`)
-- **Backlog.** Adds showing the version number in the footer. (`BACKLOG.md`)
 
 ## [0.6.0] — 2026-12-28
 
@@ -836,10 +839,6 @@ Nothing changes for players.
 ### Added
 
 - **Number generator.** Spells out any whole number from 0 to 999,999,999,999 in three rulesets: German (Authentic), English (German Rules) and English (Standard). The page does not use it yet. (Ref R2; `src/numbers/numberToWords.ts`)
-
-### Changed
-
-- **Planned design and controls.** The backlog now describes a clean white look with a dark mode and alarm-clock digits, a clear-everything Backspace, and another try after a wrong answer except in Studio Duel. (`BACKLOG.md`)
 
 ## [0.1.0] — 2026-12-27
 

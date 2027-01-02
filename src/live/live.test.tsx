@@ -10,8 +10,11 @@ import { pastDuels, pastGames } from '../results/history'
 import { recentPlays } from '../results/plays'
 import { readTotals } from '../results/totals'
 import { breakMs, type PublicDuel } from './duel'
+import { playSound } from '../sound/sounds'
 import { CLOSED, type ClientMessage, type PublicLobby, type PublicMember, type ServerMessage } from './protocol'
 import { progressOf, raceGame, type PublicRace, type Standing } from './race'
+
+vi.mock('../sound/sounds', async (importActual) => ({ ...(await importActual<typeof import('../sound/sounds')>()), playSound: vi.fn(), playKey: vi.fn() }))
 
 const RECONNECT_MS = 20
 
@@ -70,6 +73,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.mocked(playSound).mockClear()
   vi.useRealTimers()
   vi.unstubAllGlobals()
   localStorage.clear()
@@ -641,6 +645,40 @@ test('a duel: a number, everyone’s answers from the bottom up, and a win, save
   expect(readTotals()).toEqual({ counts: [0, 0, 0, 0, 0, 1], numbers: 1, ms: 1_800 })
   click('Back to the lobby')
   screen.getByRole('heading', { name: 'Players (2)' })
+})
+
+const starts = () => vi.mocked(playSound).mock.calls.filter(([sound]) => sound === 'go').length
+
+test('the first number of a duel has a sound, but not the next ones, nor one seen after a reload', async () => {
+  const connection = await enter('a', { duel: DUEL })
+  const receive = (more: Partial<PublicDuel>) => act(() => connection.receive(duel(more)))
+  receive({})
+  expect(starts()).toBe(0)
+  receive({ value: 321, elapsed: 0 })
+  expect(starts()).toBe(1)
+  const last = { value: 321, answers: [{ id: 'h', mark: 'fast' as const, ms: 900 }] }
+  receive({ round: 1, last, elapsed: -1_000 })
+  receive({ round: 1, last, value: 9, elapsed: 0 })
+  expect(starts()).toBe(1)
+  receive({ number: 2, value: 5, elapsed: 100 })
+  expect(starts()).toBe(1)
+})
+
+test('a duel that ends during its countdown doesn’t sound like it starts', async () => {
+  const connection = await enter('a', { duel: DUEL })
+  act(() => connection.receive(duel()))
+  act(() => connection.receive(duel({ isOver: true })))
+  expect(starts()).toBe(0)
+})
+
+test('a race sounds its start once the countdown is over, but not one that ended before', async () => {
+  const connection = await enter('a', { deckId: DECK_ID })
+  act(() => connection.receive(race({ elapsed: -300 })))
+  expect(starts()).toBe(0)
+  await waitFor(() => expect(starts()).toBe(1))
+  act(() => connection.receive(race({ number: 2, elapsed: -5_000 })))
+  act(() => connection.receive(race({ number: 2, elapsed: -5_000, isOver: true })))
+  expect(starts()).toBe(1)
 })
 
 test('leaving during the last reveal keeps the win', async () => {

@@ -6,6 +6,7 @@ import { MODES } from '../game/modes'
 import { PlayScreen, PlayTools } from '../game/PlayScreen'
 import { gameRules } from '../game/titles'
 import { useSecondsTo } from '../game/useSecondsTo'
+import { useStartSound } from '../game/useStartSound'
 import type { Frame } from '../shell/Shell'
 import { useText } from '../text/text'
 import { Leaderboard, Leaders } from './Leaderboard'
@@ -29,6 +30,7 @@ export function RaceScreen(props: RaceScreenProps) {
   const { lobby, you, race, game, isLost, frame, onDone, send, answer, checkTime, quitRace } = props
   const t = useText()
   const seconds = useSecondsTo(race.zeroAt)
+  useStartSound(race.isOver ? undefined : seconds > 0 ? 'counting' : 'started')
   const { deck, modeId } = parseDeckId(race.deckId)!
   const { limits } = MODES[modeId]
   const isHost = lobby.hostId === you.id

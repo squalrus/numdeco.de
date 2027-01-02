@@ -4,7 +4,7 @@ import { CheckIcon, SoundIcon } from '../shell/icons'
 import { owns, usePurse } from '../store/coins'
 import { Tile } from '../store/Tile'
 import { useText } from '../text/text'
-import { chooseSound, playSound, useSound } from './sounds'
+import { chooseSound, playKey, useSound } from './sounds'
 import { SOUND_CHOICES } from './soundStyles'
 
 /** Turns sound on or off or, once a sound has been bought, opens a dialog with all of the player's sounds. */
@@ -28,7 +28,7 @@ export function SoundButton() {
         onClick={() => {
           if (hasChoice) return setIsOpen(true)
           chooseSound(isOn ? 'off' : 'on')
-          playSound('key')
+          playKey('5')
         }}
         // A mouse click must not take focus, or the next Enter would press this again instead of submitting.
         onMouseDown={(event) => event.preventDefault()}
@@ -47,7 +47,7 @@ export function SoundButton() {
                     isCurrent={id === sound}
                     onClick={() => {
                       chooseSound(id)
-                      playSound('key')
+                      playKey('5')
                       close()
                     }}
                   >
