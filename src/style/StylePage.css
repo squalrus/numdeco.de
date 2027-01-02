@@ -62,7 +62,7 @@
   font-size: var(--text-xxl);
 }
 
-.style-sample > :is(ul, .calendar-days, .modes) {
+.style-sample > :is(ul, .modes) {
   width: 100%;
 }
 

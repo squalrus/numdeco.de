@@ -25,7 +25,7 @@ export function SpeedGraph({ games }: { games: readonly PastGame[] }) {
           {shares.map(({ mark, percent }) => (
             <li key={mark}>
               <MarkIcon mark={mark} />
-              {t.calendar[mark][0]} <b>{percent}%</b>
+              {t.daily[mark][0]} <b>{percent}%</b>
             </li>
           ))}
         </ul>

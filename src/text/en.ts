@@ -388,18 +388,16 @@ export const en = {
     newGame: 'Play a new game',
   },
 
-  calendar: {
+  daily: {
     title: 'Daily decks',
-    weekdays: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'],
-    previous: 'Previous month',
-    next: 'Next month',
+    allDays: 'All days',
+    showOlder: 'Show older days',
     /** Opens the legend, and is its title. Each entry has a name and what it means. */
     legend: 'What the symbols mean',
     days: 'Days',
     completed: ['Completed', 'Your score is below the date.'],
     missed: ['Missed', 'You can still play it.'],
     today: ['Today', 'The next deck starts at midnight.'],
-    future: ['Future', 'Opens on its day.'],
     numbers: 'Your numbers',
     numbersHelp: 'One small square for each number you solved.',
     fast: ['Fast', 'Right the first time, in under 2 seconds per digit.'],
@@ -410,12 +408,8 @@ export const en = {
     likes: ['Likes', 'How many players like it. Play a deck to like it.'],
     youToo: ['You too', 'Green and filled in: you’re one of them.'],
     playToday: 'Play today',
-    /** Read out after a day's number. */
-    notOpen: ', not open yet',
-    day: (date: number, isToday: boolean, state: string) =>
-      `${date}, ${isToday ? 'today, ' : ''}${state}`,
-    dayScore: (score: number) => `score ${score}`,
-    dayNotPlayed: 'not played yet',
+    /** Read out after a day's date. */
+    notPlayed: 'not played yet',
     dayMissed: 'missed',
   },
 

@@ -40,12 +40,6 @@ export const LeftIcon = ({ size = 18 }: IconProps) => (
   </Icon>
 )
 
-export const RightIcon = ({ size = 18 }: IconProps) => (
-  <Icon size={size}>
-    <path d="M9 5l7 7-7 7" />
-  </Icon>
-)
-
 export const HomeIcon = ({ size = 22 }: IconProps) => (
   <Icon size={size}>
     <path d="M4 11l8-7 8 7M6 10v10h12V10" />

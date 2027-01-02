@@ -1,33 +1,33 @@
-.calendar-legend {
+.days-legend {
   display: grid;
   gap: 0.375rem;
   font-size: var(--text-m);
   line-height: 1.35;
 }
 
-.calendar-legend h3 {
+.days-legend h3 {
   font-size: var(--text-m);
   font-weight: 700;
 }
 
-.calendar-legend ul + h3 {
+.days-legend ul + h3 {
   margin-top: 0.375rem;
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
 
-.calendar-legend ul {
+.days-legend ul {
   display: grid;
   gap: 0.5rem;
 }
 
-.calendar-legend li {
+.days-legend li {
   display: grid;
   grid-template-columns: 2.75rem minmax(0, 1fr);
   gap: 0.75rem;
 }
 
-.calendar-legend b {
+.days-legend b {
   font-weight: 600;
 }
 
@@ -53,12 +53,18 @@
   border-radius: 3px;
 }
 
-/* Large enough to tell the colours apart. */
-.legend-symbol .day-marks {
-  margin: 0;
+/* As the tiles' edges. */
+.day-swatch.completed {
+  border: 1px solid var(--edge);
+  background: var(--surface);
 }
 
-.legend-symbol .day-marks i {
-  width: 0.625rem;
-  height: 0.625rem;
+.day-swatch.missed {
+  border: 1px dashed var(--edge);
+  background: var(--page);
+}
+
+.day-swatch.today {
+  border: 3px solid var(--accent);
+  background: var(--surface);
 }

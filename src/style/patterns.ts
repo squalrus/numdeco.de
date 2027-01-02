@@ -53,7 +53,7 @@ export const BUTTONS: readonly ButtonPattern[] = [
     className: 'button',
     label: 'Not available',
     purpose: 'Any button that can’t be used yet. The dashed border tells it apart without colour.',
-    where: 'Forms, the calendar and the lobby',
+    where: 'Forms, the Daily page and the lobby',
     disabled: true,
   },
   {
@@ -139,8 +139,7 @@ export const TEXT_STYLES: readonly { className: string; sample: string; purpose:
 export const ICON_PURPOSES: Record<keyof typeof icons, string> = {
   CheckIcon: 'Right, done or chosen',
   CrossIcon: 'Wrong, failed or remove',
-  LeftIcon: 'Back, or the previous month',
-  RightIcon: 'Next month, or view a game in Stats',
+  LeftIcon: 'Back',
   HomeIcon: 'The home screen',
   DeckIcon: 'Daily decks',
   HelpIcon: 'How it works, or what symbols mean',

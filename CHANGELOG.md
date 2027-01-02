@@ -2,6 +2,20 @@
 
 User-visible changes, newest first. Follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format and [semver](https://semver.org/) versioning.
 
+## [1.2.12] — 2027-01-01
+
+### Changed
+
+- **Every daily deck in one list.** The Daily page lists the days with the newest first, in place of a calendar that showed one month at a time. Older days are added while scrolling, or with **Show older days**, back to December 2026. Going back from a day's deck leads to the same place in the list. **What the symbols mean** is now above the days. (Ref R120, issue #53; `src/daily/DailyScreen.tsx`, `src/daily/DaysLegend.tsx`, `src/pages/navigation.ts`)
+- **Daily decks look the same everywhere.** Days on the Daily page and the home screen use the tiles from Stats, so they also show the grade, and whether the game was quit. (Ref R120, issue #53; `src/daily/DayTile.tsx`, `src/results/PlayedTile.tsx`)
+- **Recent daily decks on the home screen.** It shows the four days before today, newest first, instead of five with today, which has its own card above them. (Ref R120; `src/daily/DailyCards.tsx`)
+- **Everyone's plays and likes load month by month.** The page asks the server for a month only once its days are in the list. (Ref R120; `src/daily/useMonthCounts.ts`)
+
+### Removed
+
+- **Days that aren't open yet**, which the calendar showed without a deck. (Ref R120; `src/daily/DailyScreen.tsx`)
+- **The old day tile** on the designers' page, `/style`. (Ref R120; `src/style/StylePage.tsx`)
+
 ## [1.2.11] — 2027-01-01
 
 ### Added

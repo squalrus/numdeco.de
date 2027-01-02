@@ -161,8 +161,6 @@ test.each(THEME_IDS)('%s sets every colour, with enough contrast', (id) => {
   }
   check(['ink', 'quiet'], ['page', 'surface', 'key'], 4.5)
   check(['accent', 'warn', 'good', 'gold'], ['page', 'surface'], 4.5)
-  // The squares of played days in the calendar.
-  check(['good', 'warn'], ['key'], 3)
   check(['on-accent'], ['accent'], 4.5)
   check(['edge'], ['page', 'surface'], 3)
   expect(tooLow).toEqual([])

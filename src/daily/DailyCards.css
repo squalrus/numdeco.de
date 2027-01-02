@@ -26,21 +26,13 @@
   color: var(--ink);
 }
 
-.recent-days {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.25rem;
+/* Always two in a row, also where the card's edges leave less room than the other lists have. */
+.past-days-card .played-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 @media (min-width: 56.25rem) {
   .past-days-card {
     padding: 0.25rem 1rem 1rem;
-  }
-}
-
-/* The weekday and date stay on one line on the smallest phones. */
-@media (max-width: 22.4375rem) {
-  .recent-days .day-tile b {
-    font-size: var(--text-s);
   }
 }

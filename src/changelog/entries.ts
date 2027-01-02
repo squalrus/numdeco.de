@@ -8,6 +8,7 @@ export interface ChangelogEntry {
 
 /** Every release, newest first. A test checks that this matches the headings in CHANGELOG.md. */
 export const CHANGELOG_ENTRIES: readonly ChangelogEntry[] = [
+  { version: '1.2.12', date: '2027-01-01', summary: 'Daily decks: scroll back through all past days, newest first' },
   { version: '1.2.11', date: '2027-01-01', summary: 'Stats: new charts for daily scores, grades, duels and speed' },
   { version: '1.2.10', date: '2027-01-01', summary: 'Stats: your games and bests are tiles, with a square for each number' },
   { version: '1.2.9', date: '2027-01-01', summary: 'Fixed: on phones, a slight zoom could push the navigation off the screen' },

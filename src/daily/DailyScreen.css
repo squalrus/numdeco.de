@@ -1,0 +1,25 @@
+/* Wide enough for four tiles in a row. */
+.daily-page {
+  gap: 0.75rem;
+  max-width: 39.5rem;
+}
+
+.daily-page h1 {
+  font-size: 1.75rem;
+}
+
+.days-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 0.75rem;
+}
+
+.days-heading h2 {
+  font-size: var(--text-xl);
+}
+
+.days-heading .button {
+  padding-inline: 0;
+}

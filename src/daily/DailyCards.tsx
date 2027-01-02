@@ -3,13 +3,14 @@ import { DeckCard } from '../results/DeckCard'
 import { recordedResult } from '../results/results'
 import { rulesetFor } from '../settings/RulesetPicker'
 import { useText } from '../text/text'
-import { dailyDeck, formatDay, lastDays, shortWeekday, type Day } from './daily'
+import { dailyDeck, daysBack, type Day } from './daily'
 import { DayTile } from './DayTile'
 import { useLikes } from './useLikes'
 import { useMonthCounts } from './useMonthCounts'
 import './DailyCards.css'
 
-const DAYS_SHOWN = 5
+/** Two rows of two. */
+const DAYS_SHOWN = 4
 
 interface TodayCardProps {
   today: Day
@@ -20,7 +21,7 @@ interface TodayCardProps {
   onOpenDay: (day: Day) => void
 }
 
-/** Today's deck on the home screen and above the calendar: an invitation to play it, or how it went. */
+/** Today's deck on the home screen and on the Daily page: an invitation to play it, or how it went. */
 export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps) {
   const t = useText()
   const deck = dailyDeck(today, rulesetFor(t.locale))
@@ -39,7 +40,7 @@ export function TodayCard({ today, isNew, preferred, onOpenDay }: TodayCardProps
         note={!recorded && <p className="quiet">{t.start.dailyHelp}</p>}
         action={
           <button type="button" className="button primary" ref={preferred ? focusInPlace : undefined} onClick={() => onOpenDay(today)}>
-            {recorded ? t.start.seeResult : isNew ? t.start.playDaily : t.calendar.playToday}
+            {recorded ? t.start.seeResult : isNew ? t.start.playDaily : t.daily.playToday}
           </button>
         }
       >
@@ -55,10 +56,10 @@ interface RecentDaysProps {
   onPastDays: () => void
 }
 
-/** The last few daily decks with everyone's counts, as in the calendar, and the way to all of them. */
+/** The last few daily decks before today's, which has its own card, and the way to all of them. */
 export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
   const t = useText()
-  const days = lastDays(today, DAYS_SHOWN)
+  const days = daysBack(today, DAYS_SHOWN + 1).slice(1)
   const countsOn = useMonthCounts(days)
   return (
     <section className="past-days-card" aria-labelledby="recent-title">
@@ -70,22 +71,13 @@ export function RecentDays({ today, onOpenDay, onPastDays }: RecentDaysProps) {
           </span>
         </button>
       </div>
-      <div className="recent-days" role="group" aria-labelledby="recent-title">
+      <ul className="played-list" aria-labelledby="recent-title">
         {days.map((day) => (
-          <DayTile
-            key={day}
-            day={day}
-            today={today}
-            title={day === today ? t.today : `${shortWeekday(t, day)} ${dateOf(day)}`}
-            unplayedToday="•"
-            label={(state) => `${formatDay(t, day, today)}, ${state}`}
-            everyone={countsOn(day)}
-            onOpen={onOpenDay}
-          />
+          <li key={day}>
+            <DayTile day={day} today={today} everyone={countsOn(day)} onOpen={onOpenDay} />
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   )
 }
-
-const dateOf = (day: Day) => Number(day.slice(8))

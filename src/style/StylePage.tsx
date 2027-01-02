@@ -1,8 +1,6 @@
-import { useState, type ComponentProps, type ComponentType, type CSSProperties, type ReactNode } from 'react'
+import { useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { DayTileButton } from '../daily/DayTile'
 import { LikeButton, LikeCount, PlayedCount } from '../daily/Likes'
-import type { Mark } from '../game/game'
 import { ModeCard } from '../game/ModeCard'
 import { MODE_IDS } from '../game/modes'
 import { modeLength, ModeSign } from '../game/ModeSign'
@@ -20,7 +18,6 @@ import { BUTTONS, COLOUR_PURPOSES, FIELDS, GRAPH_COLOUR_PURPOSES, ICON_PURPOSES,
 import { DECK_CARDS } from './DeckCards'
 import { PLAYED_TILES } from './PlayedTiles'
 import { coloursIn, textSizes, type Colour } from './readCss'
-import '../daily/Calendar.css'
 import '../shell/Menu.css'
 import './StylePage.css'
 
@@ -32,7 +29,6 @@ const LARGEST_SAMPLE_REM = 3
 const SECTIONS = [
   'Deck cards',
   'Likes and plays',
-  'Day tiles',
   'Played tiles',
   'Mode cards',
   'Menu rows',
@@ -103,14 +99,9 @@ export default function StylePage() {
           <Samples samples={COUNTS} />
         </Section>
 
-        <Section {...section('Day tiles')}>
-          <p className="quiet">A daily deck as a button: the player’s score, a tiny square for each number, and everyone’s counts. The same in the calendar and on the home screen.</p>
-          <Samples samples={DAY_TILES} />
-        </Section>
-
         <Section {...section('Played tiles')}>
           <p className="quiet">
-            A game and how it went, under Personal bests and Games in Stats. Shown as wide as a phone. The corner has the colour of the type of game. Each number is a square, in a size that depends on how many there are.
+            A game and how it went, under Personal bests and Games in Stats, on the Daily page and on the home screen. Shown as wide as a phone. The corner has the colour of the type of game. Each number is a square, in a size that depends on how many there are.
           </p>
           <Samples samples={PLAYED_TILES} />
         </Section>
@@ -304,7 +295,6 @@ interface Sample {
 }
 
 const t = TEXTS.en
-const marksOf = (letters: string): Mark[] => [...letters].map((letter) => (letter === 'f' ? 'fast' : letter === 's' ? 'slow' : 'retried'))
 
 const counts = (hasPlayed: boolean, liked: boolean) => (
   <div className="style-inline">
@@ -320,28 +310,6 @@ const COUNTS: readonly Sample[] = [
   { name: 'Played and liked', purpose: 'The player is in both counts. A deck can only be liked once it’s played.', sample: counts(true, true) },
   { name: 'Like button', purpose: 'On the deck’s own page and its result, once it’s played.', sample: likeButton(false) },
   { name: 'Like button, pressed', purpose: 'The same filled icon as in the count. Pressing it again takes the like back.', sample: likeButton(true) },
-]
-
-const dayTile = (title: string | number, rest: Partial<ComponentProps<typeof DayTileButton>>) => (
-  <DayTileButton title={title} isToday={false} marks={[]} liked={false} unplayedToday={t.today} label={(state) => `${title}, ${state}`} onClick={doNothing} {...rest} />
-)
-
-const DAY_TILES: readonly Sample[] = [
-  {
-    name: '.day-tile',
-    purpose:
-      'Missed, played, played and liked, today, and a day that isn’t open yet. The last one is from the home screen, where the title has the weekday. Counts above 9,999 are shortened.',
-    sample: (
-      <div className="calendar-days">
-        {dayTile(1, { everyone: { completed: 38, likes: 0 } })}
-        {dayTile(2, { score: 812, marks: marksOf('ffsffrffsf'), everyone: { completed: 41, likes: 12 } })}
-        {dayTile(3, { score: 987, marks: marksOf('ffffffffff'), liked: true, everyone: { completed: 12_345, likes: 207 } })}
-        {dayTile(4, { isToday: true, everyone: { completed: 5, likes: 0 } })}
-        <span className="day-tile future">5</span>
-        {dayTile('Mon 28', { score: 640, marks: marksOf('fsrsfrfssf'), everyone: { completed: 47, likes: 3 } })}
-      </div>
-    ),
-  },
 ]
 
 const modeCards = (choice: (isFirst: boolean) => { action: string; isChosen?: boolean }) => (

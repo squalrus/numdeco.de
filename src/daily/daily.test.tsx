@@ -31,6 +31,8 @@ const playAll = (deck: Deck, wrongFirst = false) => {
   if (wrongFirst) answer(1)
   for (let i = 0; i < 10; i++) answer(challengeAt(deck, i)!.value)
 }
+/** Every day on the Daily page, as read out. */
+const dayNames = () => [...document.querySelectorAll('.played-list button')].map((day) => day.getAttribute('aria-label'))
 const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const values = (deck: Deck) => Array.from({ length: 10 }, (_, i) => challengeAt(deck, i)!.value)
 
@@ -150,12 +152,11 @@ test('a page left open overnight offers the new day', () => {
   saveDailyScore(TODAY, 500)
   render(<App />)
   screen.getByRole('button', { name: 'See result' })
-  screen.getByRole('button', { name: 'December 28, score 500' })
+  expect(screen.queryByRole('button', { name: /^Mon 28 Dec/ })).toBeNull()
   wait(120_000)
   act(() => void window.dispatchEvent(new Event('focus')))
   screen.getByRole('button', { name: /^Play today/ })
-  screen.getByRole('button', { name: 'December 28, score 500' })
-  screen.getByRole('button', { name: 'December 29, not played yet' })
+  screen.getByRole('button', { name: 'Mon 28 Dec, 500 points' })
 })
 
 test('a game finished after midnight counts for the day it started', () => {
@@ -185,25 +186,24 @@ test("a friend's daily link counts, but not in another mode", () => {
   expect(dailyScore(TODAY)).toBeGreaterThan(0)
 })
 
-test('the calendar plays missed days, shows finished ones and locks the future', () => {
+test('the Daily page lists the days newest first, plays missed ones and shows finished ones', () => {
   saveDailyScore('2026-12-05', 612)
   render(<App />)
   click('All past days')
-  screen.getByRole('heading', { name: 'December 2026' })
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Next month' }).disabled).toBe(true)
-  expect(screen.queryByRole('button', { name: /^29/ })).toBeNull()
+  expect(dayNames().slice(0, 2)).toEqual(['Today, not played yet', 'Sun 27 Dec, missed'])
 
-  click('5, score 612')
+  click('Sat 5 Dec, 612 points')
   screen.getByRole('button', { name: 'Play again for fun' })
   // It leads back to where the deck was chosen.
   click('Back')
-  click('4, missed')
+  click('Show older days')
+  click('Fri 4 Dec, missed')
   click('Play')
   playAll(dailyDeck('2026-12-04', 'englishGermanRules'))
   expect(dailyScore('2026-12-04')).toBeGreaterThan(0)
 })
 
-test('today’s deck is above the calendar: to play, and then how it went', () => {
+test('today’s deck is above the other days: to play, and then how it went', () => {
   render(<App />)
   openPage('Daily')
   click('Play today')
@@ -215,51 +215,95 @@ test('today’s deck is above the calendar: to play, and then how it went', () =
   screen.getByRole('button', { name: 'Play again for fun' })
 })
 
-test('the home screen shows the last five days, and plays the ones you missed', () => {
+test('the home screen shows the four days before today, and plays the ones you missed', () => {
   vi.setSystemTime(new Date(2027, 0, 2))
   saveDailyScore('2026-12-30', 702)
   render(<App />)
-  const days = within(screen.getByRole('group', { name: 'Recent daily decks' })).getAllByRole('button')
-  expect(days.map((day) => day.textContent)).toEqual(['Tue 29–', 'Wed 30702', 'Thu 31–', 'Fri 1–', 'Today•'])
-  click('December 30, 2026, score 702')
+  const days = within(screen.getByRole('list', { name: 'Recent daily decks' })).getAllByRole('button')
+  expect(days.map((day) => day.getAttribute('aria-label'))).toEqual([
+    'Fri 1 Jan, missed',
+    'Thu 31 Dec, missed',
+    'Wed 30 Dec, 702 points',
+    'Tue 29 Dec, missed',
+  ])
+  click('Wed 30 Dec, 702 points')
   screen.getByRole('button', { name: 'Play again for fun' })
   click('Back to home')
-  click('January 1, missed')
+  click('Fri 1 Jan, missed')
   click('Play')
   playAll(dailyDeck('2027-01-01', 'englishGermanRules'))
   expect(dailyScore('2027-01-01')).toBeGreaterThan(0)
 })
 
-test('the calendar shows how each number of a day went', () => {
+test('the Daily page shows how each number of a day went', () => {
   const deck = dailyDeck('2026-12-26', 'englishGermanRules')
   saveDailyScore('2026-12-05', 612)
   render(<App />)
   click('All past days')
-  click('26, missed')
+  click('Sat 26 Dec, missed')
   click('Play')
   for (const key of ['1', 'Enter']) fireEvent.keyDown(document.body, { key })
   playAll(deck)
   cleanup()
   window.history.replaceState(null, '', '/daily')
   render(<App />)
-  const day = screen.getByRole('button', { name: /^26, score \d+, 9 fast, 1 retried$/ })
-  expect([...day.querySelectorAll('i')].map(({ className }) => className)).toEqual(['retried', ...Array(9).fill('fast')])
+  const day = screen.getByRole('button', { name: /^Sat 26 Dec, \d+ points, Grade \S+, 9 fast, 1 retried, / })
+  expect(day.querySelectorAll('.played-squares svg')).toHaveLength(10)
   openPage('Home')
   // The home screen has the same tile.
-  expect(screen.getByRole('button', { name: /^December 26, score \d+, 9 fast, 1 retried$/ }).querySelectorAll('i')).toHaveLength(10)
+  expect(screen.getByRole('button', { name: /^Sat 26 Dec, .* 9 fast, 1 retried, / }).querySelectorAll('.played-squares svg')).toHaveLength(10)
   click('All past days')
   // Without saved details, there's only the score.
-  expect(screen.getByRole('button', { name: '5, score 612' }).querySelector('i')).toBeNull()
+  expect(screen.getByRole('button', { name: 'Sat 5 Dec, 612 points' }).querySelector('.played-squares svg')).toBeNull()
 })
 
-test('the calendar moves between months, starting with the first', () => {
-  vi.setSystemTime(new Date(2027, 1, 3))
-  saveDailyScore('2026-12-30', 702)
+test('older days are added back to the first, and the first new one gets the focus', () => {
+  vi.setSystemTime(new Date(2027, 0, 20))
   render(<App />)
-  click('All past days')
-  screen.getByRole('heading', { name: 'February 2027' })
-  click('Previous month')
-  click('Previous month')
-  screen.getByRole('heading', { name: 'December 2026' })
-  expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Previous month' }).disabled).toBe(true)
+  openPage('Daily')
+  expect(dayNames()).toHaveLength(24)
+  click('Show older days')
+  expect(dayNames()).toHaveLength(48)
+  expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Sun 27 Dec, missed' }))
+  click('Show older days')
+  // 20 days in January and 31 in December.
+  expect(dayNames()).toHaveLength(51)
+  expect(dayNames().at(-1)).toBe('Tue 1 Dec, missed')
+  expect(screen.queryByRole('button', { name: 'Show older days' })).toBeNull()
+})
+
+test('going back from an old day shows as many days as before', () => {
+  vi.setSystemTime(new Date(2027, 0, 20))
+  render(<App />)
+  openPage('Daily')
+  click('Show older days')
+  click('Thu 10 Dec, missed')
+  click('Back')
+  expect(dayNames()).toHaveLength(48)
+  // Opened anew, it starts at the top again.
+  openPage('Home')
+  openPage('Daily')
+  expect(dayNames()).toHaveLength(24)
+})
+
+test('scrolling near the end adds older days without moving the focus', () => {
+  let scrollToEnd = () => {}
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      constructor(onChange: (entries: { isIntersecting: boolean }[]) => void) {
+        scrollToEnd = () => onChange([{ isIntersecting: true }])
+      }
+      observe() {}
+      disconnect() {}
+    },
+  )
+  vi.setSystemTime(new Date(2027, 0, 20))
+  render(<App />)
+  openPage('Daily')
+  const focused = document.activeElement
+  act(() => scrollToEnd())
+  expect(dayNames()).toHaveLength(48)
+  expect(document.activeElement).toBe(focused)
+  vi.unstubAllGlobals()
 })
